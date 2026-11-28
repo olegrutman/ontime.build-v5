@@ -6,7 +6,7 @@ import { useCoV4Flag } from '@/hooks/useCoV4Flag';
 import { getCOPricingReadiness, type COPricingReadiness } from '@/lib/coPricingReadiness';
 import type { ChangeOrder, COCollaboratorStatus, COStatus } from '@/types/changeOrder';
 import type { OrderCorrection } from '@/lib/coCorrection';
-import { correctionLabel } from '@/lib/coCorrection';
+import { primaryCorrection } from '@/lib/coCorrection';
 import { isTaxInvoiceLine } from '@/lib/woProgressBillingData';
 import { hasCrewLaborPricing, type ItemLaborPricingFields } from '@/lib/coItemLaborPricingMethod';
 
@@ -327,7 +327,7 @@ export function useChangeOrders(projectId: string | null) {
       return data ?? [];
     },
   });
-  const changeOrders = (queryResult?.items ?? []).map(co => ({ ...co, correction: correctionRows.find(row => row.co_id === co.id && correctionLabel(row as unknown as OrderCorrection)) as unknown as OrderCorrection | undefined }));
+  const changeOrders = (queryResult?.items ?? []).map(co => ({ ...co, correction: primaryCorrection(correctionRows.filter(row => row.co_id === co.id) as unknown as OrderCorrection[], orgId) }));
   const isGCOnProject = queryResult?.isGCOnProject ?? false;
 
   const grouped: GroupedChangeOrders = {

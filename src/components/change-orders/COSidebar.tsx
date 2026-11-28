@@ -74,6 +74,7 @@ export const COSidebar = forwardRef<HTMLDivElement, COSidebarProps>(function COS
               canComplete={showCrewCard && canCompleteFCInput}
               recipientName={showCrewCard ? (routing?.targets[0]?.name ?? rl.TC) : undefined}
               coStatus={co.status}
+              reviewStatuses={(props.laborEntries ?? []).filter(e => e.entered_by_role === 'FC' && !e.is_actual_cost && e.org_id === (ownCollaborator?.organization_id ?? collaborators.find(c => c.status === 'completed' || c.status === 'active')?.organization_id)).map(e => e.crew_review_status)}
               crewTotal={financials.fcLaborTotal}
               billedUpstream={showCrewCard ? 0 : financials.tcBillableToGC}
               options={fcOrgOptions}

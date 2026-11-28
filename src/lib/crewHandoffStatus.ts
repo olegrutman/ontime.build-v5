@@ -2,16 +2,25 @@
  * Crew → subcontractor pricing handoff, resolved from the actual sender,
  * receiver and submission record. Saved prices alone never count as submitted.
  */
-export type CrewHandoffState = 'not_requested' | 'waiting' | 'saved' | 'submitted' | 'creator';
+export type CrewHandoffState = 'not_requested' | 'waiting' | 'saved' | 'submitted' | 'creator' | 'accepted' | 'partial' | 'returned';
 
 export interface CrewHandoffInput {
   collaboratorStatus: 'active' | 'completed' | null;
   crewCreatedOrder: boolean;
   crewPricedTotal: number;
+  reviewStatuses?: readonly (string | null | undefined)[];
 }
 
-export function resolveCrewHandoff({ collaboratorStatus, crewCreatedOrder, crewPricedTotal }: CrewHandoffInput): CrewHandoffState {
-  if (collaboratorStatus === 'completed') return 'submitted';
+export function resolveCrewHandoff({ collaboratorStatus, crewCreatedOrder, crewPricedTotal, reviewStatuses = [] }: CrewHandoffInput): CrewHandoffState {
+  if (collaboratorStatus === 'completed') {
+    if (reviewStatuses.length && reviewStatuses.every(s => s === 'approved')) return 'accepted';
+    if (reviewStatuses.length && reviewStatuses.every(s => s === 'rejected')) return 'returned';
+    if (reviewStatuses.length && reviewStatuses.every(s => s === 'approved' || s === 'rejected')) return 'partial';
+    return 'submitted';
+  }
+  if (collaboratorStatus === 'active' && reviewStatuses.length && reviewStatuses.every(s => s === 'approved' || s === 'rejected') && reviewStatuses.some(s => s === 'rejected')) {
+    return reviewStatuses.some(s => s === 'approved') ? 'partial' : 'returned';
+  }
   if (collaboratorStatus === 'active') return crewPricedTotal > 0.005 ? 'saved' : 'waiting';
   return crewCreatedOrder ? 'creator' : 'not_requested';
 }
@@ -26,10 +35,16 @@ export function crewHandoffMessage(
   crewPricedTotal: number,
 ): { label: string; badge: string } {
   switch (state) {
+    case 'accepted':
+      return { label: `Pricing accepted by ${names.hirer}`, badge: 'Accepted' };
+    case 'partial':
+      return { label: `${names.hirer} accepted some entries; revise the returned entries and send pricing again`, badge: 'Partially accepted' };
+    case 'returned':
+      return { label: `${names.hirer} returned the pricing; check the reasons before sending it again`, badge: 'Returned' };
     case 'saved':
       return viewer === 'crew'
         ? { label: `Pricing saved (${fmt(crewPricedTotal)}) — send it to ${names.hirer} when ready`, badge: 'Saved' }
-        : { label: `Priced ${fmt(crewPricedTotal)} — ready for your review`, badge: 'Priced' };
+        : { label: `Pricing saved (${fmt(crewPricedTotal)}) — not sent to you yet`, badge: 'Not sent' };
     case 'waiting':
       return viewer === 'crew'
         ? { label: `Add your pricing, then send it to ${names.hirer}`, badge: 'In progress' }

@@ -16,4 +16,7 @@ describe('single crew pricing review', () => {
       { id: 'b', decision: 'rejected', note: 'Wrong date' },
     ]);
   });
+  it('returns no partial batch if a later rejection has no reason', () => {
+    expect(crewReviewSubmission(['a', 'b'], { a: { decision: 'approved' }, b: { decision: 'rejected' } })).toEqual({ error: 'Explain why these crew hours are rejected.', decisions: [] });
+  });
 });

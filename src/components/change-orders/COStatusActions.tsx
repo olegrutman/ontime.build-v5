@@ -879,7 +879,7 @@ export function COStatusActions({
             </Button>
           )}
           {crewPending && !isActiveCollaborator && (
-            <>
+            laborEntries.some(e => e.entered_by_role === 'FC' && !e.is_actual_cost) ? <Button variant="outline" size="sm" className="w-full min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs" onClick={() => document.getElementById('crew-pricing-review')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>Review {rl.FC} pricing</Button> : <>
               <p className="text-[0.7rem] text-muted-foreground leading-snug">
                 Step 1 of 2 — approve the {rl.FC} work. Sending it to {rl.GC} is a separate choice.
               </p>
@@ -928,7 +928,7 @@ export function COStatusActions({
               {co.kept_internal ? `Bill ${rl.GC} instead` : 'Keep as internal cost'}
             </Button>
           )}
-          {canReject && !itemReview && (
+          {canReject && !itemReview && !(crewPending && laborEntries.some(e => e.entered_by_role === 'FC' && !e.is_actual_cost)) && (
             <Button variant="destructive" size="sm" className="w-full min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs gap-1" onClick={() => setRejectOpen(true)} disabled={acting}>
               <X className="h-3 w-3" />
               {crewPending ? `Send back to ${rl.FC} to fix` : 'Reject'}

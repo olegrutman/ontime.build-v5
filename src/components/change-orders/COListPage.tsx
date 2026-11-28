@@ -17,7 +17,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { usePermission } from '@/components/auth/RequirePermission';
 import { useCOsInProposals } from '@/hooks/useCOProposals';
 import { useCOCorrections } from '@/hooks/useCOCorrections';
-import { correctionLabel, correctionNeedsAction } from '@/lib/coCorrection';
+import { correctionLabel, correctionNeedsAction, primaryCorrection } from '@/lib/coCorrection';
 
 
 
@@ -35,9 +35,10 @@ export function COListPage({ projectId, isTM = false }: COListPageProps) {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const { userOrgRoles } = useAuth();
+  const orgId = userOrgRoles?.[0]?.organization_id ?? null;
   const { changeOrders: orders, isLoading } = useChangeOrders(projectId);
   const { data: corrections = [] } = useCOCorrections(projectId);
-  const changeOrders = useMemo(() => orders.map(co => ({ ...co, correction: corrections.find(c => c.co_id === co.id && correctionLabel(c)) })), [orders, corrections]);
+  const changeOrders = useMemo(() => orders.map(co => ({ ...co, correction: primaryCorrection(corrections.filter(c => c.co_id === co.id), orgId) })), [orders, corrections, orgId]);
 
 
   const canCreateCO = usePermission('canCreateChangeOrders');
@@ -61,7 +62,6 @@ export function COListPage({ projectId, isTM = false }: COListPageProps) {
     setSelectedIds([]);
   }
 
-  const orgId = userOrgRoles?.[0]?.organization_id ?? null;
   const total = changeOrders.length;
 
 

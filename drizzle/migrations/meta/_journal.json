@@ -834,6 +834,62 @@
       "when": 1795826789406,
       "tag": "0118_co_review_events",
       "breakpoints": true
+    },
+    {
+      "idx": 119,
+      "version": "7",
+      "when": 1795879628482,
+      "tag": "0119_agreement_pricing_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "7",
+      "when": 1795879781638,
+      "tag": "0120_complete_agreement_review_paths",
+      "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1795880105764,
+      "tag": "0121_crew_revision_revert_safety",
+      "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "7",
+      "when": 1795880172757,
+      "tag": "0122_crew_scope_review_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1795880356900,
+      "tag": "0123_safe_procurement_closeout_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 124,
+      "version": "7",
+      "when": 1795880420829,
+      "tag": "0124_residual_revision_review",
+      "breakpoints": true
+    },
+    {
+      "idx": 125,
+      "version": "7",
+      "when": 1795880440174,
+      "tag": "0125_prevent_review_reset_reversion",
+      "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "7",
+      "when": 1795880467807,
+      "tag": "0126_continuous_ticket_review_versions",
+      "breakpoints": true
     }
   ]
 }

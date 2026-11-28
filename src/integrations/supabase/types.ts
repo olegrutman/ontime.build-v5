@@ -1491,12 +1491,15 @@ export type Database = {
       }
       co_corrections: {
         Row: {
+          approved_scope_snapshot: Json | null
           approved_version: number
           changed_at: string
           changed_by: string | null
           co_id: string
           decided_at: string | null
+          decided_by: string | null
           from_org_id: string
+          procurement_snapshot: Json | null
           project_id: string
           revision_id: string | null
           scope_snapshot: Json
@@ -1507,12 +1510,15 @@ export type Database = {
           version: number
         }
         Insert: {
+          approved_scope_snapshot?: Json | null
           approved_version?: number
           changed_at?: string
           changed_by?: string | null
           co_id: string
           decided_at?: string | null
+          decided_by?: string | null
           from_org_id: string
+          procurement_snapshot?: Json | null
           project_id: string
           revision_id?: string | null
           scope_snapshot?: Json
@@ -1523,12 +1529,15 @@ export type Database = {
           version?: number
         }
         Update: {
+          approved_scope_snapshot?: Json | null
           approved_version?: number
           changed_at?: string
           changed_by?: string | null
           co_id?: string
           decided_at?: string | null
+          decided_by?: string | null
           from_org_id?: string
+          procurement_snapshot?: Json | null
           project_id?: string
           revision_id?: string | null
           scope_snapshot?: Json
@@ -1607,6 +1616,72 @@ export type Database = {
             columns: ["to_org_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      co_crew_submissions: {
+        Row: {
+          co_id: string
+          decisions_snapshot: Json | null
+          entries_snapshot: Json
+          from_org_id: string
+          id: string
+          procurement_snapshot: Json
+          reviewed_at: string | null
+          reviewed_by: string | null
+          scope_snapshot: Json
+          state: string
+          submitted_at: string
+          submitted_by: string | null
+          to_org_id: string
+          version: number
+        }
+        Insert: {
+          co_id: string
+          decisions_snapshot?: Json | null
+          entries_snapshot: Json
+          from_org_id: string
+          id?: string
+          procurement_snapshot: Json
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          scope_snapshot: Json
+          state?: string
+          submitted_at?: string
+          submitted_by?: string | null
+          to_org_id: string
+          version: number
+        }
+        Update: {
+          co_id?: string
+          decisions_snapshot?: Json | null
+          entries_snapshot?: Json
+          from_org_id?: string
+          id?: string
+          procurement_snapshot?: Json
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          scope_snapshot?: Json
+          state?: string
+          submitted_at?: string
+          submitted_by?: string | null
+          to_org_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "co_crew_submissions_co_id_fkey"
+            columns: ["co_id"]
+            isOneToOne: false
+            referencedRelation: "change_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "co_crew_submissions_co_id_fkey"
+            columns: ["co_id"]
+            isOneToOne: false
+            referencedRelation: "change_orders_role_view"
             referencedColumns: ["id"]
           },
         ]
@@ -2800,10 +2875,12 @@ export type Database = {
           decided_by_org_name: string | null
           decided_by_user_id: string | null
           decision: string
+          event_kind: string
           id: string
           party_org_ids: string[]
           reason: string | null
           subject_label: string
+          version: number | null
         }
         Insert: {
           agreement: string
@@ -2813,10 +2890,12 @@ export type Database = {
           decided_by_org_name?: string | null
           decided_by_user_id?: string | null
           decision: string
+          event_kind?: string
           id?: string
           party_org_ids?: string[]
           reason?: string | null
           subject_label: string
+          version?: number | null
         }
         Update: {
           agreement?: string
@@ -2826,10 +2905,12 @@ export type Database = {
           decided_by_org_name?: string | null
           decided_by_user_id?: string | null
           decision?: string
+          event_kind?: string
           id?: string
           party_org_ids?: string[]
           reason?: string | null
           subject_label?: string
+          version?: number | null
         }
         Relationships: [
           {
@@ -10984,9 +11065,14 @@ export type Database = {
         Args: { c: Database["public"]["Tables"]["change_orders"]["Row"] }
         Returns: string
       }
+      _co_procurement_snapshot: { Args: { _co_id: string }; Returns: Json }
       _co_target_contract_id: {
         Args: { _org_a: string; _org_b: string; _project_id: string }
         Returns: string
+      }
+      _crew_entries_snapshot: {
+        Args: { _co_id: string; _org_id: string }
+        Returns: Json
       }
       _notify_org_users: {
         Args: {
@@ -11307,6 +11393,10 @@ export type Database = {
       compute_catalog_normalized_search: {
         Args: { item_row: Database["public"]["Tables"]["catalog_items"]["Row"] }
         Returns: string
+      }
+      confirm_crew_pricing_review: {
+        Args: { _decisions: Json; _submission_id: string }
+        Returns: undefined
       }
       confirm_field_material_receipt: {
         Args: { p_item_id: string; p_quantity: number }

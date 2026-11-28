@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Check, CheckCheck, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -7,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { crewReviewSubmission, type CrewReviewChoice } from '@/lib/crewHourReview';
 import { fmtHours } from '@/lib/crewWorkload';
-import type { COLaborEntry, COLineItem } from '@/types/changeOrder';
+import type { COCollaborator, COLaborEntry, COLineItem } from '@/types/changeOrder';
 
 const money = (v: number) => `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -16,11 +17,38 @@ interface Props {
   lineItems: COLineItem[];
   laborEntries: COLaborEntry[];
   submitted: boolean;
+  collaborators?: COCollaborator[];
+  pricingType?: string;
   onRefresh: () => void;
 }
 
 /** One review of the crew's pricing: choices stay provisional until "Confirm decisions". */
-export function COCrewPricingReview({ crewName, lineItems, laborEntries, submitted, onRefresh }: Props) {
+export function COCrewPricingReview(props: Props) {
+  const orgs = [...new Set(props.laborEntries.filter(e => e.entered_by_role === 'FC' && !e.is_actual_cost).map(e => e.org_id))];
+  return <>{orgs.map(orgId => {
+    const collaborator = props.collaborators?.find(c => c.organization_id === orgId);
+    return <CrewAgreementReview key={orgId} {...props}
+      crewName={collaborator?.organization?.name ?? props.crewName}
+      submitted={props.pricingType && props.pricingType !== 'fixed' ? props.submitted : collaborator ? collaborator.status === 'completed' : props.submitted}
+      laborEntries={props.laborEntries.filter(e => e.org_id === orgId)} />;
+  })}</>;
+}
+
+function CrewAgreementReview({ crewName, lineItems, laborEntries, submitted, onRefresh }: Props) {
+  const coId = laborEntries[0]?.co_id;
+  const orgId = laborEntries[0]?.org_id;
+  const { data: versions = [], refetch } = useQuery({
+    queryKey: ['co-crew-submissions', coId, orgId],
+    enabled: !!coId && !!orgId,
+    queryFn: async () => {
+      if (!coId || !orgId) return [];
+      const { data, error } = await supabase.from('co_crew_submissions').select('*').eq('co_id', coId).eq('from_org_id', orgId).order('version', { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const submission = versions[0];
+  const acceptedVersion = versions.find(v => v.state === 'accepted');
   const pending = useMemo(() => laborEntries.filter(e =>
     e.entered_by_role === 'FC' && !e.is_actual_cost && e.crew_review_status === 'pending'), [laborEntries]);
   const [choices, setChoices] = useState<Record<string, CrewReviewChoice | undefined>>({});
@@ -49,15 +77,15 @@ export function COCrewPricingReview({ crewName, lineItems, laborEntries, submitt
     if (error) { toast.error(error); return; }
     setSaving(true);
     try {
-      for (const d of decisions) {
-        const { error: rpcError } = await supabase.rpc('review_fc_labor_entry', { _entry_id: d.id, _decision: d.decision, _note: d.note });
-        if (rpcError) throw rpcError;
-      }
+      if (!submission) throw new Error('Ask the crew to send its pricing before reviewing it.');
+      const { error: rpcError } = await supabase.rpc('confirm_crew_pricing_review', { _submission_id: submission.id, _decisions: decisions });
+      if (rpcError) throw rpcError;
       const rejected = decisions.filter(d => d.decision === 'rejected').length;
       toast.success(rejected > 0
         ? `Decisions saved — ${decisions.length - rejected} accepted, ${rejected} sent back to ${crewName}`
         : `Decisions saved — all ${crewName} pricing accepted`);
       setChoices({});
+      void refetch();
       onRefresh();
     } catch (err: any) {
       toast.error(err?.message ?? 'Failed to save decisions');
@@ -73,14 +101,15 @@ export function COCrewPricingReview({ crewName, lineItems, laborEntries, submitt
         <div className="w-full min-w-0 sm:w-auto sm:flex-1">
           <p className="text-sm font-semibold text-foreground break-words">Review {crewName} pricing</p>
           <p className="mt-0.5 break-words text-[11px] text-muted-foreground">
-            Pricing sent · {pending.length} entr{pending.length === 1 ? 'y' : 'ies'} · {money(total)} · {decided} decided. Nothing is saved until you confirm your decisions.
+            {submission && submission.version > 1 ? `Revised pricing · version ${submission.version}` : 'Original pricing'} · {pending.length} entr{pending.length === 1 ? 'y' : 'ies'} · {money(total)} · {decided} decided. Nothing is saved until you confirm your decisions.
           </p>
+          {acceptedVersion && <p className="mt-1 break-words text-[11px] text-muted-foreground">Previously accepted version {acceptedVersion.version} stays in the review history until these changes are accepted.</p>}
         </div>
         <Button type="button" size="sm" variant="outline" className="h-8 shrink-0 gap-1.5 text-xs" disabled={saving}
           onClick={() => setChoices(prev => Object.fromEntries(pending.map(e => [e.id, prev[e.id] ?? { decision: 'approved' }])))}>
           <CheckCheck className="h-3.5 w-3.5" /> Accept all remaining
         </Button>
-        <Button type="button" size="sm" className="h-8 shrink-0 gap-1.5 text-xs" disabled={saving || decided < pending.length} onClick={() => void submit()}>
+        <Button type="button" size="sm" className="h-8 shrink-0 gap-1.5 text-xs" disabled={saving || decided < pending.length || !submission || submission.state !== 'pending'} onClick={() => void submit()}>
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Confirm decisions
         </Button>
       </div>

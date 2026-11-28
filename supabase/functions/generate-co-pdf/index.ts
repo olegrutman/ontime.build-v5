@@ -164,6 +164,21 @@ Deno.serve(async (req) => {
 
     const billingOrgId: string = chosenContract.from_org_id;
     const receivingOrgId: string = chosenContract.to_org_id;
+    const isCrewAgreement = viewerRole === 'FC' || (viewerRole === 'TC' && perspective === 'downstream');
+    const { data: crewVersions = [], error: crewVersionError } = isCrewAgreement
+      ? await userClient.from('co_crew_submissions').select('version,state,submitted_at,reviewed_at').eq('co_id', co_id).eq('from_org_id', billingOrgId).eq('to_org_id', receivingOrgId).order('version', { ascending: false }).limit(1)
+      : { data: [], error: null };
+    if (crewVersionError) throw crewVersionError;
+    const crewVersion = crewVersions?.[0];
+    const { data: crewHandoff } = isCrewAgreement
+      ? await userClient.from('change_order_collaborators').select('status').eq('co_id', co_id).eq('organization_id', billingOrgId).maybeSingle()
+      : { data: null };
+    const agreementDocumentStatus = !isCrewAgreement ? coDocumentStatus(co)
+      : crewHandoff?.status === 'active' ? 'PRICING NOT SENT'
+      : crewVersion?.state === 'accepted' ? 'PRICING ACCEPTED'
+      : crewVersion?.state === 'partial' ? 'PARTIALLY ACCEPTED'
+      : crewVersion?.state === 'returned' ? 'PRICING RETURNED'
+      : crewVersion ? 'AWAITING PRICING REVIEW' : 'PRICING NOT SENT';
 
 
     // Fetch the two parties' org names
@@ -322,7 +337,7 @@ Deno.serve(async (req) => {
       : [
           ["Project:", project?.name ?? "—", numberLabel, co.co_number ?? "—"],
           ["Contractor:", orgName(billingOrgId), "Date:", new Date(co.created_at).toLocaleDateString()],
-          ["Owner:", orgName(receivingOrgId), "Status:", coDocumentStatus(co)],
+          ["Owner:", orgName(receivingOrgId), "Status:", agreementDocumentStatus],
           ["Document Type:", docKindLabel, "Parties:", `${orgName(billingOrgId)} to ${orgName(receivingOrgId)}`],
         ];
 
@@ -715,12 +730,11 @@ Deno.serve(async (req) => {
 
     // Approval trail (internal document only)
     if (!isProposal) {
-      const trail: [string, string | null][] = [
-        ["Created", co.created_at],
-        ["Submitted", (co as any).submitted_at ?? null],
-        ["Approved", (co as any).approved_at ?? null],
-        ["Contracted", (co as any).contracted_at ?? null],
-      ];
+      const latest = crewVersion;
+      const trail: [string, string | null][] = isCrewAgreement
+        ? [[`Pricing sent${latest ? ` (v${latest.version})` : ''}`, latest?.submitted_at ?? null],
+           [latest?.state === 'accepted' ? 'Pricing accepted' : latest?.state === 'partial' ? 'Partially accepted' : latest?.state === 'returned' ? 'Pricing returned' : 'Pricing review', latest?.reviewed_at ?? null]]
+        : [["Created", co.created_at], ["Submitted", co.submitted_at ?? null], ["Approved", co.approved_at ?? null], ["Contracted", co.contracted_at ?? null]];
       if (y > 640) { doc.addPage(); y = margin; }
       doc.setFontSize(11);
       doc.setFont("helvetica", "bold");

@@ -96,7 +96,10 @@ export function crewReviewSubmission(
   const undecided = pendingIds.filter(id => !choices[id]);
   if (pendingIds.length === 0) return { error: 'Nothing to review.', decisions: [] };
   if (undecided.length > 0) return { error: `Decide ${undecided.length} more entr${undecided.length === 1 ? 'y' : 'ies'} before submitting.`, decisions: [] };
-  const decisions = pendingIds.map(id => ({ id, decision: choices[id]!.decision, note: choices[id]!.note?.trim() || null }));
+  const decisions = pendingIds.flatMap(id => {
+    const choice = choices[id];
+    return choice ? [{ id, decision: choice.decision, note: choice.note?.trim() || null }] : [];
+  });
   const missingReason = decisions.find(d => d.decision === 'rejected' && !d.note);
   if (missingReason) return { error: 'Explain why these crew hours are rejected.', decisions: [] };
   return { error: null, decisions };

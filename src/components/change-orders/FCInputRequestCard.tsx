@@ -30,6 +30,7 @@ interface FCInputRequestCardProps {
   billedUpstream?: number;
   /** Set for the active Crew view; this is the company receiving its input. */
   recipientName?: string;
+  reviewStatuses?: readonly (string | null | undefined)[];
   onRequest: (orgId: string) => Promise<void>;
   onComplete: () => Promise<void>;
 }
@@ -48,6 +49,7 @@ export function FCInputRequestCard({
   crewTotal = 0,
   billedUpstream = 0,
   recipientName,
+  reviewStatuses,
   onRequest,
   onComplete,
 }: FCInputRequestCardProps) {
@@ -72,6 +74,7 @@ export function FCInputRequestCard({
     collaboratorStatus: activeCollaborator ? 'active' : completedCollaborator ? 'completed' : null,
     crewCreatedOrder: !!creatorCrewName,
     crewPricedTotal: crewTotal,
+    reviewStatuses,
   });
   const handoffMessage = crewHandoffMessage(handoff, recipientName ? 'crew' : 'hirer', { crew: crewNameForStatus, hirer: recipientName ?? rl.TC }, crewTotal);
   const statusLabel = handoff === 'not_requested' ? `No ${rl.FC.toLowerCase()} requested yet` : handoffMessage.label;

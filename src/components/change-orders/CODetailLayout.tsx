@@ -292,6 +292,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
     queryClient.invalidateQueries({ queryKey: ['change-orders', projectId] });
     queryClient.invalidateQueries({ queryKey: ['co-financials-v2', coId] });
     queryClient.invalidateQueries({ queryKey: ['co-review-events', coId] });
+    queryClient.invalidateQueries({ queryKey: ['co-crew-submissions', coId] });
     queryClient.invalidateQueries({ queryKey: ['co-responsibility', coId] });
     await queryClient.refetchQueries({ queryKey: ['co-detail', coId] });
   }
@@ -829,7 +830,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
               onToggle={setRevisionUnlocked}
             />
           )}
-          {pricingType === 'fixed' && !hasRejectedLineItems && <COPriceRevisionActions co={co} myOrgId={myOrgId} isTC={isTC} isGC={isGC} currentLabor={financials.billableGrandTotal} onRefresh={refreshDetail} correctionManaged={corrections.some(c => c.version > c.approved_version)} />}
+          {pricingType === 'fixed' && !hasRejectedLineItems && <COPriceRevisionActions co={co} myOrgId={myOrgId} isTC={isTC} isGC={isGC} currentLabor={financials.billableGrandTotal} onRefresh={refreshDetail} correctionManaged={corrections.some(c => c.from_org_id === myOrgId && c.version > c.approved_version)} />}
               <COCorrectionCard presentation="actions" corrections={corrections} myOrgId={myOrgId} projectId={projectId} onRefresh={refreshDetail} />
             </section>
               <div className="hidden space-y-3 xl:block">
@@ -853,7 +854,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
             const items = [
               ...(activeCorrections.length ? [{
                 key: 'corrections', tone: 'alert' as const, icon: <Flag className="h-3.5 w-3.5" />,
-                label: activeCorrections.length === 1 ? '1 correction needed' : `${activeCorrections.length} corrections needed`,
+                label: activeCorrections.every(c => c.state === 'pending') ? `${activeCorrections.length} revision${activeCorrections.length === 1 ? '' : 's'} awaiting review` : `${activeCorrections.length} agreement${activeCorrections.length === 1 ? '' : 's'} with changes`,
                 content: <COCorrectionCard corrections={corrections} myOrgId={myOrgId} projectId={projectId} onRefresh={refreshDetail} />,
               }] : []),
               ...((isGC || isTC || isFC) ? [{
@@ -934,7 +935,9 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
                         crewName={fcCollabName || rl.FC}
                         lineItems={lineItems}
                         laborEntries={laborEntries}
-                        submitted={crewSent}
+                        collaborators={collaborators}
+                        pricingType={co.pricing_type}
+                        submitted={crewSent || (co.created_by_role === 'FC' && !!co.submitted_at)}
                         onRefresh={refreshDetail}
                       />
                     </div>
