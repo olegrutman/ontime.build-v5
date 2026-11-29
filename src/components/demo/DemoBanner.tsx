@@ -3,14 +3,13 @@ import { useDemo } from '@/contexts/DemoContext';
 import { X, RotateCcw } from 'lucide-react';
 
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
 import type { DemoRole } from '@/data/demoData';
 
-const DEMO_ROLES: { value: DemoRole; label: string; short: string }[] = [
-  { value: 'GC', label: 'General Contractor', short: 'GC' },
-  { value: 'TC', label: 'Subcontractor', short: 'TC' },
-  { value: 'FC', label: 'Crew', short: 'FC' },
-  { value: 'SUPPLIER', label: 'Supplier', short: 'Supplier' },
+const DEMO_ROLES: { value: DemoRole; label: string }[] = [
+  { value: 'GC', label: 'General Contractor' },
+  { value: 'TC', label: 'Subcontractor' },
+  { value: 'FC', label: 'Crew' },
+  { value: 'SUPPLIER', label: 'Supplier' },
 ];
 
 export function DemoBanner() {
@@ -44,36 +43,24 @@ export function DemoBanner() {
           Demo
         </span>
         <span className="hidden md:inline text-background/60">
-          Read-only sample data — no real records affected
+          Isolated test data — no real records affected
         </span>
       </div>
       <div className="flex items-center gap-2 shrink-0">
-        <div
-          role="tablist"
-          aria-label="Switch demo role"
-          className="flex items-center gap-0.5 rounded bg-background/15 p-0.5"
+        <label className="sr-only" htmlFor="demo-role-switcher">Switch test company role</label>
+        <select
+          id="demo-role-switcher"
+          aria-label="Switch test company role"
+          value={demoRole ?? ''}
+          onChange={(event) => handleSwitch(event.target.value as DemoRole)}
+          className="h-6 max-w-36 rounded border border-background/20 bg-background/15 px-1.5 text-[10px] font-semibold text-background outline-none sm:max-w-48 sm:px-2 sm:text-[11px]"
         >
-          {DEMO_ROLES.map(r => {
-            const active = r.value === demoRole;
-            return (
-              <button
-                key={r.value}
-                role="tab"
-                aria-selected={active}
-                aria-pressed={active}
-                onClick={() => handleSwitch(r.value)}
-                className={cn(
-                  'px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider transition-colors',
-                  active
-                    ? 'bg-background text-foreground'
-                    : 'text-background/70 hover:bg-background/15 hover:text-background',
-                )}
-              >
-                {r.short}
-              </button>
-            );
-          })}
-        </div>
+          {DEMO_ROLES.map((role) => (
+            <option key={role.value} value={role.value} className="bg-card text-card-foreground">
+              {role.label}
+            </option>
+          ))}
+        </select>
         <button
           onClick={handleReset}
           className="inline-flex items-center gap-1 text-background/70 hover:text-background uppercase tracking-wider text-[10px] font-semibold"

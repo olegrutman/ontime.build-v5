@@ -116,7 +116,159 @@ const fieldReportSteps: SashaGuideStep[] = [
   },
 ];
 
+const TEST_DRIVE_ROUTE = '/project/demo-proj-1/change-orders/test-drive';
+
+const completeChangeOrderDemo: SashaGuideDefinition = {
+  id: 'complete-change-order-test-drive',
+  roles: ['TC', 'GC', 'FC'],
+  title: 'Complete a change order from start to approval',
+  description: 'Watch Sasha enter a sample scope and price, create the order, submit it, and approve it in the isolated test workspace.',
+  completion: 'Sasha created CO-DEMO-001, priced it at $3,250.00, submitted it as the Subcontractor, and approved it as the General Contractor. The approved sample is ready for completion and billing. Only isolated test data was used.',
+  demoWorkspace: 'change-order',
+  steps: [
+    {
+      id: 'demo-order-open',
+      title: 'Start a sample change order',
+      instruction: 'Sasha chooses New Change Order in the test workspace. This begins a real demonstration with sample information, not a live customer record.',
+      targetSelector: '[data-sasha-target="demo-order-new"]',
+      route: () => TEST_DRIVE_ROUTE,
+      advanceOn: 'action',
+      action: 'demo-order-opened',
+      demoAction: 'demo-order-opened',
+    },
+    {
+      id: 'demo-order-describe',
+      title: 'Describe what changed',
+      instruction: 'Sasha enters the owner’s request: widen the opening between the kitchen and dining room.',
+      targetSelector: '[data-sasha-target="demo-order-title"]',
+      route: () => TEST_DRIVE_ROUTE,
+      advanceOn: 'action',
+      action: 'demo-order-described',
+      demoAction: 'demo-order-described',
+    },
+    {
+      id: 'demo-order-location',
+      title: 'Add the exact location',
+      instruction: 'A clear location helps everyone price and review the same work. Sasha enters Main House, Level 1, kitchen and dining room.',
+      targetSelector: '[data-sasha-target="demo-order-location"]',
+      route: () => TEST_DRIVE_ROUTE,
+      advanceOn: 'action',
+      action: 'demo-order-located',
+      demoAction: 'demo-order-located',
+    },
+    {
+      id: 'demo-order-scope',
+      title: 'Write the scope of work',
+      instruction: 'Sasha adds the actual work: remove the marked wall section, install the designed beam, and patch the affected finishes.',
+      targetSelector: '[data-sasha-target="demo-order-scope"]',
+      route: () => TEST_DRIVE_ROUTE,
+      advanceOn: 'action',
+      action: 'demo-order-scoped',
+      demoAction: 'demo-order-scoped',
+    },
+    {
+      id: 'demo-order-pricing-type',
+      title: 'Choose Fixed price',
+      instruction: 'Fixed price means one agreed amount for the defined scope. Sasha selects it instead of T&M or Not to exceed.',
+      targetSelector: '[data-sasha-target="demo-order-fixed"]',
+      route: () => TEST_DRIVE_ROUTE,
+      advanceOn: 'action',
+      action: 'demo-order-pricing-selected',
+      demoAction: 'demo-order-pricing-selected',
+    },
+    {
+      id: 'demo-order-routing',
+      title: 'Choose the reviewing company',
+      instruction: 'Sasha routes the order to Summit Builders, the General Contractor directly above the Subcontractor. This keeps pricing and approval with the correct agreement.',
+      targetSelector: '[data-sasha-target="demo-order-routing"]',
+      route: () => TEST_DRIVE_ROUTE,
+      advanceOn: 'action',
+      action: 'demo-order-routed',
+      demoAction: 'demo-order-routed',
+    },
+    {
+      id: 'demo-order-create',
+      title: 'Create the draft order',
+      instruction: 'Sasha reviews the sample details and creates the draft. It now has its own order number, scope, status, and activity trail.',
+      targetSelector: '[data-sasha-target="demo-order-create"]',
+      route: () => TEST_DRIVE_ROUTE,
+      advanceOn: 'action',
+      action: 'demo-order-created',
+      demoAction: 'demo-order-created',
+    },
+    {
+      id: 'demo-order-labor',
+      title: 'Add the labor price',
+      instruction: 'On the order page, Sasha enters $2,400.00 for labor. Pricing happens after the draft exists, not in the initial scope step.',
+      targetSelector: '[data-sasha-target="demo-order-labor"]',
+      route: () => TEST_DRIVE_ROUTE,
+      advanceOn: 'action',
+      action: 'demo-order-labor-priced',
+      demoAction: 'demo-order-labor-priced',
+    },
+    {
+      id: 'demo-order-material',
+      title: 'Add the material price',
+      instruction: 'Sasha adds $650.00 for the beam, fasteners, and finishing materials.',
+      targetSelector: '[data-sasha-target="demo-order-material"]',
+      route: () => TEST_DRIVE_ROUTE,
+      advanceOn: 'action',
+      action: 'demo-order-material-priced',
+      demoAction: 'demo-order-material-priced',
+    },
+    {
+      id: 'demo-order-equipment',
+      title: 'Add the equipment price',
+      instruction: 'Sasha adds $200.00 for temporary support equipment. The requested total is now $3,250.00.',
+      targetSelector: '[data-sasha-target="demo-order-equipment"]',
+      route: () => TEST_DRIVE_ROUTE,
+      advanceOn: 'action',
+      action: 'demo-order-equipment-priced',
+      demoAction: 'demo-order-equipment-priced',
+    },
+    {
+      id: 'demo-order-submit',
+      title: 'Submit for upstream review',
+      instruction: 'Sasha submits the priced order as the Subcontractor, then switches the test view to the General Contractor who must review it.',
+      targetSelector: '[data-sasha-target="demo-order-submit"]',
+      route: () => TEST_DRIVE_ROUTE,
+      advanceOn: 'action',
+      action: 'demo-order-submitted',
+      demoAction: 'demo-order-submitted',
+    },
+    {
+      id: 'demo-order-review',
+      title: 'Review the same order',
+      instruction: 'The General Contractor sees the submitted scope and $3,250.00 request. Pricing is locked while the order is under review.',
+      targetSelector: '[data-sasha-target="demo-order-review"]',
+      route: () => TEST_DRIVE_ROUTE,
+      advanceOn: 'action',
+      action: 'demo-order-reviewed',
+      demoAction: 'demo-order-reviewed',
+    },
+    {
+      id: 'demo-order-approve',
+      title: 'Approve the change order',
+      instruction: 'Sasha confirms the General Contractor’s approval. The sample order becomes approved and its activity trail records the decision.',
+      targetSelector: '[data-sasha-target="demo-order-approve"]',
+      route: () => TEST_DRIVE_ROUTE,
+      advanceOn: 'action',
+      action: 'demo-order-approved',
+      demoAction: 'demo-order-approved',
+    },
+    {
+      id: 'demo-order-finished',
+      title: 'The complete approved order',
+      instruction: 'The sample has gone from scope to draft, pricing, submission, review, and approval. It is now ready for completion and billing in the test workspace.',
+      targetSelector: '[data-sasha-target="demo-order-finished"]',
+      route: () => TEST_DRIVE_ROUTE,
+      advanceOn: 'manual',
+    },
+  ],
+};
+
 export const SASHA_GUIDES: SashaGuideDefinition[] = [
+  completeChangeOrderDemo,
   {
     id: 'create-project',
     roles: ['GC', 'TC'],
@@ -373,12 +525,16 @@ export const SASHA_GUIDES: SashaGuideDefinition[] = [
 ];
 
 export function guidesForRole(role: SashaGuideRole | null): SashaGuideDefinition[] {
-  return role ? SASHA_GUIDES.filter((guide) => guide.roles.includes(role)) : [];
+  return role ? SASHA_GUIDES.filter((guide) => !guide.demoWorkspace && guide.roles.includes(role)) : [];
 }
 
-/** Autoplay is limited to navigation and pointing; action-driven workflows stay user-controlled. */
+/** Standard demos only navigate. Test drives may perform explicit actions in the isolated demo store. */
 export function demosForRole(role: SashaGuideRole | null): SashaGuideDefinition[] {
-  return guidesForRole(role).filter((guide) => guide.steps.every((step) => step.advanceOn !== 'action'));
+  if (!role) return [];
+  return SASHA_GUIDES.filter((guide) =>
+    guide.roles.includes(role) &&
+    guide.steps.every((step) => step.advanceOn !== 'action' || !!step.demoAction),
+  );
 }
 
 export function resolveGuideSteps(guide: SashaGuideDefinition, projectId: string | null): SashaGuideStep[] {

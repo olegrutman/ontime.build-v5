@@ -16,7 +16,7 @@ const ROLES: SashaGuideRole[] = ['GC', 'TC', 'FC', 'SUPPLIER'];
 
 export function SashaGuideProvider({ children }: { children: ReactNode }) {
   const { user, userOrgRoles } = useAuth();
-  const { isDemoMode, demoRole } = useDemo();
+  const { isDemoMode, demoRole, enterDemo } = useDemo();
   const location = useLocation();
   const navigate = useNavigate();
   const candidateRole = isDemoMode ? demoRole : userOrgRoles[0]?.organization?.type;
@@ -33,6 +33,7 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<SashaGuideMode>('interactive');
   const [isPlaying, setIsPlaying] = useState(false);
   const [demoSpeed, setDemoSpeed] = useState(1);
+  const [demoRunId, setDemoRunId] = useState(0);
   const [completedGuides, setCompletedGuides] = useState<string[]>(() => readCompletedGuides(ownerId));
 
   useEffect(() => setCompletedGuides(readCompletedGuides(ownerId)), [ownerId]);
@@ -48,8 +49,9 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (activeGuide && !availableGuides.some((guide) => guide.id === activeGuide.id)) stopGuide();
-  }, [activeGuide, availableGuides, stopGuide]);
+    const available = mode === 'demo' ? availableDemos : availableGuides;
+    if (activeGuide && !available.some((guide) => guide.id === activeGuide.id)) stopGuide();
+  }, [activeGuide, availableDemos, availableGuides, mode, stopGuide]);
 
   const completeGuide = useCallback(() => {
     if (!activeGuide) return;
@@ -85,14 +87,19 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
   const startDemo = useCallback((guideId: string) => {
     const guide = availableDemos.find((candidate) => candidate.id === guideId);
     if (!guide) return;
+    if (guide.demoWorkspace === 'change-order') {
+      enterDemo('TC', 'demo-proj-1');
+      navigate('/project/demo-proj-1/change-orders/test-drive');
+    }
     setActiveGuide(guide);
-    setActiveSteps(resolveGuideSteps(guide, currentProjectId));
+    setActiveSteps(resolveGuideSteps(guide, guide.demoWorkspace ? 'demo-proj-1' : currentProjectId));
     setStepIndex(0);
     setIsComplete(false);
     setMode('demo');
     setIsPlaying(true);
     setDemoSpeed(1);
-  }, [availableDemos, currentProjectId]);
+    setDemoRunId((runId) => runId + 1);
+  }, [availableDemos, currentProjectId, enterDemo, navigate]);
 
   const finishGuide = useCallback(() => stopGuide(), [stopGuide]);
   const toggleDemoPlayback = useCallback(() => setIsPlaying((playing) => !playing), []);
@@ -158,6 +165,7 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
     mode,
     isPlaying,
     demoSpeed,
+    demoRunId,
     startGuide,
     startDemo,
     toggleDemoPlayback,
@@ -167,7 +175,7 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
     stopGuide,
     finishGuide,
     isGuideCompleted: (guideId) => completedGuides.includes(guideId),
-  }), [role, availableGuides, availableDemos, activeGuide, currentStep, stepIndex, isComplete, mode, isPlaying, demoSpeed, startGuide, startDemo, toggleDemoPlayback, nextStep, previousStep, stopGuide, finishGuide, completedGuides]);
+  }), [role, availableGuides, availableDemos, activeGuide, currentStep, stepIndex, isComplete, mode, isPlaying, demoSpeed, demoRunId, startGuide, startDemo, toggleDemoPlayback, nextStep, previousStep, stopGuide, finishGuide, completedGuides]);
 
   return (
     <SashaGuideContext.Provider value={value}>

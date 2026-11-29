@@ -7,7 +7,20 @@ export type SashaGuideAction =
   | 'field-report-item-added'
   | 'field-report-material-saved'
   | 'field-report-photos-added'
-  | 'field-report-submitted';
+  | 'field-report-submitted'
+  | 'demo-order-opened'
+  | 'demo-order-described'
+  | 'demo-order-located'
+  | 'demo-order-scoped'
+  | 'demo-order-pricing-selected'
+  | 'demo-order-routed'
+  | 'demo-order-created'
+  | 'demo-order-labor-priced'
+  | 'demo-order-material-priced'
+  | 'demo-order-equipment-priced'
+  | 'demo-order-submitted'
+  | 'demo-order-reviewed'
+  | 'demo-order-approved';
 
 export interface SashaGuideStep {
   id: string;
@@ -20,6 +33,8 @@ export interface SashaGuideStep {
   action?: SashaGuideAction;
   /** Autoplay may activate this navigation-only control; never use it for saves or submissions. */
   demoAutoNavigate?: boolean;
+  /** An isolated test-workspace action performed by Sasha, followed by its matching action event. */
+  demoAction?: SashaGuideAction;
   matchPath?: RegExp;
 }
 
@@ -30,6 +45,8 @@ export interface SashaGuideDefinition {
   description: string;
   completion: string;
   requiresProject?: boolean;
+  /** Runs against the local isolated demo store, never live customer records. */
+  demoWorkspace?: 'change-order';
   steps: SashaGuideStep[];
 }
 
@@ -46,6 +63,7 @@ export interface SashaGuideContextValue {
   mode: SashaGuideMode;
   isPlaying: boolean;
   demoSpeed: number;
+  demoRunId: number;
   startGuide: (guideId: string) => void;
   startDemo: (guideId: string) => void;
   toggleDemoPlayback: () => void;

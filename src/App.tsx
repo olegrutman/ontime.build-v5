@@ -74,6 +74,7 @@ const CONewStartPage = lazy(() => import("./pages/CONewStart"));
 const ProposalBuilderPage = lazy(() => import("./pages/ProposalBuilder"));
 
 const COGuidedBuilderPage = lazy(() => import("./pages/COGuidedBuilder"));
+const SashaChangeOrderDemoPage = lazy(() => import("./pages/SashaChangeOrderDemo"));
 const COActionsDesign2Preview = lazy(() => import("./pages/COActionsDesign2Preview"));
 const SashaPopupDesignsPreview = lazy(() => import("./pages/SashaPopupDesignsPreview"));
 const FinishProjectSetup = lazy(() => import("./pages/FinishProjectSetup"));
@@ -246,6 +247,7 @@ function AppRoutes() {
             <Route path="/project/:id/change-orders/new" element={<RequireAuth><CONewIntakePage /></RequireAuth>} />
             <Route path="/project/:id/change-orders/new/manual" element={<RequireAuth><COPickerV3Page /></RequireAuth>} />
             <Route path="/project/:id/change-orders/guided" element={<RequireAuth><COGuidedBuilderPage /></RequireAuth>} />
+            <Route path="/project/:id/change-orders/test-drive" element={<RequireAuth><SashaChangeOrderDemoPage /></RequireAuth>} />
             <Route path="/project/:id/change-orders/intake" element={<RequireAuth><CONewIntakePage /></RequireAuth>} />
             <Route path="/project/:id/change-orders/:coId/add-items" element={<RequireAuth><COPickerV3Page /></RequireAuth>} />
             <Route path="/project/:id/change-orders/:coId" element={<RequireAuth><CODetailPage /></RequireAuth>} />

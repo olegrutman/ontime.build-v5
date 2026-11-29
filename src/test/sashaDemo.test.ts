@@ -5,13 +5,13 @@ import { nextSashaDemoSpeed, sashaDemoRouteDelay, sashaDemoStepDuration } from '
 const roles = ['GC', 'TC', 'FC', 'SUPPLIER'] as const;
 
 describe('Sasha hands-free demos', () => {
-  it('offers role-scoped demos without record-changing action steps', () => {
+  it('keeps live-record actions out of standard demos and allows only isolated test-drive actions', () => {
     for (const role of roles) {
       const demos = demosForRole(role);
       expect(demos.length).toBeGreaterThan(0);
       for (const demo of demos) {
         expect(demo.roles).toContain(role);
-        expect(demo.steps.every((step) => step.advanceOn !== 'action')).toBe(true);
+        expect(demo.steps.filter((step) => step.advanceOn === 'action').every((step) => !!demo.demoWorkspace && !!step.demoAction)).toBe(true);
         expect(demo.steps.filter((step) => step.demoAutoNavigate).every((step) => step.advanceOn === 'click' && !!step.targetSelector)).toBe(true);
       }
     }
@@ -30,10 +30,19 @@ describe('Sasha hands-free demos', () => {
     expect(demosForRole('SUPPLIER').some((demo) => demo.id === 'create-project')).toBe(false);
   });
 
-  it('ends order creation at the guided builder without creating a draft', () => {
+  it('keeps the standard order demo non-writing and offers a separate complete test drive', () => {
     const guide = SASHA_GUIDES.find((candidate) => candidate.id === 'create-work-item')!;
     expect(guide.steps.at(-1)?.advanceOn).toBe('manual');
     expect(guide.steps.at(-1)?.targetSelector).toBe('[data-sasha-target="guided-order-builder"]');
+
+    const testDrive = SASHA_GUIDES.find((candidate) => candidate.id === 'complete-change-order-test-drive')!;
+    expect(testDrive.demoWorkspace).toBe('change-order');
+    expect(testDrive.steps.map((step) => step.demoAction).filter(Boolean)).toHaveLength(13);
+    expect(testDrive.steps.at(-1)?.targetSelector).toBe('[data-sasha-target="demo-order-finished"]');
+    expect(demosForRole('TC').some((demo) => demo.id === testDrive.id)).toBe(true);
+    expect(demosForRole('GC').some((demo) => demo.id === testDrive.id)).toBe(true);
+    expect(demosForRole('FC').some((demo) => demo.id === testDrive.id)).toBe(true);
+    expect(demosForRole('SUPPLIER').some((demo) => demo.id === testDrive.id)).toBe(false);
   });
 });
 

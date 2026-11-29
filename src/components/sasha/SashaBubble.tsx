@@ -141,7 +141,7 @@ export function SashaBubble() {
       {
         role: 'assistant',
         content: availableDemos.length
-          ? `Choose a hands-free demo. I’ll move through the real screens and point to each control without saving or submitting anything.\n${demoList}`
+          ? `Choose a hands-free demo. Standard demos only point and navigate. The complete change-order test drive creates sample records only in the isolated test workspace.\n${demoList}`
           : 'No hands-free demos are available for this company yet.',
         actions: availableDemos.map((demo) => `Demo: ${demo.title}`),
       },
@@ -418,7 +418,7 @@ export function SashaBubble() {
     ...(availableDemos.length ? [{
       action: 'Watch demo',
       label: 'Watch a hands-free demo',
-      hint: 'Sasha points and moves for you · nothing gets saved',
+      hint: 'Standard demos plus an isolated start-to-finish test drive',
       icon: Play,
     }] : []),
     ...(initialGreeting.actions ?? []).map((label) => ({

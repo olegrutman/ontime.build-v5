@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, HelpCircle, Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, HelpCircle, Loader2, Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GuideSpotlightMask, useGuideTarget } from './SashaGuideSpotlight';
 import { SashaDemoPointer } from './SashaDemoPointer';
@@ -50,6 +50,7 @@ export function SashaGuideOverlay({
   const [showWhy, setShowWhy] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(false);
   const isDemo = mode === 'demo';
+  const isTestDrive = !!guide.demoWorkspace;
   const targetReady = !step?.targetSelector || !!rect;
 
   useEffect(() => setShowWhy(false), [step?.id]);
@@ -64,7 +65,7 @@ export function SashaGuideOverlay({
   // Autoplay waits for a real visible target, then advances without clicking it.
   // Route-only project selection is handled separately by the guide provider.
   useEffect(() => {
-    if (!isDemo || !isPlaying || isComplete || !step || !targetReady || step.advanceOn === 'route' || step.demoAutoNavigate) return;
+    if (!isDemo || !isPlaying || isComplete || !step || !targetReady || step.advanceOn === 'route' || step.advanceOn === 'action' || step.demoAutoNavigate) return;
     const timer = window.setTimeout(onNext, sashaDemoStepDuration(step, demoSpeed));
     return () => window.clearTimeout(timer);
   }, [demoSpeed, isComplete, isDemo, isPlaying, onNext, step, targetReady]);
@@ -215,11 +216,18 @@ export function SashaGuideOverlay({
             <>
               {isDemo && (
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
-                  <Play className="h-3 w-3" /> Watch only · nothing is saved
+                  {isTestDrive ? <Check className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                  {isTestDrive ? 'Isolated test workspace · sample data only' : 'Watch only · nothing is saved'}
                 </div>
               )}
               <h2 className="font-heading text-2xl font-semibold">{step.title}</h2>
               <p className="text-sm leading-relaxed text-foreground">{step.instruction}</p>
+              {isTestDrive && step.demoAction && isPlaying && (
+                <p className="flex items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 text-xs font-medium text-muted-foreground">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                  Sasha is completing this sample step…
+                </p>
+              )}
               {step.targetSelector && !rect && (
                 <p className="rounded-lg bg-state-open-bg px-3 py-2 text-xs leading-relaxed text-state-open-foreground">
                   {isDemo ? 'Sasha is waiting for this control to finish loading. Playback will continue when it is visible.' : 'This control is not visible yet. Wait for the page to load, or use Back or Next to continue safely.'}
@@ -256,7 +264,7 @@ export function SashaGuideOverlay({
             </>
           ) : isDemo ? (
             <>
-              <Button variant="ghost" size="sm" onClick={onPrevious} disabled={stepIndex === 0} className="gap-1 px-2" aria-label="Previous demo step">
+              <Button variant="ghost" size="sm" onClick={onPrevious} disabled={stepIndex === 0 || isTestDrive} className="gap-1 px-2" aria-label="Previous demo step" title={isTestDrive ? 'Replay the test drive to start over' : undefined}>
                 <ArrowLeft className="h-4 w-4" /> Back
               </Button>
               <Button
@@ -273,9 +281,13 @@ export function SashaGuideOverlay({
                 {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 {isPlaying ? 'Pause' : 'Play'}
               </Button>
-              <Button size="sm" onClick={onNext} className="ml-auto gap-1.5" aria-label={isLast ? 'Finish demo' : 'Next demo step'}>
-                {isLast ? 'Finish' : 'Next'} {isLast ? <Check className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
-              </Button>
+              {isTestDrive && !isLast ? (
+                <span className="ml-auto text-xs font-medium text-muted-foreground">Advances automatically</span>
+              ) : (
+                <Button size="sm" onClick={onNext} className="ml-auto gap-1.5" aria-label={isLast ? 'Finish demo' : 'Next demo step'}>
+                  {isLast ? 'Finish' : 'Next'} {isLast ? <Check className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
+                </Button>
+              )}
             </>
           ) : (
             <>
