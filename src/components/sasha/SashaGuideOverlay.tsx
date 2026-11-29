@@ -1,10 +1,12 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, HelpCircle, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, HelpCircle, Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GuideSpotlightMask, useGuideTarget } from './SashaGuideSpotlight';
+import { SashaDemoPointer } from './SashaDemoPointer';
 import { useSashaVoice } from '@/hooks/useSashaVoice';
+import { nextSashaDemoSpeed, sashaDemoStepDuration } from '@/lib/sashaDemoPlayback';
 import sashaAvatar from '@/assets/sasha-avatar.png';
-import type { SashaGuideDefinition, SashaGuideStep } from '@/types/sashaGuide';
+import type { SashaGuideDefinition, SashaGuideMode, SashaGuideStep } from '@/types/sashaGuide';
 
 interface SashaGuideOverlayProps {
   guide: SashaGuideDefinition;
@@ -12,6 +14,11 @@ interface SashaGuideOverlayProps {
   stepIndex: number;
   totalSteps: number;
   isComplete: boolean;
+  mode: SashaGuideMode;
+  isPlaying: boolean;
+  demoSpeed: number;
+  onTogglePlayback: () => void;
+  onDemoSpeedChange: (speed: number) => void;
   onNext: () => void;
   onPrevious: () => void;
   onStop: () => void;
@@ -25,6 +32,11 @@ export function SashaGuideOverlay({
   stepIndex,
   totalSteps,
   isComplete,
+  mode,
+  isPlaying,
+  demoSpeed,
+  onTogglePlayback,
+  onDemoSpeedChange,
   onNext,
   onPrevious,
   onStop,
@@ -37,6 +49,8 @@ export function SashaGuideOverlay({
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [showWhy, setShowWhy] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(false);
+  const isDemo = mode === 'demo';
+  const targetReady = !step?.targetSelector || !!rect;
 
   useEffect(() => setShowWhy(false), [step?.id]);
   useEffect(() => setMobileExpanded(false), [step?.id, isComplete]);
@@ -46,6 +60,14 @@ export function SashaGuideOverlay({
     const text = isComplete ? guide.completion : step ? `${step.title}. ${step.instruction}` : '';
     if (text) void speak(text);
   }, [voiceEnabled, isComplete, guide.completion, step?.id, speak]);
+
+  // Autoplay waits for a real visible target, then advances without clicking it.
+  // Route-only project selection is handled separately by the guide provider.
+  useEffect(() => {
+    if (!isDemo || !isPlaying || isComplete || !step || !targetReady || step.advanceOn === 'route' || step.demoAutoNavigate) return;
+    const timer = window.setTimeout(onNext, sashaDemoStepDuration(step, demoSpeed));
+    return () => window.clearTimeout(timer);
+  }, [demoSpeed, isComplete, isDemo, isPlaying, onNext, step, targetReady]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -71,16 +93,17 @@ export function SashaGuideOverlay({
   }, [rect, isComplete]);
 
   const isLast = stepIndex >= totalSteps - 1;
-  const compactTitle = isComplete ? 'Tour complete' : step?.title ?? guide.title;
+  const compactTitle = isComplete ? 'Demo complete' : step?.title ?? guide.title;
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[80]" data-sasha-guide-ui>
       {rect && !isComplete && <GuideSpotlightMask rect={rect} maskId={maskId} />}
+      {rect && !isComplete && isDemo && <SashaDemoPointer rect={rect} playing={isPlaying} />}
 
       <section
         role="dialog"
         aria-modal="false"
-        aria-label={`Sasha guide: ${compactTitle}`}
+        aria-label={`Sasha ${isDemo ? 'demo' : 'guide'}: ${compactTitle}`}
         className={`${mobileExpanded ? 'hidden' : 'flex'} pointer-events-auto fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+5.75rem)] h-14 items-center gap-2 rounded-2xl border border-border bg-card px-2.5 text-card-foreground shadow-2xl sm:hidden`}
         data-sasha-guide-compact
       >
@@ -89,23 +112,34 @@ export function SashaGuideOverlay({
           type="button"
           className="flex min-w-0 flex-1 items-center gap-2 rounded-lg py-2 text-left"
           onClick={() => setMobileExpanded(true)}
-          aria-label="Expand Sasha guide"
+          aria-label={`Expand Sasha ${isDemo ? 'demo' : 'guide'}`}
           aria-expanded={false}
         >
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[11px] font-medium text-muted-foreground">
-              {isComplete ? guide.title : `Step ${stepIndex + 1} of ${totalSteps} · ${guide.title}`}
+              {isComplete ? guide.title : `Step ${stepIndex + 1} of ${totalSteps} · ${isDemo ? 'Watch demo' : guide.title}`}
             </span>
             <span className="block truncate text-sm font-semibold">{compactTitle}</span>
           </span>
           <ChevronUp className="h-5 w-5 shrink-0 text-primary" />
         </button>
+        {isDemo && !isComplete && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-10 w-10 shrink-0 text-primary"
+            onClick={onTogglePlayback}
+            aria-label={isPlaying ? 'Pause demo' : 'Play demo'}
+          >
+            {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="icon"
           className="h-10 w-10 shrink-0 text-muted-foreground"
           onClick={onStop}
-          aria-label="Exit guide"
+          aria-label={`Exit ${isDemo ? 'demo' : 'guide'}`}
         >
           <X className="h-4 w-4" />
         </Button>
@@ -114,7 +148,7 @@ export function SashaGuideOverlay({
       <section
         role="dialog"
         aria-modal="false"
-        aria-label={isComplete ? `${guide.title} complete` : `Sasha guide: ${step?.title ?? guide.title}`}
+        aria-label={isComplete ? `${guide.title} complete` : `Sasha ${isDemo ? 'demo' : 'guide'}: ${step?.title ?? guide.title}`}
         className={`${mobileExpanded ? '' : 'hidden '}pointer-events-auto fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+5.75rem)] overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl sm:inset-x-auto sm:bottom-auto sm:block sm:w-96`}
         style={cardStyle ?? (isComplete && typeof window !== 'undefined' && window.innerWidth >= 640 ? { right: 24, top: 80, width: 384 } : undefined)}
         data-sasha-guide-expanded
@@ -124,7 +158,7 @@ export function SashaGuideOverlay({
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">Sasha · {guide.title}</p>
             <p className="text-[11px] text-primary-foreground/75">
-              {isComplete ? 'Guide complete' : `Step ${stepIndex + 1} of ${totalSteps}`}
+              {isComplete ? (isDemo ? 'Demo complete' : 'Guide complete') : `${isDemo ? (isPlaying ? 'Playing demo' : 'Demo paused') : 'Guide'} · Step ${stepIndex + 1} of ${totalSteps}`}
             </p>
           </div>
           <Button
@@ -132,8 +166,8 @@ export function SashaGuideOverlay({
             size="icon"
             className="h-9 w-9 shrink-0 text-primary-foreground hover:bg-white/15 hover:text-primary-foreground sm:hidden"
             onClick={() => setMobileExpanded(false)}
-            aria-label="Minimize Sasha guide"
-            title="Minimize guide"
+            aria-label={`Minimize Sasha ${isDemo ? 'demo' : 'guide'}`}
+            title="Minimize"
           >
             <ChevronDown className="h-4 w-4" />
           </Button>
@@ -145,7 +179,7 @@ export function SashaGuideOverlay({
               if (voiceEnabled) stopSpeaking();
               setVoiceEnabled((enabled) => !enabled);
             }}
-            aria-label={voiceEnabled ? 'Turn off guide narration' : 'Hear guide narration'}
+            aria-label={voiceEnabled ? 'Turn off narration' : 'Hear narration'}
             title={voiceEnabled ? 'Turn off narration' : 'Hear narration'}
           >
             {voiceEnabled ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
@@ -155,7 +189,7 @@ export function SashaGuideOverlay({
             size="icon"
             className="h-9 w-9 shrink-0 text-primary-foreground hover:bg-white/15 hover:text-primary-foreground"
             onClick={onStop}
-            aria-label="Exit guide"
+            aria-label={`Exit ${isDemo ? 'demo' : 'guide'}`}
           >
             <X className="h-4 w-4" />
           </Button>
@@ -179,11 +213,16 @@ export function SashaGuideOverlay({
             </>
           ) : step ? (
             <>
+              {isDemo && (
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
+                  <Play className="h-3 w-3" /> Watch only · nothing is saved
+                </div>
+              )}
               <h2 className="font-heading text-2xl font-semibold">{step.title}</h2>
               <p className="text-sm leading-relaxed text-foreground">{step.instruction}</p>
               {step.targetSelector && !rect && (
                 <p className="rounded-lg bg-state-open-bg px-3 py-2 text-xs leading-relaxed text-state-open-foreground">
-                  This control is not visible yet. Wait for the page to load, or use Back or Next to continue safely.
+                  {isDemo ? 'Sasha is waiting for this control to finish loading. Playback will continue when it is visible.' : 'This control is not visible yet. Wait for the page to load, or use Back or Next to continue safely.'}
                 </p>
               )}
               {step.explanation && (
@@ -213,6 +252,29 @@ export function SashaGuideOverlay({
               </Button>
               <Button size="sm" onClick={onFinish} className="ml-auto gap-1.5">
                 Done <Check className="h-4 w-4" />
+              </Button>
+            </>
+          ) : isDemo ? (
+            <>
+              <Button variant="ghost" size="sm" onClick={onPrevious} disabled={stepIndex === 0} className="gap-1 px-2" aria-label="Previous demo step">
+                <ArrowLeft className="h-4 w-4" /> Back
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onDemoSpeedChange(nextSashaDemoSpeed(demoSpeed))}
+                className="min-w-14 px-2 font-mono"
+                aria-label={`Demo speed ${demoSpeed} times. Change speed`}
+                title="Change playback speed"
+              >
+                {demoSpeed}×
+              </Button>
+              <Button variant="secondary" size="sm" onClick={onTogglePlayback} className="gap-1.5" aria-label={isPlaying ? 'Pause demo' : 'Play demo'}>
+                {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                {isPlaying ? 'Pause' : 'Play'}
+              </Button>
+              <Button size="sm" onClick={onNext} className="ml-auto gap-1.5" aria-label={isLast ? 'Finish demo' : 'Next demo step'}>
+                {isLast ? 'Finish' : 'Next'} {isLast ? <Check className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
               </Button>
             </>
           ) : (

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { X, Send, MousePointer2, RotateCcw, MoreHorizontal, Mic, MicOff, GraduationCap, ArrowRight, HelpCircle, CheckCircle2, Circle } from 'lucide-react';
+import { X, Send, MousePointer2, RotateCcw, MoreHorizontal, Mic, MicOff, GraduationCap, ArrowRight, HelpCircle, CheckCircle2, Circle, Play } from 'lucide-react';
 import { SashaAvatarStage } from './SashaAvatarStage';
 import { useSashaVoice } from '@/hooks/useSashaVoice';
 import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
@@ -67,7 +67,7 @@ export function SashaBubble() {
   const navigate = useNavigate();
   const { isDemoMode, demoProjectId } = useDemo();
   const context = useSashaContext();
-  const { activeGuide, availableGuides, startGuide, isGuideCompleted } = useSashaGuide();
+  const { activeGuide, availableGuides, availableDemos, startGuide, startDemo, isGuideCompleted } = useSashaGuide();
 
   const [open, setOpen] = useState(false);
   const initialGreeting = useMemo(() => buildGreeting(location.pathname), [location.pathname]);
@@ -134,9 +134,38 @@ export function SashaBubble() {
     setOpen(true);
   }, [availableGuides, isGuideCompleted]);
 
+  const showDemoLibrary = useCallback(() => {
+    const demoList = availableDemos.map((demo) => demo.title).join('\n');
+    setMessages((previous) => [
+      ...previous,
+      {
+        role: 'assistant',
+        content: availableDemos.length
+          ? `Choose a hands-free demo. I’ll move through the real screens and point to each control without saving or submitting anything.\n${demoList}`
+          : 'No hands-free demos are available for this company yet.',
+        actions: availableDemos.map((demo) => `Demo: ${demo.title}`),
+      },
+    ]);
+    setOpen(true);
+  }, [availableDemos]);
+
   const handleAction = useCallback(
     (action: string) => {
       const lower = action.toLowerCase();
+      if (action === 'Watch demo') {
+        showDemoLibrary();
+        return;
+      }
+      if (action.startsWith('Demo: ')) {
+        const title = action.slice('Demo: '.length);
+        const demo = availableDemos.find((candidate) => candidate.title === title);
+        if (demo) {
+          setOpen(false);
+          setVoiceMode(false);
+          startDemo(demo.id);
+        }
+        return;
+      }
       if (action === 'Guide me') {
         showGuideLibrary();
         return;
@@ -203,7 +232,7 @@ export function SashaBubble() {
 
       sendMessage(action);
     },
-    [location.pathname, isDemoMode, demoProjectId, navigate, showGuideLibrary, availableGuides, startGuide]
+    [location.pathname, isDemoMode, demoProjectId, navigate, showGuideLibrary, showDemoLibrary, availableGuides, availableDemos, startGuide, startDemo]
   );
 
   const sendMessage = useCallback(
@@ -385,12 +414,20 @@ export function SashaBubble() {
   const setupDone = setupGuides.filter((g) => isGuideCompleted(g.id)).length;
   const showSetup = setupGuides.length > 0 && setupDone < setupGuides.length;
 
-  const welcomeActions = (initialGreeting.actions ?? []).map((label) => ({
-    action: label,
-    label: label === 'Guide me' ? 'Guide me through this page' : label,
-    hint: label === 'Guide me' ? 'Step-by-step tour · nothing gets saved' : 'Plain-English answer',
-    icon: label === 'Guide me' ? GraduationCap : HelpCircle,
-  }));
+  const welcomeActions = [
+    ...(availableDemos.length ? [{
+      action: 'Watch demo',
+      label: 'Watch a hands-free demo',
+      hint: 'Sasha points and moves for you · nothing gets saved',
+      icon: Play,
+    }] : []),
+    ...(initialGreeting.actions ?? []).map((label) => ({
+      action: label,
+      label: label === 'Guide me' ? 'Guide me through this page' : label,
+      hint: label === 'Guide me' ? 'Step-by-step tour · nothing gets saved' : 'Plain-English answer',
+      icon: label === 'Guide me' ? GraduationCap : HelpCircle,
+    })),
+  ];
   const hiddenPaths = ['/', '/auth'];
   if (activeGuide) return null;
   if (!isDemoMode && (authLoading || !user || hiddenPaths.includes(location.pathname))) return null;
@@ -456,6 +493,10 @@ export function SashaBubble() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuItem onClick={showDemoLibrary} className="gap-2">
+                    <Play className="h-4 w-4" />
+                    Watch a hands-free demo
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={showGuideLibrary} className="gap-2">
                     <GraduationCap className="h-4 w-4" />
                     Interactive walkthroughs

@@ -44,12 +44,12 @@ export function ContextBar({ showNewButton, onNewClick, newButtonLabel = 'New' }
         {showNewButton && (
           <>
             {/* Desktop: labeled button */}
-            <Button size="sm" onClick={onNewClick} className="gap-1.5 h-9 hidden lg:flex">
+            <Button size="sm" onClick={onNewClick} className="gap-1.5 h-9 hidden lg:flex" data-sasha-target={newButtonLabel === 'New Project' ? 'create-project' : undefined}>
               <Plus className="h-4 w-4" />
               <span>{newButtonLabel}</span>
             </Button>
             {/* Mobile: icon-only */}
-            <Button size="sm" onClick={onNewClick} className="h-9 w-9 p-0 rounded-lg lg:hidden">
+            <Button size="sm" onClick={onNewClick} className="h-9 w-9 p-0 rounded-lg lg:hidden" data-sasha-target={newButtonLabel === 'New Project' ? 'create-project' : undefined} aria-label={newButtonLabel}>
               <Plus className="h-4.5 w-4.5" />
             </Button>
           </>

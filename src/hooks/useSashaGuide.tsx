@@ -2,10 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useDemo } from '@/contexts/DemoContext';
-import { guidesForRole, resolveGuideSteps } from '@/data/sashaGuides';
+import { demosForRole, guidesForRole, resolveGuideSteps } from '@/data/sashaGuides';
 import { markGuideCompleted, pathMatches, readCompletedGuides } from '@/lib/sashaGuideProgress';
 import { SASHA_GUIDE_ACTION_EVENT } from '@/lib/sashaGuideActions';
-import type { SashaGuideContextValue, SashaGuideDefinition, SashaGuideRole, SashaGuideStep } from '@/types/sashaGuide';
+import { findGuideSpotlightTarget } from '@/lib/sashaGuideDom';
+import { sashaDemoRouteDelay } from '@/lib/sashaDemoPlayback';
+import type { SashaGuideContextValue, SashaGuideDefinition, SashaGuideMode, SashaGuideRole, SashaGuideStep } from '@/types/sashaGuide';
 import { SashaGuideOverlay } from '@/components/sasha/SashaGuideOverlay';
 
 const SashaGuideContext = createContext<SashaGuideContextValue | undefined>(undefined);
@@ -21,12 +23,16 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
   const role = ROLES.includes(candidateRole as SashaGuideRole) ? candidateRole as SashaGuideRole : null;
   const ownerId = user?.id ?? (isDemoMode ? `demo-${demoRole ?? 'guest'}` : null);
   const availableGuides = useMemo(() => guidesForRole(role), [role]);
+  const availableDemos = useMemo(() => demosForRole(role), [role]);
   const currentProjectId = location.pathname.match(/^\/project\/([^/]+)/)?.[1] ?? null;
 
   const [activeGuide, setActiveGuide] = useState<SashaGuideDefinition | null>(null);
   const [activeSteps, setActiveSteps] = useState<SashaGuideStep[]>([]);
   const [stepIndex, setStepIndex] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
+  const [mode, setMode] = useState<SashaGuideMode>('interactive');
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [demoSpeed, setDemoSpeed] = useState(1);
   const [completedGuides, setCompletedGuides] = useState<string[]>(() => readCompletedGuides(ownerId));
 
   useEffect(() => setCompletedGuides(readCompletedGuides(ownerId)), [ownerId]);
@@ -36,6 +42,9 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
     setActiveSteps([]);
     setStepIndex(0);
     setIsComplete(false);
+    setMode('interactive');
+    setIsPlaying(false);
+    setDemoSpeed(1);
   }, []);
 
   useEffect(() => {
@@ -44,9 +53,11 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
 
   const completeGuide = useCallback(() => {
     if (!activeGuide) return;
-    setCompletedGuides(markGuideCompleted(ownerId, activeGuide.id));
+    // Watching a demo is not the same as completing the hands-on workflow.
+    if (mode === 'interactive') setCompletedGuides(markGuideCompleted(ownerId, activeGuide.id));
+    setIsPlaying(false);
     setIsComplete(true);
-  }, [activeGuide, ownerId]);
+  }, [activeGuide, mode, ownerId]);
 
   const nextStep = useCallback(() => {
     if (isComplete) return;
@@ -66,9 +77,25 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
     setActiveSteps(resolveGuideSteps(guide, currentProjectId));
     setStepIndex(0);
     setIsComplete(false);
+    setMode('interactive');
+    setIsPlaying(false);
+    setDemoSpeed(1);
   }, [availableGuides, currentProjectId]);
 
+  const startDemo = useCallback((guideId: string) => {
+    const guide = availableDemos.find((candidate) => candidate.id === guideId);
+    if (!guide) return;
+    setActiveGuide(guide);
+    setActiveSteps(resolveGuideSteps(guide, currentProjectId));
+    setStepIndex(0);
+    setIsComplete(false);
+    setMode('demo');
+    setIsPlaying(true);
+    setDemoSpeed(1);
+  }, [availableDemos, currentProjectId]);
+
   const finishGuide = useCallback(() => stopGuide(), [stopGuide]);
+  const toggleDemoPlayback = useCallback(() => setIsPlaying((playing) => !playing), []);
   const currentStep = isComplete ? null : activeSteps[stepIndex] ?? null;
 
   useEffect(() => {
@@ -83,6 +110,20 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
     if (!activeGuide || !currentStep || currentStep.advanceOn !== 'route') return;
     if (pathMatches(currentStep.matchPath, location.pathname)) nextStep();
   }, [activeGuide, currentStep, location.pathname, nextStep]);
+
+  // Autoplay clicks only explicitly approved navigation: project selection and opening an order.
+  // Every other step advances without activating its highlighted control.
+  useEffect(() => {
+    if (mode !== 'demo' || !isPlaying || isComplete || !currentStep) return;
+    const isRouteSelection = currentStep.advanceOn === 'route';
+    if (!isRouteSelection && !currentStep.demoAutoNavigate) return;
+    if (isRouteSelection && pathMatches(currentStep.matchPath, location.pathname)) return;
+    const timer = window.setTimeout(() => {
+      if (!currentStep.targetSelector) return;
+      findGuideSpotlightTarget(currentStep.targetSelector)?.click();
+    }, sashaDemoRouteDelay(demoSpeed));
+    return () => window.clearTimeout(timer);
+  }, [currentStep, demoSpeed, isComplete, isPlaying, location.pathname, mode]);
 
   useEffect(() => {
     if (!activeGuide || !currentStep || currentStep.advanceOn !== 'action' || !currentStep.action) return;
@@ -109,17 +150,24 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
   const value = useMemo<SashaGuideContextValue>(() => ({
     role,
     availableGuides,
+    availableDemos,
     activeGuide,
     currentStep,
     stepIndex,
     isComplete,
+    mode,
+    isPlaying,
+    demoSpeed,
     startGuide,
+    startDemo,
+    toggleDemoPlayback,
+    setDemoSpeed,
     nextStep,
     previousStep,
     stopGuide,
     finishGuide,
     isGuideCompleted: (guideId) => completedGuides.includes(guideId),
-  }), [role, availableGuides, activeGuide, currentStep, stepIndex, isComplete, startGuide, nextStep, previousStep, stopGuide, finishGuide, completedGuides]);
+  }), [role, availableGuides, availableDemos, activeGuide, currentStep, stepIndex, isComplete, mode, isPlaying, demoSpeed, startGuide, startDemo, toggleDemoPlayback, nextStep, previousStep, stopGuide, finishGuide, completedGuides]);
 
   return (
     <SashaGuideContext.Provider value={value}>
@@ -131,11 +179,16 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
           stepIndex={stepIndex}
           totalSteps={activeSteps.length}
           isComplete={isComplete}
+          mode={mode}
+          isPlaying={isPlaying}
+          demoSpeed={demoSpeed}
+          onTogglePlayback={toggleDemoPlayback}
+          onDemoSpeedChange={setDemoSpeed}
           onNext={nextStep}
           onPrevious={previousStep}
           onStop={stopGuide}
           onFinish={finishGuide}
-          onRestart={() => startGuide(activeGuide.id)}
+          onRestart={() => mode === 'demo' ? startDemo(activeGuide.id) : startGuide(activeGuide.id)}
         />
       )}
     </SashaGuideContext.Provider>

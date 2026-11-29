@@ -407,7 +407,7 @@ export default function COGuidedBuilder() {
             ) : groupedScenarios.length === 0 ? (
               <p className="text-sm text-muted-foreground">No scenarios available yet.</p>
             ) : (
-              <div className="space-y-5">
+              <div className="space-y-5" data-sasha-target="guided-order-builder">
                 {groupedScenarios.map(([system, list]) => (
                   <div key={system}>
                     <div className="text-[0.7rem] uppercase tracking-wider text-muted-foreground font-semibold mb-2">

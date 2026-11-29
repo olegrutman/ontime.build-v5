@@ -18,7 +18,7 @@ export function BasicsStepNew({ data, onChange, creatorOrgName, creatorRole }: B
 
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-sasha-target="project-basics">
       <div>
         <h2 className="text-lg font-semibold">Project Basics</h2>
         <p className="text-sm text-muted-foreground">

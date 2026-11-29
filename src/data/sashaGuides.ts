@@ -45,6 +45,14 @@ const createOrderSteps: SashaGuideStep[] = [
     route: (projectId) => projectId ? `/project/${projectId}/change-orders/start` : '/dashboard',
     advanceOn: 'click',
   },
+  {
+    id: 'guided-builder',
+    title: 'Build the scope and routing',
+    instruction: 'The guided builder walks through the problem, system, location, fix, pricing type and review. Sasha stops here so no draft is created during the demo.',
+    targetSelector: '[data-sasha-target="guided-order-builder"]',
+    route: (projectId) => projectId ? `/project/${projectId}/change-orders/guided` : '/dashboard',
+    advanceOn: 'manual',
+  },
 ];
 
 const fieldReportSteps: SashaGuideStep[] = [
@@ -109,6 +117,31 @@ const fieldReportSteps: SashaGuideStep[] = [
 ];
 
 export const SASHA_GUIDES: SashaGuideDefinition[] = [
+  {
+    id: 'create-project',
+    roles: ['GC', 'TC'],
+    title: 'Create a new project',
+    description: 'See where project setup begins and what information comes first.',
+    completion: 'You’ve reached project setup. Add the real project details and review each step; Sasha did not enter or save anything.',
+    steps: [
+      {
+        id: 'project-start',
+        title: 'Start a new project',
+        instruction: 'Choose New Project on the dashboard. The setup wizard keeps project details, team, contracts and scope in one guided flow.',
+        targetSelector: '[data-sasha-target="create-project"]',
+        route: () => '/dashboard',
+        advanceOn: 'click',
+      },
+      {
+        id: 'project-basics',
+        title: 'Begin with project basics',
+        instruction: 'Enter the real name, address and optional start date. Continue through team, contract and scope questions, then review before creating the project.',
+        targetSelector: '[data-sasha-target="project-basics"]',
+        route: () => '/create-project',
+        advanceOn: 'manual',
+      },
+    ],
+  },
   {
     id: 'crew-first-day',
     roles: ['FC'],
@@ -189,6 +222,7 @@ export const SASHA_GUIDES: SashaGuideDefinition[] = [
         targetSelector: '[data-sasha-target="change-order-row"]',
         route: (projectId) => projectId ? `/project/${projectId}/change-orders` : '/dashboard',
         advanceOn: 'click',
+        demoAutoNavigate: true,
       },
       {
         id: 'review-scope-labor',
@@ -278,6 +312,7 @@ export const SASHA_GUIDES: SashaGuideDefinition[] = [
         targetSelector: '[data-sasha-target="change-order-row"]',
         route: (projectId) => projectId ? `/project/${projectId}/change-orders` : '/dashboard',
         advanceOn: 'click',
+        demoAutoNavigate: true,
       },
       {
         id: 'price-scope-items',
@@ -305,6 +340,7 @@ export const SASHA_GUIDES: SashaGuideDefinition[] = [
         targetSelector: '[data-sasha-target="change-order-row"]',
         route: (projectId) => projectId ? `/project/${projectId}/change-orders` : '/dashboard',
         advanceOn: 'click',
+        demoAutoNavigate: true,
       },
       {
         id: 'docs-actions',
@@ -338,6 +374,11 @@ export const SASHA_GUIDES: SashaGuideDefinition[] = [
 
 export function guidesForRole(role: SashaGuideRole | null): SashaGuideDefinition[] {
   return role ? SASHA_GUIDES.filter((guide) => guide.roles.includes(role)) : [];
+}
+
+/** Autoplay is limited to navigation and pointing; action-driven workflows stay user-controlled. */
+export function demosForRole(role: SashaGuideRole | null): SashaGuideDefinition[] {
+  return guidesForRole(role).filter((guide) => guide.steps.every((step) => step.advanceOn !== 'action'));
 }
 
 export function resolveGuideSteps(guide: SashaGuideDefinition, projectId: string | null): SashaGuideStep[] {
