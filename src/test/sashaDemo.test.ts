@@ -61,3 +61,16 @@ describe('Sasha demo playback timing', () => {
     expect(sashaDemoRouteDelay(1.5)).toBeGreaterThan(0);
   });
 });
+
+describe('Sasha invoice test drive', () => {
+  it('bills 50% of the $3,250 sample order as $1,625 and caps progress at 100%', async () => {
+    const { invoiceDemoAmount } = await import('@/pages/SashaInvoiceDemo');
+    expect(invoiceDemoAmount('50')).toBe(1625);
+    expect(invoiceDemoAmount('150')).toBe(3250);
+  });
+  it('runs only in the isolated invoice workspace', () => {
+    const guide = SASHA_GUIDES.find((g) => g.id === 'complete-invoice-test-drive')!;
+    expect(guide.demoWorkspace).toBe('invoice');
+    expect(guide.steps.filter((s) => s.advanceOn === 'action').every((s) => !!s.demoAction)).toBe(true);
+  });
+});

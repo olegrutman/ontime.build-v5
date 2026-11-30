@@ -87,9 +87,11 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
   const startDemo = useCallback((guideId: string) => {
     const guide = availableDemos.find((candidate) => candidate.id === guideId);
     if (!guide) return;
-    if (guide.demoWorkspace === 'change-order') {
+    if (guide.demoWorkspace) {
       enterDemo('TC', 'demo-proj-1');
-      navigate('/project/demo-proj-1/change-orders/test-drive');
+      navigate(guide.demoWorkspace === 'invoice'
+        ? '/project/demo-proj-1/invoices/test-drive'
+        : '/project/demo-proj-1/change-orders/test-drive');
     }
     setActiveGuide(guide);
     setActiveSteps(resolveGuideSteps(guide, guide.demoWorkspace ? 'demo-proj-1' : currentProjectId));
