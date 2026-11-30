@@ -1,0 +1,3 @@
+- Render Sasha into a separate presenter lane beside existing real-screen footage; never rerun financial mutations merely to change a video overlay.
+- Retrieve media through checked-in asset pointers into temporary storage; keep generated videos out of the app repository.
+- Trigger celebration only at an explicitly verified successful recorded endpoint, because presentation must not invent workflow outcomes.
