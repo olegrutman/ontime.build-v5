@@ -74,3 +74,13 @@ describe('Sasha invoice test drive', () => {
     expect(guide.steps.filter((s) => s.advanceOn === 'action').every((s) => !!s.demoAction)).toBe(true);
   });
 });
+
+describe('Sasha invoice demo library', () => {
+  it('offers the complete invoice test drive instead of the short tour that stops at the invoice button', () => {
+    for (const role of ['TC', 'FC'] as const) {
+      const ids = demosForRole(role).map((d) => d.id);
+      expect(ids).toContain('complete-invoice-test-drive');
+      expect(ids).not.toContain('create-invoice');
+    }
+  });
+});

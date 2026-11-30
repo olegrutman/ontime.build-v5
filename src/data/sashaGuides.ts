@@ -272,7 +272,7 @@ const INVOICE_TEST_DRIVE_ROUTE = '/project/demo-proj-1/invoices/test-drive';
 const completeInvoiceDemo: SashaGuideDefinition = {
   id: 'complete-invoice-test-drive',
   roles: ['TC', 'GC', 'FC'],
-  title: 'Bill an approved order from draft to paid',
+  title: 'Create an invoice from start to paid',
   description: 'Watch Sasha create a progress invoice, submit it, approve it, and record payment in the isolated test workspace.',
   completion: 'Sasha billed 50% of CO-DEMO-001 ($1,625.00) on INV-DEMO-001, submitted it as the Subcontractor, approved it and recorded payment as the General Contractor. $1,625.00 remains available to bill. Only isolated test data was used.',
   demoWorkspace: 'invoice',
@@ -655,6 +655,8 @@ export function demosForRole(role: SashaGuideRole | null): SashaGuideDefinition[
   if (!role) return [];
   return SASHA_GUIDES.filter((guide) =>
     guide.roles.includes(role) &&
+    // The short invoice tour stops at the invoice button; the complete invoice test drive replaces it as a demo.
+    guide.id !== 'create-invoice' &&
     guide.steps.every((step) => step.advanceOn !== 'action' || !!step.demoAction),
   );
 }
