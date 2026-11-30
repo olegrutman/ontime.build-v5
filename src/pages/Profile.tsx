@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useState, useEffect, useRef } from 'react';
 import { Switch } from '@/components/ui/switch';
 import { HourlyRateSetting } from '@/components/change-orders/HourlyRateSetting';
@@ -161,6 +162,7 @@ function CompanyLogoCard({ organizationId, logoUrl, onUpdated }: { organizationI
 
 export default function Profile() {
   const { userOrgRoles, refreshUserData } = useAuth();
+  const queryClient = useQueryClient();
   const {
     loading,
     profile,
@@ -275,7 +277,11 @@ export default function Profile() {
     if (!hasActiveProjects) {
       updates.name = orgForm.name;
     }
-    await updateOrganization(updates);
+    const ok = await updateOrganization(updates);
+    if (ok) {
+      await refreshUserData();
+      await queryClient.invalidateQueries();
+    }
     setSaving(null);
   };
 
