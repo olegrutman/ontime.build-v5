@@ -141,7 +141,7 @@ export function SashaBubble() {
       {
         role: 'assistant',
         content: availableDemos.length
-          ? `Choose a hands-free demo. Standard demos only point and navigate. The complete change-order and invoice test drives create sample records only in the isolated test workspace.\n${demoList}`
+          ? `Choose a hands-free demo. Standard demos only point and navigate. The complete change-order, invoice and contract billing test drives create sample records only in the isolated test workspace.\n${demoList}`
           : 'No hands-free demos are available for this company yet.',
         actions: availableDemos.map((demo) => `Demo: ${demo.title}`),
       },

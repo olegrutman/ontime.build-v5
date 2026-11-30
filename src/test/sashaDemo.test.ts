@@ -84,3 +84,10 @@ describe('Sasha invoice demo library', () => {
     }
   });
 });
+
+describe('Sasha contract invoice test drive', () => {
+  it('bills $30,000 with 10% retainage ($3,000) and $27,000 due', async () => {
+    const { contractInvoiceTotals } = await import('@/pages/SashaContractInvoiceDemo');
+    expect(contractInvoiceTotals([100, 60, 0, 0])).toEqual({ billed: 30000, retainage: 3000, due: 27000 });
+  });
+});

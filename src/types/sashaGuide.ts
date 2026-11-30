@@ -30,7 +30,20 @@ export type SashaGuideAction =
   | 'demo-invoice-submitted'
   | 'demo-invoice-reviewed'
   | 'demo-invoice-approved'
-  | 'demo-invoice-paid';
+  | 'demo-invoice-paid'
+  | 'demo-contract-opened'
+  | 'demo-contract-reviewed'
+  | 'demo-contract-sov-built'
+  | 'demo-contract-sov-checked'
+  | 'demo-contract-sov-locked'
+  | 'demo-contract-invoice-started'
+  | 'demo-contract-period-set'
+  | 'demo-contract-progress-set'
+  | 'demo-contract-retainage-shown'
+  | 'demo-contract-created'
+  | 'demo-contract-submitted'
+  | 'demo-contract-approved'
+  | 'demo-contract-paid';
 
 export interface SashaGuideStep {
   id: string;
@@ -56,7 +69,7 @@ export interface SashaGuideDefinition {
   completion: string;
   requiresProject?: boolean;
   /** Runs against the local isolated demo store, never live customer records. */
-  demoWorkspace?: 'change-order' | 'invoice';
+  demoWorkspace?: 'change-order' | 'invoice' | 'contract-invoice';
   steps: SashaGuideStep[];
 }
 
