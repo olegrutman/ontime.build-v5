@@ -32,6 +32,8 @@ import { GCDashboardView } from '@/components/dashboard/GCDashboardView';
 import { TCDashboardView } from '@/components/dashboard/TCDashboardView';
 import { FCDashboardView } from '@/components/dashboard/FCDashboardView';
 import type { ProjectStatusFilter } from '@/components/dashboard/StatusMenu';
+import { DashboardTabs, useDashboardTab } from '@/components/dashboard/accounting/DashboardTabs';
+import { AccountingRegister } from '@/components/dashboard/accounting/AccountingRegister';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -52,6 +54,7 @@ export default function Dashboard() {
     loading: dataLoading,
     refetch,
   } = useDashboardData();
+  const dashboardTab = useDashboardTab();
 
   const [archiveDialogOpen, setArchiveDialogOpen] = useState(false);
   const [projectToArchive, setProjectToArchive] = useState<{ id: string; name: string } | null>(null);
@@ -174,10 +177,20 @@ export default function Dashboard() {
   const canCreateProject = orgType === 'GC' || orgType === 'TC' || orgType === 'SUPPLIER';
   const isOrgAdmin = userOrgRoles[0]?.is_admin ?? false;
 
+  if (dashboardTab !== 'overview') {
+    return (
+      <AppLayout title="Dashboard" showNewButton={canCreateProject} onNewClick={() => navigate('/create-project')} newButtonLabel="New Project">
+        <DashboardTabs />
+        <AccountingRegister kind={dashboardTab} orgId={orgId} orgType={orgType} />
+      </AppLayout>
+    );
+  }
+
   // Supplier gets the expandable KPI card dashboard
   if (orgType === 'SUPPLIER') {
     return (
       <AppLayout title="Dashboard" showNewButton={canCreateProject} onNewClick={() => navigate('/create-project')} newButtonLabel="New Project">
+        <DashboardTabs />
         <SupplierDashboardView
           projects={projects}
           attentionItems={attentionItems}
@@ -208,6 +221,7 @@ export default function Dashboard() {
   if (orgType === 'GC') {
     return (
       <AppLayout title="Dashboard" showNewButton={canCreateProject} onNewClick={() => navigate('/create-project')} newButtonLabel="New Project">
+        <DashboardTabs />
         <GCDashboardView
           projects={projects}
           financials={financials}
@@ -242,6 +256,7 @@ export default function Dashboard() {
   if (orgType === 'TC') {
     return (
       <AppLayout title="Dashboard" showNewButton={canCreateProject} onNewClick={() => navigate('/create-project')} newButtonLabel="New Project">
+        <DashboardTabs />
         <TCDashboardView
           projects={projects}
           financials={financials}
@@ -276,6 +291,7 @@ export default function Dashboard() {
   if (orgType === 'FC') {
     return (
     <AppLayout title="Dashboard">
+        <DashboardTabs />
         <FCDashboardView
           projects={projects}
           financials={financials}
@@ -325,6 +341,7 @@ export default function Dashboard() {
     >
       <div className="flex gap-0">
         <div className="flex-1 min-w-0 space-y-4 px-0 sm:px-1 lg:px-5">
+        <DashboardTabs />
 
         {/* Today bar — role-aware one-sentence summary */}
         <TodayBar

@@ -480,7 +480,7 @@ export function useChangeOrderDetail(coId: string | null) {
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<COLaborEntry> }) => {
       const { data, error } = await supabase
         .from('co_labor_entries')
-        .update(updates)
+        .update(updates as any)
         .eq('id', id)
         .select()
         .single();
@@ -518,7 +518,7 @@ export function useChangeOrderDetail(coId: string | null) {
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<COMaterialItem> }) => {
       const { data, error } = await supabase
         .from('co_material_items')
-        .update(updates)
+        .update(updates as any)
         .eq('id', id)
         .select()
         .single();
@@ -556,7 +556,7 @@ export function useChangeOrderDetail(coId: string | null) {
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<COEquipmentItem> }) => {
       const { data, error } = await supabase
         .from('co_equipment_items')
-        .update(updates)
+        .update(updates as any)
         .eq('id', id)
         .select()
         .single();
