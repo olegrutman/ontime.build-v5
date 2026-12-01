@@ -53,4 +53,4 @@
 - Correction flags auto-clear once billing matches approval.
 - WO draft invoices edit in place, releasing only their own lines.
 - T&M/NTE accrue tickets unflagged; close-out blocks entries. Type changes: change_co_pricing_type RPC.
-- Dashboard accounting tabs (?tab=invoices|orders|purchase-orders) list only records this company sent or received, hide order amounts from crews and supplier prices from non-paying parties, and export exactly the filtered rows; this keeps accounting exports within existing privacy rules.
+- Dashboard accounting tabs show only the company's sent/received records, keep existing price privacy, and export exactly the filtered rows.
