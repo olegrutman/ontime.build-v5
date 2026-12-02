@@ -280,7 +280,21 @@ export function SupplierDashboardView({
               <span style={{ fontSize: '0.78rem', color: C.muted }}>No scheduled deliveries</span>
             </div>
           ) : (
-            <div style={{ overflowX: 'auto' }}>
+            <>
+            <div className="sm:hidden">
+              {upcomingDeliveries.map((d, i) => (
+                <button key={i} type="button" onClick={() => goToProject(d.projectId)}
+                  className="flex w-full min-w-0 items-start justify-between gap-3 border-b border-border px-4 py-3 text-left last:border-b-0">
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-foreground">{d.poNumber}</span>
+                    <span className="block break-words text-xs text-muted-foreground">{d.projectName} · {format(new Date(d.deliveryDate), 'MMM d, yyyy')}</span>
+                    <span className="mt-1 inline-block"><Pill type="pa">{d.status}</Pill></span>
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap font-mono text-sm tabular-nums text-foreground">{d.total !== null ? fmt(d.total) : '—'}</span>
+                </button>
+              ))}
+            </div>
+            <div className="hidden sm:block" style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 600 }}>
                 <THead cols={['PO #', 'Project', 'Delivery Date', 'Status', 'Total']} />
                 <tbody>
@@ -296,6 +310,7 @@ export function SupplierDashboardView({
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
 

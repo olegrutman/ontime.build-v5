@@ -19,7 +19,7 @@ export function DashboardTabs() {
   const [, setParams] = useSearchParams();
   const active = useDashboardTab();
   return (
-    <div role="tablist" aria-label="Dashboard sections" className="flex gap-1 overflow-x-auto rounded-2xl border bg-card p-1 mb-4">
+    <div role="tablist" aria-label="Dashboard sections" className="grid grid-cols-2 gap-1 rounded-2xl border bg-card p-1 mb-4 sm:flex sm:overflow-x-auto">
       {TABS.map(t => (
         <button
           key={t.value}
@@ -27,7 +27,7 @@ export function DashboardTabs() {
           aria-selected={active === t.value}
           onClick={() => setParams(() => (t.value === 'overview' ? new URLSearchParams() : new URLSearchParams({ tab: t.value })))}
           className={cn(
-            'shrink-0 rounded-xl px-3 py-1.5 text-sm font-semibold transition-colors',
+            'min-w-0 shrink-0 rounded-xl px-3 py-1.5 text-sm font-semibold leading-tight transition-colors',
             active === t.value ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
           )}
         >

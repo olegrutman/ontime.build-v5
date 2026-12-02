@@ -59,8 +59,16 @@ async def main():
         for w in WIDTHS:
             ctx = await br.new_context(viewport={"width": w, "height": 800})
             pg = await ctx.new_page()
-            await pg.goto(BASE)
-            await pg.evaluate(f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(s))})")
+            if acct == "me":
+                await pg.goto(BASE)
+                await pg.evaluate(f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(s))})")
+            else:
+                # Sign in through the form; injected storage is no longer picked up by the auth page.
+                await pg.goto(BASE + "/auth")
+                await pg.get_by_placeholder("you@company.com").fill(acct)
+                await pg.get_by_placeholder("Your password").fill("AccessTest!2026")
+                await pg.get_by_role("button", name="Sign In", exact=True).click()
+                await pg.wait_for_url(lambda u: "/auth" not in u, timeout=60000)
             for u in urls:
                 visited += 1
                 try:
@@ -75,6 +83,8 @@ async def main():
                             pass
                     await pg.wait_for_timeout(400)
                     res = await pg.evaluate(DETECT)
+                    if "/auth" in pg.url:
+                        res = [{"kind": "signed-out", "text": pg.url}]
                 except Exception as e:
                     res = [{"kind": "error", "text": str(e)[:120]}]
                 if res:

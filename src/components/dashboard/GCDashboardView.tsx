@@ -403,7 +403,30 @@ export function GCDashboardView({
               <div style={{ padding: '14px 16px', borderBottom: `1px solid ${C.border}`, fontWeight: 700, color: C.ink, fontSize: '0.9rem', ...fontLabel }}>
                 📊 Portfolio Metrics
               </div>
-              <div style={{ overflowX: 'auto' }}>
+              {/* Phones: stacked rows instead of a wide table that scrolls sideways */}
+              <div className="sm:hidden">
+                {projects.slice(0, 15).map((p, i) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => navigate(`/project/${p.id}`)}
+                    className="flex w-full min-w-0 items-center gap-2 border-b border-border px-4 py-3 text-left last:border-b-0"
+                  >
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: getProjectColor(i), flexShrink: 0 }} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words text-sm font-semibold text-foreground">{p.name}</span>
+                      <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <Pill type={p.status === 'active' ? 'pg' : p.status === 'setup' ? 'pm' : p.status === 'on_hold' ? 'pw' : p.status === 'completed' ? 'pb' : 'pm'}>{p.status}</Pill>
+                        {p.pendingActions > 0 && <Pill type="pr">{p.pendingActions} pending</Pill>}
+                      </span>
+                    </span>
+                    <span className="shrink-0 whitespace-nowrap font-mono text-sm tabular-nums text-foreground">
+                      {p.contractValue ? fmt(p.contractValue) : '—'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <div className="hidden sm:block" style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 600 }}>
                   <THead cols={['Project', 'Contract Value', 'Status', 'Actions', '']} />
                   <tbody>
