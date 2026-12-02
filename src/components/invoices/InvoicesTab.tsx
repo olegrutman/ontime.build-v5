@@ -329,7 +329,8 @@ export function InvoicesTab({ projectId, retainagePercent, projectStatus, isTM =
   if (totalsError) return <div role="alert" className="p-4 text-destructive">Could not load invoice totals. <Button variant="outline" onClick={() => fetchAll()}>Retry</Button></div>;
 
   if (selectedInvoiceId) {
-    if (loading || authLoading) return <Skeleton className="h-36 w-full" />;
+    const hasSelected = invoices.some(invoice => invoice.id === selectedInvoiceId);
+    if ((loading || authLoading) && !hasSelected) return <Skeleton className="h-36 w-full" />;
     // Only open a record returned by the existing project-scoped, RLS-protected read.
     if (!invoices.some(invoice => invoice.id === selectedInvoiceId)) {
       return (
@@ -346,7 +347,7 @@ export function InvoicesTab({ projectId, retainagePercent, projectStatus, isTM =
         confirmSubmission={confirmSubmission}
         projectId={projectId}
         onBack={closeInvoice}
-        onUpdate={fetchInvoices}
+        onUpdate={() => { setConfirmSubmission(false); fetchAll(true); }}
       />
     );
   }
