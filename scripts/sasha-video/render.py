@@ -14,6 +14,34 @@ from PIL import Image, ImageSequence
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = Path(__file__).parent / "assets"
 
+# Fingertips measured on the common-cropped uploaded artwork (not sprite centers).
+FINGERTIPS = {"left": (0.085, 0.270), "right": (0.860, 0.225),
+              "up": (0.735, 0.070), "down": (0.770, 0.480)}
+
+
+def action_at(cues, elapsed):
+    return next((cue for cue in cues if cue["time"] <= elapsed < cue["end"]), None)
+
+
+def pointing_position(width, height, sprites, target, preferred=None):
+    """Align a measured finger ray with the target; never clamp away from it."""
+    gap = 24
+    for pose in dict.fromkeys([preferred, "left", "right", "up", "down"]):
+        if pose not in FINGERTIPS:
+            continue
+        h, w = sprites[pose][0][0].shape[:2]
+        fx, fy = FINGERTIPS[pose]
+        dx, dy = {"left": (gap, 0), "right": (-gap, 0),
+                  "up": (0, gap), "down": (0, -gap)}[pose]
+        if pose == "down":
+            # A bottom control can be below the existing caption band. Keep the
+            # character above captions while preserving the exact pointing ray.
+            dy = -max(gap, target[1]-(height*0.80-h+fy*h))
+        x, y = round(target[0]+dx-fx*w), round(target[1]+dy-fy*h)
+        if x >= 8 and y >= 8 and x+w <= width-8 and y+h <= height*0.80:
+            return pose, x, y
+    raise ValueError(f"No unclipped pointing pose for target {target}")
+
 
 def overlay_position(width, height, sprite_width, sprite_height, target, prefer_top=False):
     """Keep Sasha inside the recording, above captions and away from its pointer."""
@@ -121,30 +149,24 @@ def render(args):
         process = subprocess.Popen(command, stdin=subprocess.PIPE)
         if process.stdin is None:
             raise RuntimeError("Video encoder unavailable")
-        index, previous, pose, move_start = 0, (width/2, height/2), "left", 0.0
+        index = 0
         try:
             while True:
                 ok, frame = capture.read()
                 if not ok:
                     break
                 elapsed = index / fps
-                if index % 5 == 0:
-                    target = find_pointer(frame, previous)
-                    pose = "up" if target[1] < height*0.36 else "down" if target[1] > height*0.66 else "left"
-                    if math.dist(target, previous) > 120:
-                        move_start = elapsed
-                    previous = target
-                cue_time = max((cue["time"] for cue in cues if cue["time"] <= elapsed), default=move_start)
-                phase_start = max(cue_time, move_start)
                 celebrating = args.celebration_start is not None and elapsed >= args.celebration_start
-                walking = elapsed < 3 or elapsed-phase_start < 0.9
-                selected = "jump" if celebrating else "walk" if walking else "right" if elapsed < 6 else pose
-                sprite = animation_frame(sprites[selected], elapsed-phase_start)
                 canvas = frame.copy()
-                active_cue = next((cue for cue in reversed(cues) if cue["time"] <= elapsed), {})
-                x, y = overlay_position(width, height, sprite.shape[1], sprite.shape[0], previous,
-                                        active_cue.get("corner") == "top-right")
-                composite(canvas, sprite, x, y)
+                cue = action_at(cues, elapsed)
+                if celebrating:
+                    sprite = animation_frame(sprites["jump"], elapsed-args.celebration_start)
+                    x, y = overlay_position(width, height, sprite.shape[1], sprite.shape[0], (640,400))
+                    composite(canvas, sprite, x, y)
+                elif cue:
+                    selected, x, y = pointing_position(width, height, sprites, cue["target"], cue.get("pose"))
+                    sprite = animation_frame(sprites[selected], elapsed-cue["time"])
+                    composite(canvas, sprite, x, y)
                 process.stdin.write(canvas.tobytes())
                 index += 1
         finally:

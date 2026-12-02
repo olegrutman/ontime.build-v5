@@ -2,10 +2,35 @@ import unittest
 
 import numpy as np
 
-from render import animation_frame, composite, overlay_position
+from render import animation_frame, composite, overlay_position, pointing_position, action_at, FINGERTIPS
 
 
 class PresenterSafetyTests(unittest.TestCase):
+    def test_finger_points_at_cursor_with_24_pixel_clearance(self):
+        sprites = {p: ([np.zeros((240,180,4))], [1]) for p in FINGERTIPS}
+        pose,x,y = pointing_position(1280,800,sprites,(1176,381),"right")
+        self.assertEqual(pose,"right")
+        fx,fy = FINGERTIPS[pose]
+        self.assertAlmostEqual(x+fx*180+24,1176,delta=0.5)
+        self.assertAlmostEqual(y+fy*240,381,delta=0.5)
+
+    def test_pointing_only_during_verified_action_window(self):
+        cue = {"time":38,"end":42,"target":[1176,381]}
+        self.assertIsNone(action_at([cue],37.9))
+        self.assertEqual(action_at([cue],38),cue)
+        self.assertIsNone(action_at([cue],42))
+
+    def test_every_recorded_target_fits_without_entering_captions(self):
+        import json
+        from pathlib import Path
+        sprites = {p: ([np.zeros((240,180,4))], [1]) for p in FINGERTIPS}
+        for cue in json.loads(Path(__file__).with_name("invoice-overlay-cues.json").read_text()):
+            pose,x,y = pointing_position(1280,800,sprites,cue["target"],cue.get("pose"))
+            self.assertGreaterEqual(x,8)
+            self.assertGreaterEqual(y,8)
+            self.assertLessEqual(x+180,1272)
+            self.assertLessEqual(y+240,640)
+
     def test_animation_respects_frame_timing_and_loops(self):
         first, second = object(), object()
         sprite = ([first, second], [0.18, 0.10])

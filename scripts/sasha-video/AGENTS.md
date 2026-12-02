@@ -1,3 +1,4 @@
 - Composite Sasha inside the original recording dimensions and avoid highlighted controls/captions; never rerun financial mutations merely to change a video overlay.
 - Retrieve media through checked-in asset pointers into temporary storage; keep generated videos out of the app repository.
 - Trigger celebration only at an explicitly verified successful recorded endpoint, because presentation must not invent workflow outcomes.
+- Render pointing only in verified timestamped action windows using measured fingertip anchors; hide between actions rather than infer cursor positions from unrelated yellow UI.
