@@ -22,10 +22,13 @@ describe('crew agreement status', () => {
   it('unrecorded decisions are not counted as accepted when another entry was accepted', () => {
     expect(crewItemStatus([fc('approved'), fc(null)], true)).toBe('waiting');
   });
-  it('fixed pricing is sent only after the crew handoff; T&M always reviewable', () => {
+  it('fixed pricing is sent only after the crew handoff; T&M before approval too', () => {
     expect(crewPricingSent('fixed', [{ status: 'active' }])).toBe(false);
     expect(crewPricingSent('fixed', [{ status: 'completed' }])).toBe(true);
-    expect(crewPricingSent('tm', [{ status: 'active' }])).toBe(true);
+    expect(crewPricingSent('tm', [{ status: 'active' }], 'submitted')).toBe(false);
+    expect(crewPricingSent('nte', [{ status: 'active' }], 'draft')).toBe(false);
+    expect(crewPricingSent('tm', [{ status: 'completed' }], 'submitted')).toBe(true);
+    expect(crewPricingSent('tm', [{ status: 'active' }], 'approved')).toBe(true);
   });
 });
 

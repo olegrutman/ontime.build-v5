@@ -556,7 +556,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
     }
   }
   const hasCrewAgreement = agreementView === 'both';
-  const crewSent = crewPricingSent(co?.pricing_type, collaborators);
+  const crewSent = crewPricingSent(co?.pricing_type, collaborators, status);
   const crewOwnEntries = laborEntries.filter(e => e.entered_by_role === 'FC' && !e.is_actual_cost && e.org_id === myOrgId);
   const crewHandoff = !isCrewCollaborator ? undefined
     : crewOwnEntries.length > 0 && crewOwnEntries.every(e => e.crew_review_status === 'approved') ? 'accepted' as const

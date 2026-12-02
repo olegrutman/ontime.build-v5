@@ -33,8 +33,10 @@ export function upstreamStatusLabel(status: COLineItem['approval_status'] | unde
 }
 
 /** Crew pricing counts as sent for fixed price only after the crew's explicit handoff. */
-export function crewPricingSent(pricingType: string | null | undefined, collaborators: { status: string }[]): boolean {
-  return pricingType !== 'fixed' || collaborators.some(c => c.status === 'completed');
+export function crewPricingSent(pricingType: string | null | undefined, collaborators: { status: string }[], orderStatus?: string | null): boolean {
+  if (collaborators.some(c => c.status === 'completed')) return true;
+  // Approved T&M/NTE orders record each crew ticket as a submission automatically.
+  return pricingType !== 'fixed' && (orderStatus === 'approved' || orderStatus === 'contracted');
 }
 
 interface ViewerInput {
