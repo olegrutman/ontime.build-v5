@@ -1,0 +1,10 @@
+[
+  {"time": 0, "corner": "bottom-right"},
+  {"time": 20, "corner": "top-right"},
+  {"time": 30, "corner": "bottom-right"},
+  {"time": 110, "corner": "top-right"},
+  {"time": 125, "corner": "bottom-right"},
+  {"time": 150, "corner": "top-right"},
+  {"time": 175, "corner": "bottom-right"},
+  {"time": 205, "corner": "top-right"}
+]
