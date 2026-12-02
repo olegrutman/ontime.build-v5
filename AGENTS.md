@@ -29,7 +29,7 @@
 - Hired crew tasks keep pricing/progress apart from daily workers; draws lock the task and post only actual payments to the private ledger, since completed work isn't paid payroll.
 - Crew project budgets are organization-private and separate from upstream contracts; overview actual costs count ledger spending once, while forecasts use the greater of budget and actual in each expense category.
 
-- Shared primitives keep fixed controls non-shrinking and wrap text on phones, because per-page overflow fixes drift.- Run `scripts/mobile-audit/mobile_audit.py` (320/394px) after layout changes; page-wide checks miss clipped card text.
+- Shared primitives keep fixed controls non-shrinking and wrap text on phones, because per-page overflow fixes drift.- Run `scripts/mobile-audit/mobile_audit.py` (320/394px) after layout changes; phones keep a 12px text floor via index.css (landing-root excluded).
 - Keep the public landing experience isolated from the signed-in Command Center design system, because marketing typography and storytelling must not alter operational screens.
 - Resolve proposal parties through the authorized proposal_parties RPC and persist the contractual recipient; PDF exports must validate issuer-scoped RLS before rendering, because downstream agreements and private costs must not leak across companies.
 
@@ -55,4 +55,3 @@
 - T&M/NTE accrue tickets unflagged; close-out blocks entries. Type changes: change_co_pricing_type RPC.
 - Dashboard accounting tabs show only the company's sent/received records, keep existing price privacy, and export exactly the filtered rows.
 - Native auth session mirrors to Preferences, restored pre-client; phone web views wipe localStorage.
-- Phones (<640px) enforce a 12px text floor via a global override in index.css (landing-root excluded), because tiny labels were unreadable on jobsites.
