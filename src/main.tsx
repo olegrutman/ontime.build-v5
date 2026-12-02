@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { Capacitor } from "@capacitor/core";
-import App from "./App.tsx";
+import { restoreNativeSession } from "./lib/nativeSessionPersistence";
 import "./index.css";
 
 if (!Capacitor.isNativePlatform()) {
@@ -12,4 +12,18 @@ if (!Capacitor.isNativePlatform()) {
 }
 
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<App />);
+// Restore the saved phone session before the auth client reads storage.
+restoreNativeSession().then(async () => {
+  const [{ default: App }, { supabase }, { mirrorNativeSession }] = await Promise.all([
+    import("./App.tsx"),
+    import("./integrations/supabase/client"),
+    import("./lib/nativeSessionPersistence"),
+  ]);
+  if (Capacitor.isNativePlatform()) {
+    supabase.auth.onAuthStateChange((event) => {
+      // Let the client write localStorage first, then copy it to native storage.
+      setTimeout(() => void mirrorNativeSession(event === "SIGNED_OUT"), 0);
+    });
+  }
+  if (root) createRoot(root).render(<App />);
+});
