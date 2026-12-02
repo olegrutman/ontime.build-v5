@@ -63,7 +63,12 @@ function CountRow({ model, className }: { model: FieldOperationsModel; className
 }
 
 export function FieldOperationsCard({ model, isLoading, isError, onRetry, onNavigate, projectId }: Props) {
-  const { collapsed, toggle } = useCardCollapse(`field-ops-${projectId}`);
+  // Open on its own only while reports are waiting for this company's review;
+  // otherwise stay a one-line summary. A hand-made choice is remembered and wins.
+  const { collapsed, toggle } = useCardCollapse(
+    `field-ops-${projectId}`,
+    !model || model.pendingReviewReports.length === 0,
+  );
 
   if (isLoading) {
     return (

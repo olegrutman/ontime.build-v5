@@ -26,16 +26,21 @@ export function DashboardFieldOperations({ projects, role }: Props) {
   const navigate = useNavigate();
   const { userOrgRoles } = useAuth();
   const currentOrgId = userOrgRoles[0]?.organization?.id;
-  const { collapsed, toggle } = useCardCollapse(`field-ops-dashboard-${currentOrgId || role}`);
   const [expanded, setExpanded] = useState(false);
   const active = projects.filter((p) => !['archived', 'completed'].includes(p.status));
   const { rows, isLoading, isError, refetch } = useFieldOperationsPortfolio(active, role);
+  const reviews = rows.reduce((n, r) => n + r.model.pendingReviewReports.length, 0);
+  // Open the project list on its own only while reports are waiting for this
+  // company; otherwise it stays collapsed. A hand-made choice is remembered and wins.
+  const { collapsed, toggle } = useCardCollapse(
+    `field-ops-dashboard-${currentOrgId || role}`,
+    !isLoading && !isError && reviews === 0,
+  );
   if (active.length === 0) return null;
 
   const ranked = rankPortfolioRows(rows);
   const visible = expanded ? ranked : ranked.slice(0, 4);
   const blockers = rows.reduce((n, r) => n + r.model.todayBlockers.length, 0);
-  const reviews = rows.reduce((n, r) => n + r.model.pendingReviewReports.length, 0);
   const submittedToday = rows.filter((r) => r.model.todayReports.some((report) => report.status !== 'draft')).length;
   const draftsToSubmit = rows.filter((r) => r.model.ownDraft).length;
   const top = ranked[0];

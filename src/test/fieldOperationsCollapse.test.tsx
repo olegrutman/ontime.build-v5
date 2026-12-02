@@ -30,16 +30,16 @@ vi.mock('@/hooks/useFieldOperationsPortfolio', async (importOriginal) => {
   };
 });
 
-function modelFor(projectId: string, options: { blocker?: boolean } = {}): FieldOperationsModel {
+function modelFor(projectId: string, options: { blocker?: boolean; reviewed?: boolean } = {}): FieldOperationsModel {
   const report: FieldOperationsReport = {
     id: `report-${projectId}`, project_id: projectId, crew_org_id: 'crew', reviewer_org_id: 'sub',
-    report_date: today, status: 'submitted', created_at: '2026-11-19T08:00:00Z', submitted_at: '2026-11-19T09:00:00Z',
+    report_date: today, status: options.reviewed ? 'released' : 'submitted', created_at: '2026-11-19T08:00:00Z', submitted_at: '2026-11-19T09:00:00Z',
   };
   const items: FieldOperationsItem[] = [
     {
       id: `item-${projectId}`, report_id: report.id, project_id: projectId, crew_org_id: 'crew', reviewer_org_id: 'sub',
       kind: 'progress', description: 'Installed the second-floor trusses.', quantity: null, unit: null,
-      status: 'crew_confirmed', created_at: '2026-11-19T09:00:00Z', confirmed_at: '2026-11-19T09:00:00Z',
+      status: options.reviewed ? 'released' : 'crew_confirmed', created_at: '2026-11-19T09:00:00Z', confirmed_at: '2026-11-19T09:00:00Z',
     },
   ];
   if (options.blocker) {
@@ -128,5 +128,59 @@ describe('Field Operations card collapse', () => {
     expect(screen.getByRole('button', { name: 'Expand Field Operations project list' })).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByRole('button', { name: 'Show Field Operations project list' })).toBeInTheDocument();
     expect(screen.queryByText('Project b')).toBeNull();
+  });
+
+  it('keeps the overview card collapsed when no report awaits this company', () => {
+    const model = modelFor('project-quiet', { reviewed: true });
+    expect(model.pendingReviewReports).toHaveLength(0);
+
+    render(
+      <FieldOperationsCard model={model} isLoading={false} isError={false} onRetry={() => {}} onNavigate={() => {}} projectId="project-quiet" />,
+    );
+
+    // Closed by default: the detail body and its action are hidden.
+    expect(screen.queryByText('Latest field update')).toBeNull();
+    expect(screen.queryByRole('button', { name: model.actionLabel })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Expand Field Operations details' })).toHaveAttribute('aria-expanded', 'false');
+    // The one-line summary still carries the headline, today's counts and the pulse.
+    expect(screen.getByText(model.headline)).toBeInTheDocument();
+    expect(screen.getByText('updates')).toBeInTheDocument();
+    expect(screen.getByLabelText('Five-day Field Report pulse')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show Field Operations details' }));
+    expect(screen.getByText('Latest field update')).toBeInTheDocument();
+    expect(localStorage.getItem('ontime_card_field-ops-project-quiet')).toBe('open');
+  });
+
+  it('keeps the dashboard collapsed when no project has reports to review', () => {
+    const projects = ['a', 'b'].map((id) => ({ id, name: `Project ${id}`, status: 'active' }));
+    portfolio.rows = projects.map((project) => ({
+      projectId: project.id,
+      projectName: project.name,
+      model: modelFor(project.id, { reviewed: true }),
+    }));
+
+    render(<DashboardFieldOperations projects={projects} role="TC" />);
+
+    expect(screen.getByRole('button', { name: 'Expand Field Operations project list' })).toHaveAttribute('aria-expanded', 'false');
+    // The collapsed line still names the most urgent project.
+    expect(screen.getByText('Project a')).toBeInTheDocument();
+    expect(screen.queryByText('Project b')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show Field Operations project list' }));
+    expect(screen.getByText('Project b')).toBeInTheDocument();
+    expect(localStorage.getItem('ontime_card_field-ops-dashboard-sub')).toBe('open');
+  });
+
+  it('keeps a hand-made open choice even when there is nothing to review', () => {
+    const model = modelFor('project-stays-open', { reviewed: true });
+    localStorage.setItem('ontime_card_field-ops-project-stays-open', 'open');
+
+    render(
+      <FieldOperationsCard model={model} isLoading={false} isError={false} onRetry={() => {}} onNavigate={() => {}} projectId="project-stays-open" />,
+    );
+
+    expect(screen.getByText('Latest field update')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Collapse Field Operations details' })).toHaveAttribute('aria-expanded', 'true');
   });
 });
