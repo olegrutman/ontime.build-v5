@@ -1000,3 +1000,15 @@
   body:has(.field-report-print) .field-report-print header,
   body:has(.field-report-print) .field-report-print footer { break-inside: avoid; }
 }
+
+/* Jobsite readability: 12px minimum text on phones for signed-in screens (landing excluded). */
+@media (max-width: 639px) {
+  :is(.text-\[0\.5rem\], .text-\[0\.55rem\], .text-\[0\.6rem\], .text-\[0\.625rem\], .text-\[0\.65rem\], .text-\[0\.7rem\], .text-\[8px\], .text-\[9px\], .text-\[10px\], .text-\[11px\]):not(.landing-root *) {
+    font-size: 0.75rem !important;
+    line-height: 1rem !important;
+  }
+  :is(.text-\[0\.6rem\], .text-\[0\.65rem\], .text-\[0\.7rem\], .text-\[10px\], .text-\[11px\]).uppercase:not(.landing-root *) {
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+}

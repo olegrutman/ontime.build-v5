@@ -17,7 +17,7 @@ export default function Landing() {
   // Returning signed-in users go straight to their dashboard; ?site=1 still shows the public page.
   if (!loading && user && params.get('site') !== '1') return <Navigate to="/dashboard" replace />;
   return (
-    <div className="min-h-screen bg-background">
+    <div className="landing-root min-h-screen bg-background">
       <LandingHeader />
       <main>
         <ConnectedJobsiteStory />
