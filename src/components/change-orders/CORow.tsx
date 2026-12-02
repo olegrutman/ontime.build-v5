@@ -116,18 +116,18 @@ export function CORow({ co, onClick, needsAction = false, selectable = false, is
       </div>
 
       {/* Amount */}
-      <div className="flex items-baseline justify-between gap-2 md:col-span-2 md:block md:text-right">
-        <p className="text-[0.6rem] font-semibold uppercase tracking-wider text-muted-foreground md:hidden">Amount</p>
-        <p className="font-mono tabular-nums text-base font-semibold text-foreground md:text-lg">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 md:col-span-2 md:block md:text-right">
+        <p className="shrink-0 text-[0.6rem] font-semibold uppercase tracking-wider text-muted-foreground md:hidden">Amount</p>
+        <p className="shrink-0 whitespace-nowrap font-mono tabular-nums text-base font-semibold text-foreground md:text-lg">
           {money(amount ?? 0)}
         </p>
         {typeof co.my_cost === 'number' && co.my_cost > 0 && (
-          <p className="font-mono tabular-nums text-[0.7rem] text-muted-foreground">
+          <p className="whitespace-nowrap font-mono tabular-nums text-[0.7rem] text-muted-foreground">
             Your cost {money(co.my_cost)}
           </p>
         )}
         {isApproved && co.billing_state && (
-          <span className={cn('mt-1 inline-flex items-center rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider', BILL_TAG[co.billing_state].cls)}>
+          <span className={cn('mt-1 inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider', BILL_TAG[co.billing_state].cls)}>
             {BILL_TAG[co.billing_state].label}
             {co.billing_state === 'invoiced' || co.billing_state === 'partly_paid' ? ` · ${money(co.billed_amount ?? 0)}` : ''}
           </span>
