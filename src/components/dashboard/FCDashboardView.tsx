@@ -1,3 +1,4 @@
+import { invoiceDetailHref } from '@/lib/invoiceNavigation';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -291,7 +292,7 @@ export function FCDashboardView({
                     <span>{inv.projectName}</span>,
                     <TdM>{fmt(inv.amount || 0)}</TdM>,
                     <Pill type="pg">Paid</Pill>,
-                  ]} onClick={() => navigate(`/project/${inv.projectId}?tab=invoices`)} />
+                  ]} onClick={() => navigate(invoiceDetailHref(inv.projectId, inv.id))} />
                 ))}
               </tbody>
             </table>
@@ -318,7 +319,7 @@ export function FCDashboardView({
                     <span>{inv.projectName}</span>,
                     <TdM>{fmt(inv.amount || 0)}</TdM>,
                     <Pill type="pw">Pending Subcontractor</Pill>,
-                  ]} onClick={() => navigate(`/project/${inv.projectId}?tab=invoices`)} />
+                  ]} onClick={() => navigate(invoiceDetailHref(inv.projectId, inv.id))} />
                 ))}
               </tbody>
             </table>
@@ -375,7 +376,7 @@ export function FCDashboardView({
                 title={`${inv.title} — Awaiting Subcontractor Approval`}
                 sub={`${inv.projectName} · ${organization?.name || 'Subcontractor'}`}
                 value={fmt(inv.amount || 0)} pill="Pending" pillType="pw"
-                onClick={() => navigate(`/project/${inv.projectId}?tab=invoices`)}
+                onClick={() => navigate(invoiceDetailHref(inv.projectId, inv.id))}
               />
             ))}
             {attentionItems.map(item => (
@@ -385,7 +386,7 @@ export function FCDashboardView({
                 title={item.title}
                 sub={item.projectName}
                 value="—" pill={item.type === 'invoice' ? 'Review' : 'Action'} pillType={item.type === 'invoice' ? 'pw' : 'pb'}
-                onClick={() => navigate(`/project/${item.projectId}`)}
+                onClick={() => navigate(item.type === 'invoice' ? invoiceDetailHref(item.projectId, item.id) : `/project/${item.projectId}`)}
               />
             ))}
           </div>

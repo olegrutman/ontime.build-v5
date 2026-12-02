@@ -57,13 +57,24 @@ export function InvoicesTab({ projectId, retainagePercent, projectStatus, isTM =
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [bulkMode, setBulkMode] = useState(false);
   const [createFromCOsOpen, setCreateFromCOsOpen] = useState(false);
-  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
   const [confirmSubmission, setConfirmSubmission] = useState(false);
   const [invoiceDirection, setInvoiceDirection] = useState<'sent' | 'received'>('sent');
   const [viewMode, setViewMode] = useState<ViewMode>('table');
   // GC sub-tab: 'from_tc' or 'from_supplier'
   const [gcSubTab, setGcSubTab] = useState<'from_tc' | 'from_supplier'>('from_tc');
   const [searchParams, setSearchParams] = useSearchParams();
+  const selectedInvoiceId = searchParams.get('invoice');
+  const openInvoice = (invoiceId: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('invoice', invoiceId);
+    setSearchParams(next);
+  };
+  const closeInvoice = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('invoice');
+    setSearchParams(next);
+    setConfirmSubmission(false);
+  };
 
   // ?action=create (from the project quick-actions bar) opens the create-invoice dialog
   useEffect(() => {
@@ -258,7 +269,7 @@ export function InvoicesTab({ projectId, retainagePercent, projectStatus, isTM =
 
   const handleQuickSubmit = async (invoice: Invoice) => {
     setConfirmSubmission(true);
-    setSelectedInvoiceId(invoice.id);
+    openInvoice(invoice.id);
   };
 
   const handleQuickApprove = async (invoice: Invoice) => {
@@ -280,7 +291,7 @@ export function InvoicesTab({ projectId, retainagePercent, projectStatus, isTM =
   };
 
   const handleEditInvoice = (invoice: Invoice) => {
-    setSelectedInvoiceId(invoice.id);
+    openInvoice(invoice.id);
   };
 
   const handleDeleteInvoice = async (invoice: Invoice) => {
@@ -318,12 +329,23 @@ export function InvoicesTab({ projectId, retainagePercent, projectStatus, isTM =
   if (totalsError) return <div role="alert" className="p-4 text-destructive">Could not load invoice totals. <Button variant="outline" onClick={() => fetchAll()}>Retry</Button></div>;
 
   if (selectedInvoiceId) {
+    if (loading || authLoading) return <Skeleton className="h-36 w-full" />;
+    // Only open a record returned by the existing project-scoped, RLS-protected read.
+    if (!invoices.some(invoice => invoice.id === selectedInvoiceId)) {
+      return (
+        <div role="alert" className="space-y-3 p-4">
+          <p>This invoice is unavailable or you don’t have access to it.</p>
+          <Button variant="outline" onClick={closeInvoice}>Back to invoices</Button>
+        </div>
+      );
+    }
     return (
       <InvoiceDetail
+        key={selectedInvoiceId}
         invoiceId={selectedInvoiceId}
         confirmSubmission={confirmSubmission}
         projectId={projectId}
-        onBack={() => { setSelectedInvoiceId(null); setConfirmSubmission(false); }}
+        onBack={closeInvoice}
         onUpdate={fetchInvoices}
       />
     );
@@ -444,7 +466,7 @@ export function InvoicesTab({ projectId, retainagePercent, projectStatus, isTM =
               <InvoiceRow
                 key={invoice.id}
                 invoice={invoice}
-                onClick={() => setSelectedInvoiceId(invoice.id)}
+                onClick={() => openInvoice(invoice.id)}
                 onEdit={canSubmit ? handleEditInvoice : undefined}
                 onSubmit={canSubmit ? handleQuickSubmit : undefined}
                 onApprove={canApprove ? handleQuickApprove : undefined}
@@ -462,7 +484,7 @@ export function InvoicesTab({ projectId, retainagePercent, projectStatus, isTM =
       return (
         <InvoiceTableView
           invoices={currentInvoices}
-          onView={(inv) => setSelectedInvoiceId(inv.id)}
+          onView={(inv) => openInvoice(inv.id)}
           onEdit={handleEditInvoice}
           onSubmit={handleQuickSubmit}
           onApprove={handleQuickApprove}
@@ -480,7 +502,7 @@ export function InvoicesTab({ projectId, retainagePercent, projectStatus, isTM =
             <InvoiceCard
               key={invoice.id}
               invoice={invoice}
-              onClick={() => setSelectedInvoiceId(invoice.id)}
+              onClick={() => openInvoice(invoice.id)}
               onEdit={canSubmit ? handleEditInvoice : undefined}
               onSubmit={canSubmit ? handleQuickSubmit : undefined}
               onApprove={canApprove ? handleQuickApprove : undefined}

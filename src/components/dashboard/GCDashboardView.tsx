@@ -1,3 +1,4 @@
+import { invoiceDetailHref } from '@/lib/invoiceNavigation';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Briefcase, TrendingUp, FileText, Package, HelpCircle, CheckCircle, Clock, Handshake } from 'lucide-react';
@@ -315,7 +316,7 @@ export function GCDashboardView({
               <THead cols={['Item', 'Project', 'Type', '']} />
               <tbody>
                 {attentionItems.length > 0 ? attentionItems.slice(0, 8).map(a => (
-                  <TRow key={a.id} onClick={() => navigate(`/project/${a.projectId}`)} cells={[
+                  <TRow key={a.id} onClick={() => navigate(a.type === 'invoice' ? invoiceDetailHref(a.projectId, a.id) : `/project/${a.projectId}`)} cells={[
                     <TdN>{a.title}</TdN>,
                     <>{a.projectName}</>,
                     <Pill type={a.type === 'invoice' ? 'pr' : 'pw'}>{a.type === 'invoice' ? 'Invoice' : 'Invite'}</Pill>,
@@ -337,7 +338,7 @@ export function GCDashboardView({
               <THead cols={['Invoice', 'Project', 'Amount', 'Status']} />
               <tbody>
                 {invoiceDocs.length > 0 ? invoiceDocs.map(inv => (
-                  <TRow key={inv.id} onClick={() => navigate(`/project/${inv.projectId}/invoices`)} cells={[
+                  <TRow key={inv.id} onClick={() => navigate(invoiceDetailHref(inv.projectId, inv.id))} cells={[
                     <TdN>{inv.title}</TdN>,
                     <>{inv.projectName}</>,
                     <TdM>{inv.amount ? fmt(inv.amount) : '—'}</TdM>,
@@ -359,7 +360,7 @@ export function GCDashboardView({
               <THead cols={['Invoice', 'Project', 'Amount', '']} />
               <tbody>
                 {pendingInvoiceDocs.length > 0 ? pendingInvoiceDocs.map(inv => (
-                  <TRow key={inv.id} onClick={() => navigate(`/project/${inv.projectId}/invoices`)} cells={[
+                  <TRow key={inv.id} onClick={() => navigate(invoiceDetailHref(inv.projectId, inv.id))} cells={[
                     <TdN>{inv.title}</TdN>,
                     <>{inv.projectName}</>,
                     <TdM>{inv.amount ? fmt(inv.amount) : '—'}</TdM>,
@@ -441,7 +442,7 @@ export function GCDashboardView({
                 value={item.type === 'invoice' ? 'Review' : 'Pending'}
                 pill={item.type === 'invoice' ? 'Approve' : 'Action'}
                 pillType={item.type === 'invoice' ? 'pr' : 'pw'}
-                onClick={() => navigate(`/project/${item.projectId}`)}
+                onClick={() => navigate(item.type === 'invoice' ? invoiceDetailHref(item.projectId, item.id) : `/project/${item.projectId}`)}
               />
             ))}
           </div>

@@ -1,3 +1,4 @@
+import { invoiceDetailHref } from '@/lib/invoiceNavigation';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { RegisterKind, RegisterRow } from '@/lib/accountingRegister';
@@ -49,7 +50,7 @@ async function loadInvoices(orgId: string): Promise<RegisterRow[]> {
       projectId: i.project_id, projectName: '', counterparty: otherName || '', direction, status: i.status,
       net: num(i.subtotal), tax: null, total: num(i.total_amount),
       dates: { created: i.created_at, submitted: i.submitted_at, approved: i.approved_at, paid: i.paid_at },
-      href: `/project/${i.project_id}/invoices`, _other: other,
+      href: invoiceDetailHref(i.project_id, i.id), _other: other,
     });
   }
   const [projects, orgs] = await Promise.all([

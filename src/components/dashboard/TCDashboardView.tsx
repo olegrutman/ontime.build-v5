@@ -1,3 +1,4 @@
+import { invoiceDetailHref } from '@/lib/invoiceNavigation';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Handshake, Users, TrendingUp, FileText, CheckCircle, Clock, Package, HelpCircle } from 'lucide-react';
@@ -282,7 +283,7 @@ export function TCDashboardView({
                 {pf.length > 0 ? pf.map((p) => {
                   const pct = p.revenue > 0 ? Math.round((p.paidToYou / p.revenue) * 100) : 0;
                   return (
-                    <TRow key={p.projectId} onClick={() => navigate(`/project/${p.projectId}?tab=invoices`)} cells={[
+                    <TRow key={p.projectId} onClick={() => navigate(`/project/${p.projectId}/invoices`)} cells={[
                       <TdN>{p.projectName}</TdN>,
                       <TdM>{fmt(p.paidToYou)}</TdM>,
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -307,7 +308,7 @@ export function TCDashboardView({
               <THead cols={['Invoice', 'Amount', 'Status']} />
               <tbody>
                 {pendingInvoiceDocs.length > 0 ? pendingInvoiceDocs.map(inv => (
-                  <TRow key={inv.id} onClick={() => navigate(`/project/${inv.projectId}?tab=invoices`)} cells={[
+                  <TRow key={inv.id} onClick={() => navigate(invoiceDetailHref(inv.projectId, inv.id))} cells={[
                     <TdN><div>{inv.title}</div><div style={{ fontSize:'0.68rem', color:C.muted, marginTop:2 }}>{inv.projectName}</div></TdN>,
                     <TdM>{inv.amount ? fmt(inv.amount) : '—'}</TdM>,
                     <Pill type={inv.status === 'SUBMITTED' ? 'pw' : 'pb'}>{inv.status}</Pill>,
@@ -326,7 +327,7 @@ export function TCDashboardView({
               <THead cols={['Invoice', 'Amount', 'Status']} />
               <tbody>
                 {payables.rows.length > 0 ? payables.rows.map(inv => (
-                  <TRow key={inv.id} onClick={() => navigate(`/project/${inv.projectId}?tab=invoices`)} cells={[
+                  <TRow key={inv.id} onClick={() => navigate(invoiceDetailHref(inv.projectId, inv.id))} cells={[
                     <TdN><div>{inv.title}</div><div className="mt-0.5 text-xs text-muted-foreground">{inv.projectName}</div></TdN>,
                     <TdM>{formatCurrencyPrecise(inv.amount)}</TdM>,
                     <Pill type={inv.status === 'SUBMITTED' ? 'pw' : 'pb'}>{inv.status}</Pill>,
@@ -376,7 +377,7 @@ export function TCDashboardView({
               <THead cols={['Item', 'Type', '']} />
               <tbody>
                 {attentionItems.length > 0 ? attentionItems.slice(0, 8).map(a => (
-                  <TRow key={a.id} onClick={() => navigate(`/project/${a.projectId}`)} cells={[
+                  <TRow key={a.id} onClick={() => navigate(a.type === 'invoice' ? invoiceDetailHref(a.projectId, a.id) : `/project/${a.projectId}`)} cells={[
                     <TdN><div>{a.title}</div><div style={{ fontSize:'0.68rem', color:C.muted, marginTop:2 }}>{a.projectName}</div></TdN>,
                     <Pill type={a.type === 'invoice' ? 'pr' : 'pw'}>{a.type === 'invoice' ? 'Invoice' : 'Invite'}</Pill>,
                     <span style={{ color: C.blue, fontSize: '0.7rem', fontWeight: 600 }}>View →</span>,
@@ -399,7 +400,7 @@ export function TCDashboardView({
                 icon={item.type === 'invoice' ? '💰' : '📋'} title={item.title} sub={item.projectName}
                 value={item.type === 'invoice' ? 'Review' : 'Pending'}
                 pill={item.type === 'invoice' ? 'Chasing' : 'Action'} pillType={item.type === 'invoice' ? 'pw' : 'pb'}
-                onClick={() => navigate(`/project/${item.projectId}`)} />
+                onClick={() => navigate(item.type === 'invoice' ? invoiceDetailHref(item.projectId, item.id) : `/project/${item.projectId}`)} />
             ))}
           </div>
         )}

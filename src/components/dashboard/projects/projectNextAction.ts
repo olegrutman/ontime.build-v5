@@ -1,3 +1,4 @@
+import { invoiceDetailHref } from '@/lib/invoiceNavigation';
 import type { RecentDoc } from '@/hooks/useDashboardData';
 
 interface AttentionItem {
@@ -32,7 +33,7 @@ export function resolveProjectNextAction(
   const att = attentionItems.find((a) => a.projectId === projectId);
   if (att) {
     if (att.type === 'invoice') {
-      return { label: `Approve ${truncate(att.title, 22)}`, href: `/project/${projectId}?tab=invoices`, tone: 'urgent' };
+      return { label: `Approve ${truncate(att.title, 22)}`, href: invoiceDetailHref(projectId, att.id), tone: 'urgent' };
     }
     if (att.type === 'sent_invite') {
       return { label: 'Chase pending invite', href: `/project/${projectId}`, tone: 'normal' };
@@ -50,7 +51,7 @@ export function resolveProjectNextAction(
     (d) => d.projectId === projectId && d.type === 'invoice' && d.status === 'SUBMITTED',
   );
   if (submittedInvoice) {
-    return { label: `Invoice ${truncate(submittedInvoice.title, 22)}`, href: `/project/${projectId}?tab=invoices`, tone: 'normal' };
+    return { label: `Invoice ${truncate(submittedInvoice.title, 22)}`, href: invoiceDetailHref(projectId, submittedInvoice.id), tone: 'normal' };
   }
 
   return { label: 'View project', href: `/project/${projectId}`, tone: 'neutral' };
