@@ -178,6 +178,7 @@ export function FCDashboardView({
           recentDocs={recentDocs}
           attentionItems={attentionItems}
           orgType="FC"
+          canCreate={false}
         />
 
         {/* Portfolio Insights — collapsible */}

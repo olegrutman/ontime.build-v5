@@ -220,7 +220,7 @@ export default function Dashboard() {
   // GC gets the expandable KPI card dashboard
   if (orgType === 'GC') {
     return (
-      <AppLayout title="Dashboard" showNewButton={canCreateProject} onNewClick={() => navigate('/create-project')} newButtonLabel="New Project">
+      <AppLayout title="Dashboard">
         <DashboardTabs />
         <GCDashboardView
           projects={projects}
@@ -255,7 +255,7 @@ export default function Dashboard() {
   // TC gets a dedicated KPI card dashboard
   if (orgType === 'TC') {
     return (
-      <AppLayout title="Dashboard" showNewButton={canCreateProject} onNewClick={() => navigate('/create-project')} newButtonLabel="New Project">
+      <AppLayout title="Dashboard">
         <DashboardTabs />
         <TCDashboardView
           projects={projects}

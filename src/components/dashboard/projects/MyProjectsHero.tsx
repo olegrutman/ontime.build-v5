@@ -26,6 +26,8 @@ interface MyProjectsHeroProps {
   recentDocs: RecentDoc[];
   attentionItems: AttentionItem[];
   orgType: 'GC' | 'TC' | 'FC' | string | null;
+  /** Roles that may start a project see the one New Project control; crews do not. */
+  canCreate?: boolean;
 }
 
 const ROLE_LABELS: Record<string, { contract: string; cost: string }> = {
@@ -40,6 +42,7 @@ export function MyProjectsHero({
   recentDocs,
   attentionItems,
   orgType,
+  canCreate = true,
 }: MyProjectsHeroProps) {
   const navigate = useNavigate();
   const active = projects.filter((p) => !['archived', 'completed'].includes(p.status));
@@ -56,8 +59,8 @@ export function MyProjectsHero({
         ...fontLabel,
       }}
     >
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, minWidth: 0, flexWrap: 'wrap' }}>
           <span style={{
             fontSize: '1.1rem', color: C.ink, ...fontVal,
             textTransform: 'uppercase', letterSpacing: '0.6px',
@@ -68,22 +71,24 @@ export function MyProjectsHero({
             {active.length} active · {projects.length} total
           </span>
         </div>
-        <button
-          onClick={() => navigate('/create-project')}
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6,
-            padding: '6px 12px', borderRadius: 8,
-            background: C.navy, color: '#FFF',
-            fontSize: '0.72rem', fontWeight: 700, ...fontLabel,
-            border: 'none', cursor: 'pointer',
-            flexShrink: 0,
-          }}
-          className="hover:brightness-110"
-          aria-label="New Project"
-        >
-          <Plus size={13} />
-          <span className="hidden sm:inline">New Project</span>
-        </button>
+        {canCreate && projects.length > 0 && (
+          <button
+            onClick={() => navigate('/create-project')}
+            style={{
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+              padding: '9px 14px', borderRadius: 10,
+              background: C.navy, color: '#FFF',
+              fontSize: '0.8rem', fontWeight: 700, ...fontLabel,
+              border: 'none', cursor: 'pointer',
+              flexShrink: 0, minHeight: 40,
+            }}
+            className="hover:brightness-110"
+            data-sasha-target="create-project"
+          >
+            <Plus size={14} />
+            New Project
+          </button>
+        )}
 
       </header>
 
@@ -107,10 +112,11 @@ export function MyProjectsHero({
             onClick={() => navigate('/create-project')}
             style={{
               marginTop: 4,
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '8px 14px', borderRadius: 8,
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+              padding: '10px 16px', borderRadius: 10,
               background: C.navy, color: '#FFF',
-              fontSize: '0.78rem', fontWeight: 700, border: 'none', cursor: 'pointer',
+              fontSize: '0.8rem', fontWeight: 700, border: 'none', cursor: 'pointer',
+              minHeight: 44,
             }}
           >
             <Plus size={14} />

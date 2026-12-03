@@ -553,7 +553,7 @@ export const SASHA_GUIDES: SashaGuideDefinition[] = [
       {
         id: 'project-start',
         title: 'Start a new project',
-        instruction: 'Choose New Project on the dashboard. The setup wizard keeps project details, team, contracts and scope in one guided flow.',
+        instruction: 'Choose New Project in the My Projects header on the dashboard. The setup wizard keeps project details, team, contracts and scope in one guided flow.',
         targetSelector: '[data-sasha-target="create-project"]',
         route: () => '/dashboard',
         advanceOn: 'click',

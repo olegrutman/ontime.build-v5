@@ -27,7 +27,7 @@ export function useSashaContext(): string {
     if (demoProjectId) context += `Viewing demo project ID: ${demoProjectId}. `;
   }
 
-  if (path === '/dashboard') return context + 'Dashboard — Shows: list of projects with status badges, quick stats (active projects, pending items), financial snapshot tiles, needs-attention panel highlighting urgent items, reminders tile, and a "New Project" button. Users can click any project to open it.';
+  if (path === '/dashboard') return context + 'Dashboard — Shows: list of projects with status badges, quick stats (active projects, pending items), financial snapshot tiles, needs-attention panel highlighting urgent items, reminders tile, and a "New Project" button in the My Projects header. Users can click any project to open it.';
   if (path === '/demo') return context + 'Demo role selection page — Shows: role cards for General Contractor, Subcontractor, Crew, and Supplier. Users pick a role to explore a demo project from that perspective.';
   if (path.startsWith('/project/') && path.endsWith('/edit')) return context + 'Edit Project page — Shows: editable project details like name, address, type, and status. Users can update project information and save changes.';
   if (path.startsWith('/projects/') && path.endsWith('/scope')) return context + 'Edit Project Scope page — Shows: structures and levels defined for the project. Users can add, remove, or rename structures (e.g. Building A, Building B) and levels (e.g. Level 1, Level 2).';
