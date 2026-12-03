@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { format } from 'date-fns';
+import { differenceInCalendarDays, format } from 'date-fns';
 import { AlertTriangle, ArrowRight, ChevronDown, ClipboardList, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -44,6 +44,16 @@ export function DashboardFieldOperations({ projects, role }: Props) {
   const submittedToday = rows.filter((r) => r.model.todayReports.some((report) => report.status !== 'draft')).length;
   const draftsToSubmit = rows.filter((r) => r.model.ownDraft).length;
   const top = ranked[0];
+  const missingToday = active.length - submittedToday;
+  // Action inbox: every report waiting for this company, oldest first, with the
+  // crew, date and first waiting line so the project is never a guess.
+  const inbox = rows.flatMap(({ projectId, projectName, model }) => model.pendingReviewReports.map((report) => ({
+    projectId, projectName, report,
+    company: model.companyNames[report.crew_org_id] || 'Reporting company',
+    blocker: model.items.some((i) => i.report_id === report.id && i.kind === 'blocker' && i.status === 'crew_confirmed'),
+    excerpt: model.items.find((i) => i.report_id === report.id && i.status === 'crew_confirmed' && i.description?.trim())?.description || '',
+  }))).sort((a, b) => a.report.report_date.localeCompare(b.report.report_date));
+  const oldestDays = inbox[0] ? differenceInCalendarDays(new Date(), new Date(`${inbox[0].report.report_date}T12:00:00`)) : 0;
   const go = (projectId: string, tab: string) => navigate(`/project/${projectId}/${tab}`);
 
   return (
@@ -100,6 +110,40 @@ export function DashboardFieldOperations({ projects, role }: Props) {
         </div>
       ) : (
         <div id="dash-field-ops-body">
+          <div className="grid gap-3 border-b border-border/70 p-3 sm:p-4 lg:grid-cols-[200px_minmax(0,1fr)]">
+            <div className={cn('flex items-baseline gap-2 rounded-xl p-3 lg:block lg:p-4', reviews ? 'bg-state-open-bg text-state-open-foreground' : 'bg-state-approved-bg text-state-approved-foreground')}>
+              <span className="font-mono text-4xl font-semibold leading-none lg:block lg:text-5xl">{reviews}</span>
+              <span className="text-base font-bold lg:mt-1 lg:block">{reviews === 1 ? 'report to review' : 'reports to review'}</span>
+              {reviews > 0 && oldestDays > 0 && <span className="ml-auto text-xs font-medium lg:ml-0 lg:mt-1 lg:block">Oldest: {oldestDays} {oldestDays === 1 ? 'day' : 'days'}</span>}
+            </div>
+            <div className="flex min-w-0 flex-col gap-2">
+              {inbox.length === 0 ? (
+                <p className="rounded-xl border border-border/70 p-3 text-sm text-muted-foreground">Nothing is waiting for your review.</p>
+              ) : inbox.map(({ projectId, projectName, report, company, excerpt, blocker }) => (
+                <div key={report.id} className="flex flex-col gap-3 rounded-xl border border-state-open-foreground/30 bg-state-open-bg/40 p-3 sm:flex-row sm:items-center">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      {blocker && <AlertTriangle size={15} className="shrink-0 text-destructive" />}
+                      <span className="break-words text-base font-bold">{projectName}</span>
+                    </div>
+                    <p className="mt-0.5 break-words text-sm text-muted-foreground">
+                      {company} · {format(new Date(`${report.report_date}T12:00:00`), 'MMM d')}
+                      {excerpt && <span className="block sm:inline"><span className="hidden sm:inline"> · </span>“{excerpt}”</span>}
+                    </p>
+                  </div>
+                  <Button className="h-11 w-full shrink-0 text-base sm:h-9 sm:w-auto sm:text-sm" aria-label={`Review ${projectName} report from ${format(new Date(`${report.report_date}T12:00:00`), 'MMMM d')}`}
+                    onClick={() => go(projectId, `daily-reports?report=${report.id}`)}>Review</Button>
+                </div>
+              ))}
+              <div className="flex flex-wrap gap-2 pt-1">
+                {missingToday > 0 && <span className="rounded-full bg-destructive/10 px-3 py-1.5 text-xs font-bold text-destructive">{missingToday} {missingToday === 1 ? 'project' : 'projects'} missing today</span>}
+                {role !== 'GC' && draftsToSubmit > 0 && <span className="rounded-full bg-state-open-bg px-3 py-1.5 text-xs font-bold text-state-open-foreground">{draftsToSubmit} {draftsToSubmit === 1 ? 'draft' : 'drafts'} not submitted</span>}
+                {blockers > 0 && <span className="rounded-full bg-destructive/10 px-3 py-1.5 text-xs font-bold text-destructive">{blockers} {blockers === 1 ? 'blocker' : 'blockers'} today</span>}
+                <span className="rounded-full bg-state-approved-bg px-3 py-1.5 text-xs font-bold text-state-approved-foreground">{submittedToday} {submittedToday === 1 ? 'project' : 'projects'} reported today</span>
+              </div>
+            </div>
+          </div>
+          <p className="px-4 pt-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">All projects</p>
           <ul className="divide-y divide-border/70">
             {visible.map(({ projectId, projectName, model }) => (
               <li key={projectId} className="flex flex-col gap-2 p-3 sm:p-4 lg:flex-row lg:items-center lg:gap-4">

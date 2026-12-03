@@ -109,9 +109,13 @@ describe('Field Operations card collapse', () => {
 
     render(<DashboardFieldOperations projects={projects} role="TC" />);
 
-    expect(screen.getByText('Project a')).toBeInTheDocument();
-    // Only the four most urgent projects show before "Show all".
-    expect(screen.queryByText('Project e')).toBeNull();
+    // The action inbox lists every waiting report with its project and a Review button.
+    expect(screen.getAllByRole('button', { name: /^Review Project/ })).toHaveLength(5);
+    expect(screen.getByRole('button', { name: /^Review Project e report/ })).toBeInTheDocument();
+    // Only the four most urgent projects show in the project list before "Show all".
+    const list = screen.getByRole('list');
+    expect(list.textContent).toContain('Project a');
+    expect(list.textContent).not.toContain('Project e');
     expect(screen.getByRole('button', { name: 'Show all 5 projects' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Collapse Field Operations project list' }));
