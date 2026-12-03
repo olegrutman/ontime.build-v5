@@ -890,6 +890,13 @@
       "when": 1795880467807,
       "tag": "0126_continuous_ticket_review_versions",
       "breakpoints": true
+    },
+    {
+      "idx": 127,
+      "version": "7",
+      "when": 1796276769856,
+      "tag": "0127_preserve_crew_review_on_pricing_method_switch",
+      "breakpoints": true
     }
   ]
 }
