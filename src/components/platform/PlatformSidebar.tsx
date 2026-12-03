@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import { BrandLockup } from '@/components/brand/BrandLockup';
 import { PLATFORM_ROLE_LABELS } from '@/types/platform';
 import {
   LayoutDashboard,
@@ -40,6 +41,7 @@ export function PlatformSidebarContent({ onNavigate }: { onNavigate?: () => void
     <div className="flex flex-col h-full bg-sidebar text-sidebar-foreground">
       {/* Header */}
       <div className="p-4 border-b border-sidebar-border">
+        <BrandLockup to={null} className="mb-3" logoClassName="h-6 w-6" wordmarkClassName="text-[1rem]" />
         <div className="flex items-center gap-2">
           <Shield className="h-5 w-5 text-sidebar-primary" />
           <span className="font-semibold text-sm">Platform Admin</span>

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { BrandLockup } from '@/components/brand/BrandLockup';
 import { toast } from 'sonner';
 import { VisualLocationPicker } from '@/components/change-orders/VisualLocationPicker';
 import { AssignToCard } from '@/components/change-orders/AssignToCard';
@@ -352,6 +353,7 @@ export default function COGuidedBuilder() {
     <div className="min-h-screen bg-muted/30">
       <header className="bg-background border-b sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3">
+          <BrandLockup className="shrink-0" logoClassName="h-6 w-6" wordmarkClassName="hidden md:inline text-[1rem]" />
           <Button
             variant="outline"
             size="icon"

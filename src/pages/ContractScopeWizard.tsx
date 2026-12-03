@@ -9,6 +9,7 @@ import { DetailStep } from '@/components/contract-scope/DetailStep';
 import { ExclusionStep } from '@/components/contract-scope/ExclusionStep';
 import { ScopeSummary } from '@/components/contract-scope/ScopeSummary';
 import { COMMON_EXCLUSIONS } from '@/types/contractScope';
+import { BrandLockup } from '@/components/brand/BrandLockup';
 
 const STEPS = [
   { title: 'Categories', description: 'Select scope categories' },
@@ -95,7 +96,8 @@ export default function ContractScopeWizard() {
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="sticky top-0 z-30 bg-card border-b px-4 py-3">
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
+          <BrandLockup logoClassName="h-6 w-6" wordmarkClassName="hidden sm:inline text-[1rem]" />
           <h1 className="text-lg font-bold font-heading">Contract Scope</h1>
         </div>
       </div>

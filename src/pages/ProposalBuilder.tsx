@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowDown, ArrowUp, FileText, Loader2, Sparkles, X } from 'lucide-react';
+import { BrandLockup } from '@/components/brand/BrandLockup';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -300,7 +301,8 @@ export default function ProposalBuilder() {
   return (
     <div className="min-h-screen bg-background pb-36 md:pb-10">
       <div className="mx-auto max-w-3xl px-4 py-5 space-y-5">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-3">
+          <BrandLockup logoClassName="h-6 w-6" wordmarkClassName="text-[1rem]" />
           <Button variant="ghost" size="sm" onClick={() => navigate(`/project/${projectId}`)} className="gap-1.5">
             <ArrowLeft className="h-4 w-4" />
             Back

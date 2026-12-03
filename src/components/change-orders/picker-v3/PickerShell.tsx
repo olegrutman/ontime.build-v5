@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Loader2 } from 'lucide-react';
+import { BrandLockup } from '@/components/brand/BrandLockup';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -257,7 +258,8 @@ export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
       {/* Main */}
       <div className="flex flex-col bg-muted/30 min-h-screen overflow-x-hidden">
         {/* Topbar */}
-        <header className="bg-background border-b px-6 py-3 flex items-center gap-3.5 sticky top-0 z-10 shadow-xs">
+        <header className="bg-background border-b px-4 sm:px-6 py-3 flex flex-wrap items-center gap-x-3.5 gap-y-2 sticky top-0 z-10 shadow-xs">
+          <BrandLockup className="shrink-0" logoClassName="h-6 w-6" wordmarkClassName="hidden lg:inline text-[1rem]" />
           <button
             type="button"
             onClick={() => navigate(isAddMode
@@ -268,11 +270,11 @@ export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
-          <div className="flex-1 min-w-0">
-            <p className="text-[0.7rem] text-muted-foreground">
+          <div className="flex-1 min-w-[160px]">
+            <p className="text-[0.7rem] text-muted-foreground truncate">
               <span className="font-semibold text-foreground/80">{projectInfo?.name ?? 'Project'}</span> › {cur.docType === 'CO' ? 'Change Orders' : 'Work Orders'} › {isAddMode ? `${existingCO?.co_number ?? 'Order'} › Add Items` : 'New'}
             </p>
-            <p className="font-heading text-[1.35rem] font-extrabold text-foreground leading-none tracking-tight">
+            <p className="font-heading text-[1.35rem] font-extrabold text-foreground leading-none tracking-tight truncate">
               {isAddMode ? `Add Items to ${existingCO?.co_number ?? 'Order'}` : `New ${cur.docType === 'CO' ? 'Change Order' : 'Work Order'}`}
             </p>
           </div>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ArrowLeft, Loader2, Send, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
+import { BrandLockup } from '@/components/brand/BrandLockup';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -116,6 +117,7 @@ export default function RFIDetailPage() {
         </Button>
         <span className="text-xs text-muted-foreground">RFIs ›</span>
         <span className="text-xs font-mono font-medium">{rfi.rfi_number}</span>
+        <BrandLockup className="ml-auto" logoClassName="h-6 w-6" wordmarkClassName="hidden sm:inline text-[1rem]" />
       </div>
 
       {/* Header card */}

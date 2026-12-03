@@ -24,6 +24,7 @@ import {
 
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { OntimeLogo } from '@/components/ui/OntimeLogo';
 import { useFeatureEnabled } from '@/components/auth/FeatureGate';
 import { useAuth } from '@/hooks/useAuth';
 import { useSidebarAttention } from '@/hooks/useSidebarAttention';
@@ -221,9 +222,24 @@ export function ProjectSidebar({ isSupplier = false, isTM = false, isFC = false 
 
   return (
     <aside className="hidden lg:flex flex-col w-[200px] xl:w-[220px] shrink-0 bg-[hsl(var(--foreground))] text-white fixed left-0 top-0 bottom-0 z-40">
-      <div className="flex items-center justify-end gap-1 px-3 pt-3 text-sidebar-foreground">
-        {sidebarActions}
+      {/* Top — Brand (always visible, same treatment as the dashboard sidebar) */}
+      <div className="flex items-center justify-between pr-3">
+        <button
+          onClick={() => navigate('/dashboard')}
+          className="flex items-center gap-2.5 px-4 pt-4 pb-2 hover:opacity-80 transition-opacity"
+          aria-label="Back to dashboard"
+        >
+          <OntimeLogo className="w-7 h-7 shrink-0" />
+          <span className="font-heading text-[1.05rem] font-extrabold tracking-[-0.3px] text-white leading-none">
+            Ontime<span className="text-primary">.build</span>
+          </span>
+        </button>
         <NotificationSheet className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />
+      </div>
+
+      {/* Project tools — status, download, settings */}
+      <div className="flex items-center justify-end gap-1 px-3 pb-1 text-sidebar-foreground">
+        {sidebarActions}
       </div>
       <nav className="flex-1 flex flex-col gap-0.5 p-3 pt-4 overflow-y-auto">
         {/* Back to Dashboard */}

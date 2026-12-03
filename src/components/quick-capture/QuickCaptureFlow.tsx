@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Camera, ChevronLeft, ImagePlus, MapPin, Plus, X, Check, Loader2 } from 'lucide-react';
 import { VoiceInputButton } from '@/components/VoiceInputButton';
 import { cn } from '@/lib/utils';
+import { BrandLockup } from '@/components/brand/BrandLockup';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -294,6 +295,7 @@ export function QuickCaptureFlow({ projectId }: QuickCaptureFlowProps) {
           <ChevronLeft className="h-5 w-5 text-muted-foreground" />
         </button>
         <span className="text-sm font-bold font-heading text-foreground">Quick Capture</span>
+        <BrandLockup className="ml-auto" logoClassName="h-6 w-6" wordmarkClassName="text-[1rem]" />
       </div>
 
       <div className="flex-1 overflow-y-auto pb-24">

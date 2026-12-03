@@ -5,6 +5,7 @@ import { Mic, Sparkles, FileText, ListChecks, ArrowRight, ArrowLeft } from 'luci
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { coLabel, docTypeFromMode } from '@/lib/coLabel';
+import { BrandLockup } from '@/components/brand/BrandLockup';
 
 type Mode = 'voice' | 'guided' | 'describe' | 'manual';
 
@@ -114,15 +115,18 @@ export default function CONewStartPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8 pb-36 md:pb-10">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="gap-1.5 -ml-2 mb-4"
-          onClick={() => navigate(`/project/${projectId}/change-orders`)}
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back
-        </Button>
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <BrandLockup logoClassName="h-6 w-6" wordmarkClassName="text-[1rem]" />
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gap-1.5"
+            onClick={() => navigate(`/project/${projectId}/change-orders`)}
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back
+          </Button>
+        </div>
 
         <div className="flex items-end justify-between gap-3 flex-wrap mb-5 sm:mb-7">
           <div>

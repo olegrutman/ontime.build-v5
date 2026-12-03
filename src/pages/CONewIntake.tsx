@@ -8,6 +8,7 @@ import { useOrgType } from '@/hooks/useOrgType';
 import { useStartAiIntake, useAiIntake, linesFromIntake, type AiIntakeLine } from '@/hooks/useAiIntake';
 import { generateCONumber } from '@/lib/generateCONumber';
 import { fallbackPackageTitle, cleanTitle } from '@/lib/coTitle';
+import { BrandLockup } from '@/components/brand/BrandLockup';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
@@ -385,18 +386,21 @@ export default function CONewIntakePage() {
       />
 
       <div className="relative mx-auto max-w-3xl px-4 pt-6 pb-32 sm:pt-10">
-        <button
-          onClick={() =>
-            navigate(
-              addToCoId
-                ? `/project/${projectId}/change-orders/${addToCoId}`
-                : `/project/${projectId}/change-orders`,
-            )
-          }
-          className="mb-8 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" /> {addToCoId ? 'Back to order' : isTMProject ? 'Back to Work Orders' : 'Back to Change Orders'}
-        </button>
+        <div className="mb-8 flex items-center justify-between gap-3">
+          <BrandLockup logoClassName="h-6 w-6" wordmarkClassName="hidden sm:inline text-[1rem]" />
+          <button
+            onClick={() =>
+              navigate(
+                addToCoId
+                  ? `/project/${projectId}/change-orders/${addToCoId}`
+                  : `/project/${projectId}/change-orders`,
+              )
+            }
+            className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="size-3.5" /> {addToCoId ? 'Back to order' : isTMProject ? 'Back to Work Orders' : 'Back to Change Orders'}
+          </button>
+        </div>
 
         {lines.length === 0 && (
           <>

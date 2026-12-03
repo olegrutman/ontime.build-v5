@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2, Send } from 'lucide-react';
+import { BrandLockup } from '@/components/brand/BrandLockup';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -75,6 +76,7 @@ export default function CreateRFIPage() {
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <h1 className="font-heading text-lg font-bold">New RFI</h1>
+        <BrandLockup className="ml-auto" logoClassName="h-6 w-6" wordmarkClassName="hidden sm:inline text-[1rem]" />
       </div>
 
       <div className="bg-card border border-border rounded-xl p-5 space-y-5">
