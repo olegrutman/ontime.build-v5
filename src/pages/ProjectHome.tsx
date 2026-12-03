@@ -348,7 +348,7 @@ export default function ProjectHome() {
                   status={projectStatus}
                   projectType={project.project_type}
                   health={projectStatus === 'active' ? healthLabel : null}
-                  rightSlot={<NotificationSheet />}
+                  rightSlot={<div className="lg:hidden"><NotificationSheet /></div>}
                   metaSlot={
                     !showAdoptionBanner && !isFC && (currentOrg?.type === 'GC' || currentOrg?.type === 'TC')
                       ? <ResetSetupDialog projectId={id!} variant="onDark" />
@@ -365,7 +365,7 @@ export default function ProjectHome() {
                   status={projectStatus}
                   projectType={project.project_type}
                   health={null}
-                  rightSlot={<NotificationSheet />}
+                  rightSlot={<div className="lg:hidden"><NotificationSheet /></div>}
                 />
               </div>
             )}

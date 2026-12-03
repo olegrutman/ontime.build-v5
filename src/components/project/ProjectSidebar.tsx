@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
+import { SidebarActionsContext } from '@/components/app-shell/SidebarActionsContext';
+import { NotificationSheet } from '@/components/notifications';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -183,6 +185,7 @@ interface ProjectSidebarProps {
 export function ProjectSidebar({ isSupplier = false, isTM = false, isFC = false }: ProjectSidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
+  const sidebarActions = useContext(SidebarActionsContext);
   const { id } = useParams<{ id: string }>();
   const { profile, signOut, userOrgRoles } = useAuth();
   const attentionCounts = useSidebarAttention(id);
@@ -217,7 +220,11 @@ export function ProjectSidebar({ isSupplier = false, isTM = false, isFC = false 
   if (!id) return null;
 
   return (
-    <aside className="hidden lg:flex flex-col w-[200px] xl:w-[220px] shrink-0 bg-[hsl(var(--foreground))] text-white fixed left-0 top-[52px] bottom-0 z-40">
+    <aside className="hidden lg:flex flex-col w-[200px] xl:w-[220px] shrink-0 bg-[hsl(var(--foreground))] text-white fixed left-0 top-0 bottom-0 z-40">
+      <div className="flex items-center justify-end gap-1 px-3 pt-3 text-sidebar-foreground">
+        {sidebarActions}
+        <NotificationSheet className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />
+      </div>
       <nav className="flex-1 flex flex-col gap-0.5 p-3 pt-4 overflow-y-auto">
         {/* Back to Dashboard */}
         <button

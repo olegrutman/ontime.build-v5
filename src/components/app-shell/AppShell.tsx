@@ -1,6 +1,7 @@
 import { ReactNode, useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ContextBar } from './ContextBar';
 import { CommandPalette } from './CommandPalette';
@@ -92,8 +93,16 @@ export function AppShell({
           </div>
         )}
 
-        <main className={`flex-1 overflow-auto ${title ? 'lg:pt-[52px]' : 'pt-[52px]'}`}>
+        <main className={`flex-1 overflow-auto ${title ? '' : 'pt-[52px] lg:pt-0'}`}>
           <div className={cn("w-full py-4 sm:py-6 pb-24 lg:pb-6", fullWidth ? "px-0" : "max-w-7xl mx-auto px-3 sm:px-5 md:px-6")}>
+            {showNewButton && (
+              <div className="hidden lg:flex justify-end mb-3 px-3">
+                <Button size="sm" onClick={onNewClick} className="gap-1.5" data-sasha-target={newButtonLabel === 'New Project' ? 'create-project' : undefined}>
+                  <Plus className="h-4 w-4" />
+                  {newButtonLabel || 'New'}
+                </Button>
+              </div>
+            )}
             {children}
           </div>
         </main>

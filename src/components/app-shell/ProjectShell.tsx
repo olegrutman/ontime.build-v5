@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { NotificationSheet } from '@/components/notifications';
+import { SidebarActionsContext } from './SidebarActionsContext';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -92,31 +92,9 @@ export function ProjectShell({
     }
   };
 
-  return (
-    <div className="min-h-screen flex flex-col bg-background">
-      {/* Context Bar */}
-      <header className="fixed top-0 inset-x-0 z-50 h-[52px] flex items-center justify-between px-3 sm:px-4 bg-card/95 backdrop-blur-xl border-b border-border">
-      {/* Left — Logo + Project name */}
-        <div className="flex items-center gap-2 min-w-0 flex-1">
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="flex items-center gap-2 min-w-0 hover:opacity-80 transition-opacity"
-            aria-label="Back to dashboard"
-          >
-            <OntimeLogo className="w-7 h-7 shrink-0" />
-            <span className="hidden sm:inline font-heading text-[1.1rem] font-extrabold tracking-[-0.3px] text-foreground leading-none shrink-0">
-              Ontime<span className="text-primary">.build</span>
-            </span>
-            <span className="sm:hidden font-heading text-[1rem] font-extrabold tracking-[-0.3px] text-foreground leading-none">
-              Ontime<span className="text-primary">.build</span>
-            </span>
-
-          </button>
-        </div>
-
-        {/* Right — Status, Download, Search, Notifications, Avatar */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Status badge dropdown */}
+  const projectActions = (
+    <>
+{/* Status badge dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="h-8 gap-1 px-1.5">
@@ -158,8 +136,34 @@ export function ProjectShell({
           >
             <Settings className="h-4 w-4" />
           </Button>
+    </>
+  );
 
-          
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      {/* Context Bar */}
+      <header className="fixed top-0 inset-x-0 z-50 h-[52px] flex lg:hidden items-center justify-between px-3 sm:px-4 bg-card/95 backdrop-blur-xl border-b border-border">
+      {/* Left — Logo + Project name */}
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <button
+            onClick={() => navigate('/dashboard')}
+            className="flex items-center gap-2 min-w-0 hover:opacity-80 transition-opacity"
+            aria-label="Back to dashboard"
+          >
+            <OntimeLogo className="w-7 h-7 shrink-0" />
+            <span className="hidden sm:inline font-heading text-[1.1rem] font-extrabold tracking-[-0.3px] text-foreground leading-none shrink-0">
+              Ontime<span className="text-primary">.build</span>
+            </span>
+            <span className="sm:hidden font-heading text-[1rem] font-extrabold tracking-[-0.3px] text-foreground leading-none">
+              Ontime<span className="text-primary">.build</span>
+            </span>
+
+          </button>
+        </div>
+
+        {/* Right — Status, Download, Search, Notifications, Avatar */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {projectActions}
 
           {/* Avatar — mobile only, desktop uses sidebar */}
           <DropdownMenu>
@@ -182,9 +186,11 @@ export function ProjectShell({
       </header>
 
       {/* Content below bar */}
-      <div className="flex flex-1 pt-[52px]">
+      <div className="flex flex-1 pt-[52px] lg:pt-0">
         <RoleLabelsContext.Provider value={roleLabels}>
-          {children}
+          <SidebarActionsContext.Provider value={projectActions}>
+            {children}
+          </SidebarActionsContext.Provider>
         </RoleLabelsContext.Provider>
       </div>
 

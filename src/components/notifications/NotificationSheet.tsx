@@ -12,8 +12,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useNotifications } from '@/hooks/useNotifications';
 import { NotificationItem } from './NotificationItem';
 import { useState } from 'react';
+import { cn } from '@/lib/utils';
 
-export function NotificationSheet() {
+export function NotificationSheet({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const { 
     notifications, 
@@ -26,7 +27,7 @@ export function NotificationSheet() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-9 w-9 relative">
+        <Button variant="ghost" size="icon" className={cn("h-9 w-9 relative shrink-0", className)} aria-label="Notifications" title="Notifications">
           <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
             <span className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 flex items-center justify-center text-[10px] font-medium bg-primary text-primary-foreground rounded-full">

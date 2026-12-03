@@ -14,6 +14,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { OntimeLogo } from '@/components/ui/OntimeLogo';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { ROLE_LABEL } from '@/contexts/RoleThemeContext';
+import { NotificationSheet } from '@/components/notifications';
 
 interface NavItem {
   label: string;
@@ -73,6 +74,7 @@ export function DashboardSidebar() {
   return (
     <aside className="hidden lg:flex flex-col w-[200px] xl:w-[220px] shrink-0 bg-[hsl(var(--foreground))] text-white fixed top-0 left-0 bottom-0 z-40">
       {/* Top — Logo */}
+      <div className="flex items-center justify-between pr-3">
       <button
         onClick={() => navigate('/dashboard')}
         className="flex items-center gap-2.5 px-4 pt-4 pb-3 hover:opacity-80 transition-opacity"
@@ -82,6 +84,8 @@ export function DashboardSidebar() {
           Ontime<span className="text-primary">.build</span>
         </span>
       </button>
+      <NotificationSheet className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />
+      </div>
 
       {/* Role chip — accent-colored, replaces gray subtitle */}
       {orgType && (

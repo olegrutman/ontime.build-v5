@@ -1,0 +1,2 @@
+# Shell layout rules
+- Desktop shells omit the global top bar and its height offset at lg; sidebar notifications and SidebarActionsContext keep project tools accessible without altering their handlers or phone placement.
