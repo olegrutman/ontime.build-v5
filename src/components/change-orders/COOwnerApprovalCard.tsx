@@ -1,3 +1,4 @@
+import { publicAppOrigin } from '@/lib/publicLinks';
 import { useState, useEffect } from 'react';
 import { Send, Loader2, ShieldCheck, Clock, X, Copy, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -88,7 +89,7 @@ export function COOwnerApprovalCard({ co, role = 'GC', projectId, projectName, c
         .update({ [`${type}_approval_email`]: email.trim().toLowerCase() } as any)
         .eq('id', projectId);
 
-      const approveUrl = `${window.location.origin}/external/co-approve/${token}`;
+      const approveUrl = `${publicAppOrigin()}/external/co-approve/${token}`;
 
       const { data: delivery, error: fnErr } = await supabase.functions.invoke('send-co-approval-email', {
         body: {
@@ -133,7 +134,7 @@ export function COOwnerApprovalCard({ co, role = 'GC', projectId, projectName, c
   function copyLink(type: ApprovalType) {
     const token = type === 'owner' ? anyCo.owner_approval_token : anyCo.architect_approval_token;
     if (!token) return;
-    navigator.clipboard.writeText(`${window.location.origin}/external/co-approve/${token}`);
+    navigator.clipboard.writeText(`${publicAppOrigin()}/external/co-approve/${token}`);
     toast.success('Signing link copied — no account needed to open it');
   }
 

@@ -1,3 +1,4 @@
+import { publicAppOrigin } from '@/lib/publicLinks';
 import { useState } from 'react';
 import { Clock, Send, Loader2, ShieldCheck, X, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -72,7 +73,7 @@ export function COExternalApprovalBanner({ co, projectId, role = 'GC' }: Props) 
         return;
       }
 
-      const approveUrl = `${window.location.origin}/external/co-approve/${token}`;
+      const approveUrl = `${publicAppOrigin()}/external/co-approve/${token}`;
       const { data: delivery, error: fnErr } = await supabase.functions.invoke('send-co-approval-email', {
         body: {
           co_id: co.id,

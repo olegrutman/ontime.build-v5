@@ -1,3 +1,4 @@
+import { publicAppOrigin } from '@/lib/publicLinks';
 import { useState } from 'react';
 import { Loader2, Send, ExternalLink } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -52,7 +53,7 @@ export function COExternalInviteDialog({
 
       if (error) throw error;
 
-      const viewUrl = `${window.location.origin}/external/co/${invite.token}`;
+      const viewUrl = `${publicAppOrigin()}/external/co/${invite.token}`;
 
       // Send the email
       await supabase.functions.invoke('send-co-external-invite', {

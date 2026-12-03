@@ -1,3 +1,4 @@
+import { publicAppOrigin } from '@/lib/publicLinks';
 import { useState } from 'react';
 import { Copy, Loader2, Mail, Check } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -37,7 +38,7 @@ export function InvoiceExternalInviteDialog({ invoiceId, open, onOpenChange }: P
         .select('token')
         .single();
       if (error) throw error;
-      const url = `${window.location.origin}/external/invoice/${data.token}`;
+      const url = `${publicAppOrigin()}/external/invoice/${data.token}`;
       setLink(url);
     } catch (err: any) {
       toast.error(err?.message ?? 'Failed to create invite');

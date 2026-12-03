@@ -1,3 +1,4 @@
+import { publicAppOrigin } from '@/lib/publicLinks';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, formatDistanceToNow } from 'date-fns';
 import { ExternalLink, RefreshCw, Check, Clock, Mail, Loader2 } from 'lucide-react';
@@ -53,7 +54,7 @@ export function COExternalInvitesCard({ coId, coNumber, coTitle, projectName }: 
   const handleResend = async (invite: ExternalInvite) => {
     setResendingId(invite.id);
     try {
-      const viewUrl = `${window.location.origin}/external/co/${invite.token}`;
+      const viewUrl = `${publicAppOrigin()}/external/co/${invite.token}`;
       await supabase.functions.invoke('send-co-external-invite', {
         body: {
           recipient_email: invite.email,
