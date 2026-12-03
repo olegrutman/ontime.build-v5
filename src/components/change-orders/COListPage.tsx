@@ -38,6 +38,17 @@ export function COListPage({ projectId, isTM = false }: COListPageProps) {
   const orgId = userOrgRoles?.[0]?.organization_id ?? null;
   const { changeOrders: orders, isLoading } = useChangeOrders(projectId);
   const { data: corrections = [] } = useCOCorrections(projectId);
+  const orgType = String(userOrgRoles?.[0]?.organization?.type ?? '').toUpperCase();
+  // A submitted order waits on its reviewer, never on the company that sent it.
+  const isSubmittedReviewer = (co: { org_id: string; assigned_to_org_id: string | null; created_by_role?: string | null; crew_approved_at?: string | null }) =>
+    orgType === 'GC'
+      ? co.org_id === orgId || co.assigned_to_org_id === orgId
+      : orgType === 'TC' && co.created_by_role === 'FC' && co.assigned_to_org_id === orgId && !co.crew_approved_at;
+  const awaitsMyAction = (co: any) =>
+    correctionNeedsAction(co.correction, orgId) ||
+    (co.status === 'submitted' && isSubmittedReviewer(co)) ||
+    (co.status === 'closed_for_pricing' && (co.org_id === orgId || co.assigned_to_org_id === orgId)) ||
+    (co.status === 'work_in_progress' && co.assigned_to_org_id === orgId);
   const changeOrders = useMemo(() => orders.map(co => ({ ...co, correction: primaryCorrection(corrections.filter(c => c.co_id === co.id), orgId) })), [orders, corrections, orgId]);
 
 
@@ -83,7 +94,7 @@ export function COListPage({ projectId, isTM = false }: COListPageProps) {
 
     for (const co of changeOrders) {
       if (co.status !== 'draft' && co.status !== 'withdrawn') totalValue += amountOf(co);
-      if (co.status === 'submitted' && co.org_id === orgId) pendingApproval++;
+      if (co.status === 'submitted' && isSubmittedReviewer(co)) pendingApproval++;
       if (co.status === 'closed_for_pricing') awaitingPricing++;
       if (co.status === 'approved') {
         approvedBillableValue += amountOf(co);
@@ -94,10 +105,7 @@ export function COListPage({ projectId, isTM = false }: COListPageProps) {
       }
       if (co.status === 'withdrawn') withdrawnCount++;
       if (
-        correctionNeedsAction(co.correction, orgId) ||
-        (co.status === 'submitted' && co.org_id === orgId) ||
-        (co.status === 'closed_for_pricing' && (co.org_id === orgId || co.assigned_to_org_id === orgId)) ||
-        (co.status === 'work_in_progress' && co.assigned_to_org_id === orgId)
+        awaitsMyAction(co)
       ) myActionCount++;
     }
 
@@ -114,10 +122,7 @@ export function COListPage({ projectId, isTM = false }: COListPageProps) {
     if (filter === 'all') return changeOrders;
     if (filter === 'corrections') return changeOrders.filter(co => correctionLabel(co.correction));
     if (filter === 'my_action') return changeOrders.filter(co =>
-      correctionNeedsAction(co.correction, orgId) ||
-      (co.status === 'submitted' && co.org_id === orgId) ||
-      (co.status === 'closed_for_pricing' && (co.org_id === orgId || co.assigned_to_org_id === orgId)) ||
-      (co.status === 'work_in_progress' && co.assigned_to_org_id === orgId)
+      awaitsMyAction(co)
     );
     if (filter === 'in_progress') return changeOrders.filter(co =>
       ['draft', 'shared', 'work_in_progress', 'closed_for_pricing', 'submitted'].includes(co.status)
@@ -133,10 +138,7 @@ export function COListPage({ projectId, isTM = false }: COListPageProps) {
   // Float COs needing this org's action to the top
   const sortedCOs = useMemo(() => {
     const isAction = (co: typeof filteredCOs[number]) =>
-      correctionNeedsAction(co.correction, orgId) ||
-      (co.status === 'submitted' && co.org_id === orgId) ||
-      (co.status === 'closed_for_pricing' && (co.org_id === orgId || co.assigned_to_org_id === orgId)) ||
-      (co.status === 'work_in_progress' && co.assigned_to_org_id === orgId);
+      awaitsMyAction(co);
     return [...filteredCOs].sort((a, b) => Number(isAction(b)) - Number(isAction(a)));
   }, [filteredCOs, orgId]);
 
@@ -149,10 +151,7 @@ export function COListPage({ projectId, isTM = false }: COListPageProps) {
   }
 
   const needsAction = (co: typeof changeOrders[number]) =>
-    correctionNeedsAction(co.correction, orgId) ||
-    (co.status === 'submitted' && co.org_id === orgId) ||
-    (co.status === 'closed_for_pricing' && (co.org_id === orgId || co.assigned_to_org_id === orgId)) ||
-    (co.status === 'work_in_progress' && co.assigned_to_org_id === orgId);
+    awaitsMyAction(co);
 
   return (
     <div className="space-y-4 pb-20 md:pb-0">
