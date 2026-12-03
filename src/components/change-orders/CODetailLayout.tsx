@@ -15,6 +15,11 @@ import { useRoleLabelsContext } from '@/contexts/RoleLabelsContext';
 import { COCrewPricingReview } from '@/components/change-orders/COCrewPricingReview';
 import { COCrewPricingSendButton } from './COCrewPricingSendButton';
 import { canSendCrewPricing } from '@/lib/crewPricingSend';
+import { TypedCOSheet } from './TypedCOSheet';
+import { SheetViewSwitch, type SheetView } from '@/components/documents/TypedSheet';
+import { useDocumentNames } from '@/hooks/useDocumentNames';
+import { typedOrderScope, typedOrderTotal } from '@/lib/typedOrderScope';
+import { CO_STATUS_LABELS } from '@/types/changeOrder';
 
 const fmtMoney2 = (v: number) => `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 import { useCORoleContext } from '@/hooks/useCORoleContext';
@@ -109,6 +114,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
   const [pdfPerspectiveOpen, setPdfPerspectiveOpen] = useState(false);
   const [entryRequest, setEntryRequest] = useState<{ itemId: string; token: number } | null>(null);
   const [crewSendOpen, setCrewSendOpen] = useState(false);
+  const [sheetView, setSheetView] = useState<SheetView>('standard');
 
   async function downloadPdfWithPerspective(
     perspective?: 'upstream' | 'downstream',
@@ -179,6 +185,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
     submitCO, rejectCO,
   } = useChangeOrderDetail(coId);
   useCORealtime(coId);
+  const documentNames = useDocumentNames(projectId, [co?.org_id, co?.assigned_to_org_id]);
   const { data: projectFCOrgs = [] } = useProjectFCOrgs(projectId);
   const { photos } = useCOPhotos(coId);
 
@@ -646,6 +653,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
   const billedToDate = billingInfo?.legacyFullyBilled ? orderBillingValue : Number(billingInfo?.billed ?? 0);
   const draftBilling = Number(billingInfo?.draft ?? 0);
   const canCreateProgressInvoice = (isTC || isFC) && hasBillableBalance(viewerBillingBalance);
+  const typedTotal = typedOrderTotal(co, tcBillableTotal, isFC, financials.viewer.totalToUpstream);
 
 
 
@@ -730,6 +738,21 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
             toLabel={isFC ? rl.TC : rl.GC}
             documentActions={documentActions}
           />
+          <SheetViewSwitch value={sheetView} onChange={setSheetView} />
+          {sheetView === 'typed' && <TypedCOSheet
+            co={co} projectName={documentNames.projectName} siteAddress={documentNames.siteAddress}
+            from={isFC ? myOrgName : isGC ? rl.TC : myOrgName}
+            to={isFC ? crewRecipientName : rl.GC}
+            status={isFC ? crewHandoff === 'accepted' ? 'Accepted' : crewHandoff === 'sent' ? 'Waiting for review' : 'Not sent' : CO_STATUS_LABELS[status]}
+            items={typedOrderScope(lineItems, laborEntries, { isGC, isFC, orgId: myOrgId, fixed: co.pricing_type === 'fixed', crewSent, upstreamSubmitted: !!co.submitted_at })}
+            total={typedTotal.amount}
+            totalLabel={typedTotal.label}
+            materials={materials.map(item => ({ id: item.id, description: item.description, quantity: item.quantity, uom: item.uom }))}
+            equipment={equipment.map(item => ({ id: item.id, description: item.description, duration_note: item.duration_note }))}
+            materialResponsible={responsibility.materialResponsible === 'GC' ? rl.GC : rl.TC}
+            equipmentResponsible={responsibility.equipmentResponsible === 'GC' ? rl.GC : rl.TC}
+          />}
+          <div className={sheetView === 'typed' ? 'hidden' : 'space-y-4'}>
           {canSendOwnCrewPricing && (
             <section aria-label="Your pricing handoff" className="flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
@@ -1168,6 +1191,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
           <div className="space-y-3 xl:hidden">
             <COSidebar {...sidebarProps} currentLaborTotal={totalLogged} />
             {coV4 && <CombinedSOVCard projectId={projectId} currentCoId={coId} />}
+          </div>
           </div>
         </div>
       </div>

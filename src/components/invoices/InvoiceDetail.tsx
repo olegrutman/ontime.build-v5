@@ -1,5 +1,8 @@
 import { CreateInvoiceFromCOs } from './CreateInvoiceFromCOs';
 import { InvoiceLineDescription } from './InvoiceLineDescription';
+import { TypedInvoiceSheet } from './TypedInvoiceSheet';
+import { SheetViewSwitch, type SheetView } from '@/components/documents/TypedSheet';
+import { useDocumentNames } from '@/hooks/useDocumentNames';
 import { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { ArrowLeft, Send, CheckCircle, XCircle, DollarSign, Loader2, FileDown, Package, RotateCcw, Trash2, Edit, Ban, Bell, Pencil, Check, X, Share2 } from 'lucide-react';
@@ -85,6 +88,8 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
   const [voidDialogOpen, setVoidDialogOpen] = useState(false);
   const [voidReason, setVoidReason] = useState('');
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
+  const [sheetView, setSheetView] = useState<SheetView>('standard');
+  const documentNames = useDocumentNames(projectId, [contract?.from_org_id, contract?.to_org_id, linkedPO?.supplier_org_id, linkedPO?.pricing_owner_org_id]);
 
   const startEditLine = (item: InvoiceLineItem) => {
     setEditingItemId(item.id);
@@ -495,11 +500,11 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
                 </span>
               )}
             </div>
-            <p className="text-sm text-muted-foreground truncate">
+            <p className="text-sm text-muted-foreground break-words">
               Billing Period: {format(new Date(invoice.billing_period_start), 'MMM d')} -{' '}
               {format(new Date(invoice.billing_period_end), 'MMM d, yyyy')}
               {invoicePaceLabel(invoice) && (
-                <span className="ml-2 font-mono text-xs">· {invoicePaceLabel(invoice)}</span>
+                <span className="block sm:inline sm:ml-2 font-mono text-xs">· {invoicePaceLabel(invoice)}</span>
               )}
             </p>
           </div>
@@ -597,8 +602,14 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
       </div>
 
       {/* Lifecycle tracking */}
-      <InvoiceTimeline invoice={invoice} />
-
+      <SheetViewSwitch value={sheetView} onChange={setSheetView} />
+      {sheetView === 'typed' && <TypedInvoiceSheet
+        invoice={invoice} lineItems={lineItems} projectName={documentNames.projectName} siteAddress={documentNames.siteAddress}
+        billedBy={documentNames.companyName(contract?.from_org_id ?? linkedPO?.supplier_org_id)}
+        billedTo={documentNames.companyName(contract?.to_org_id ?? linkedPO?.pricing_owner_org_id)}
+        reference={linkedPO?.po_number ?? [...new Set(lineItems.map(item => item.description.match(/(?:CO|WO)-[\w-]+/)?.[0]).filter(Boolean))].join(', ')}
+        showFullNotes={showFullNotes} onShowFullNotes={setShowFullNotes}
+      />}
       <RecordPaymentDialog
         open={paymentDialogOpen}
         onOpenChange={setPaymentDialogOpen}
@@ -606,6 +617,8 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
         loading={actionLoading}
         onConfirm={handleRecordPayment}
       />
+      <div className={sheetView === 'typed' ? 'hidden' : 'space-y-6'}>
+      <InvoiceTimeline invoice={invoice} />
 
 
       {/* Source PO Reference */}
@@ -889,6 +902,8 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
           </CardContent>
         </Card>
       )}
+
+      </div>
 
       {/* Submit Dialog */}
       <AlertDialog open={submitDialogOpen} onOpenChange={setSubmitDialogOpen}>

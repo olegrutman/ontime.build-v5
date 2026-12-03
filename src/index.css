@@ -999,6 +999,16 @@
   body:has(.field-report-print) .field-report-print section,
   body:has(.field-report-print) .field-report-print header,
   body:has(.field-report-print) .field-report-print footer { break-inside: avoid; }
+  body:has(.typed-document) .typed-document section { break-inside: auto; }
+  .typed-document li { break-inside: avoid; }
+  body:has(.typed-document) #root,
+  body:has(.typed-document) #root *:has(.typed-document) {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    transform: none !important;
+    contain: none !important;
+  }
 }
 
 /* Jobsite readability: 12px minimum text on phones for signed-in screens (landing excluded). */
