@@ -707,7 +707,8 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
                 ? ((item.total_billed / item.scheduled_value) * 100).toFixed(1)
                 : '0';
               const remaining = item.scheduled_value - item.total_billed;
-              const isOverbilled = remaining < 0;
+              const hasSchedule = item.scheduled_value > 0;
+                const isOverbilled = hasSchedule && remaining < 0;
               const noteText = getInvoiceLineScopeText(item, showFullNotes);
               return (
                 <div key={`m-${item.id}`} className={`p-3 ${isOverbilled ? 'bg-destructive/10' : ''}`}>
@@ -720,7 +721,7 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
                   )}
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                     <div className="text-muted-foreground">Scheduled</div>
-                    <div className="text-right font-mono tabular-nums">{formatCurrency(item.scheduled_value)}</div>
+                    <div className="text-right font-mono tabular-nums">{hasSchedule ? formatCurrency(item.scheduled_value) : '—'}</div>
                     <div className="text-muted-foreground">Previously billed</div>
                     <div className="text-right font-mono tabular-nums">{formatCurrency(item.previous_billed)}</div>
                     <div className="text-muted-foreground">This period</div>
@@ -729,11 +730,11 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
                     <div className="text-right font-mono tabular-nums">{formatCurrency(item.total_billed)}</div>
                     <div className="text-muted-foreground">Remaining</div>
                     <div className={`text-right font-mono tabular-nums font-medium ${isOverbilled ? 'text-destructive' : ''}`}>
-                      {formatCurrency(remaining)}{isOverbilled && ' ⚠'}
+                      {hasSchedule ? formatCurrency(remaining) : '—'}{isOverbilled && ' ⚠'}
                     </div>
                     <div className="text-muted-foreground">% complete</div>
                     <div className={`text-right font-mono tabular-nums ${parseFloat(percentComplete) > 100 ? 'text-destructive font-medium' : ''}`}>
-                      {percentComplete}%
+                      {hasSchedule ? `${percentComplete}%` : '—'}
                     </div>
                   </div>
                 </div>
@@ -768,7 +769,8 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
                     ? ((item.total_billed / item.scheduled_value) * 100).toFixed(1)
                     : '0';
                 const remaining = item.scheduled_value - item.total_billed;
-                const isOverbilled = remaining < 0;
+                const hasSchedule = item.scheduled_value > 0;
+                const isOverbilled = hasSchedule && remaining < 0;
 
                 return (
                   <TableRow key={item.id} className={isOverbilled ? 'bg-destructive/10' : ''}>
@@ -845,16 +847,16 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
                         </div>
                       )}
                     </TableCell>
-                    <TableCell className="text-right">{formatCurrency(item.scheduled_value)}</TableCell>
+                    <TableCell className="text-right">{hasSchedule ? formatCurrency(item.scheduled_value) : '—'}</TableCell>
                     <TableCell className="text-right">{formatCurrency(item.previous_billed)}</TableCell>
                     <TableCell className="text-right font-medium">{formatCurrency(item.current_billed)}</TableCell>
                     <TableCell className="text-right">{formatCurrency(item.total_billed)}</TableCell>
                     <TableCell className={`text-right font-medium ${isOverbilled ? 'text-destructive' : ''}`}>
-                      {formatCurrency(remaining)}
+                      {hasSchedule ? formatCurrency(remaining) : '—'}
                       {isOverbilled && ' ⚠'}
                     </TableCell>
                     <TableCell className={`text-right ${parseFloat(percentComplete) > 100 ? 'text-destructive font-medium' : ''}`}>
-                      {percentComplete}%
+                      {hasSchedule ? `${percentComplete}%` : '—'}
                     </TableCell>
                   </TableRow>
                 );

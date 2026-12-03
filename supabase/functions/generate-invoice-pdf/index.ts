@@ -285,15 +285,16 @@ Deno.serve(async (req) => {
       }
       y += 5;
       doc.setTextColor(...INK).setFont('courier', 'normal').setFontSize(8);
-      doc.text(money(line.scheduled_value), columns.scheduled, y, { align: 'right' });
+      const hasSchedule = num(line.scheduled_value) > 0;
+      doc.text(hasSchedule ? money(line.scheduled_value) : '-', columns.scheduled, y, { align: 'right' });
       doc.text(money(line.previous_billed), columns.previous, y, { align: 'right' });
       doc.setTextColor(...TEAL).setFont('courier', 'bold');
       doc.text(money(line.current_billed), columns.current, y, { align: 'right' });
       doc.setTextColor(...INK).setFont('courier', 'normal');
       doc.text(money(totalBilled), columns.total, y, { align: 'right' });
-      doc.text(money(remaining), columns.remaining, y, { align: 'right' });
+      doc.text(hasSchedule ? money(remaining) : '-', columns.remaining, y, { align: 'right' });
       doc.setTextColor(...TEAL);
-      doc.text(`${percent.toFixed(1)}%`, columns.percent, y, { align: 'right' });
+      doc.text(hasSchedule ? `${percent.toFixed(1)}%` : '-', columns.percent, y, { align: 'right' });
       y += 25;
       doc.setDrawColor(...BORDER).setLineWidth(0.35);
       doc.line(margin, y - 7, right, y - 7);
