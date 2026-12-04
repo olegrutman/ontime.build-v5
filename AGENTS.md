@@ -55,3 +55,4 @@
 - T&M/NTE accrue tickets unflagged; close-out blocks entries. Type changes: change_co_pricing_type RPC.
 - Dashboard accounting tabs show only the company's sent/received records, keep existing price privacy, and export exactly the filtered rows.
 - Native auth session mirrors to Preferences, restored pre-client; phone web views wipe localStorage.
+- Company-wide CO/WO alerts route to project_participants.lead_pm_user_id via a notifications insert trigger, so all channels follow one rule.

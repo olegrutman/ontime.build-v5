@@ -7063,6 +7063,7 @@ export type Database = {
           invite_status: string
           invited_at: string
           invited_by: string | null
+          lead_pm_user_id: string | null
           material_responsibility: string | null
           no_estimate_confirmed: boolean | null
           organization_id: string
@@ -7077,6 +7078,7 @@ export type Database = {
           invite_status?: string
           invited_at?: string
           invited_by?: string | null
+          lead_pm_user_id?: string | null
           material_responsibility?: string | null
           no_estimate_confirmed?: boolean | null
           organization_id: string
@@ -7090,6 +7092,7 @@ export type Database = {
           invite_status?: string
           invited_at?: string
           invited_by?: string | null
+          lead_pm_user_id?: string | null
           material_responsibility?: string | null
           no_estimate_confirmed?: boolean | null
           organization_id?: string
@@ -11687,6 +11690,18 @@ export type Database = {
         Args: { _project_id: string; _user_id: string }
         Returns: string
       }
+      get_project_lead_pms: {
+        Args: { _project_id: string }
+        Returns: {
+          email: string
+          full_name: string
+          job_title: string
+          organization_id: string
+          organization_name: string
+          phone: string
+          user_id: string
+        }[]
+      }
       get_project_relationships: {
         Args: { _project_id: string }
         Returns: {
@@ -12274,6 +12289,10 @@ export type Database = {
       }
       set_own_change_order_internal: {
         Args: { _co_id: string; _internal: boolean }
+        Returns: undefined
+      }
+      set_project_lead_pm: {
+        Args: { _org_id: string; _project_id: string; _user_id: string }
         Returns: undefined
       }
       set_project_member_access: {

@@ -13,6 +13,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { getEffectivePermissions } from '@/types/organization';
 import type { MarkupVisibility } from '@/hooks/useMarkupVisibility';
 import { ProjectPeopleCard } from '@/components/project/ProjectPeopleCard';
+import { ProjectLeadCard } from '@/components/project/ProjectLeadCard';
 
 export default function ProjectSettings() {
   const { id: projectId } = useParams<{ id: string }>();
@@ -326,6 +327,7 @@ export default function ProjectSettings() {
           </div>
         </div>
 
+        {projectId && <ProjectLeadCard projectId={projectId} />}
         {canManagePeople && projectId && <ProjectPeopleCard projectId={projectId} />}
       </div>
     </div>

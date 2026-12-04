@@ -37,6 +37,7 @@ import { toast } from 'sonner';
 import { CONextActionBanner } from './CONextActionBanner';
 import { COKPIStrip } from './COKPIStrip';
 import { COHeaderStrip } from './COHeaderStrip';
+import { OrderLeadContacts } from '@/components/project/ProjectLeadCard';
 import { COHeaderCommandPanel } from './COHeaderCommandPanel';
 import { COPriceRevisionActions, COPriceRevisionCard } from './COPriceRevisionCard';
 import { COPricingUnlockBar } from './COPricingUnlockBar';
@@ -738,6 +739,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
             toLabel={isFC ? rl.TC : rl.GC}
             documentActions={documentActions}
           />
+          <OrderLeadContacts projectId={projectId} orgIds={[co.org_id, co.assigned_to_org_id]} />
           <SheetViewSwitch value={sheetView} onChange={setSheetView} />
           {sheetView === 'typed' && <TypedCOSheet
             co={co} projectName={documentNames.projectName} siteAddress={documentNames.siteAddress}
