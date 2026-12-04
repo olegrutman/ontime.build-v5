@@ -708,8 +708,17 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
       {/* Breadcrumb bar */}
       <div className="sticky top-0 z-20 bg-card/95 backdrop-blur border-b border-border">
         <div className="flex items-center gap-2 px-4 py-2.5 w-full">
-          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={handleBack} aria-label="Back to orders">
-            <ArrowLeft className="h-4 w-4" />
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 shrink-0 gap-1.5 px-2.5"
+            onClick={handleBack}
+            aria-label={co.document_type === 'WO' ? 'Back to Work Orders' : 'Back to Change Orders'}
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0" />
+            <span className="hidden sm:inline text-xs font-semibold whitespace-nowrap">
+              {co.document_type === 'WO' ? 'Work Orders' : 'Change Orders'}
+            </span>
           </Button>
           <div className="min-w-0 truncate font-mono text-xs font-medium text-foreground">
             {co.co_number ?? displayTitle}
