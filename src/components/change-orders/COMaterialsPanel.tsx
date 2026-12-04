@@ -18,14 +18,15 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { Plus, Trash2, Loader2, Package, ShoppingCart, ArrowLeft, Send, CheckCircle2 } from 'lucide-react';
+import { Plus, Trash2, Loader2, Package, ShoppingCart, Send, CheckCircle2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import type { COMaterialItem } from '@/types/changeOrder';
 import { PO_STATUS_LABELS } from '@/types/purchaseOrder';
 import type { POWizardV2LineItem } from '@/types/poWizardV2';
-import { SmartPicker as ProductPickerContent, SmartPickerHandle as ProductPickerHandle } from '@/components/po-wizard-v2/SmartPicker';
+import { SmartPicker as ProductPickerContent, SmartPickerHandle as ProductPickerHandle, type PickerStep } from '@/components/po-wizard-v2/SmartPicker';
+import { BackToOrderButton } from './BackToOrderButton';
 import { getNteEntryStatus } from '@/lib/coPricingPresentation';
 import { fillMissingSkus } from '@/lib/poLineSku';
 import { SUPPLIER_PROJECT_ACCESS_MESSAGE } from '@/lib/coSupplierAccess';
@@ -204,6 +205,7 @@ export function COMaterialsPanel({
   const [poRequiresApproval, setPORequiresApproval] = useState(false);
   const pickerRef = useRef<ProductPickerHandle>(null);
   const [pickerTitle, setPickerTitle] = useState<string>('Add Material');
+  const [pickerStep, setPickerStep] = useState<PickerStep>('landing');
   const [supplierPriceMap, setSupplierPriceMap] = useState<Map<string, SupplierPriceEntry>>(new Map());
   const [applyingPricing, setApplyingPricing] = useState(false);
   const [hasApprovedEstimate, setHasApprovedEstimate] = useState(false);
@@ -1196,10 +1198,8 @@ export function COMaterialsPanel({
       <Sheet open={pickerOpen} onOpenChange={setPickerOpen}>
         <SheetContent side="bottom" className="h-[85vh] flex flex-col p-0 rounded-t-2xl">
           <SheetHeader className="flex-row items-center gap-2 px-4 py-3 border-b border-border space-y-0">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 shrink-0"
+            <BackToOrderButton
+              label={pickerStep === 'landing' ? 'Back to order' : 'Back'}
               onClick={() => {
                 if (pickerRef.current) {
                   const step = pickerRef.current.getStep();
@@ -1212,10 +1212,8 @@ export function COMaterialsPanel({
                   setPickerOpen(false);
                 }
               }}
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-            <SheetTitle className="text-base font-semibold">{pickerTitle}</SheetTitle>
+            />
+            <SheetTitle className="min-w-0 truncate text-base font-semibold">{pickerTitle}</SheetTitle>
           </SheetHeader>
           <div className="flex-1 overflow-y-auto min-h-0">
             {supplierId && (
@@ -1230,7 +1228,7 @@ export function COMaterialsPanel({
                 hidePricing={!showPricingColumns}
                 onClose={() => setPickerOpen(false)}
                 onExitPicker={() => setPickerOpen(false)}
-                onStateChange={(_step, title) => setPickerTitle(title)}
+                onStateChange={(step, title) => { setPickerStep(step); setPickerTitle(title); }}
               />
             )}
           </div>

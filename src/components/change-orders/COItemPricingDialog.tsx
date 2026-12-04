@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Check, CheckCircle, Info, Lock, Loader2, MapPin, Pencil, Plus, Trash2, Users, X } from 'lucide-react';
+import { Check, CheckCircle, Info, Lock, Loader2, MapPin, Pencil, Plus, Trash2, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -20,6 +20,7 @@ import { LaborEntryForm } from './LaborEntryForm';
 import { COLineItemReview } from './COLineReview';
 import { crewItemBillingState } from '@/lib/agreementStatus';
 import { COCrewPricingSendButton } from './COCrewPricingSendButton';
+import { BackToOrderButton } from './BackToOrderButton';
 
 const money = (value: number) => `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -462,9 +463,7 @@ export function COItemPricingDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-4xl flex-col gap-0 overflow-hidden rounded-2xl p-0">
         <DialogHeader className="shrink-0 border-b border-border bg-card px-5 py-4 pr-12 text-left">
-          <Button type="button" variant="ghost" size="sm" className="-ml-2 mb-1 h-8 w-fit gap-1.5 px-2 text-sm font-medium text-muted-foreground hover:text-foreground" onClick={() => onOpenChange(false)}>
-            <ArrowLeft className="h-4 w-4" /> Back to order
-          </Button>
+          <BackToOrderButton onClick={() => onOpenChange(false)} />
           <div className="flex items-start justify-between gap-3">
             <DialogTitle className="min-w-0 font-heading text-2xl text-foreground">{item.item_name}</DialogTitle>
             <span className="mt-1 shrink-0">{agreementTags}</span>
