@@ -50,10 +50,9 @@
 - Multi-item CO/WO review persists protected per-line decisions and a final approved_amount; parent finalization, contract deltas, SOVs and invoice paths must exclude rejected scope because whole-order status alone cannot represent partial approval.
 
 - Field reports: no prices, status via RPCs; others see released items (Sub is the firewall).
-- Correction flags auto-clear once billing matches approval.
-- WO draft invoices edit in place, releasing only their own lines.
+- Correction flags auto-clear once billing matches approval; WO draft invoices edit in place, releasing only their own lines.
 - T&M/NTE accrue tickets unflagged; close-out blocks entries. Type changes: change_co_pricing_type RPC.
 - Dashboard accounting tabs show only the company's sent/received records, keep existing price privacy, and export exactly the filtered rows.
 - Native auth session mirrors to Preferences, restored pre-client; phone web views wipe localStorage.
 - Company-wide CO/WO alerts route to project_participants.lead_pm_user_id via a notifications insert trigger, so all channels follow one rule.
-- Crew invoice amounts come only from the viewer-scoped list_billable_change_orders balance, never order approved_amount/tc_submitted_price; a DB trigger rejects order-sourced invoice lines above that agreed price, because early crew invoices billed at the Subcontractor's price.
+- Crew invoice values use only the viewer's list_billable_change_orders balance; a line trigger rejects prices above it, preventing upstream-price billing.
