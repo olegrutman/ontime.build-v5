@@ -911,6 +911,13 @@
       "when": 1796404720883,
       "tag": "0129_project_lead_pm",
       "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "7",
+      "when": 1796500944199,
+      "tag": "0130_guard_invoice_line_own_price",
+      "breakpoints": true
     }
   ]
 }

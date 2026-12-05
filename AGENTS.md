@@ -56,3 +56,4 @@
 - Dashboard accounting tabs show only the company's sent/received records, keep existing price privacy, and export exactly the filtered rows.
 - Native auth session mirrors to Preferences, restored pre-client; phone web views wipe localStorage.
 - Company-wide CO/WO alerts route to project_participants.lead_pm_user_id via a notifications insert trigger, so all channels follow one rule.
+- Crew invoice amounts come only from the viewer-scoped list_billable_change_orders balance, never order approved_amount/tc_submitted_price; a DB trigger rejects order-sourced invoice lines above that agreed price, because early crew invoices billed at the Subcontractor's price.

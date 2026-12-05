@@ -10,8 +10,10 @@ interface ViewerBillingBalance {
 }
 
 /** The billing RPC is viewer-scoped; crews must not inherit the upstream sale price. */
-export function approvedInvoiceValue(order: InvoiceOrderApproval, balance?: ViewerBillingBalance): number {
+export function approvedInvoiceValue(order: InvoiceOrderApproval, balance?: ViewerBillingBalance, crewView = false): number {
   if (balance && Number.isFinite(Number(balance.grand_total))) return Number(balance.grand_total);
+  // A crew never falls back to the order's upstream price; without its own agreed balance it has nothing to bill.
+  if (crewView) return 0;
   return Number(order.approved_amount ?? order.tc_submitted_price ?? 0);
 }
 

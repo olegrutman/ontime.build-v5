@@ -34,3 +34,10 @@ describe('per-item invoicing', () => {
     expect(itemProgressAmount(500, 20, 0)).toBe(100);
   });
 });
+
+describe('crew invoice price source', () => {
+  it('never uses the upstream price for a crew without its own balance', () => {
+    expect(approvedInvoiceValue({ approved_amount: 63735, tc_submitted_price: 63735 }, undefined, true)).toBe(0);
+    expect(approvedInvoiceValue({ approved_amount: 63735 }, { grand_total: 33000 }, true)).toBe(33000);
+  });
+});

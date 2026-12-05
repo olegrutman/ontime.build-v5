@@ -244,7 +244,7 @@ export function CreateInvoiceFromCOs({ open, onOpenChange, projectId, onSuccess,
         const itemsByCoMap: Record<string, BillItem[]> = {};
         for (const co of filtered) {
           const rows = ((itemsRes.data ?? []) as any[]).filter(r => r.co_id === co.id);
-          const values = itemValues(approvedInvoiceValue(co as ApprovedCO, balanceMap.get(co.id)), rows.map(r => ({ id: r.id, weight: weight.get(r.id) ?? 0 })));
+          const values = itemValues(approvedInvoiceValue(co as ApprovedCO, balanceMap.get(co.id), invoicingRole === 'FC'), rows.map(r => ({ id: r.id, weight: weight.get(r.id) ?? 0 })));
           itemsByCoMap[co.id] = rows.map(r => ({ id: r.id, coId: co.id, name: r.item_name, value: values.get(r.id) ?? 0, billed: Math.round((itemBilled.get(r.id) ?? 0) * 100) / 100 }));
         }
         setBillItems(itemsByCoMap);
@@ -353,11 +353,11 @@ export function CreateInvoiceFromCOs({ open, onOpenChange, projectId, onSuccess,
 
   const isFixedProgress = (co: ApprovedCO) =>
     (invoicingRole === 'TC' || invoicingRole === 'FC') && co.pricing_type === 'fixed'
-    && (billingBalances.get(co.id)?.grand_total ?? approvedInvoiceValue(co)) > 0;
+    && (billingBalances.get(co.id)?.grand_total ?? approvedInvoiceValue(co, undefined, invoicingRole === 'FC')) > 0;
 
   const summaryFor = (co: ApprovedCO) => {
     const info = billedMap.get(co.id);
-    const value = billingBalances.get(co.id)?.grand_total ?? approvedInvoiceValue(co);
+    const value = billingBalances.get(co.id)?.grand_total ?? approvedInvoiceValue(co, undefined, invoicingRole === 'FC');
     return woBillingSummary(value, info?.legacyFullyBilled ? value : (info?.billed ?? 0), co.nte_cap);
   };
 
@@ -762,7 +762,7 @@ export function CreateInvoiceFromCOs({ open, onOpenChange, projectId, onSuccess,
           line_notes: (coItemDescs[li.coId] ?? [])
             .filter(it => li.description.includes(it.name))
             .sort((a, b) => b.name.length - a.name.length)[0]?.desc || null,
-          scheduled_value: isProgress && co ? (li.itemId ? (li.itemValue ?? li.amount) : approvedInvoiceValue(co, billingBalances.get(co.id))) : li.amount,
+          scheduled_value: isProgress && co ? (li.itemId ? (li.itemValue ?? li.amount) : approvedInvoiceValue(co, billingBalances.get(co.id), invoicingRole === 'FC')) : li.amount,
           source_line_item_id: li.itemId ?? null,
           previous_billed: prev,
           current_billed: li.amount,
