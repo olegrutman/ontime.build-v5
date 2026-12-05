@@ -1,5 +1,20 @@
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
+interface InvoiceOrderApproval {
+  approved_amount?: number | null;
+  tc_submitted_price?: number | null;
+}
+
+interface ViewerBillingBalance {
+  grand_total?: number | null;
+}
+
+/** The billing RPC is viewer-scoped; crews must not inherit the upstream sale price. */
+export function approvedInvoiceValue(order: InvoiceOrderApproval, balance?: ViewerBillingBalance): number {
+  if (balance && Number.isFinite(Number(balance.grand_total))) return Number(balance.grand_total);
+  return Number(order.approved_amount ?? order.tc_submitted_price ?? 0);
+}
+
 /**
  * Splits an order's approved value across its items. Items are weighted by their
  * priced labor; with no pricing evidence they share equally. The last item absorbs

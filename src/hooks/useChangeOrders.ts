@@ -9,12 +9,14 @@ import type { OrderCorrection } from '@/lib/coCorrection';
 import { primaryCorrection } from '@/lib/coCorrection';
 import { isTaxInvoiceLine } from '@/lib/woProgressBillingData';
 import { hasCrewLaborPricing, type ItemLaborPricingFields } from '@/lib/coItemLaborPricingMethod';
+import { crewHandoffForViewer, type CrewPricingHandoff } from '@/lib/agreementStatus';
 
 export interface ChangeOrderWithMembers extends ChangeOrder {
   correction?: OrderCorrection | null;
   pricing_readiness?: COPricingReadiness;
   collaboratorStatus?: COCollaboratorStatus;
   collaboratorOrgId?: string;
+  crew_handoff?: CrewPricingHandoff;
   display_total?: number;
   /** What this CO costs the viewer's company */
   my_cost?: number;
@@ -152,7 +154,7 @@ export function useChangeOrders(projectId: string | null) {
           .maybeSingle(),
         coIds.length
           ? supabase.from(t.labor)
-              .select('id, co_id, co_line_item_id, org_id, entered_by_role, line_total, is_actual_cost, source_fc_entry_ids')
+              .select('id, co_id, co_line_item_id, org_id, entered_by_role, line_total, is_actual_cost, crew_review_status, source_fc_entry_ids')
               .in('co_id', coIds)
           : Promise.resolve({ data: [] as any[] }) as any,
         coIds.length
@@ -298,6 +300,15 @@ export function useChangeOrders(projectId: string | null) {
           ),
           collaboratorStatus: collaboratorMap.get(c.id)?.status,
           collaboratorOrgId: collaboratorMap.get(c.id)?.organization_id,
+          crew_handoff: crewHandoffForViewer({
+            collaboratorStatus: collaboratorMap.get(c.id)?.status,
+            collaboratorOrgId: collaboratorMap.get(c.id)?.organization_id,
+            orderOrgId: c.org_id,
+            pricingType: c.pricing_type,
+            orderStatus: c.status,
+            ownEntries: (laborRows ?? []).filter(entry => entry.co_id === c.id
+              && entry.org_id === orgId && entry.entered_by_role === 'FC' && !entry.is_actual_cost),
+          }),
           display_total: computeDisplayTotal(c),
           my_cost: computeMyCost(c),
           billing_state: billingFor(c).state,

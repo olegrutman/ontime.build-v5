@@ -3,6 +3,7 @@ import { differenceInDays } from 'date-fns';
 import type { ChangeOrderWithMembers } from '@/hooks/useChangeOrders';
 import type { COStatus } from '@/types/changeOrder';
 import { cn } from '@/lib/utils';
+import { isCOApprovedForViewer } from '@/lib/coApprovalDisplay';
 
 interface COMoneyBarProps {
   changeOrders: ChangeOrderWithMembers[];
@@ -11,7 +12,6 @@ interface COMoneyBarProps {
   className?: string;
 }
 
-const APPROVED: COStatus[] = ['approved', 'contracted'];
 const AWAITING_APPROVAL: COStatus[] = ['submitted'];
 const AWAITING_PRICING: COStatus[] = ['closed_for_pricing', 'work_in_progress', 'shared', 'draft'];
 const EXCLUDED: COStatus[] = ['withdrawn', 'rejected'];
@@ -24,23 +24,23 @@ export function useCOMoney(changeOrders: ChangeOrderWithMembers[]) {
   return useMemo(() => {
     const live = changeOrders.filter(co => !EXCLUDED.includes(co.status as COStatus));
 
-    const approved = live.filter(co => APPROVED.includes(co.status as COStatus));
+    const approved = live.filter(co => isCOApprovedForViewer(co.status as COStatus, co.crew_handoff));
     const approvedTotal = approved.reduce((s, co) => s + amountOf(co), 0);
 
     const requestedTotal = live.reduce((s, co) => s + amountOf(co), 0);
 
-    const awaitingApproval = live.filter(co => AWAITING_APPROVAL.includes(co.status as COStatus));
+    const awaitingApproval = live.filter(co => !isCOApprovedForViewer(co.status as COStatus, co.crew_handoff) && AWAITING_APPROVAL.includes(co.status as COStatus));
     const awaitingApprovalTotal = awaitingApproval.reduce((s, co) => s + amountOf(co), 0);
 
     // Not yet submitted = still on our side of the desk (drafts, pricing, in progress)
-    const notSubmitted = live.filter(co => AWAITING_PRICING.includes(co.status as COStatus));
+    const notSubmitted = live.filter(co => !isCOApprovedForViewer(co.status as COStatus, co.crew_handoff) && AWAITING_PRICING.includes(co.status as COStatus));
     const notSubmittedTotal = notSubmitted.reduce((s, co) => s + amountOf(co), 0);
     // Genuinely unpriced — no amount on the document yet
     const unpricedCount = notSubmitted.filter(co => amountOf(co) <= 0).length;
 
     const outstanding = requestedTotal - approvedTotal;
 
-    const openCOs = live.filter(co => !APPROVED.includes(co.status as COStatus));
+    const openCOs = live.filter(co => !isCOApprovedForViewer(co.status as COStatus, co.crew_handoff));
     const ages = openCOs.map(co => differenceInDays(new Date(), new Date(co.created_at)));
     const avgAge = ages.length ? Math.round(ages.reduce((a, b) => a + b, 0) / ages.length) : null;
 

@@ -1,6 +1,8 @@
 import { cn } from '@/lib/utils';
 import type { COStatus } from '@/types/changeOrder';
 import { coPricingStatusLabel, type COPricingReadiness } from '@/lib/coPricingReadiness';
+import type { CrewPricingHandoff } from '@/lib/agreementStatus';
+import { crewTrailState, isCOApprovedForViewer } from '@/lib/coApprovalDisplay';
 
 /**
  * Collapses the CO status lifecycle into a 4-stage approval trail:
@@ -44,14 +46,16 @@ interface COApprovalTrailProps {
   /** hide the caption line */
   compact?: boolean;
   /** Crew view: show its own agreement with the hiring company instead of the upstream status. */
-  crewHandoff?: 'not_sent' | 'sent';
+  crewHandoff?: CrewPricingHandoff;
 }
 
 export function COApprovalTrail({ status, pricingReadiness, keptInternal, className, compact = false, crewHandoff }: COApprovalTrailProps) {
-  const crewOpen = !!crewHandoff && !['withdrawn', 'rejected'].includes(status);
-  const reached = crewOpen ? (crewHandoff === 'sent' ? 2 : 1) : (STAGE_INDEX[status] ?? -1);
-  const pending = crewOpen ? true : PENDING.includes(status);
+  const crew = crewHandoff ? crewTrailState(status, crewHandoff) : null;
+  const crewOpen = crew?.open ?? false;
+  const reached = crew ? crew.reached : (STAGE_INDEX[status] ?? -1);
+  const pending = crew ? crew.pending : PENDING.includes(status);
   const closed = status === 'rejected' || status === 'withdrawn';
+  const accepted = isCOApprovedForViewer(status, crewHandoff);
 
   return (
     <div className={cn('min-w-0', className)}>
@@ -77,7 +81,7 @@ export function COApprovalTrail({ status, pricingReadiness, keptInternal, classN
         <p
           className={cn(
             'mt-1 text-[0.6rem] font-semibold uppercase tracking-wider break-words',
-            !crewOpen && (status === 'approved' || status === 'contracted')
+            accepted
               ? 'text-state-approved'
               : status === 'rejected'
                 ? 'text-destructive'
@@ -87,7 +91,7 @@ export function COApprovalTrail({ status, pricingReadiness, keptInternal, classN
           )}
         >
           {crewOpen
-            ? (crewHandoff === 'sent' ? 'Your pricing sent' : 'Your pricing · not sent')
+            ? crew?.label
             : coPricingStatusLabel(status, pricingReadiness, keptInternal) ?? coTrailLabel(status)}
         </p>
       )}

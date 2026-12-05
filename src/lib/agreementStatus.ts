@@ -39,6 +39,33 @@ export function crewPricingSent(pricingType: string | null | undefined, collabor
   return pricingType !== 'fixed' && (orderStatus === 'approved' || orderStatus === 'contracted');
 }
 
+export type CrewPricingHandoff = 'not_sent' | 'sent' | 'accepted';
+
+interface CrewHandoffViewerInput {
+  collaboratorStatus?: string | null;
+  collaboratorOrgId?: string | null;
+  orderOrgId?: string | null;
+  pricingType?: string | null;
+  orderStatus?: string | null;
+  ownEntries: readonly Pick<COLaborEntry, 'entered_by_role' | 'is_actual_cost' | 'crew_review_status'>[];
+}
+
+/** The crew list and detail header must describe the same saved crew agreement. */
+export function crewHandoffForViewer({
+  collaboratorStatus,
+  collaboratorOrgId,
+  orderOrgId,
+  pricingType,
+  orderStatus,
+  ownEntries,
+}: CrewHandoffViewerInput): CrewPricingHandoff | undefined {
+  if (!collaboratorStatus || !collaboratorOrgId || collaboratorOrgId === orderOrgId) return undefined;
+  if (ownEntries.length > 0 && ownEntries.every(entry =>
+    entry.entered_by_role === 'FC' && !entry.is_actual_cost && entry.crew_review_status === 'approved'
+  )) return 'accepted';
+  return crewPricingSent(pricingType, [{ status: collaboratorStatus }], orderStatus) ? 'sent' : 'not_sent';
+}
+
 interface ViewerInput {
   isGC: boolean; isTC: boolean; isFC: boolean;
   coOrgId: string | null | undefined;

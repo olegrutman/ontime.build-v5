@@ -1,7 +1,24 @@
 import { describe, it, expect } from 'vitest';
-import { itemValues, itemProgressAmount } from '@/lib/woItemBilling';
+import { approvedInvoiceValue, itemValues, itemProgressAmount } from '@/lib/woItemBilling';
 
 describe('per-item invoicing', () => {
+  it("uses Pacifico's accepted $26,001 crew balance instead of IMIS's $45,840.01 upstream price", () => {
+    const order = { approved_amount: 45840.01, tc_submitted_price: 45840.01 };
+    const value = approvedInvoiceValue(order, { grand_total: 26001 });
+    expect(value).toBe(26001);
+    const items = itemValues(value, [
+      { id: 'demolition', weight: 1 },
+      { id: 'reframe', weight: 15000 },
+      { id: 'installation', weight: 11000 },
+    ]);
+    expect([...items.values()]).toEqual([1, 15000, 11000]);
+  });
+
+  it('preserves the existing approval fallback when no viewer balance is returned', () => {
+    expect(approvedInvoiceValue({ approved_amount: 45840.01, tc_submitted_price: 45000 })).toBe(45840.01);
+    expect(approvedInvoiceValue({ approved_amount: null, tc_submitted_price: 45000 })).toBe(45000);
+  });
+
   it('item values always add up to the order price', () => {
     const v = itemValues(1000, [{ id: 'a', weight: 1 }, { id: 'b', weight: 1 }, { id: 'c', weight: 1 }]);
     expect([...v.values()].reduce((s, x) => s + x, 0)).toBe(1000);

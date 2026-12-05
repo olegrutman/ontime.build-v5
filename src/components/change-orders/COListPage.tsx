@@ -18,6 +18,7 @@ import { usePermission } from '@/components/auth/RequirePermission';
 import { useCOsInProposals } from '@/hooks/useCOProposals';
 import { useCOCorrections } from '@/hooks/useCOCorrections';
 import { correctionLabel, correctionNeedsAction, primaryCorrection } from '@/lib/coCorrection';
+import { isCOApprovedForViewer } from '@/lib/coApprovalDisplay';
 
 
 
@@ -96,11 +97,11 @@ export function COListPage({ projectId, isTM = false }: COListPageProps) {
       if (co.status !== 'draft' && co.status !== 'withdrawn') totalValue += amountOf(co);
       if (co.status === 'submitted' && isSubmittedReviewer(co)) pendingApproval++;
       if (co.status === 'closed_for_pricing') awaitingPricing++;
-      if (co.status === 'approved') {
+      if (isCOApprovedForViewer(co.status, co.crew_handoff)) {
         approvedBillableValue += amountOf(co);
         approvedCount++;
       }
-      if (['draft', 'shared', 'work_in_progress', 'closed_for_pricing', 'submitted'].includes(co.status)) {
+      if (!isCOApprovedForViewer(co.status, co.crew_handoff) && ['draft', 'shared', 'work_in_progress', 'closed_for_pricing', 'submitted'].includes(co.status)) {
         inProgressCount++;
       }
       if (co.status === 'withdrawn') withdrawnCount++;
@@ -125,10 +126,10 @@ export function COListPage({ projectId, isTM = false }: COListPageProps) {
       awaitsMyAction(co)
     );
     if (filter === 'in_progress') return changeOrders.filter(co =>
-      ['draft', 'shared', 'work_in_progress', 'closed_for_pricing', 'submitted'].includes(co.status)
+      !isCOApprovedForViewer(co.status, co.crew_handoff) && ['draft', 'shared', 'work_in_progress', 'closed_for_pricing', 'submitted'].includes(co.status)
     );
     if (filter === 'approved_filter') return changeOrders.filter(co =>
-      ['approved', 'contracted'].includes(co.status)
+      isCOApprovedForViewer(co.status, co.crew_handoff)
     );
     if (filter === 'crew_approved') return changeOrders.filter(isCrewApproved);
     if (filter === 'withdrawn_filter') return changeOrders.filter(co => co.status === 'withdrawn');

@@ -28,7 +28,7 @@ import { releaseEditedInvoice, type EditableWoInvoice } from '@/lib/woInvoiceEdi
 import { splitWorkDone } from './InvoiceLineDescription';
 import { BillingPeriodPicker, validateBillingPeriod } from './BillingPeriodPicker';
 import { format } from 'date-fns';
-import { itemValues, itemProgressAmount, EXTRAS_KEY } from '@/lib/woItemBilling';
+import { approvedInvoiceValue, itemValues, itemProgressAmount, EXTRAS_KEY } from '@/lib/woItemBilling';
 
 interface BillItem { id: string; coId: string; name: string; value: number; billed: number }
 
@@ -61,10 +61,6 @@ interface ApprovedCO {
   approved_at?: string | null;
   nte_cap?: number | null;
   completion_acknowledged_at?: string | null;
-}
-
-function approvedInvoiceValue(co: ApprovedCO): number {
-  return Number(co.approved_amount ?? co.tc_submitted_price ?? 0);
 }
 
 interface GeneratedLineItem {
@@ -240,10 +236,15 @@ export function CreateInvoiceFromCOs({ open, onOpenChange, projectId, onSuccess,
         if (weightRes.error) throw weightRes.error;
         const weight = new Map<string, number>();
         for (const w of (weightRes.data ?? []) as any[]) if (w.co_line_item_id) weight.set(w.co_line_item_id, (weight.get(w.co_line_item_id) ?? 0) + Number(w.line_total ?? 0));
+        let balanceMap = new Map((balanceResult.data ?? []).map(row => [row.co_id, {
+          grand_total: Number(row.grand_total ?? 0),
+          already_billed: Number(row.already_billed ?? 0),
+          remaining: Number(row.remaining ?? 0),
+        }]));
         const itemsByCoMap: Record<string, BillItem[]> = {};
         for (const co of filtered) {
           const rows = ((itemsRes.data ?? []) as any[]).filter(r => r.co_id === co.id);
-          const values = itemValues(approvedInvoiceValue(co as ApprovedCO), rows.map(r => ({ id: r.id, weight: weight.get(r.id) ?? 0 })));
+          const values = itemValues(approvedInvoiceValue(co as ApprovedCO, balanceMap.get(co.id)), rows.map(r => ({ id: r.id, weight: weight.get(r.id) ?? 0 })));
           itemsByCoMap[co.id] = rows.map(r => ({ id: r.id, coId: co.id, name: r.item_name, value: values.get(r.id) ?? 0, billed: Math.round((itemBilled.get(r.id) ?? 0) * 100) / 100 }));
         }
         setBillItems(itemsByCoMap);
@@ -252,11 +253,6 @@ export function CreateInvoiceFromCOs({ open, onOpenChange, projectId, onSuccess,
         const allKeys = new Set<string>();
         Object.entries(itemsByCoMap).forEach(([coId, list]) => { allKeys.add(EXTRAS_KEY(coId)); list.forEach(i => allKeys.add(i.id)); });
         setSelectedItems(allKeys);
-        let balanceMap = new Map((balanceResult.data ?? []).map(row => [row.co_id, {
-          grand_total: Number(row.grand_total ?? 0),
-          already_billed: Number(row.already_billed ?? 0),
-          remaining: Number(row.remaining ?? 0),
-        }]));
         let billedInfo = billed;
         if (editInvoice) {
           const released = releaseEditedInvoice(billed, balanceMap, editInvoice.lines);
@@ -766,7 +762,7 @@ export function CreateInvoiceFromCOs({ open, onOpenChange, projectId, onSuccess,
           line_notes: (coItemDescs[li.coId] ?? [])
             .filter(it => li.description.includes(it.name))
             .sort((a, b) => b.name.length - a.name.length)[0]?.desc || null,
-          scheduled_value: isProgress && co ? (li.itemId ? (li.itemValue ?? li.amount) : approvedInvoiceValue(co)) : li.amount,
+          scheduled_value: isProgress && co ? (li.itemId ? (li.itemValue ?? li.amount) : approvedInvoiceValue(co, billingBalances.get(co.id))) : li.amount,
           source_line_item_id: li.itemId ?? null,
           previous_billed: prev,
           current_billed: li.amount,
