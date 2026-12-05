@@ -335,12 +335,22 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
       toast.error('Select at least one line to reject');
       return;
     }
-    if (rejectedIds.length >= lineItems.length) {
-      toast.error('At least one line must stay approved — the whole invoice cannot be rejected');
-      return;
-    }
     if (rejectedIds.some(id => (lineRejections[id] || '').trim().length < 3)) {
       toast.error('Give a reason for each rejected line');
+      return;
+    }
+    if (rejectedIds.length >= lineItems.length) {
+      // Every line rejected: return the whole invoice to the sender.
+      const reason = lineItems.length === 1
+        ? lineRejections[rejectedIds[0]].trim()
+        : rejectedIds.map(id => lineRejections[id].trim()).join('; ');
+      await updateInvoiceStatus('REJECTED', {
+        rejected_at: new Date().toISOString(),
+        rejected_by: user?.id,
+        rejection_reason: reason,
+      });
+      setRejectDialogOpen(false);
+      setLineRejections({});
       return;
     }
     setActionLoading(true);
@@ -571,12 +581,10 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
 
           {status === 'SUBMITTED' && canApprove && (
             <>
-              {lineItems.length > 1 && (
-                <Button variant="outline" onClick={() => { setLineRejections({}); setRejectDialogOpen(true); }} disabled={actionLoading}>
-                  <XCircle className="h-4 w-4 mr-2" />
-                  Reject some lines
-                </Button>
-              )}
+              <Button variant="outline" onClick={() => { setLineRejections(lineItems.length === 1 ? { [lineItems[0].id]: '' } : {}); setRejectDialogOpen(true); }} disabled={actionLoading}>
+                <XCircle className="h-4 w-4 mr-2" />
+                {lineItems.length > 1 ? 'Reject lines' : 'Reject'}
+              </Button>
               <Button onClick={handleApprove} disabled={actionLoading}>
                 {actionLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin mr-2" />
@@ -969,9 +977,11 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
       <AlertDialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Reject some lines</AlertDialogTitle>
+            <AlertDialogTitle>{lineItems.length > 1 ? 'Reject lines' : 'Reject invoice'}</AlertDialogTitle>
             <AlertDialogDescription>
-              Tick the lines you don't accept and say why. Everything else is approved now; the rejected lines go back to the sender as a separate invoice to fix and resubmit.
+              {lineItems.length > 1
+                ? "Tick the lines you don't accept and say why. Any lines you leave unticked are approved now; rejected lines go back to the sender to fix and resubmit. Tick every line to reject the whole invoice."
+                : 'Say why. The invoice goes back to the sender to fix and resubmit.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="max-h-[50vh] overflow-y-auto space-y-2">
@@ -1017,10 +1027,10 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <Button
               onClick={handleReject}
-              disabled={actionLoading || rejectedIds.length === 0 || rejectedIds.length >= lineItems.length}
+              disabled={actionLoading || rejectedIds.length === 0}
               variant="destructive"
             >
-              Approve rest & return {rejectedIds.length || ''} line(s)
+              {rejectedIds.length >= lineItems.length ? 'Reject invoice' : `Approve rest & return ${rejectedIds.length || ''} line(s)`}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
