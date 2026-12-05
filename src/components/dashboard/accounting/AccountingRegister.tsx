@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatCurrencyPrecise } from '@/lib/utils';
 import { useAccountingRegister } from '@/hooks/useAccountingRegister';
-import { filterRows, presetRange, toCsv, dateKey, type DatePreset, type RegisterDateField, type RegisterKind } from '@/lib/accountingRegister';
+import { summarizeTotals, filterRows, presetRange, toCsv, dateKey, type DatePreset, type RegisterDateField, type RegisterKind } from '@/lib/accountingRegister';
 
 const PRESETS: { value: DatePreset; label: string }[] = [
   { value: 'this-month', label: 'This month' },
@@ -66,7 +66,8 @@ export function AccountingRegister({ kind, orgId, orgType }: { kind: RegisterKin
     const out = filterRows(rows, { field: validField, ...range, projectId, status, direction, search });
     return out.sort((a, b) => (dateKey(b.dates[validField]) || '').localeCompare(dateKey(a.dates[validField]) || ''));
   }, [rows, validField, range.from, range.to, projectId, status, direction, search]);
-  const totals = useMemo(() => filtered.reduce((s, r) => s + (r.total || 0), 0), [filtered]);
+  const sums = useMemo(() => summarizeTotals(filtered), [filtered]);
+  const totals = sums.total;
   const hasAmounts = filtered.some(r => r.total !== null);
 
   const exportCsv = () => {
@@ -142,8 +143,28 @@ export function AccountingRegister({ kind, orgId, orgType }: { kind: RegisterKin
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span>{range.from || range.to ? `${fmtDate(range.from)} – ${fmtDate(range.to)}` : 'All dates'}</span>
         <span>{filtered.length} {filtered.length === 1 ? 'record' : 'records'}</span>
-        {hasAmounts && <span>Total <span className="font-mono font-semibold text-foreground">{formatCurrencyPrecise(totals)}</span></span>}
       </div>
+
+      {!isLoading && !error && hasAmounts && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" data-testid="register-totals">
+          <div className="rounded-xl border bg-muted/40 p-3">
+            <p className="text-[0.7rem] uppercase tracking-wide font-semibold text-muted-foreground">Total · {filtered.length} {filtered.length === 1 ? 'record' : 'records'}</p>
+            <p className="font-mono text-xl font-bold">{formatCurrencyPrecise(totals)}</p>
+          </div>
+          {direction !== 'Received' && (
+            <div className="rounded-xl border p-3">
+              <p className="text-[0.7rem] uppercase tracking-wide font-semibold text-muted-foreground">Sent (you billed) · {sums.sentCount}</p>
+              <p className="font-mono text-lg font-bold">{formatCurrencyPrecise(sums.sent)}</p>
+            </div>
+          )}
+          {direction !== 'Sent' && (
+            <div className="rounded-xl border p-3">
+              <p className="text-[0.7rem] uppercase tracking-wide font-semibold text-muted-foreground">Received (billed to you) · {sums.receivedCount}</p>
+              <p className="font-mono text-lg font-bold">{formatCurrencyPrecise(sums.received)}</p>
+            </div>
+          )}
+        </div>
+      )}
 
       {isLoading ? (
         <div className="space-y-2">{[1, 2, 3].map(i => <Skeleton key={i} className="h-12 rounded-xl" />)}</div>
@@ -206,6 +227,15 @@ export function AccountingRegister({ kind, orgId, orgType }: { kind: RegisterKin
                   </tr>
                 ))}
               </tbody>
+              {hasAmounts && (
+                <tfoot>
+                  <tr className="border-t-2 font-semibold">
+                    <td colSpan={6} className="py-2 pr-3 text-right uppercase text-[0.7rem] tracking-wide text-muted-foreground">Total ({filtered.length})</td>
+                    <td className="py-2 pr-3 text-right font-mono font-bold whitespace-nowrap">{formatCurrencyPrecise(totals)}</td>
+                    <td />
+                  </tr>
+                </tfoot>
+              )}
             </table>
           </div>
         </>

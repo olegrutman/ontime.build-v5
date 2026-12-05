@@ -75,3 +75,15 @@ export function toCsv(rows: RegisterRow[], field: RegisterDateField): string {
   });
   return [header.join(','), ...lines].join('\n');
 }
+
+/** Sums filtered register rows, split by direction; rows without an amount are skipped. */
+export function summarizeTotals(rows: { total: number | null; direction: string }[]) {
+  const out = { total: 0, sent: 0, received: 0, sentCount: 0, receivedCount: 0 };
+  for (const r of rows) {
+    if (r.total === null) continue;
+    out.total += r.total;
+    if (r.direction === 'Sent') { out.sent += r.total; out.sentCount++; }
+    else if (r.direction === 'Received') { out.received += r.total; out.receivedCount++; }
+  }
+  return out;
+}
