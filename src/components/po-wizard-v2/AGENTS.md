@@ -1,0 +1,1 @@
+- Catalog funnel steps auto-apply a single value only when every remaining product has it; partially filled fields are skipped unfiltered, because blank specs must not hide products.

@@ -239,6 +239,22 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
         return;
       }
 
+      const valuedCount = values.reduce((sum, v) => sum + v.count, 0);
+      if (values.length === 1 && valuedCount < totalProducts) {
+        // Only some products carry this value (others are blank). Applying it
+        // would silently hide the rest, so skip the step without filtering.
+        autoAppliedRef.current.add(currentField);
+        if (currentStepIndex >= totalSteps - 1) {
+          if (!completedRef.current) {
+            completedRef.current = true;
+            onComplete(appliedFilters);
+          }
+        } else {
+          setCurrentStepIndex(prev => prev + 1);
+        }
+        return;
+      }
+
       if (values.length === 1) {
         // Only one possible choice (e.g. siding with a single length) —
         // apply it and move on without asking.
