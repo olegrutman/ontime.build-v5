@@ -25,6 +25,7 @@ import { Search, X, Package, Clock, ChevronRight, Wrench, Layers, House, Ruler, 
 import { supabase } from '@/integrations/supabase/client';
 import type { POWizardV2LineItem, CatalogProduct, SecondaryCount } from '@/types/poWizardV2';
 import { CATEGORY_FUNNELS } from '@/lib/categoryFunnels';
+import { applyCatalogFilters } from '@/lib/catalogNotListed';
 import { isExactHardwareModel } from '@/lib/hardwareFunnel';
 import { HardwarePicker, type HardwarePickerHandle } from './HardwarePicker';
 import { StepByStepFilter, type StepByStepFilterHandle } from './StepByStepFilter';
@@ -365,7 +366,7 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
       .eq('category', config.dbCategory as never)
       .eq('is_active', true);
     if (selectedSecondary) q = q.eq('secondary_category', selectedSecondary);
-    Object.entries(filters).forEach(([k, v]) => { if (v) q = q.eq(k as never, v as never); });
+    q = applyCatalogFilters(q, filters);
     const { data } = await q.limit(100);
     setProducts((data ?? []) as unknown as CatalogProduct[]);
     setProductsLoading(false);

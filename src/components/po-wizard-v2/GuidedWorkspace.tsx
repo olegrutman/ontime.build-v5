@@ -1,3 +1,4 @@
+import { NOT_LISTED, NOT_LISTED_LABEL } from '@/lib/catalogNotListed';
 import { Check, ChevronLeft, Pencil, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -6,6 +7,7 @@ import lumberImage from '@/assets/framing-lumber-product.jpg';
 const workspaceLabels: Record<string, string> = { ...FIELD_LABELS, family: 'Connection family', application: 'Application', size: 'Member size' };
 
 export function selectionLabel(field: string, value: string) {
+  if (value === NOT_LISTED) return NOT_LISTED_LABEL;
   if (field !== 'secondary_category') return value;
   if (value === 'Framing Lumber') return 'Dimensional Lumber & Studs';
   if (value === 'Posts & Timbers') return 'Structural Timbers & Posts';

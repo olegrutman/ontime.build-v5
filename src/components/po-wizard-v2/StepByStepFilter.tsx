@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ChevronRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { NOT_LISTED, NOT_LISTED_LABEL, applyCatalogFilters, withNotListedOption } from '@/lib/catalogNotListed';
 import { SpecValue, FILTERABLE_FIELDS, FILTER_PRIORITY, FIELD_LABELS, SECONDARY_DISPLAY_NAMES } from '@/types/poWizardV2';
 
 interface StepByStepFilterProps {
@@ -189,15 +190,10 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
         filterObj.secondary_category = secondaryCategory;
       }
 
-      Object.entries(appliedFilters).forEach(([key, value]) => {
-        if (value) filterObj[key] = value;
-      });
-
-      let query = supabase
+      let query = applyCatalogFilters(supabase
         .from('catalog_items')
         .select(currentField)
-        .eq('is_active', true)
-        .match(filterObj);
+        .eq('is_active', true), { ...filterObj, ...appliedFilters });
 
       if (estimateCatalogIds && estimateCatalogIds.length > 0) {
         query = query.in('id', estimateCatalogIds);
@@ -222,7 +218,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
         .filter(v => v.count > 0)
         .sort((a, b) => b.count - a.count);
 
-      setAvailableValues(values);
+      setAvailableValues(withNotListedOption(values, totalProducts));
 
       if (values.length === 0) {
         // No options for this field — auto-skip and remember it so Back
@@ -351,6 +347,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
   };
 
   const displayValue = (field: string, value: string) => {
+    if (value === NOT_LISTED) return NOT_LISTED_LABEL;
     if (field !== 'secondary_category') return value;
     if (value === 'Framing Lumber') return 'Dimensional Lumber & Studs';
     if (value === 'Posts & Timbers') return 'Structural Timbers & Posts';
