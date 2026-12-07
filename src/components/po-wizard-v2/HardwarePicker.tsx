@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/integrations/supabase/client';
 import type { CatalogProduct } from '@/types/poWizardV2';
 import { advanceHardware, classifyHardware, filterHardware, HARDWARE_FIELDS, hardwareOptions, type HardwareCandidate, type HardwareSelection } from '@/lib/hardwareFunnel';
+import { uploadedCatalogImage, uploadedCatalogImageLabel } from '@/lib/catalogProductImage';
 
 export interface HardwarePickerHandle { goBack: () => void; editField: (field: string) => void }
 interface Props { supplierId: string | null; onSelect: (product: CatalogProduct) => void; onBack: () => void; onSelectionChange?: (filters: Record<string, string>, currentField?: string) => void }
@@ -84,13 +85,19 @@ export const HardwarePicker = forwardRef<HardwarePickerHandle, Props>(function H
       })}
     </div> : <div className="space-y-2">
       <p className="text-xs text-muted-foreground">{candidates.length} matching products</p>
-      {candidates.map(({ product }) => <Button key={product.id} variant="outline" className="h-auto w-full justify-start gap-2 whitespace-normal sm:whitespace-normal text-left py-3" onClick={() => onSelect(product)}>
-        <span className="flex-1 min-w-0 space-y-1">
-          <span className="block font-medium break-words">{product.name ?? product.description}</span>
-          <span className="block text-xs text-muted-foreground break-words">{product.supplier_sku}{product.finish ? ` · ${product.finish}` : ''}</span>
-          <span className="block text-xs text-muted-foreground break-words">{product.description}</span>
-        </span><ChevronRight className="h-4 w-4 shrink-0" />
-      </Button>)}
+      {candidates.map(({ product }) => {
+        const image = uploadedCatalogImage(product);
+        const imageLabel = uploadedCatalogImageLabel(product);
+        return <Button key={product.id} variant="outline" className="h-auto w-full justify-start gap-3 whitespace-normal sm:whitespace-normal text-left py-3" onClick={() => onSelect(product)}>
+          {image && <img src={image} alt={`Category illustration — ${product.name ?? product.description}`} loading="lazy" className="h-20 w-20 shrink-0 object-contain bg-background" />}
+          <span className="flex-1 min-w-0 space-y-1">
+            <span className="block font-medium break-words">{product.name ?? product.description}</span>
+            <span className="block text-xs text-muted-foreground break-words">{product.supplier_sku}{product.finish ? ` · ${product.finish}` : ''}</span>
+            <span className="block text-xs text-muted-foreground break-words">{product.description}</span>
+            {imageLabel && <span className="block pt-1 text-xs font-semibold leading-snug text-muted-foreground">{imageLabel}</span>}
+          </span><ChevronRight className="h-4 w-4 shrink-0" />
+        </Button>;
+      })}
       {candidates.length === 0 && <p className="text-sm text-muted-foreground">No hardware available.</p>}
     </div>}
   </div>;

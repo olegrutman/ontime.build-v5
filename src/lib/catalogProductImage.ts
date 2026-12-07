@@ -56,6 +56,25 @@ import batch5Mappings from '@/data/catalogBatch5Images.json';
 import b5_engineered_wood_textured_lap from '@/assets/catalog-batch5-engineered_wood_textured_lap.webp.asset.json';
 import b5_fiber_cement_textured_lap from '@/assets/catalog-batch5-fiber_cement_textured_lap.webp.asset.json';
 import b5_primed_combed_wood_trim from '@/assets/catalog-batch5-primed_combed_wood_trim.webp.asset.json';
+import batch6Mappings from '@/data/catalogBatch6Images.json';
+import b6_anchor_hold_down from '@/assets/catalog-batch6-anchor-hold-down.webp.asset.json';
+import b6_bracket_plate_clip from '@/assets/catalog-batch6-bracket-plate-clip.webp.asset.json';
+import b6_column_connector from '@/assets/catalog-batch6-column-connector.webp.asset.json';
+import b6_concrete_screw from '@/assets/catalog-batch6-concrete-screw.webp.asset.json';
+import b6_framing_angle from '@/assets/catalog-batch6-framing-angle.webp.asset.json';
+import b6_hanger from '@/assets/catalog-batch6-hanger.webp.asset.json';
+import b6_heavy_hanger from '@/assets/catalog-batch6-heavy-hanger.webp.asset.json';
+import b6_hold_down from '@/assets/catalog-batch6-hold-down.webp.asset.json';
+import b6_ornamental_l from '@/assets/catalog-batch6-ornamental-l.webp.asset.json';
+import b6_ornamental_t from '@/assets/catalog-batch6-ornamental-t.webp.asset.json';
+import b6_post_base_cap from '@/assets/catalog-batch6-post-base-cap.webp.asset.json';
+import b6_protective_plate from '@/assets/catalog-batch6-protective-plate.webp.asset.json';
+import b6_structural_strap from '@/assets/catalog-batch6-structural-strap.webp.asset.json';
+import b6_tie_strap from '@/assets/catalog-batch6-tie-strap.webp.asset.json';
+import b6_top_flange_hanger from '@/assets/catalog-batch6-top-flange-hanger.webp.asset.json';
+import b6_truss_hanger from '@/assets/catalog-batch6-truss-hanger.webp.asset.json';
+import b6_twist_tie from '@/assets/catalog-batch6-twist-tie.webp.asset.json';
+import b6_wall_brace from '@/assets/catalog-batch6-wall-brace.webp.asset.json';
 
 const images: Record<string, { url: string }> = {
   'treated_2x4.webp': treated2x4,
@@ -86,6 +105,24 @@ const images: Record<string, { url: string }> = {
   'b5/engineered_wood_textured_lap.webp': b5_engineered_wood_textured_lap,
   'b5/fiber_cement_textured_lap.webp': b5_fiber_cement_textured_lap,
   'b5/primed_combed_wood_trim.webp': b5_primed_combed_wood_trim,
+  'b6/anchor-hold-down.webp': b6_anchor_hold_down,
+  'b6/bracket-plate-clip.webp': b6_bracket_plate_clip,
+  'b6/column-connector.webp': b6_column_connector,
+  'b6/concrete-screw.webp': b6_concrete_screw,
+  'b6/framing-angle.webp': b6_framing_angle,
+  'b6/hanger.webp': b6_hanger,
+  'b6/heavy-hanger.webp': b6_heavy_hanger,
+  'b6/hold-down.webp': b6_hold_down,
+  'b6/ornamental-l.webp': b6_ornamental_l,
+  'b6/ornamental-t.webp': b6_ornamental_t,
+  'b6/post-base-cap.webp': b6_post_base_cap,
+  'b6/protective-plate.webp': b6_protective_plate,
+  'b6/structural-strap.webp': b6_structural_strap,
+  'b6/tie-strap.webp': b6_tie_strap,
+  'b6/top-flange-hanger.webp': b6_top_flange_hanger,
+  'b6/truss-hanger.webp': b6_truss_hanger,
+  'b6/twist-tie.webp': b6_twist_tie,
+  'b6/wall-brace.webp': b6_wall_brace,
   'glulam_deep.webp': b3_glulam_deep,
   'glulam_medium.webp': b3_glulam_medium,
   'glulam_shallow.webp': b3_glulam_shallow,
@@ -111,21 +148,34 @@ const images: Record<string, { url: string }> = {
   'timber_surfaced_rectangular.webp': b2_timber_surfaced_rectangular,
   'timber_surfaced_square.webp': b2_timber_surfaced_square,
 };
-type ImageMapping = { image: string; category?: string; dimension?: string; size?: string };
+type ImageMapping = { image: string; category?: string; dimension?: string; size?: string; representativeOnly?: boolean };
+type CatalogImageProduct = Pick<CatalogProduct, 'supplier_sku' | 'category' | 'dimension'> & { name?: string | null };
 const productMappings: Record<string, ImageMapping> = {
   ...mappings, ...batch2Mappings, ...batch3Mappings,
   ...Object.fromEntries(Object.entries(batch4Mappings).map(([sku, m]) => [sku, { ...m, image: `b4/${m.image}` }])),
   ...Object.fromEntries(Object.entries(batch5Mappings).map(([sku, m]) => [sku, { ...m, image: `b5/${m.image}` }])),
+  ...Object.fromEntries(Object.entries(batch6Mappings).map(([sku, m]) => [sku, { ...m, image: `b6/${m.image}`, representativeOnly: true }])),
 };
 const normalizeDimension = (value: string | null | undefined) => value?.replace(/[″"'’\s]/g, '').replace(/[×X]/g, 'x');
 
+export const REPRESENTATIVE_CATALOG_IMAGE_LABEL = 'Illustration only — actual model may differ';
+
 // The uploaded mapping uses Ontime SKUs, not legacy supplier-code aliases.
 // Each entry is guarded by its catalog category and by its dimension, or by the size in the product name when the catalog has no dimension.
-export function uploadedCatalogImage(product: Pick<CatalogProduct, 'supplier_sku' | 'category' | 'dimension'> & { name?: string | null }): string | null {
+function resolveUploadedCatalogImage(product: CatalogImageProduct): { url: string; representativeOnly: boolean } | null {
   const mapping = productMappings[product.supplier_sku];
   if (!mapping || product.category !== (mapping.category ?? 'FramingLumber')) return null;
   if (mapping.size) {
     if (!product.name?.includes(mapping.size)) return null;
   } else if (normalizeDimension(product.dimension) !== normalizeDimension(mapping.dimension)) return null;
-  return images[mapping.image]?.url ?? null;
+  const url = images[mapping.image]?.url;
+  return url ? { url, representativeOnly: mapping.representativeOnly === true } : null;
+}
+
+export function uploadedCatalogImage(product: CatalogImageProduct): string | null {
+  return resolveUploadedCatalogImage(product)?.url ?? null;
+}
+
+export function uploadedCatalogImageLabel(product: CatalogImageProduct): string | null {
+  return resolveUploadedCatalogImage(product)?.representativeOnly ? REPRESENTATIVE_CATALOG_IMAGE_LABEL : null;
 }

@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Installed eighteen Batch 6 representative hardware illustrations for all 807 exact Ontime SKU mappings. Live-catalog SKU/name/dimension checksums match all five hardware groups; no earlier batch overlaps. Every illustration carries the persistent 'Illustration only — actual model may differ' label in hardware and shared product cards. All 1,515 image-assignment tests and preview build pass; top-flange hanger pictures load without overflow or page errors at desktop, 320px and 394px. Catalog data, prices, package options, ordering and saved records remain unchanged.
 - [x] Installed three uploaded Batch 5 pictures for all 115 siding and exterior trim products: 17 as supplied, 98 with the closest look-alike at the owner's choice.
 - [x] Installed fifteen uploaded Batch 4 pictures for 37 of 107 decking products; the 70 products awaiting a manufacturer colour reference and the unreferenced grooved sample stay unused.
 - [x] Installed fifteen uploaded Batch 3 pictures for 88 of 93 engineered wood and sheathing products; the five specialty panels supplied without a picture stay unchanged.

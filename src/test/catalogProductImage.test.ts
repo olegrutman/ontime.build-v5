@@ -12,8 +12,11 @@ import batch5 from '@/data/catalogBatch5Images.json';
 import fiberCement from '@/assets/catalog-batch5-fiber_cement_textured_lap.webp.asset.json';
 import engineeredLap from '@/assets/catalog-batch5-engineered_wood_textured_lap.webp.asset.json';
 import primedTrim from '@/assets/catalog-batch5-primed_combed_wood_trim.webp.asset.json';
+import batch6 from '@/data/catalogBatch6Images.json';
+import hanger from '@/assets/catalog-batch6-hanger.webp.asset.json';
+import concreteScrew from '@/assets/catalog-batch6-concrete-screw.webp.asset.json';
 import mappings from '@/data/catalogBatch1Images.json';
-import { uploadedCatalogImage } from '@/lib/catalogProductImage';
+import { REPRESENTATIVE_CATALOG_IMAGE_LABEL, uploadedCatalogImage, uploadedCatalogImageLabel } from '@/lib/catalogProductImage';
 import untreated2x4 from '@/assets/catalog-batch1-untreated_2x4.webp.asset.json';
 import treated2x4 from '@/assets/catalog-batch1-treated_2x4.webp.asset.json';
 
@@ -106,5 +109,25 @@ describe('uploaded catalog image assignment', () => {
   });
   it('still leaves an Exterior product outside the batch without a picture', () => {
     expect(uploadedCatalogImage({ supplier_sku: 'OTB-00659', category: 'Exterior', dimension: '10×125' })).toBeNull();
+  });
+  it('includes all 807 Batch 6 structural hardware products', () => {
+    expect(Object.keys(batch6)).toHaveLength(807);
+  });
+  it.each(Object.entries(batch6 as Record<string, { category: string; image: string; dimension?: string }>))('resolves Batch 6 product %s with its persistent illustration warning', (supplier_sku, mapping) => {
+    const product = { supplier_sku, category: mapping.category, dimension: mapping.dimension ?? null };
+    expect(uploadedCatalogImage(product)).toEqual(expect.stringContaining('/__l5e/assets-v1/'));
+    expect(uploadedCatalogImageLabel(product)).toBe(REPRESENTATIVE_CATALOG_IMAGE_LABEL);
+  });
+  it('keeps joist hangers and concrete screws on their own category illustrations', () => {
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-01014', category: 'Hardware', dimension: null })).toBe(hanger.url);
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-00721', category: 'Hardware', dimension: '1/4 in' })).toBe(concreteScrew.url);
+  });
+  it('rejects a hardware illustration when its category or listed dimension changes', () => {
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-00686', category: 'FramingLumber', dimension: '1-1/2 × 3 in' })).toBeNull();
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-00686', category: 'Hardware', dimension: '1-1/2 × 6 in' })).toBeNull();
+    expect(uploadedCatalogImageLabel({ supplier_sku: 'OTB-00686', category: 'Hardware', dimension: '1-1/2 × 6 in' })).toBeNull();
+  });
+  it('does not add the hardware warning to earlier exact-product batches', () => {
+    expect(uploadedCatalogImageLabel({ supplier_sku: 'OTB-00280', category: 'FramingLumber', dimension: '2×4' })).toBeNull();
   });
 });

@@ -1,0 +1,3247 @@
+{
+  "OTB-00686": {
+    "image": "protective-plate.webp",
+    "category": "Hardware",
+    "dimension": "1-1/2 × 3 in"
+  },
+  "OTB-00687": {
+    "image": "protective-plate.webp",
+    "category": "Hardware",
+    "dimension": "1-1/2 × 6 in"
+  },
+  "OTB-00688": {
+    "image": "protective-plate.webp",
+    "category": "Hardware",
+    "dimension": "5 × 16-5/16 in"
+  },
+  "OTB-00689": {
+    "image": "protective-plate.webp",
+    "category": "Hardware",
+    "dimension": "5 × 8 in"
+  },
+  "OTB-00690": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware",
+    "dimension": "1/2 in"
+  },
+  "OTB-00691": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware",
+    "dimension": "1/2 in"
+  },
+  "OTB-00692": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware",
+    "dimension": "1/2 in"
+  },
+  "OTB-00693": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware",
+    "dimension": "1/2 in"
+  },
+  "OTB-00694": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware",
+    "dimension": "5/8 in"
+  },
+  "OTB-00695": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware",
+    "dimension": "5/8 in"
+  },
+  "OTB-00696": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware",
+    "dimension": "5/8 in"
+  },
+  "OTB-00697": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware",
+    "dimension": "5/8 in"
+  },
+  "OTB-00698": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware",
+    "dimension": "3/4 in"
+  },
+  "OTB-00721": {
+    "image": "concrete-screw.webp",
+    "category": "Hardware",
+    "dimension": "1/4 in"
+  },
+  "OTB-00722": {
+    "image": "concrete-screw.webp",
+    "category": "Hardware",
+    "dimension": "1/4 in"
+  },
+  "OTB-00723": {
+    "image": "concrete-screw.webp",
+    "category": "Hardware",
+    "dimension": "1/4 in"
+  },
+  "OTB-00799": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00800": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00801": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00802": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00803": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00804": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00805": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00806": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00807": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00808": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00809": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-00810": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-00811": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-00812": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-00813": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-00814": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-00815": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-00816": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-00817": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-00818": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00819": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00820": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00821": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00822": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00823": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00824": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00825": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00826": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00827": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00828": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00829": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00830": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00831": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00832": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00833": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00834": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00835": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00836": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00837": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00838": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00839": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00840": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00841": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00842": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00843": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00844": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00845": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00846": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00847": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00848": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00849": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00850": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00851": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00852": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00853": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00854": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00855": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00856": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00857": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00858": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-00859": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-00860": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-00861": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-00862": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-00863": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00864": {
+    "image": "column-connector.webp",
+    "category": "Hardware"
+  },
+  "OTB-00865": {
+    "image": "column-connector.webp",
+    "category": "Hardware"
+  },
+  "OTB-00866": {
+    "image": "column-connector.webp",
+    "category": "Hardware"
+  },
+  "OTB-00867": {
+    "image": "column-connector.webp",
+    "category": "Hardware"
+  },
+  "OTB-00868": {
+    "image": "column-connector.webp",
+    "category": "Hardware"
+  },
+  "OTB-00869": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00870": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00871": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00872": {
+    "image": "column-connector.webp",
+    "category": "Hardware"
+  },
+  "OTB-00873": {
+    "image": "column-connector.webp",
+    "category": "Hardware"
+  },
+  "OTB-00874": {
+    "image": "column-connector.webp",
+    "category": "Hardware"
+  },
+  "OTB-00875": {
+    "image": "column-connector.webp",
+    "category": "Hardware"
+  },
+  "OTB-00876": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00877": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00878": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00879": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00880": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00881": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00882": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00883": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00884": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00885": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00886": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00887": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00888": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00889": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00890": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00891": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00892": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00893": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00894": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00895": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00896": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00897": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00898": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00899": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00900": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00901": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00902": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00903": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00904": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00905": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00906": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00907": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-00908": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00909": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00910": {
+    "image": "column-connector.webp",
+    "category": "Hardware"
+  },
+  "OTB-00911": {
+    "image": "column-connector.webp",
+    "category": "Hardware"
+  },
+  "OTB-00912": {
+    "image": "column-connector.webp",
+    "category": "Hardware"
+  },
+  "OTB-00913": {
+    "image": "column-connector.webp",
+    "category": "Hardware"
+  },
+  "OTB-00914": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00915": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00916": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00917": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00918": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00919": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00920": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00921": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00922": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00923": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00924": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00925": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00926": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00927": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00928": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-00929": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-00930": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-00931": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-00932": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-00933": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-00934": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00935": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00936": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00937": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00938": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00939": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00940": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00941": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00942": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00943": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00944": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00945": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00946": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00947": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00948": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00949": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00950": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00951": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00952": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00953": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00954": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00955": {
+    "image": "twist-tie.webp",
+    "category": "Hardware"
+  },
+  "OTB-00956": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00957": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00958": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00959": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00960": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00961": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00962": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00963": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00964": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00965": {
+    "image": "hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-00966": {
+    "image": "hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-00967": {
+    "image": "hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-00968": {
+    "image": "hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-00969": {
+    "image": "hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-00970": {
+    "image": "hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-00971": {
+    "image": "hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-00972": {
+    "image": "hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-00973": {
+    "image": "hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-00974": {
+    "image": "hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-00975": {
+    "image": "hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-00976": {
+    "image": "hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-00977": {
+    "image": "hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-00978": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-00979": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00980": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00981": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00982": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00983": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00984": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00985": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00986": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00987": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00988": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00989": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00990": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00991": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00992": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00993": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00994": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00995": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00996": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00997": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00998": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-00999": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01000": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01001": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01002": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01003": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01004": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01005": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01006": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01007": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01008": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01009": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01010": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01011": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01012": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01013": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01014": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01015": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01016": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01017": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01018": {
+    "image": "heavy-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01019": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01020": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01021": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01022": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01023": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01024": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01025": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01026": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01027": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01028": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01029": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01030": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01031": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01032": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01033": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01034": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01035": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01036": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01037": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01038": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01039": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01040": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01041": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01042": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01043": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01044": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01045": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01046": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01047": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01048": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01049": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01050": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01051": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01052": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01053": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01054": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01055": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01056": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01057": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01058": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01059": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01060": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01061": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01062": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01063": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01064": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01065": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01066": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01067": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01068": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01069": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01070": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01071": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01072": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01073": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01074": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01075": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01076": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01077": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01078": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01079": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01080": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01081": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01082": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01083": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01084": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01085": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01086": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01087": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01088": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01089": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01090": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01091": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01092": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01093": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01094": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01095": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01096": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01097": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01098": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01099": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01100": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01101": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01102": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01103": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01104": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01105": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01106": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01107": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01108": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01109": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01110": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01111": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01112": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01113": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01114": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01115": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01116": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01117": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01118": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01119": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01120": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01121": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01122": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01123": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01124": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01125": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01126": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01127": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01128": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01129": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01130": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01131": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01132": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01133": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01134": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01135": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01136": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01137": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01138": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01139": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01140": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01141": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01142": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01143": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01144": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01145": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01146": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01147": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01148": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01149": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01150": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01151": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01152": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01153": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01154": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01155": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01156": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01157": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01158": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01159": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01160": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01161": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01162": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01163": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01164": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01165": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01166": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01167": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01168": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01169": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01170": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01171": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01172": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01173": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01174": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01175": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01176": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01177": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01178": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01179": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01180": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01181": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01182": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01183": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01184": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01185": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01186": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01187": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01188": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01189": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01190": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01191": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01192": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01193": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01194": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01195": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01196": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01197": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01198": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01199": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01200": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01201": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01202": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01203": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01204": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01205": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01206": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01207": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01208": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01209": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01210": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01211": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01212": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01213": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01214": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01215": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01216": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01217": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01218": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01219": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01220": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01221": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01222": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01223": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01224": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01225": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01226": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01227": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01228": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01229": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01230": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01231": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01232": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01233": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01234": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01235": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01236": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01237": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01238": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01239": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01240": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01241": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01242": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01243": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01244": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01245": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01246": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01247": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01248": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01249": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01250": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01251": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01252": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01253": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01254": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01255": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01256": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01257": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01258": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01259": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01260": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01261": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01262": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01263": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01264": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01265": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01266": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01267": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01268": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01269": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01270": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01271": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01272": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01273": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01274": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01275": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01276": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01277": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01278": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01279": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01280": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01281": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01282": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01283": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01284": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01285": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01286": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01287": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01288": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01289": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01290": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01291": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01292": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01293": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01294": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01295": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01296": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01297": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01298": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01299": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01300": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01301": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01302": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01303": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01304": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01305": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01306": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01307": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01308": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01309": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01310": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01311": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01312": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01313": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01314": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01315": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01316": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01317": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01318": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01319": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01320": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01321": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01322": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01323": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01324": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01325": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01326": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01327": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01328": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01329": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01330": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01331": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01332": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01333": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01334": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01335": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01336": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01337": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01338": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01339": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01340": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01341": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01342": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01343": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01344": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01345": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01346": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01347": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01348": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01349": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01350": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01351": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01352": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01353": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01354": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01355": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01356": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01357": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01358": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01359": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01360": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01361": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01362": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01363": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01364": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01365": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01366": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01367": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01368": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01369": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01370": {
+    "image": "ornamental-l.webp",
+    "category": "Hardware"
+  },
+  "OTB-01371": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01372": {
+    "image": "ornamental-t.webp",
+    "category": "Hardware"
+  },
+  "OTB-01373": {
+    "image": "ornamental-l.webp",
+    "category": "Hardware"
+  },
+  "OTB-01374": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01375": {
+    "image": "ornamental-t.webp",
+    "category": "Hardware"
+  },
+  "OTB-01376": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01377": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01378": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01379": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01380": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01381": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01382": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01383": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01384": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01385": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01386": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01387": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01388": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01389": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01390": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01391": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01392": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01393": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01394": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01395": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01396": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01397": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01398": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01399": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01400": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01401": {
+    "image": "wall-brace.webp",
+    "category": "Hardware"
+  },
+  "OTB-01402": {
+    "image": "post-base-cap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01403": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01404": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01405": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01406": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01407": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01408": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01409": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01410": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01411": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01412": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01414": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01415": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01416": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01417": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01418": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01419": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01420": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01421": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01422": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01423": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01424": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01425": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01426": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01427": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01428": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01429": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01430": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01431": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01432": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01433": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01434": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01435": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01436": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01437": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01438": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01439": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01440": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01441": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01442": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01443": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01444": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01445": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01446": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01447": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01448": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01449": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01450": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01451": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01452": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01453": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01454": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01455": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01456": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01457": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01458": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01459": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01460": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01461": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01462": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01463": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01464": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01465": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01466": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01467": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01468": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01469": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01470": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01471": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01472": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01473": {
+    "image": "framing-angle.webp",
+    "category": "Hardware"
+  },
+  "OTB-01474": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01475": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01476": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01477": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01478": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01479": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01480": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01481": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01482": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01483": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01484": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01485": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01486": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01487": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01488": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01489": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01490": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01491": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01492": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01493": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01494": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01495": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01496": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01497": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01498": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01499": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01500": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01501": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01502": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01503": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01504": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01505": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01506": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01507": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01508": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01509": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01510": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01511": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01512": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01513": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01514": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01515": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01516": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01517": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01518": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01519": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01520": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01521": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01522": {
+    "image": "truss-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01523": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01524": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01525": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01526": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01527": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01528": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01529": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01530": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01531": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01532": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01533": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01534": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01535": {
+    "image": "structural-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01536": {
+    "image": "wall-brace.webp",
+    "category": "Hardware"
+  },
+  "OTB-01537": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01538": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01539": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01540": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01541": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01542": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01543": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01544": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01545": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01546": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01547": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01548": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01549": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01550": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01551": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01552": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01553": {
+    "image": "tie-strap.webp",
+    "category": "Hardware"
+  },
+  "OTB-01554": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01555": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01556": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01557": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01558": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01559": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01560": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01561": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01562": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01563": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01564": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01565": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01566": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01567": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01568": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01569": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01570": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01571": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01572": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01573": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01574": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01575": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01576": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01577": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01578": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01579": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01580": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01581": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01582": {
+    "image": "anchor-hold-down.webp",
+    "category": "Hardware"
+  },
+  "OTB-01583": {
+    "image": "wall-brace.webp",
+    "category": "Hardware"
+  },
+  "OTB-01584": {
+    "image": "hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01585": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01586": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01587": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01588": {
+    "image": "top-flange-hanger.webp",
+    "category": "Hardware"
+  },
+  "OTB-01589": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware"
+  },
+  "OTB-01612": {
+    "image": "bracket-plate-clip.webp",
+    "category": "Hardware",
+    "dimension": "15/32"
+  }
+}
