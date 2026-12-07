@@ -57,23 +57,24 @@ export function SelectionRail({ category, fields, filters, currentField, seconda
 }
 
 interface ProductsProps {
+  focused?: boolean;
   products: CatalogProduct[];
   selected: CatalogProduct | null;
   onSelect: (product: CatalogProduct) => void;
 }
 
-export function WorkspaceProducts({ products, selected, onSelect }: ProductsProps) {
-  return <div className="grid grid-cols-1 min-[600px]:grid-cols-2 gap-4" aria-label="Matching products">
+export function WorkspaceProducts({ products, selected, onSelect, focused = false }: ProductsProps) {
+  return <div className={focused ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 min-[600px]:grid-cols-2 gap-4'} aria-label="Matching products">
     {products.map(product => {
       const isSelected = selected?.id === product.id;
       const isLumber = product.category === 'FramingLumber' || product.category === 'FinishLumber';
       return <Button key={product.id} variant="outline" aria-pressed={isSelected} onClick={() => onSelect(product)}
-        className={`relative h-auto w-full flex-col items-stretch justify-start gap-0 overflow-hidden rounded-lg p-0 text-left whitespace-normal sm:whitespace-normal ${isSelected ? 'border-state-approved ring-1 ring-state-approved bg-state-approved/5' : 'bg-card'}`}>
-        {isLumber ? <img src={lumberImage} alt="Representative framing lumber" loading="lazy" width={992} height={672} className="w-full h-32 lg:h-36 object-contain bg-background" />
-          : <div className="h-20 flex items-center justify-center bg-muted/30"><Package className="!size-8 text-muted-foreground" /></div>}
-        <span className={`absolute top-3 right-3 size-5 rounded-full flex items-center justify-center ${isSelected ? 'bg-state-approved text-command-foreground' : 'bg-background border border-muted-foreground/40'}`}>
+        className={`relative h-auto w-full ${focused ? 'flex-row items-center border-0 shadow-none' : 'flex-col items-stretch'} justify-start gap-0 overflow-hidden rounded-lg p-0 text-left whitespace-normal sm:whitespace-normal ${isSelected && !focused ? 'border-state-approved ring-1 ring-state-approved bg-state-approved/5' : 'bg-card'}`}>
+        {isLumber ? <img src={lumberImage} alt="Representative framing lumber" loading="lazy" width={992} height={672} className={focused ? 'w-24 sm:w-40 h-28 object-contain shrink-0 bg-background' : 'w-full h-32 lg:h-36 object-contain bg-background'} />
+          : <div className={`${focused ? 'w-20 sm:w-28 shrink-0' : ''} h-20 flex items-center justify-center bg-muted/30`}><Package className="!size-8 text-muted-foreground" /></div>}
+        {!focused && <span className={`absolute top-3 right-3 size-5 rounded-full flex items-center justify-center ${isSelected ? 'bg-state-approved text-command-foreground' : 'bg-background border border-muted-foreground/40'}`}>
           {isSelected && <Check className="!size-3" />}
-        </span>
+        </span>}
         <span className="block p-3 space-y-1 min-w-0">
           <span className="block font-semibold text-sm leading-snug break-words">{product.name || product.description}</span>
           <span className="block font-mono text-xs text-muted-foreground break-all">SKU {product.supplier_sku}</span>

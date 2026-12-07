@@ -1,5 +1,8 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Send } from 'lucide-react';
+import { BrandLockup } from '@/components/brand/BrandLockup';
+import { OrderStepRail } from './OrderStepRail';
+import './focused-order.css';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -18,7 +21,6 @@ import { ItemsScreen } from './ItemsScreen';
 import { ReviewScreen } from './ReviewScreen';
 import { SmartPicker as ProductPickerContent, SmartPickerHandle as ProductPickerHandle } from './SmartPicker';
 import { UnmatchedItemPanel } from './UnmatchedItemEditor';
-import { StepIndicator } from './StepIndicator';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { MaterialRequestContext } from '@/lib/trimMaterial';
 
@@ -99,7 +101,6 @@ export function POWizardV2({
   const pickerRef = useRef<ProductPickerHandle>(null);
   const [screen, setScreen] = useState<Screen>('header');
   const [pickerInitialStep, setPickerInitialStep] = useState<PickerInitialStep>(undefined);
-  const [pickerTitle, setPickerTitle] = useState<string>('Add Materials');
   const [editingItem, setEditingItem] = useState<POWizardV2LineItem | null>(null);
   const [suppliers, setSuppliers] = useState<ProjectSupplier[]>([]);
   const [loadingSuppliers, setLoadingSuppliers] = useState(true);
@@ -423,56 +424,29 @@ export function POWizardV2({
     ];
   }, [screen]);
 
-  // Trail chips
-  const trailChips = useMemo(() => {
-    const chips: { label: string; filled: boolean }[] = [];
-    if (formData.supplier_name) {
-      chips.push({ label: formData.supplier_name, filled: true });
-    }
+  const subtotal = formData.line_items.reduce((sum, item) => sum + (item.unit_price != null ? item.quantity * item.unit_price : 0), 0);
+  const unpricedCount = formData.line_items.filter(item => item.unit_price == null).length;
+  const footerAmount = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(subtotal);
+  const handleItemsBack = () => {
     if (formData.source_pack_name) {
-      chips.push({ label: formData.source_pack_name, filled: true });
-    }
-    if (formData.line_items.length > 0) {
-      chips.push({ label: `${formData.line_items.length} items`, filled: screen !== 'header' });
-    }
-    return chips;
-  }, [formData.supplier_name, formData.source_pack_name, formData.line_items.length, screen]);
-
-  // Dynamic header title for picker/editor screens
-  const getHeaderTitle = useCallback(() => {
-    if (screen === 'picker') {
-      return pickerTitle;
-    }
-    if (screen === 'unmatched-editor') {
-      return 'Edit Unmatched Item';
-    }
-    return null; // header/items/review have their own titles
-  }, [screen, pickerTitle]);
-
-  const showInternalHeader = screen === 'picker' || screen === 'unmatched-editor';
+      handleClearPack(); setPickerInitialStep('estimate'); setScreen('picker');
+    } else setScreen('header');
+  };
 
   const content = (
-    <div className="flex flex-col h-full">
-      {/* Step Indicator */}
-      {!showInternalHeader && (
-        <StepIndicator steps={stepIndicatorSteps} />
-      )}
-
-      {/* Internal header for picker/editor screens */}
-      {showInternalHeader && (
-        <div className="flex items-center gap-3 px-4 sm:px-6 py-4 border-b bg-card">
-          <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label="Back" title="Back" onClick={handleBack}>
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <div className="flex-1 min-w-0"><h2 className="font-heading text-2xl font-semibold uppercase leading-tight break-words">{screen === 'picker' ? 'Add materials' : getHeaderTitle()}</h2><p className="text-xs text-muted-foreground mt-1 break-words">{projectName}</p></div>
-          <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label="Return to order items" title="Return to order items" onClick={() => setScreen('items')}>
-            <X className="h-4 w-4" />
-          </Button>
+    <div className="po-focused flex h-full min-h-0 flex-col bg-card text-foreground">
+      <header className="shrink-0 border-b px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-3 sm:gap-5">
+          <BrandLockup to={null} logoClassName="size-6" wordmarkClassName="text-lg" className="shrink-0" />
+          <h2 className="min-w-0 flex-1 border-l pl-3 font-heading text-xl font-semibold leading-tight sm:pl-5">{editMode ? 'Edit purchase order' : 'Purchase order'}</h2>
+          <Button variant="ghost" size="icon" className="size-9 shrink-0" aria-label="Close purchase order" onClick={handleClose}><X className="size-4" /></Button>
         </div>
-      )}
-
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"><span className="font-medium text-foreground break-words">{projectName}</span>{formData.supplier_name && <span className="break-words">{formData.supplier_name}</span>}{workOrderTitle && <span className="break-words">{workOrderTitle}</span>}</div>
+      </header>
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <OrderStepRail steps={stepIndicatorSteps} />
       {/* Screen content with entry animation */}
-      <div className="flex-1 min-h-0 overflow-y-auto wz-body" key={screen}>
+      <div className="flex-1 min-w-0 min-h-0 overflow-y-auto wz-body" key={screen}>
         {screen === 'header' && loadingSuppliers && (
           <div className="flex items-center justify-center h-full py-20">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -480,6 +454,7 @@ export function POWizardV2({
         )}
         {screen === 'header' && !loadingSuppliers && (
           <HeaderScreen
+            hideFooter
             data={formData}
             suppliers={suppliers}
             loadingSuppliers={false}
@@ -491,6 +466,7 @@ export function POWizardV2({
         )}
         {screen === 'items' && (
           <ItemsScreen
+            hideFooter
             items={formData.line_items}
             onAddItem={handleOpenPicker}
             onEditItem={(item) => {
@@ -520,6 +496,7 @@ export function POWizardV2({
         )}
         {screen === 'review' && (
           <ReviewScreen
+            hideFooter
             data={formData}
             onAddMore={() => {
               setScreen('picker');
@@ -541,6 +518,7 @@ export function POWizardV2({
           <ProductPickerContent
             ref={pickerRef}
             workspaceMode
+            focusedMode
             supplierControl={(
               <div className="w-full sm:w-64 shrink-0 flex items-center gap-3">
                 <span className="text-xs text-muted-foreground">Supplier</span>
@@ -566,7 +544,6 @@ export function POWizardV2({
             onClose={handleClose}
             onExitPicker={handleExitPicker}
             initialStep={pickerInitialStep}
-            onStateChange={(_step, title) => setPickerTitle(title)}
             materialRequest={materialRequest}
           />
         )}
@@ -582,19 +559,27 @@ export function POWizardV2({
           />
         )}
       </div>
-      {screen === 'picker' && (
-        <footer className="shrink-0 border-t bg-card px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <span className="text-xs flex items-center gap-2"><ShoppingCart className="h-4 w-4 shrink-0 text-muted-foreground" />{formData.line_items.length} {formData.line_items.length === 1 ? 'item' : 'items'} in order</span>
-          <Button variant="outline" disabled={!canAdvanceFromItems} onClick={() => { setEditingItem(null); setScreen('review'); }}>Review order<ArrowRight /></Button>
-        </footer>
-      )}
+      </div>
+      <footer className="shrink-0 border-t bg-card px-3 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+          <Button variant="ghost" className="h-10 shrink-0 px-2" onClick={screen === 'items' ? handleItemsBack : handleBack}><ChevronLeft className="size-4" />Back</Button>
+          <div className="min-w-0 flex-1 text-center text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5"><ShoppingCart className="size-3.5 shrink-0" />{formData.line_items.length} {formData.line_items.length === 1 ? 'item' : 'items'}</span>
+            {!hidePricing && formData.line_items.length > 0 && <span className="block sm:ml-2 sm:inline">{unpricedCount === formData.line_items.length ? 'Awaiting supplier pricing' : <><span className="font-mono font-medium text-foreground">{footerAmount}</span> subtotal{unpricedCount > 0 ? ' · Pricing pending' : ''}</>}</span>}
+          </div>
+          {screen === 'review' ? <div className="flex w-full gap-2 min-[480px]:w-auto">
+            <Button variant={onCreateAndSend && !editMode ? 'outline' : 'default'} className="min-h-10 h-auto flex-1 min-[480px]:flex-none whitespace-normal px-3" onClick={handleSubmit} disabled={isSubmitting || isSending}>{isSubmitting ? <Loader2 className="size-4 animate-spin" /> : editMode ? 'Save changes' : 'Create PO'}</Button>
+            {!editMode && onCreateAndSend && <Button className="min-h-10 h-auto flex-1 min-[480px]:flex-none whitespace-normal px-3" onClick={handleCreateAndSend} disabled={isSubmitting || isSending}>{isSending ? <Loader2 className="size-4 animate-spin" /> : <><Send className="size-4 shrink-0" />{sendLabel || 'Create & Send'}</>}</Button>}
+          </div> : <Button className="min-h-10 h-auto shrink-0 whitespace-normal px-3 sm:px-5" disabled={screen === 'header' ? !canAdvanceFromHeader || loadingSuppliers : !canAdvanceFromItems} onClick={screen === 'header' ? handleAdvanceToItems : () => { setEditingItem(null); setScreen('review'); }}>{screen === 'header' ? 'Continue' : 'Review order'}<ArrowRight className="size-4 shrink-0" /></Button>}
+        </div>
+      </footer>
     </div>
   );
 
   if (isMobile) {
     return (
       <Sheet open={open} onOpenChange={handleClose}>
-        <SheetContent side="bottom" className={`h-[95vh] p-0 rounded-t-2xl ${showInternalHeader ? '[&>button]:hidden' : ''}`}>
+        <SheetContent side="bottom" className="h-[100dvh] p-0 rounded-none [&>button]:hidden">
           {content}
         </SheetContent>
       </Sheet>
@@ -603,7 +588,7 @@ export function POWizardV2({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className={`flex flex-col min-h-0 p-0 gap-0 overflow-hidden [&>button]:hidden ${screen === 'picker' ? 'w-[calc(100vw-48px)] lg:w-[calc(100vw-248px)] xl:w-[calc(100vw-268px)] max-w-6xl h-[min(850px,90vh)] rounded-2xl' : 'h-[90vh] max-w-lg'}`}>
+      <DialogContent className="flex flex-col min-h-0 p-0 gap-0 overflow-hidden [&>button]:hidden w-[calc(100vw-48px)] lg:w-[calc(100vw-248px)] xl:w-[calc(100vw-268px)] max-w-6xl h-[min(850px,90vh)] rounded-2xl">
         {content}
       </DialogContent>
     </Dialog>

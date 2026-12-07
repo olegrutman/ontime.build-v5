@@ -15,6 +15,15 @@ const product = {
 } as CatalogProduct;
 
 describe('catalog package quantities', () => {
+  it('focused ordering preserves two 14-foot LVL pieces as 28 linear feet without introducing a price', () => {
+    const add = vi.fn();
+    render(<QuantityPanel product={{ ...product, id: 'lvl', category: 'Engineered', uom_default: 'LF', bundle_type: null, bundle_qty: null }} workspaceMode focusedMode onAdd={add} onClose={() => {}} />);
+    const fields = screen.getAllByRole('spinbutton');
+    fireEvent.change(fields[0], { target: { value: '2' } });
+    fireEvent.change(fields[1], { target: { value: '14' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add to PO' }));
+    expect(add.mock.calls[0][0]).toMatchObject({ catalog_item_id: 'lvl', quantity: 2, length_ft: 14, computed_lf: 28, unit_price: null, is_engineered: true });
+  });
   it('starts at 294 pieces and steps one entire bundle to 588 and back', () => {
     const add = vi.fn();
     render(<QuantityPanel product={{ ...product, bundle_type: 'Bundle', bundle_qty: 294 }} onAdd={add} onClose={() => {}} />);

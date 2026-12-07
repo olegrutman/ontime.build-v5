@@ -42,6 +42,7 @@ interface ReviewScreenProps {
   isSubmitting: boolean;
   isSending?: boolean;
   hidePricing?: boolean;
+  hideFooter?: boolean;
   onTaxChange?: (tax: number) => void;
   onDeliveryChange?: (updates: Partial<POWizardV2Data>) => void;
 }
@@ -60,6 +61,7 @@ export function ReviewScreen({
   hidePricing = false,
   onTaxChange,
   onDeliveryChange,
+  hideFooter = false,
 }: ReviewScreenProps) {
   const [editingTax, setEditingTax] = useState(false);
   const [taxInput, setTaxInput] = useState('');
@@ -117,7 +119,7 @@ export function ReviewScreen({
         <div>
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-xs font-bold tracking-wide uppercase text-muted-foreground">Delivery Details</h3>
-            <button
+            <Button variant="ghost" size="sm"
               className="text-xs font-medium text-primary flex items-center gap-1"
               onClick={() => setEditingDelivery(!editingDelivery)}
             >
@@ -130,7 +132,7 @@ export function ReviewScreen({
                   <Pencil className="h-3 w-3" /> Edit
                 </>
               )}
-            </button>
+            </Button>
           </div>
 
           {editingDelivery ? (
@@ -138,7 +140,7 @@ export function ReviewScreen({
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Project</span>
-                  <span className="font-medium text-right truncate ml-4">{data.project_name}</span>
+                  <span className="font-medium text-right break-words ml-4">{data.project_name}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Supplier</span>
@@ -188,13 +190,15 @@ export function ReviewScreen({
                 </Label>
                 <div className="flex gap-2">
                   {(['AM', 'PM', 'ANY'] as const).map((window) => (
-                    <button
+                    <Button
                       key={window}
-                      className={`wz-pill flex-1 ${data.delivery_window === window ? 'wz-pill--active' : 'wz-pill--inactive'}`}
+                      variant={data.delivery_window === window ? 'default' : 'outline'}
+                      aria-pressed={data.delivery_window === window}
+                      className="flex-1 h-11"
                       onClick={() => onDeliveryChange?.({ delivery_window: window })}
                     >
                       {window === 'ANY' ? 'Any' : window}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -216,7 +220,7 @@ export function ReviewScreen({
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Project</span>
-                <span className="font-medium text-right truncate ml-4">{data.project_name}</span>
+                <span className="font-medium text-right break-words ml-4">{data.project_name}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Supplier</span>
@@ -253,12 +257,12 @@ export function ReviewScreen({
               Items ({data.line_items.length})
             </h3>
             <div className="flex items-center gap-2">
-              <button className="text-xs font-medium text-primary flex items-center gap-1" onClick={onAddMore}>
+              <Button variant="ghost" size="sm" className="text-xs font-medium text-primary flex items-center gap-1" onClick={onAddMore}>
                 <Plus className="h-3 w-3" /> Add
-              </button>
-              <button className="text-xs font-medium text-primary flex items-center gap-1" onClick={onEditItems}>
+              </Button>
+              <Button variant="ghost" size="sm" className="text-xs font-medium text-primary flex items-center gap-1" onClick={onEditItems}>
                 <Pencil className="h-3 w-3" /> Edit
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -277,8 +281,8 @@ export function ReviewScreen({
                   return (
                     <tr key={item.id}>
                       <td className="py-2.5 px-3">
-                        <p className="font-medium truncate max-w-[200px]">{item.name}</p>
-                        <p className="text-xs text-muted-foreground truncate max-w-[200px]">{item.specs}</p>
+                        <p className="font-medium break-words">{item.name}</p>
+                        <p className="text-xs text-muted-foreground break-words">{item.specs}</p>
                       </td>
                       <td className="py-2.5 px-2 text-center text-muted-foreground">
                         {item.is_engineered && item.length_ft
@@ -315,7 +319,7 @@ export function ReviewScreen({
             )}
             <div className="flex justify-between text-sm text-secondary-foreground/70">
               <span>Subtotal</span>
-              <span>{formatCurrency(totals.subtotal)}</span>
+              <span>{hideFooter && totals.unpricedCount === data.line_items.length ? 'Awaiting price' : formatCurrency(totals.subtotal)}</span>
             </div>
 
             {/* Tax line — editable */}
@@ -338,15 +342,15 @@ export function ReviewScreen({
                   <span>%</span>
                 </div>
               ) : (
-                <button
+                <Button variant="ghost" size="sm"
                   className="flex items-center gap-1 hover:text-primary transition-colors"
                   onClick={handleTaxEdit}
                 >
                   <span>Tax ({totals.taxPercent}%)</span>
                   <Pencil className="h-2.5 w-2.5" />
-                </button>
+                </Button>
               )}
-              <span>{formatCurrency(totals.taxAmount)}</span>
+              <span>{hideFooter && totals.unpricedCount === data.line_items.length ? '—' : formatCurrency(totals.taxAmount)}</span>
             </div>
 
             {/* Grand Total */}
@@ -354,7 +358,7 @@ export function ReviewScreen({
               <span className="text-sm font-medium text-secondary-foreground">
                 {totals.unpricedCount > 0 ? 'Total (Pending)' : 'Total'}
               </span>
-              <span className="wz-totals-value">{formatCurrency(totals.grandTotal)}</span>
+              <span className="wz-totals-value">{hideFooter && totals.unpricedCount === data.line_items.length ? 'Awaiting price' : formatCurrency(totals.grandTotal)}</span>
             </div>
             {totals.unpricedCount > 0 && (
               <div className="flex items-center gap-1.5 text-primary text-xs pt-1">
@@ -373,7 +377,7 @@ export function ReviewScreen({
       </div>
 
       {/* Footer */}
-      <div className="wz-footer flex gap-2">
+      {!hideFooter && <div className="wz-footer flex gap-2">
         <Button variant="ghost" className="h-11 shrink-0" onClick={onBack}>
           <ChevronLeft className="h-4 w-4 mr-1" />
           Back
@@ -397,7 +401,7 @@ export function ReviewScreen({
             )}
           </Button>
         )}
-      </div>
+      </div>}
     </div>
   );
 }

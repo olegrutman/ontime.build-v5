@@ -21,7 +21,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Search, X, Package, Clock, ChevronRight, Wrench, Layers, House, Ruler, Columns3, PanelsTopLeft, ClipboardList, CirclePlus } from 'lucide-react';
+import { Search, X, Package, Clock, ChevronRight, Wrench, Layers, House, Ruler, Columns3, PanelsTopLeft, ClipboardList, CirclePlus, Pencil } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import type { POWizardV2LineItem, CatalogProduct, SecondaryCount } from '@/types/poWizardV2';
 import { CATEGORY_FUNNELS } from '@/lib/categoryFunnels';
@@ -33,7 +33,7 @@ import { SecondaryCategoryList } from './SecondaryCategoryList';
 import { ProductList } from './ProductList';
 import { QuantityPanel } from './QuantityPanel';
 import { EstimateSubTabs } from './EstimateSubTabs';
-import { SelectionRail, WorkspaceProducts, SpecificationChips } from './GuidedWorkspace';
+import { SelectionRail, WorkspaceProducts, SpecificationChips, selectionLabel } from './GuidedWorkspace';
 import { ProjectTrimMatchCard } from './ProjectTrimMatchCard';
 import { loadProjectTrimMatches } from '@/lib/projectTrimMatches';
 import type { MaterialRequestContext, RankedTrimMatch } from '@/lib/trimMaterial';
@@ -104,6 +104,7 @@ interface SmartPickerProps {
   onStateChange?: (step: PickerStep, title: string) => void;
   libraryMode?: boolean;
   workspaceMode?: boolean;
+  focusedMode?: boolean;
   supplierControl?: React.ReactNode;
   materialRequest?: MaterialRequestContext | null;
   submitLabel?: string;
@@ -117,7 +118,7 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
   {
     supplierId, projectId, editingItem, hasApprovedEstimate = false, hidePricing = false,
     onAddItem, onUpdateItem, onLoadPack, onAddPSMItem, onClearEdit, onClose, onExitPicker,
-    initialStep, onStateChange, libraryMode = false, workspaceMode = false, supplierControl, materialRequest = null, submitLabel,
+    initialStep, onStateChange, libraryMode = false, workspaceMode = false, focusedMode = false, supplierControl, materialRequest = null, submitLabel,
   },
   ref,
 ) {
@@ -548,7 +549,7 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
 
       {/* Body */}
       <div className={`flex-1 min-h-0 ${showWorkspace ? 'flex flex-col md:flex-row overflow-y-auto md:overflow-hidden' : 'overflow-y-auto'} ${libraryMode && step !== 'landing' ? '[&>div]:max-w-2xl [&>div]:mx-auto [&>div]:w-full' : ''}`}>
-        {showWorkspace && <SelectionRail
+        {showWorkspace && !focusedMode && <SelectionRail
           category={selectedCategoryKey ? CATEGORY_FUNNELS[selectedCategoryKey]?.displayName ?? 'Materials' : selectedProduct?.category ?? 'Materials'}
           fields={selectedCategoryKey === 'HARDWARE' ? ['family', 'application', 'size'] : funnelFields ?? Object.keys(displayFilters)} filters={displayFilters}
           currentField={step === 'funnel' || step === 'hardware' ? workspaceField : undefined} secondary={selectedSecondary}
@@ -661,16 +662,16 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
             {showWorkspaceProducts && (
               <section className="px-4 py-5 sm:px-6 space-y-4">
                 <header className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
-                  <div><h3 className="font-heading text-xl font-semibold uppercase">Choose your product</h3><p className="text-xs text-muted-foreground mt-1">{step === 'quantity' && selectedProduct ? '1 selected product' : `${products.length || (selectedProduct ? 1 : 0)} matching products`}</p></div>
-                  <div className="lg:max-w-[55%]"><p className="text-[11px] text-muted-foreground mb-1.5">Selected specifications</p><SpecificationChips filters={displayFilters} /></div>
+                  <div><h3 className="font-heading text-xl font-semibold uppercase">{focusedMode && step === 'quantity' ? 'Selected product' : 'Choose your product'}</h3><p className="text-xs text-muted-foreground mt-1">{step === 'quantity' && selectedProduct ? '1 selected product' : `${products.length || (selectedProduct ? 1 : 0)} matching products`}</p></div>
+                  <div className="lg:max-w-[65%]"><p className="text-xs text-muted-foreground mb-1.5">Selected specifications</p>{focusedMode ? <div className="flex flex-wrap gap-1">{Object.entries(displayFilters).map(([field, value]) => <Button key={field} variant="ghost" size="sm" className="h-auto min-h-8 whitespace-normal text-xs" onClick={() => editWorkspaceField(field)}>{selectionLabel(field, value)}<Pencil className="size-3 shrink-0" /></Button>)}</div> : <SpecificationChips filters={displayFilters} />}</div>
                 </header>
                 {productsLoading ? <Skeleton className="h-48 w-full" /> : <>
                   {step === 'quantity' && selectedProduct && products.length > 1 && (
-                    <button type="button" className="text-sm font-medium text-primary hover:underline" onClick={() => { setStep('products'); setSelectedProduct(null); }}>← Show all {products.length} products</button>
+                    <Button variant="link" className="h-auto px-0 text-sm" onClick={() => { setStep('products'); setSelectedProduct(null); }}>← Show all {products.length} products</Button>
                   )}
-                  <WorkspaceProducts products={step === 'quantity' && selectedProduct ? [selectedProduct] : products.length ? products : selectedProduct ? [selectedProduct] : []} selected={selectedProduct} onSelect={handleProductSelect} />
+                  <WorkspaceProducts focused={focusedMode && step === 'quantity'} products={step === 'quantity' && selectedProduct ? [selectedProduct] : products.length ? products : selectedProduct ? [selectedProduct] : []} selected={selectedProduct} onSelect={handleProductSelect} />
                 </>}
-                {step === 'quantity' && selectedProduct && <QuantityPanel key={selectedProduct.id} workspaceMode product={selectedProduct} onAdd={onAddItem} onUpdate={onUpdateItem} onClose={onExitPicker} editingItem={editingItem} hidePricing={hidePricing} trimWindowCount={materialRequest?.hints.windowCount} estimateUnitPrice={quantityEstimate?.unitPrice} estimateItemId={quantityEstimate?.itemId} estimatePackName={quantityEstimate?.packName} submitLabel={submitLabel} />}
+                {step === 'quantity' && selectedProduct && <QuantityPanel key={selectedProduct.id} workspaceMode focusedMode={focusedMode} product={selectedProduct} onAdd={onAddItem} onUpdate={onUpdateItem} onClose={onExitPicker} editingItem={editingItem} hidePricing={hidePricing} trimWindowCount={materialRequest?.hints.windowCount} estimateUnitPrice={quantityEstimate?.unitPrice} estimateItemId={quantityEstimate?.itemId} estimatePackName={quantityEstimate?.packName} submitLabel={submitLabel} />}
                 {!productsLoading && products.length === 0 && !selectedProduct && <p className="text-sm text-muted-foreground py-8">No products found.</p>}
               </section>
             )}

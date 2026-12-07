@@ -43,6 +43,7 @@ interface ItemsScreenProps {
   sourcePackName: string | null;
   onClearPack: () => void;
   hidePricing?: boolean;
+  hideFooter?: boolean;
 }
 
 export function ItemsScreen({
@@ -56,6 +57,7 @@ export function ItemsScreen({
   sourcePackName,
   onClearPack,
   hidePricing = false,
+  hideFooter = false,
 }: ItemsScreenProps) {
   const totals = useMemo(() => {
     let estimateSubtotal = 0;
@@ -134,7 +136,7 @@ export function ItemsScreen({
               <div className="wz-totals-bar flex items-center justify-between">
                 <div className="flex items-center gap-2 min-w-0">
                   <Package className="h-4 w-4 text-primary shrink-0" />
-                  <span className="text-sm truncate">
+                  <span className="text-sm break-words">
                     Pack: <span className="font-semibold text-primary">"{sourcePackName}"</span>
                   </span>
                 </div>
@@ -145,17 +147,17 @@ export function ItemsScreen({
             )}
 
             {/* Item rows */}
-            <div className="divide-y divide-border">
+            <div className="space-y-3">
               {items.map((item) => {
                 const lineTotal = item.unit_price != null ? item.quantity * item.unit_price : null;
                 return (
-                  <div key={item.id} className="wz-item-row">
+                  <div key={item.id} className="wz-item-row rounded-lg border bg-card">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="font-medium text-sm truncate">{item.name}</p>
+                        <p className="font-medium text-sm break-words">{item.name}</p>
                         {getSourceTag(item)}
                       </div>
-                      <p className="text-xs text-muted-foreground truncate">{item.specs}</p>
+                      <p className="text-xs text-muted-foreground break-words">{item.specs}</p>
                       <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
                         <span>
                           {item.is_engineered && item.length_ft
@@ -177,12 +179,12 @@ export function ItemsScreen({
                           {lineTotal != null ? formatCurrency(lineTotal) : '—'}
                         </span>
                       )}
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onEditItem(item)}>
+                      <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Edit ${item.name}`} onClick={() => onEditItem(item)}>
                         <Pencil className="h-3.5 w-3.5" />
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" aria-label={`Remove ${item.name}`}>
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
                         </AlertDialogTrigger>
@@ -211,10 +213,10 @@ export function ItemsScreen({
             </div>
 
             {/* Add More CTA */}
-            <button className="wz-dashed-cta" onClick={onAddItem}>
+            <Button variant="outline" className="w-full h-11 border-dashed" onClick={onAddItem}>
               <Plus className="h-4 w-4" />
               <span className="text-sm font-medium">Add Another Item</span>
-            </button>
+            </Button>
 
             {/* Totals bar */}
             {!hidePricing && (
@@ -233,7 +235,7 @@ export function ItemsScreen({
                 )}
                 <div className="flex justify-between items-baseline">
                   <span className="text-sm font-medium text-secondary-foreground">Subtotal</span>
-                  <span className="wz-totals-value">{formatCurrency(totals.subtotal)}</span>
+                  <span className="wz-totals-value">{hideFooter && totals.unpricedCount === items.length ? 'Awaiting price' : formatCurrency(totals.subtotal)}</span>
                 </div>
                 {totals.unpricedCount > 0 && (
                   <div className="flex items-center gap-1.5 text-primary text-xs pt-1">
@@ -248,7 +250,7 @@ export function ItemsScreen({
       </div>
 
       {/* Footer */}
-      <div className="wz-footer flex gap-2">
+      {!hideFooter && <div className="wz-footer flex gap-2">
         <Button variant="ghost" className="h-11" onClick={onBack}>
           <ChevronLeft className="h-4 w-4 mr-1" />
           Back
@@ -257,7 +259,7 @@ export function ItemsScreen({
           Review Order
           <ChevronRight className="h-4 w-4 ml-1" />
         </Button>
-      </div>
+      </div>}
     </div>
   );
 }

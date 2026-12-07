@@ -29,6 +29,7 @@ interface HeaderScreenProps {
   onNext: () => void;
   canAdvance: boolean;
   workOrderTitle?: string;
+  hideFooter?: boolean;
 }
 
 export function HeaderScreen({
@@ -39,6 +40,7 @@ export function HeaderScreen({
   onNext,
   canAdvance,
   workOrderTitle,
+  hideFooter = false,
 }: HeaderScreenProps) {
   const singleSupplier = suppliers.length === 1;
   const noSuppliers = suppliers.length === 0 && !loadingSuppliers;
@@ -176,13 +178,15 @@ export function HeaderScreen({
           </Label>
           <div className="flex gap-2">
             {(['AM', 'PM', 'ANY'] as const).map((window) => (
-              <button
+              <Button
                 key={window}
-                className={`wz-pill flex-1 ${data.delivery_window === window ? 'wz-pill--active' : 'wz-pill--inactive'}`}
+                variant={data.delivery_window === window ? 'default' : 'outline'}
+                aria-pressed={data.delivery_window === window}
+                className="flex-1 h-11"
                 onClick={() => onChange({ delivery_window: window })}
               >
                 {window === 'ANY' ? 'Any' : window}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -202,7 +206,7 @@ export function HeaderScreen({
       </div>
 
       {/* Footer */}
-      <div className="wz-footer flex justify-end">
+      {!hideFooter && <div className="wz-footer flex justify-end">
         <Button
           className="h-11 px-6"
           onClick={onNext}
@@ -211,7 +215,7 @@ export function HeaderScreen({
           Continue
           <ChevronRight className="h-4 w-4 ml-1" />
         </Button>
-      </div>
+      </div>}
     </div>
   );
 }
