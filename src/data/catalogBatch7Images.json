@@ -1,0 +1,322 @@
+{
+ "OTB-01613": {
+  "category": "Structural",
+  "image": "adjustable-column-3in.webp",
+  "dimension": "3\""
+ },
+ "OTB-01614": {
+  "category": "Structural",
+  "image": "adjustable-column-3-5in.webp",
+  "dimension": "3.5\""
+ },
+ "OTB-01615": {
+  "category": "Structural",
+  "image": "adjustable-column-3-5in.webp",
+  "dimension": "3.5\""
+ },
+ "OTB-01616": {
+  "category": "Structural",
+  "image": "adjustable-column-3in.webp",
+  "dimension": "3\""
+ },
+ "OTB-01617": {
+  "category": "Structural",
+  "image": "adjustable-column-4in.webp",
+  "dimension": "4\""
+ },
+ "OTB-01618": {
+  "category": "Structural",
+  "image": "adjustable-column-4in.webp",
+  "dimension": "4\""
+ },
+ "OTB-01619": {
+  "category": "Structural",
+  "image": "adjustable-column-5in.webp",
+  "dimension": "5\""
+ },
+ "OTB-01620": {
+  "category": "Structural",
+  "image": "adjustable-column-5in.webp",
+  "dimension": "5\""
+ },
+ "OTB-01621": {
+  "category": "Structural",
+  "image": "steel-angle.webp",
+  "dimension": "3.5\" X 3.5\""
+ },
+ "OTB-01622": {
+  "category": "Structural",
+  "image": "wide-flange-w12.webp",
+  "size": "W12×45"
+ },
+ "OTB-01623": {
+  "category": "Structural",
+  "image": "wide-flange-w12.webp",
+  "size": "W12×50"
+ },
+ "OTB-01624": {
+  "category": "Structural",
+  "image": "wide-flange-w12.webp",
+  "size": "W12×53"
+ },
+ "OTB-01625": {
+  "category": "Structural",
+  "image": "wide-flange-w12.webp",
+  "size": "W12×58"
+ },
+ "OTB-01626": {
+  "category": "Structural",
+  "image": "wide-flange-w12.webp",
+  "size": "W12×65"
+ },
+ "OTB-01627": {
+  "category": "Structural",
+  "image": "wide-flange-w12.webp",
+  "size": "W12×72"
+ },
+ "OTB-01628": {
+  "category": "Structural",
+  "image": "wide-flange-w14.webp",
+  "size": "W14×22"
+ },
+ "OTB-01629": {
+  "category": "Structural",
+  "image": "wide-flange-w14.webp",
+  "size": "W14×26"
+ },
+ "OTB-01630": {
+  "category": "Structural",
+  "image": "wide-flange-w14.webp",
+  "size": "W14×30"
+ },
+ "OTB-01631": {
+  "category": "Structural",
+  "image": "wide-flange-w14.webp",
+  "size": "W14×34"
+ },
+ "OTB-01632": {
+  "category": "Structural",
+  "image": "wide-flange-w14.webp",
+  "size": "W14×38"
+ },
+ "OTB-01633": {
+  "category": "Structural",
+  "image": "wide-flange-w14.webp",
+  "size": "W14×43"
+ },
+ "OTB-01634": {
+  "category": "Structural",
+  "image": "wide-flange-w14.webp",
+  "size": "W14×48"
+ },
+ "OTB-01635": {
+  "category": "Structural",
+  "image": "wide-flange-w14.webp",
+  "size": "W14×53"
+ },
+ "OTB-01636": {
+  "category": "Structural",
+  "image": "wide-flange-w14.webp",
+  "size": "W14×61"
+ },
+ "OTB-01637": {
+  "category": "Structural",
+  "image": "wide-flange-w14.webp",
+  "size": "W14×68"
+ },
+ "OTB-01638": {
+  "category": "Structural",
+  "image": "wide-flange-w14.webp",
+  "size": "W14×74"
+ },
+ "OTB-01639": {
+  "category": "Structural",
+  "image": "wide-flange-w14.webp",
+  "size": "W14×82"
+ },
+ "OTB-01640": {
+  "category": "Structural",
+  "image": "wide-flange-w14.webp",
+  "size": "W14×90"
+ },
+ "OTB-01641": {
+  "category": "Structural",
+  "image": "wide-flange-w16.webp",
+  "size": "W16×100"
+ },
+ "OTB-01642": {
+  "category": "Structural",
+  "image": "wide-flange-w16.webp",
+  "size": "W16×26"
+ },
+ "OTB-01643": {
+  "category": "Structural",
+  "image": "wide-flange-w16.webp",
+  "size": "W16×31"
+ },
+ "OTB-01644": {
+  "category": "Structural",
+  "image": "wide-flange-w16.webp",
+  "size": "W16×36"
+ },
+ "OTB-01645": {
+  "category": "Structural",
+  "image": "wide-flange-w16.webp",
+  "size": "W16×40"
+ },
+ "OTB-01646": {
+  "category": "Structural",
+  "image": "wide-flange-w16.webp",
+  "size": "W16×45"
+ },
+ "OTB-01647": {
+  "category": "Structural",
+  "image": "wide-flange-w16.webp",
+  "size": "W16×50"
+ },
+ "OTB-01648": {
+  "category": "Structural",
+  "image": "wide-flange-w16.webp",
+  "size": "W16×57"
+ },
+ "OTB-01649": {
+  "category": "Structural",
+  "image": "wide-flange-w16.webp",
+  "size": "W16×67"
+ },
+ "OTB-01650": {
+  "category": "Structural",
+  "image": "wide-flange-w16.webp",
+  "size": "W16×77"
+ },
+ "OTB-01651": {
+  "category": "Structural",
+  "image": "wide-flange-w16.webp",
+  "size": "W16×89"
+ },
+ "OTB-01652": {
+  "category": "Structural",
+  "image": "wide-flange-w18.webp",
+  "size": "W18×106"
+ },
+ "OTB-01653": {
+  "category": "Structural",
+  "image": "wide-flange-w18.webp",
+  "size": "W18×119"
+ },
+ "OTB-01654": {
+  "category": "Structural",
+  "image": "wide-flange-w18.webp",
+  "size": "W18×35"
+ },
+ "OTB-01655": {
+  "category": "Structural",
+  "image": "wide-flange-w18.webp",
+  "size": "W18×40"
+ },
+ "OTB-01656": {
+  "category": "Structural",
+  "image": "wide-flange-w18.webp",
+  "size": "W18×46"
+ },
+ "OTB-01657": {
+  "category": "Structural",
+  "image": "wide-flange-w18.webp",
+  "size": "W18×50"
+ },
+ "OTB-01658": {
+  "category": "Structural",
+  "image": "wide-flange-w18.webp",
+  "size": "W18×55"
+ },
+ "OTB-01659": {
+  "category": "Structural",
+  "image": "wide-flange-w18.webp",
+  "size": "W18×60"
+ },
+ "OTB-01660": {
+  "category": "Structural",
+  "image": "wide-flange-w18.webp",
+  "size": "W18×65"
+ },
+ "OTB-01661": {
+  "category": "Structural",
+  "image": "wide-flange-w18.webp",
+  "size": "W18×71"
+ },
+ "OTB-01662": {
+  "category": "Structural",
+  "image": "wide-flange-w18.webp",
+  "size": "W18×76"
+ },
+ "OTB-01663": {
+  "category": "Structural",
+  "image": "wide-flange-w18.webp",
+  "size": "W18×86"
+ },
+ "OTB-01664": {
+  "category": "Structural",
+  "image": "wide-flange-w18.webp",
+  "size": "W18×97"
+ },
+ "OTB-01665": {
+  "category": "Structural",
+  "image": "wide-flange-w21.webp",
+  "size": "W21×101"
+ },
+ "OTB-01666": {
+  "category": "Structural",
+  "image": "wide-flange-w21.webp",
+  "size": "W21×111"
+ },
+ "OTB-01667": {
+  "category": "Structural",
+  "image": "wide-flange-w21.webp",
+  "size": "W21×44"
+ },
+ "OTB-01668": {
+  "category": "Structural",
+  "image": "wide-flange-w21.webp",
+  "size": "W21×48"
+ },
+ "OTB-01669": {
+  "category": "Structural",
+  "image": "wide-flange-w21.webp",
+  "size": "W21×50"
+ },
+ "OTB-01670": {
+  "category": "Structural",
+  "image": "wide-flange-w21.webp",
+  "size": "W21×55"
+ },
+ "OTB-01671": {
+  "category": "Structural",
+  "image": "wide-flange-w21.webp",
+  "size": "W21×57"
+ },
+ "OTB-01672": {
+  "category": "Structural",
+  "image": "wide-flange-w21.webp",
+  "size": "W21×62"
+ },
+ "OTB-01673": {
+  "category": "Structural",
+  "image": "wide-flange-w21.webp",
+  "size": "W21×68"
+ },
+ "OTB-01674": {
+  "category": "Structural",
+  "image": "wide-flange-w21.webp",
+  "size": "W21×73"
+ },
+ "OTB-01675": {
+  "category": "Structural",
+  "image": "wide-flange-w21.webp",
+  "size": "W21×83"
+ },
+ "OTB-01676": {
+  "category": "Structural",
+  "image": "wide-flange-w21.webp",
+  "size": "W21×93"
+ }
+}

@@ -13,11 +13,15 @@ import fiberCement from '@/assets/catalog-batch5-fiber_cement_textured_lap.webp.
 import engineeredLap from '@/assets/catalog-batch5-engineered_wood_textured_lap.webp.asset.json';
 import primedTrim from '@/assets/catalog-batch5-primed_combed_wood_trim.webp.asset.json';
 import batch6 from '@/data/catalogBatch6Images.json';
+import batch7 from '@/data/catalogBatch7Images.json';
+import beamW12 from '@/assets/catalog-batch7-wide-flange-w12.webp.asset.json';
+import beamW21 from '@/assets/catalog-batch7-wide-flange-w21.webp.asset.json';
+import column5 from '@/assets/catalog-batch7-adjustable-column-5in.webp.asset.json';
 import exactHardware from '@/data/catalogHardwareExact.json';
 import hanger from '@/assets/catalog-batch6-hanger.webp.asset.json';
 import concreteScrew from '@/assets/catalog-batch6-concrete-screw.webp.asset.json';
 import mappings from '@/data/catalogBatch1Images.json';
-import { REPRESENTATIVE_CATALOG_IMAGE_LABEL, uploadedCatalogImage, uploadedCatalogImageLabel } from '@/lib/catalogProductImage';
+import { REPRESENTATIVE_CATALOG_IMAGE_LABEL, STRUCTURAL_STEEL_IMAGE_LABEL, uploadedCatalogImage, uploadedCatalogImageLabel } from '@/lib/catalogProductImage';
 import untreated2x4 from '@/assets/catalog-batch1-untreated_2x4.webp.asset.json';
 import treated2x4 from '@/assets/catalog-batch1-treated_2x4.webp.asset.json';
 
@@ -147,5 +151,25 @@ describe('uploaded catalog image assignment', () => {
   });
   it('does not add the hardware warning to earlier exact-product batches', () => {
     expect(uploadedCatalogImageLabel({ supplier_sku: 'OTB-00280', category: 'FramingLumber', dimension: '2×4' })).toBeNull();
+  });
+  it('includes all 64 Batch 7 structural steel products', () => {
+    expect(Object.keys(batch7)).toHaveLength(64);
+  });
+  it.each(Object.entries(batch7 as Record<string, { category: string; image: string; dimension?: string; size?: string }>))('shows the Batch 7 illustration for %s with the dimensions warning', (supplier_sku, mapping) => {
+    const product = { supplier_sku, category: mapping.category, dimension: mapping.dimension ?? null, name: mapping.size ? `Steel wide-flange beam — ${mapping.size}` : null };
+    expect(uploadedCatalogImage(product)).toEqual(expect.stringContaining('/__l5e/assets-v1/'));
+    expect(uploadedCatalogImageLabel(product)).toBe(STRUCTURAL_STEEL_IMAGE_LABEL);
+  });
+  it('keeps each beam depth and column diameter on its own illustration', () => {
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-01622', category: 'Structural', dimension: null, name: 'Steel wide-flange beam — W12×45' })).toBe(beamW12.url);
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-01665', category: 'Structural', dimension: null, name: 'Steel wide-flange beam — W21×101' })).toBe(beamW21.url);
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-01619', category: 'Structural', dimension: '5"' })).toBe(column5.url);
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-01613', category: 'Structural', dimension: '3"' })).not.toBe(column5.url);
+  });
+  it('rejects a steel illustration when the beam size, column diameter or category changes', () => {
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-01622', category: 'Structural', dimension: null, name: 'Steel wide-flange beam — W14×45' })).toBeNull();
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-01619', category: 'Structural', dimension: '4"' })).toBeNull();
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-01619', category: 'Hardware', dimension: '5"' })).toBeNull();
+    expect(uploadedCatalogImageLabel({ supplier_sku: 'OTB-01619', category: 'Hardware', dimension: '5"' })).toBeNull();
   });
 });

@@ -77,6 +77,17 @@ import b6_top_flange_hanger from '@/assets/catalog-batch6-top-flange-hanger.webp
 import b6_truss_hanger from '@/assets/catalog-batch6-truss-hanger.webp.asset.json';
 import b6_twist_tie from '@/assets/catalog-batch6-twist-tie.webp.asset.json';
 import b6_wall_brace from '@/assets/catalog-batch6-wall-brace.webp.asset.json';
+import batch7Mappings from '@/data/catalogBatch7Images.json';
+import b7_adjustable_column_3_5in from '@/assets/catalog-batch7-adjustable-column-3-5in.webp.asset.json';
+import b7_adjustable_column_3in from '@/assets/catalog-batch7-adjustable-column-3in.webp.asset.json';
+import b7_adjustable_column_4in from '@/assets/catalog-batch7-adjustable-column-4in.webp.asset.json';
+import b7_adjustable_column_5in from '@/assets/catalog-batch7-adjustable-column-5in.webp.asset.json';
+import b7_steel_angle from '@/assets/catalog-batch7-steel-angle.webp.asset.json';
+import b7_wide_flange_w12 from '@/assets/catalog-batch7-wide-flange-w12.webp.asset.json';
+import b7_wide_flange_w14 from '@/assets/catalog-batch7-wide-flange-w14.webp.asset.json';
+import b7_wide_flange_w16 from '@/assets/catalog-batch7-wide-flange-w16.webp.asset.json';
+import b7_wide_flange_w18 from '@/assets/catalog-batch7-wide-flange-w18.webp.asset.json';
+import b7_wide_flange_w21 from '@/assets/catalog-batch7-wide-flange-w21.webp.asset.json';
 
 const images: Record<string, { url: string }> = {
   ...hardwareExactImages,
@@ -126,6 +137,16 @@ const images: Record<string, { url: string }> = {
   'b6/truss-hanger.webp': b6_truss_hanger,
   'b6/twist-tie.webp': b6_twist_tie,
   'b6/wall-brace.webp': b6_wall_brace,
+  'b7/adjustable-column-3-5in.webp': b7_adjustable_column_3_5in,
+  'b7/adjustable-column-3in.webp': b7_adjustable_column_3in,
+  'b7/adjustable-column-4in.webp': b7_adjustable_column_4in,
+  'b7/adjustable-column-5in.webp': b7_adjustable_column_5in,
+  'b7/steel-angle.webp': b7_steel_angle,
+  'b7/wide-flange-w12.webp': b7_wide_flange_w12,
+  'b7/wide-flange-w14.webp': b7_wide_flange_w14,
+  'b7/wide-flange-w16.webp': b7_wide_flange_w16,
+  'b7/wide-flange-w18.webp': b7_wide_flange_w18,
+  'b7/wide-flange-w21.webp': b7_wide_flange_w21,
   'glulam_deep.webp': b3_glulam_deep,
   'glulam_medium.webp': b3_glulam_medium,
   'glulam_shallow.webp': b3_glulam_shallow,
@@ -151,14 +172,16 @@ const images: Record<string, { url: string }> = {
   'timber_surfaced_rectangular.webp': b2_timber_surfaced_rectangular,
   'timber_surfaced_square.webp': b2_timber_surfaced_square,
 };
-type ImageMapping = { image: string; category?: string; dimension?: string; size?: string; representativeOnly?: boolean };
+type ImageMapping = { image: string; category?: string; dimension?: string; size?: string; representativeOnly?: boolean; label?: string };
 type CatalogImageProduct = Pick<CatalogProduct, 'supplier_sku' | 'category' | 'dimension'> & { name?: string | null };
+export const STRUCTURAL_STEEL_IMAGE_LABEL = 'Illustration only — actual dimensions and model may differ';
 const productMappings: Record<string, ImageMapping> = {
   ...mappings, ...batch2Mappings, ...batch3Mappings,
   ...Object.fromEntries(Object.entries(batch4Mappings).map(([sku, m]) => [sku, { ...m, image: `b4/${m.image}` }])),
   ...Object.fromEntries(Object.entries(batch5Mappings).map(([sku, m]) => [sku, { ...m, image: `b5/${m.image}` }])),
   ...Object.fromEntries(Object.entries(batch6Mappings).map(([sku, m]) => [sku, { ...m, image: `b6/${m.image}`, representativeOnly: true }])),
   ...exactHardwareMappings,
+  ...Object.fromEntries(Object.entries(batch7Mappings).map(([sku, m]) => [sku, { ...m, image: `b7/${m.image}`, representativeOnly: true, label: STRUCTURAL_STEEL_IMAGE_LABEL }])),
 };
 const normalizeDimension = (value: string | null | undefined) => value?.replace(/[″"'’\s]/g, '').replace(/[×X]/g, 'x');
 
@@ -166,14 +189,14 @@ export const REPRESENTATIVE_CATALOG_IMAGE_LABEL = 'Illustration only — actual 
 
 // The uploaded mapping uses Ontime SKUs, not legacy supplier-code aliases.
 // Each entry is guarded by its catalog category and by its dimension, or by the size in the product name when the catalog has no dimension.
-function resolveUploadedCatalogImage(product: CatalogImageProduct): { url: string; representativeOnly: boolean } | null {
+function resolveUploadedCatalogImage(product: CatalogImageProduct): { url: string; label: string | null } | null {
   const mapping = productMappings[product.supplier_sku];
   if (!mapping || product.category !== (mapping.category ?? 'FramingLumber')) return null;
   if (mapping.size) {
     if (!product.name?.includes(mapping.size)) return null;
   } else if (normalizeDimension(product.dimension) !== normalizeDimension(mapping.dimension)) return null;
   const url = images[mapping.image]?.url;
-  return url ? { url, representativeOnly: mapping.representativeOnly === true } : null;
+  return url ? { url, label: mapping.representativeOnly === true ? mapping.label ?? REPRESENTATIVE_CATALOG_IMAGE_LABEL : null } : null;
 }
 
 export function uploadedCatalogImage(product: CatalogImageProduct): string | null {
@@ -181,5 +204,5 @@ export function uploadedCatalogImage(product: CatalogImageProduct): string | nul
 }
 
 export function uploadedCatalogImageLabel(product: CatalogImageProduct): string | null {
-  return resolveUploadedCatalogImage(product)?.representativeOnly ? REPRESENTATIVE_CATALOG_IMAGE_LABEL : null;
+  return resolveUploadedCatalogImage(product)?.label ?? null;
 }
