@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isTwoByFourLumber } from '@/lib/lumberProductImage';
+import { isTwoByFourLumber, lumberImageProfile } from '@/lib/lumberProductImage';
 
 describe('2×4 representative product image assignment', () => {
   it.each(['2x4', '2 x 4', '2×4', '2" X 4"', '2x4x8'])('matches explicit 2×4 lumber: %s', dimension => {
@@ -10,5 +10,20 @@ describe('2×4 representative product image assignment', () => {
   });
   it('does not assign lumber imagery to a hardware member-size specification', () => {
     expect(isTwoByFourLumber({ category: 'Hardware', dimension: '2x4' })).toBe(false);
+  });
+});
+
+describe('2×6 representative product image assignment', () => {
+  it.each(['2x6', '2 x 6', '2×6', '2" X 6"', '2x6x12'])('matches explicit 2×6 lumber: %s', dimension => {
+    expect(lumberImageProfile({ category: 'FramingLumber', dimension })).toBe('2x6');
+  });
+  it('preserves the separate 2×4 image', () => {
+    expect(lumberImageProfile({ category: 'FramingLumber', dimension: '2x4' })).toBe('2x4');
+  });
+  it.each(['2x8', '6x6', '2x60', '12x6', null])('does not match other sizes: %s', dimension => {
+    expect(lumberImageProfile({ category: 'FramingLumber', dimension })).toBeNull();
+  });
+  it.each(['Hardware', 'FinishLumber', 'EngineeredWood'])('does not match other categories: %s', category => {
+    expect(lumberImageProfile({ category, dimension: '2x6' })).toBeNull();
   });
 });
