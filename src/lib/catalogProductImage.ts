@@ -52,6 +52,10 @@ import b4_red_board from '@/assets/catalog-batch4-red_board.webp.asset.json';
 import b4_tan_board from '@/assets/catalog-batch4-tan_board.webp.asset.json';
 import b4_thick_board from '@/assets/catalog-batch4-thick_board.webp.asset.json';
 import b4_weathered_board from '@/assets/catalog-batch4-weathered_board.webp.asset.json';
+import batch5Mappings from '@/data/catalogBatch5Images.json';
+import b5_engineered_wood_textured_lap from '@/assets/catalog-batch5-engineered_wood_textured_lap.webp.asset.json';
+import b5_fiber_cement_textured_lap from '@/assets/catalog-batch5-fiber_cement_textured_lap.webp.asset.json';
+import b5_primed_combed_wood_trim from '@/assets/catalog-batch5-primed_combed_wood_trim.webp.asset.json';
 
 const images: Record<string, { url: string }> = {
   'treated_2x4.webp': treated2x4,
@@ -79,6 +83,9 @@ const images: Record<string, { url: string }> = {
   'b4/tan_board.webp': b4_tan_board,
   'b4/thick_board.webp': b4_thick_board,
   'b4/weathered_board.webp': b4_weathered_board,
+  'b5/engineered_wood_textured_lap.webp': b5_engineered_wood_textured_lap,
+  'b5/fiber_cement_textured_lap.webp': b5_fiber_cement_textured_lap,
+  'b5/primed_combed_wood_trim.webp': b5_primed_combed_wood_trim,
   'glulam_deep.webp': b3_glulam_deep,
   'glulam_medium.webp': b3_glulam_medium,
   'glulam_shallow.webp': b3_glulam_shallow,
@@ -108,6 +115,7 @@ type ImageMapping = { image: string; category?: string; dimension?: string; size
 const productMappings: Record<string, ImageMapping> = {
   ...mappings, ...batch2Mappings, ...batch3Mappings,
   ...Object.fromEntries(Object.entries(batch4Mappings).map(([sku, m]) => [sku, { ...m, image: `b4/${m.image}` }])),
+  ...Object.fromEntries(Object.entries(batch5Mappings).map(([sku, m]) => [sku, { ...m, image: `b5/${m.image}` }])),
 };
 const normalizeDimension = (value: string | null | undefined) => value?.replace(/[″"'’\s]/g, '').replace(/[×X]/g, 'x');
 

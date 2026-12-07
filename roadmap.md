@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Installed three uploaded Batch 5 pictures for 17 of 115 siding and exterior trim products; the 98 products awaiting a verified reference stay without a picture.
 - [x] Installed fifteen uploaded Batch 4 pictures for 37 of 107 decking products; the 70 products awaiting a manufacturer colour reference and the unreferenced grooved sample stay unused.
 - [x] Installed fifteen uploaded Batch 3 pictures for 88 of 93 engineered wood and sheathing products; the five specialty panels supplied without a picture stay unchanged.
 - [x] Installed nine uploaded Batch 2 pictures for 292 of 306 mapped timber, cedar and hemlock products; 14 square cedar posts (2×2, 4×4, 6×6) held back because their supplied picture is a flat board.

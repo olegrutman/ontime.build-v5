@@ -8,6 +8,10 @@ import zip from '@/assets/catalog-batch3-zip_green.webp.asset.json';
 import batch4 from '@/data/catalogBatch4Images.json';
 import grayBoard from '@/assets/catalog-batch4-gray_board.webp.asset.json';
 import redBoard from '@/assets/catalog-batch4-red_board.webp.asset.json';
+import batch5 from '@/data/catalogBatch5Images.json';
+import fiberCement from '@/assets/catalog-batch5-fiber_cement_textured_lap.webp.asset.json';
+import engineeredLap from '@/assets/catalog-batch5-engineered_wood_textured_lap.webp.asset.json';
+import primedTrim from '@/assets/catalog-batch5-primed_combed_wood_trim.webp.asset.json';
 import mappings from '@/data/catalogBatch1Images.json';
 import { uploadedCatalogImage } from '@/lib/catalogProductImage';
 import untreated2x4 from '@/assets/catalog-batch1-untreated_2x4.webp.asset.json';
@@ -83,5 +87,19 @@ describe('uploaded catalog image assignment', () => {
   });
   it.each(['OTB-00002', 'OTB-00003', 'OTB-00035'])('leaves decking product %s awaiting a colour reference without a picture', supplier_sku => {
     expect(uploadedCatalogImage({ supplier_sku, category: 'Decking', dimension: '1/2×11-7/8' })).toBeNull();
+  });
+  it('includes the 17 Batch 5 siding and trim products that came with a picture', () => {
+    expect(Object.keys(batch5)).toHaveLength(17);
+  });
+  it.each(Object.entries(batch5))('resolves Batch 5 product %s', (supplier_sku, mapping) => {
+    expect(uploadedCatalogImage({ supplier_sku, category: mapping.category, dimension: mapping.dimension })).toEqual(expect.stringContaining('/__l5e/assets-v1/'));
+  });
+  it('keeps fiber cement lap, engineered wood lap and primed trim on their own pictures', () => {
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-01682', category: 'Exterior', dimension: '5-1/4 in.' })).toBe(fiberCement.url);
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-00633', category: 'Exterior', dimension: '7/16×12' })).toBe(engineeredLap.url);
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-00455', category: 'Exterior', dimension: '2×10' })).toBe(primedTrim.url);
+  });
+  it.each(['OTB-01677', 'OTB-01678', 'OTB-01680'])('leaves siding product %s awaiting a verified reference without a picture', supplier_sku => {
+    expect(uploadedCatalogImage({ supplier_sku, category: 'Exterior', dimension: '16 in. x 48 in.' })).toBeNull();
   });
 });
