@@ -5,6 +5,9 @@ import tongueGroove from '@/assets/catalog-batch2-cedar_tongue_groove.webp.asset
 import batch3 from '@/data/catalogBatch3Images.json';
 import ijoist from '@/assets/catalog-batch3-ijoist_deep.webp.asset.json';
 import zip from '@/assets/catalog-batch3-zip_green.webp.asset.json';
+import batch4 from '@/data/catalogBatch4Images.json';
+import grayBoard from '@/assets/catalog-batch4-gray_board.webp.asset.json';
+import redBoard from '@/assets/catalog-batch4-red_board.webp.asset.json';
 import mappings from '@/data/catalogBatch1Images.json';
 import { uploadedCatalogImage } from '@/lib/catalogProductImage';
 import untreated2x4 from '@/assets/catalog-batch1-untreated_2x4.webp.asset.json';
@@ -67,5 +70,18 @@ describe('uploaded catalog image assignment', () => {
   });
   it('does not show an engineered picture under another category', () => {
     expect(uploadedCatalogImage({ supplier_sku: 'OTB-00504', category: 'FramingLumber', dimension: null, name: 'Engineered I-joist — 2-1/16×11-7/8' })).toBeNull();
+  });
+  it('includes the 37 Batch 4 decking products that came with a picture', () => {
+    expect(Object.keys(batch4)).toHaveLength(37);
+  });
+  it.each(Object.entries(batch4))('resolves Batch 4 product %s', (supplier_sku, mapping) => {
+    expect(uploadedCatalogImage({ supplier_sku, category: mapping.category, dimension: mapping.dimension })).toEqual(expect.stringContaining('/__l5e/assets-v1/'));
+  });
+  it('keeps deck colours separate: Cape Cod Gray is gray and Redwood is red', () => {
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-00007', category: 'Decking', dimension: '15/16×5-1/2' })).toBe(grayBoard.url);
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-00009', category: 'Decking', dimension: '15/16×5-1/2' })).toBe(redBoard.url);
+  });
+  it.each(['OTB-00002', 'OTB-00003', 'OTB-00035'])('leaves decking product %s awaiting a colour reference without a picture', supplier_sku => {
+    expect(uploadedCatalogImage({ supplier_sku, category: 'Decking', dimension: '1/2×11-7/8' })).toBeNull();
   });
 });

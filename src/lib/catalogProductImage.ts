@@ -36,6 +36,22 @@ import b3_rim_board from '@/assets/catalog-batch3-rim_board.webp.asset.json';
 import b3_tg_osb from '@/assets/catalog-batch3-tg_osb.webp.asset.json';
 import b3_tg_plywood from '@/assets/catalog-batch3-tg_plywood.webp.asset.json';
 import b3_zip_green from '@/assets/catalog-batch3-zip_green.webp.asset.json';
+import batch4Mappings from '@/data/catalogBatch4Images.json';
+import b4_auburn_board from '@/assets/catalog-batch4-auburn_board.webp.asset.json';
+import b4_dark_brown_board from '@/assets/catalog-batch4-dark_brown_board.webp.asset.json';
+import b4_fascia from '@/assets/catalog-batch4-fascia.webp.asset.json';
+import b4_gold_board from '@/assets/catalog-batch4-gold_board.webp.asset.json';
+import b4_gray_board from '@/assets/catalog-batch4-gray_board.webp.asset.json';
+import b4_green_board from '@/assets/catalog-batch4-green_board.webp.asset.json';
+import b4_narrow_board from '@/assets/catalog-batch4-narrow_board.webp.asset.json';
+import b4_post_cap from '@/assets/catalog-batch4-post_cap.webp.asset.json';
+import b4_post_skirt from '@/assets/catalog-batch4-post_skirt.webp.asset.json';
+import b4_post_sleeve from '@/assets/catalog-batch4-post_sleeve.webp.asset.json';
+import b4_primed_baluster from '@/assets/catalog-batch4-primed_baluster.webp.asset.json';
+import b4_red_board from '@/assets/catalog-batch4-red_board.webp.asset.json';
+import b4_tan_board from '@/assets/catalog-batch4-tan_board.webp.asset.json';
+import b4_thick_board from '@/assets/catalog-batch4-thick_board.webp.asset.json';
+import b4_weathered_board from '@/assets/catalog-batch4-weathered_board.webp.asset.json';
 
 const images: Record<string, { url: string }> = {
   'treated_2x4.webp': treated2x4,
@@ -48,6 +64,21 @@ const images: Record<string, { url: string }> = {
   'untreated_2x8.webp': untreated2x8,
   'untreated_2x10.webp': untreated2x10,
   'untreated_2x12.webp': untreated2x12,
+  'b4/auburn_board.webp': b4_auburn_board,
+  'b4/dark_brown_board.webp': b4_dark_brown_board,
+  'b4/fascia.webp': b4_fascia,
+  'b4/gold_board.webp': b4_gold_board,
+  'b4/gray_board.webp': b4_gray_board,
+  'b4/green_board.webp': b4_green_board,
+  'b4/narrow_board.webp': b4_narrow_board,
+  'b4/post_cap.webp': b4_post_cap,
+  'b4/post_skirt.webp': b4_post_skirt,
+  'b4/post_sleeve.webp': b4_post_sleeve,
+  'b4/primed_baluster.webp': b4_primed_baluster,
+  'b4/red_board.webp': b4_red_board,
+  'b4/tan_board.webp': b4_tan_board,
+  'b4/thick_board.webp': b4_thick_board,
+  'b4/weathered_board.webp': b4_weathered_board,
   'glulam_deep.webp': b3_glulam_deep,
   'glulam_medium.webp': b3_glulam_medium,
   'glulam_shallow.webp': b3_glulam_shallow,
@@ -74,7 +105,10 @@ const images: Record<string, { url: string }> = {
   'timber_surfaced_square.webp': b2_timber_surfaced_square,
 };
 type ImageMapping = { image: string; category?: string; dimension?: string; size?: string };
-const productMappings: Record<string, ImageMapping> = { ...mappings, ...batch2Mappings, ...batch3Mappings };
+const productMappings: Record<string, ImageMapping> = {
+  ...mappings, ...batch2Mappings, ...batch3Mappings,
+  ...Object.fromEntries(Object.entries(batch4Mappings).map(([sku, m]) => [sku, { ...m, image: `b4/${m.image}` }])),
+};
 const normalizeDimension = (value: string | null | undefined) => value?.replace(/[″"'’\s]/g, '').replace(/[×X]/g, 'x');
 
 // The uploaded mapping uses Ontime SKUs, not legacy supplier-code aliases.

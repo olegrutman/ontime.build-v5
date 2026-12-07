@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Installed fifteen uploaded Batch 4 pictures for 37 of 107 decking products; the 70 products awaiting a manufacturer colour reference and the unreferenced grooved sample stay unused.
 - [x] Installed fifteen uploaded Batch 3 pictures for 88 of 93 engineered wood and sheathing products; the five specialty panels supplied without a picture stay unchanged.
 - [x] Installed nine uploaded Batch 2 pictures for 292 of 306 mapped timber, cedar and hemlock products; 14 square cedar posts (2×2, 4×4, 6×6) held back because their supplied picture is a flat board.
 - [x] Installed all ten uploaded Batch 1 pictures for exactly 138 supplied Ontime SKU/category/dimension mappings, keeping treatment variants separate and unmapped products unchanged. All 186 image-assignment tests and preview build pass; live desktop 2×4 → 12 ft → Doug Fir selection loads the supplied image. Phone verification could not complete because the existing order dialog disappeared at phone width; no ordering, price or saved-record changes.
