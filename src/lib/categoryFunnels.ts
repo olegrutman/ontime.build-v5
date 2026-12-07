@@ -31,6 +31,10 @@ export interface CategoryFunnel {
   hybridStep?: 'secondary_category' | 'manufacturer';
   /** Allowed secondary_category values. Optional allowlist. */
   secondaryAllowlist?: string[];
+  /** Step names for this category when the generic field label would mislead. */
+  fieldLabels?: Record<string, string>;
+  /** List choices and products in natural size order (W12 before W14, 26 before 100) instead of by count. */
+  naturalOrder?: boolean;
 }
 
 export const CATEGORY_FUNNELS: Record<string, CategoryFunnel> = {
@@ -99,7 +103,11 @@ export const CATEGORY_FUNNELS: Record<string, CategoryFunnel> = {
     dbCategory: 'Structural',
     displayName: 'Structural Steel',
     icon: '🏗️',
-    pattern: 'search',
+    pattern: 'structured',
+    // Columns carry a diameter, beams a W-depth; the step with no values for the chosen type skips itself.
+    funnelFields: ['secondary_category', 'dimension', 'depth'],
+    fieldLabels: { secondary_category: 'Steel Type', dimension: 'Size', depth: 'Beam Depth' },
+    naturalOrder: true,
   },
   FASTENERS: {
     dbCategory: 'Fasteners',
@@ -145,3 +153,10 @@ export const FIELD_LABELS: Record<string, string> = {
   finish: 'Finish',
   secondary_category: 'Type',
 };
+
+export function naturalCompare(a: string, b: string) {
+  // Leading decimals first (3" before 3.5"); otherwise digit runs compare as numbers (W16×26 before W16×100).
+  const na = parseFloat(a), nb = parseFloat(b);
+  if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return na - nb;
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+}

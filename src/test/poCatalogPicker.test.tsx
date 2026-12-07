@@ -167,6 +167,47 @@ describe('single-option funnel steps', () => {
   });
 });
 
+describe('structural steel steps', () => {
+  const steel = CATEGORY_FUNNELS.STRUCTURAL;
+  const mockSteel = () => {
+    let field = '';
+    query.select.mockImplementation((f: string) => { field = f; return query; });
+    query.eq.mockReturnValue(query);
+    query.match.mockImplementation(async (filters: Record<string, string>) => {
+      if (field === 'secondary_category') return { data: [{ secondary_category: 'I-BEAM' }, { secondary_category: 'I-BEAM' }, { secondary_category: 'COLUMN' }], count: 3 };
+      const beam = filters.secondary_category === 'I-BEAM';
+      if (field === 'dimension') return { data: beam ? [{ dimension: null }, { dimension: null }] : [{ dimension: '5"' }, { dimension: '3"' }, { dimension: '3.5"' }] };
+      if (field === 'depth') return { data: beam ? [{ depth: 'W16' }, { depth: 'W14' }, { depth: 'W14' }, { depth: 'W12' }] : [{ depth: null }] };
+      return { data: [], count: 64 };
+    });
+  };
+  const renderSteel = (complete: (f: Record<string, string>) => void) => render(<StepByStepFilter supplierId="master" category="Structural" secondaryCategory={null}
+    onComplete={complete} onBack={() => {}} onClose={() => {}} fixedSequence={steel.funnelFields} fieldLabels={steel.fieldLabels} naturalOrder={steel.naturalOrder} />);
+
+  it('asks steel type, then beam depth in size order, skipping the size step beams do not have', async () => {
+    const complete = vi.fn();
+    mockSteel();
+    renderSteel(complete);
+    await screen.findByRole('heading', { name: 'Select Steel Type' });
+    fireEvent.click(await screen.findByRole('button', { name: /I-Beams/ }));
+    await screen.findByRole('heading', { name: 'Select Beam Depth' });
+    const depths = (await screen.findAllByRole('button', { name: /^W\d\d/ })).map(b => b.textContent?.match(/W\d\d/)?.[0]);
+    expect(depths).toEqual(['W12', 'W14', 'W16']);
+    fireEvent.click(screen.getByRole('button', { name: /^W14/ }));
+    expect(complete).toHaveBeenCalledWith({ secondary_category: 'I-BEAM', depth: 'W14' });
+  });
+  it('asks columns for their size and finishes without a beam depth step', async () => {
+    const complete = vi.fn();
+    mockSteel();
+    renderSteel(complete);
+    fireEvent.click(await screen.findByRole('button', { name: /Columns/ }));
+    await screen.findByRole('heading', { name: 'Select Size' });
+    expect((await screen.findAllByRole('button', { name: /^\d.*"/ })).map(b => b.textContent?.match(/^[\d.]+"/)?.[0])).toEqual(['3"', '3.5"', '5"']);
+    fireEvent.click(await screen.findByRole('button', { name: /^3\.5"/ }));
+    await waitFor(() => expect(complete).toHaveBeenCalledWith({ secondary_category: 'COLUMN', dimension: '3.5"' }));
+  });
+});
+
 describe('window trim quantities', () => {
   const trimProduct = {
     ...product,

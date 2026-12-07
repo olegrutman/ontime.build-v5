@@ -9,7 +9,7 @@ import twoBySixImage from '@/assets/lumber-2x6-studio.webp.asset.json';
 import twoByEightImage from '@/assets/lumber-2x8-studio.webp.asset.json';
 import { lumberImageProfile } from '@/lib/lumberProductImage';
 import { uploadedCatalogImage, uploadedCatalogImageLabel } from '@/lib/catalogProductImage';
-const workspaceLabels: Record<string, string> = { ...FIELD_LABELS, family: 'Connection family', application: 'Application', size: 'Member size' };
+const defaultWorkspaceLabels: Record<string, string> = { ...FIELD_LABELS, family: 'Connection family', application: 'Application', size: 'Member size' };
 
 export function selectionLabel(field: string, value: string) {
   if (value === NOT_LISTED) return NOT_LISTED_LABEL;
@@ -28,9 +28,11 @@ interface Props {
   product?: CatalogProduct | null;
   onEdit: (field: string) => void;
   onCategories: () => void;
+  labels?: Record<string, string>;
 }
 
-export function SelectionRail({ category, fields, filters, currentField, secondary, product, onEdit, onCategories }: Props) {
+export function SelectionRail({ category, fields, filters, currentField, secondary, product, onEdit, onCategories, labels }: Props) {
+  const workspaceLabels = { ...defaultWorkspaceLabels, ...labels };
   return <aside aria-label="Your material selections" className="shrink-0 border-b md:border-b-0 md:border-r bg-muted/50 md:w-56 lg:w-60 flex flex-col">
     <div className="px-4 py-4 md:px-5 md:py-6">
       <h3 className="font-heading text-lg font-semibold uppercase break-words">{category}</h3>

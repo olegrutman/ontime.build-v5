@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ChevronRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { naturalCompare } from '@/lib/categoryFunnels';
 import { NOT_LISTED, NOT_LISTED_LABEL, applyCatalogFilters, withNotListedOption } from '@/lib/catalogNotListed';
 import { SpecValue, FILTERABLE_FIELDS, FILTER_PRIORITY, FIELD_LABELS, SECONDARY_DISPLAY_NAMES } from '@/types/poWizardV2';
 
@@ -21,6 +22,10 @@ interface StepByStepFilterProps {
    */
   fixedSequence?: string[];
   onSelectionChange?: (filters: Record<string, string>, currentField?: string) => void;
+  /** Category-specific step names; falls back to the shared field labels. */
+  fieldLabels?: Record<string, string>;
+  /** Sort choices in natural size order instead of by product count. */
+  naturalOrder?: boolean;
 }
 
 async function discoverFilterSequence(
@@ -104,6 +109,8 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
   estimateCatalogIds,
   fixedSequence,
   onSelectionChange,
+  fieldLabels,
+  naturalOrder,
 }, ref) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [appliedFilters, setAppliedFilters] = useState<Record<string, string>>({});
@@ -117,6 +124,8 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
   const autoAppliedRef = useRef<Set<string>>(new Set());
   // Set once onComplete fires so a re-render can't complete the funnel twice.
   const completedRef = useRef(false);
+  // Latest values request; a slower earlier answer must not replace the current step's choices.
+  const requestRef = useRef(0);
 
   const currentField = filterSequence[currentStepIndex];
   const totalSteps = filterSequence.length;
@@ -179,6 +188,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
   const fetchFilterValues = useCallback(async () => {
     if (!discoveryComplete || !supplierId || !category || !currentField || completedRef.current) return;
 
+    const requestId = ++requestRef.current;
     setLoading(true);
     try {
       const filterObj: Record<string, any> = {
@@ -201,7 +211,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
 
       const { data, error } = await query;
       if (error) throw error;
-      if (completedRef.current) return;
+      if (completedRef.current || requestId !== requestRef.current) return;
 
       const counts: Record<string, number> = {};
       let totalProducts = 0;
@@ -216,7 +226,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
       const values: SpecValue[] = Object.entries(counts)
         .map(([value, count]) => ({ value, count }))
         .filter(v => v.count > 0)
-        .sort((a, b) => b.count - a.count);
+        .sort((a, b) => naturalOrder ? naturalCompare(a.value, b.value) : b.count - a.count);
 
       setAvailableValues(withNotListedOption(values, totalProducts));
 
@@ -270,9 +280,9 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
     } catch (error) {
       console.error('Error fetching filter values:', error);
     } finally {
-      setLoading(false);
+      if (requestId === requestRef.current) setLoading(false);
     }
-  }, [discoveryComplete, supplierId, category, secondaryCategory, currentField, appliedFilters, estimateCatalogIds]);
+  }, [discoveryComplete, supplierId, category, secondaryCategory, currentField, appliedFilters, estimateCatalogIds, naturalOrder]);
 
   useEffect(() => {
     if (discoveryComplete && currentField) {
@@ -382,7 +392,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
           Step {currentStepIndex + 1} of {totalSteps}
         </span>
         <h2 className="wz-q-title">
-          Select {FIELD_LABELS[currentField] || currentField}
+          Select {fieldLabels?.[currentField] || FIELD_LABELS[currentField] || currentField}
         </h2>
         <p className="wz-q-sub truncate">{buildBreadcrumb()}</p>
       </div>

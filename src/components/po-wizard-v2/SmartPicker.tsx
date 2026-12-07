@@ -24,7 +24,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Search, X, Package, Clock, ChevronRight, Wrench, Layers, House, Ruler, Columns3, PanelsTopLeft, ClipboardList, CirclePlus, Pencil } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import type { POWizardV2LineItem, CatalogProduct, SecondaryCount } from '@/types/poWizardV2';
-import { CATEGORY_FUNNELS } from '@/lib/categoryFunnels';
+import { CATEGORY_FUNNELS, naturalCompare } from '@/lib/categoryFunnels';
 import { applyCatalogFilters } from '@/lib/catalogNotListed';
 import { isExactHardwareModel } from '@/lib/hardwareFunnel';
 import { HardwarePicker, type HardwarePickerHandle } from './HardwarePicker';
@@ -369,7 +369,9 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
     if (selectedSecondary) q = q.eq('secondary_category', selectedSecondary);
     q = applyCatalogFilters(q, filters);
     const { data } = await q.limit(100);
-    setProducts((data ?? []) as unknown as CatalogProduct[]);
+    const rows = (data ?? []) as unknown as CatalogProduct[];
+    if (config.naturalOrder) rows.sort((a, b) => naturalCompare(a.name ?? '', b.name ?? ''));
+    setProducts(rows);
     setProductsLoading(false);
     setStep('products');
   }, [supplierId, selectedCategoryKey, selectedSecondary]);
@@ -499,7 +501,7 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
   const showWorkspace = workspaceMode && !searchActive && !['landing', 'estimate'].includes(step);
   const showWorkspaceProducts = showWorkspace && selectedCategoryKey !== 'HARDWARE' && (step === 'products' || step === 'quantity');
   const displayFilters = step === 'quantity' && selectedProduct && Object.keys(workspaceFilters).length === 0
-    ? Object.fromEntries(['secondary_category', 'dimension', 'length', 'wood_species'].flatMap(field => {
+    ? Object.fromEntries(['secondary_category', 'dimension', 'depth', 'length', 'wood_species'].flatMap(field => {
         const value = selectedProduct[field as keyof CatalogProduct];
         return typeof value === 'string' && value ? [[field, value]] : [];
       })) : workspaceFilters;
@@ -554,6 +556,7 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
           fields={selectedCategoryKey === 'HARDWARE' ? ['family', 'application', 'size'] : funnelFields ?? Object.keys(displayFilters)} filters={displayFilters}
           currentField={step === 'funnel' || step === 'hardware' ? workspaceField : undefined} secondary={selectedSecondary}
           product={selectedProduct} onEdit={editWorkspaceField} onCategories={goToLanding}
+          labels={selectedCategoryKey ? CATEGORY_FUNNELS[selectedCategoryKey]?.fieldLabels : undefined}
         />}
         <div className={showWorkspace ? 'flex-1 min-w-0 md:overflow-y-auto md:min-h-0' : 'contents'}>
         {selectedCategoryKey === 'HARDWARE' && (
@@ -646,6 +649,8 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
                   onBack={() => setStep(selectedSecondary ? 'secondary' : 'landing')}
                   onClose={onClose}
                   fixedSequence={funnelFields}
+                  fieldLabels={CATEGORY_FUNNELS[selectedCategoryKey ?? '']?.fieldLabels}
+                  naturalOrder={CATEGORY_FUNNELS[selectedCategoryKey ?? '']?.naturalOrder}
                   onSelectionChange={workspaceMode ? trackSelections : undefined}
                 />
               </div>
