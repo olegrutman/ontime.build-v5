@@ -2,3 +2,4 @@
 - Funnel steps with several values and some blank products add an "Other / not listed" choice (catalogNotListed) that filters for blanks, so no product is reachable only through Skip.
 - In the guided workspace, choosing a product shows only that product with its quantity panel plus a 'Show all' link, so other sizes don't distract.
 - The PO wizard owns the focused header, main-step rail and footer; focusedMode is opt-in on SmartPicker, so other material pickers and all funnel/quantity/save logic remain unchanged.
+- Product archetype images match explicit catalog category and nominal dimensions, not name substrings, so other sizes and hardware cannot inherit a misleading lumber profile.
