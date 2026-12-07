@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import batch2 from '@/data/catalogBatch2Images.json';
+import timberSquare from '@/assets/catalog-batch2-timber_rough_square.webp.asset.json';
+import tongueGroove from '@/assets/catalog-batch2-cedar_tongue_groove.webp.asset.json';
 import mappings from '@/data/catalogBatch1Images.json';
 import { uploadedCatalogImage } from '@/lib/catalogProductImage';
 import untreated2x4 from '@/assets/catalog-batch1-untreated_2x4.webp.asset.json';
@@ -29,5 +32,18 @@ describe('uploaded catalog image assignment', () => {
   });
   it('does not give hardware a lumber image', () => {
     expect(uploadedCatalogImage({ supplier_sku: 'OTB-00280', category: 'Hardware', dimension: '2×4' })).toBeNull();
+  });
+  it('includes the 292 fitting Batch 2 products', () => {
+    expect(Object.keys(batch2)).toHaveLength(292);
+  });
+  it.each(Object.entries(batch2))('resolves Batch 2 product %s', (supplier_sku, mapping) => {
+    expect(uploadedCatalogImage({ supplier_sku, category: 'FramingLumber', dimension: mapping.dimension })).toEqual(expect.stringContaining('/__l5e/assets-v1/'));
+  });
+  it('shows rough square timber for a rough-sawn 6×6 and tongue-and-groove only for the T&G cedar', () => {
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-00370', category: 'FramingLumber', dimension: '6×6' })).toBe(timberSquare.url);
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-00130', category: 'FramingLumber', dimension: '1×6' })).toBe(tongueGroove.url);
+  });
+  it.each(['OTB-00186', 'OTB-00187', 'OTB-00236', 'OTB-00243', 'OTB-00249'])('leaves square cedar post %s without a flat-board picture', supplier_sku => {
+    expect(uploadedCatalogImage({ supplier_sku, category: 'FramingLumber', dimension: '6×6' })).toBeNull();
   });
 });

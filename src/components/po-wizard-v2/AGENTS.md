@@ -4,3 +4,4 @@
 - The PO wizard owns the focused header, main-step rail and footer; focusedMode is opt-in on SmartPicker, so other material pickers and all funnel/quantity/save logic remain unchanged.
 - Product archetype images match explicit catalog category and nominal dimensions, not name substrings, so other sizes and hardware cannot inherit a misleading lumber profile.
 - Uploaded catalog pictures override archetypes only for the supplied Ontime SKU mapping with matching category/dimension; keep treatment variants separate and unmapped products unchanged to avoid broad image substitutions.
+- Uploaded picture batches skip products whose cross-section contradicts the picture (e.g. square posts mapped to a flat board), because a wrong shape misleads more than the generic image.
