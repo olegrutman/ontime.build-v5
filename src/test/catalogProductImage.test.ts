@@ -88,8 +88,8 @@ describe('uploaded catalog image assignment', () => {
   it.each(['OTB-00002', 'OTB-00003', 'OTB-00035'])('leaves decking product %s awaiting a colour reference without a picture', supplier_sku => {
     expect(uploadedCatalogImage({ supplier_sku, category: 'Decking', dimension: '1/2×11-7/8' })).toBeNull();
   });
-  it('includes the 17 Batch 5 siding and trim products that came with a picture', () => {
-    expect(Object.keys(batch5)).toHaveLength(17);
+  it('includes all 115 Batch 5 siding and trim products', () => {
+    expect(Object.keys(batch5)).toHaveLength(115);
   });
   it.each(Object.entries(batch5))('resolves Batch 5 product %s', (supplier_sku, mapping) => {
     expect(uploadedCatalogImage({ supplier_sku, category: mapping.category, dimension: mapping.dimension })).toEqual(expect.stringContaining('/__l5e/assets-v1/'));
@@ -99,7 +99,12 @@ describe('uploaded catalog image assignment', () => {
     expect(uploadedCatalogImage({ supplier_sku: 'OTB-00633', category: 'Exterior', dimension: '7/16×12' })).toBe(engineeredLap.url);
     expect(uploadedCatalogImage({ supplier_sku: 'OTB-00455', category: 'Exterior', dimension: '2×10' })).toBe(primedTrim.url);
   });
-  it.each(['OTB-01677', 'OTB-01678', 'OTB-01680'])('leaves siding product %s awaiting a verified reference without a picture', supplier_sku => {
-    expect(uploadedCatalogImage({ supplier_sku, category: 'Exterior', dimension: '16 in. x 48 in.' })).toBeNull();
+  it('gives look-alike pictures to the products that came without one, as the owner chose', () => {
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-01677', category: 'Exterior', dimension: '16 in. x 48 in.' })).toBe(fiberCement.url);
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-01742', category: 'Exterior', dimension: '4/4 in. x 11-1/4 in.' })).toBe(primedTrim.url);
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-00641', category: 'Exterior', dimension: '3/8×16' })).toBe(engineeredLap.url);
+  });
+  it('still leaves an Exterior product outside the batch without a picture', () => {
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-00659', category: 'Exterior', dimension: '10×125' })).toBeNull();
   });
 });
