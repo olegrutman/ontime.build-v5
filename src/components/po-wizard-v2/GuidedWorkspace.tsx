@@ -6,6 +6,7 @@ import { FIELD_LABELS, SECONDARY_DISPLAY_NAMES, type CatalogProduct } from '@/ty
 import lumberImage from '@/assets/framing-lumber-product.jpg';
 import twoByFourImage from '@/assets/lumber-2x4-studio.webp.asset.json';
 import twoBySixImage from '@/assets/lumber-2x6-studio.webp.asset.json';
+import twoByEightImage from '@/assets/lumber-2x8-studio.webp.asset.json';
 import { lumberImageProfile } from '@/lib/lumberProductImage';
 const workspaceLabels: Record<string, string> = { ...FIELD_LABELS, family: 'Connection family', application: 'Application', size: 'Member size' };
 
@@ -72,7 +73,7 @@ export function WorkspaceProducts({ products, selected, onSelect, focused = fals
       const isSelected = selected?.id === product.id;
       const isLumber = product.category === 'FramingLumber' || product.category === 'FinishLumber';
       const profile = lumberImageProfile(product);
-      const profileImage = profile === '2x4' ? twoByFourImage : profile === '2x6' ? twoBySixImage : null;
+      const profileImage = profile === '2x4' ? twoByFourImage : profile === '2x6' ? twoBySixImage : profile === '2x8' ? twoByEightImage : null;
       return <Button key={product.id} variant="outline" aria-pressed={isSelected} onClick={() => onSelect(product)}
         className={`relative h-auto w-full ${focused ? 'flex-row items-center border-0 shadow-none' : 'flex-col items-stretch'} justify-start gap-0 overflow-hidden rounded-lg p-0 text-left whitespace-normal sm:whitespace-normal ${isSelected && !focused ? 'border-state-approved ring-1 ring-state-approved bg-state-approved/5' : 'bg-card'}`}>
         {isLumber ? <img src={profileImage?.url ?? lumberImage} alt={profile ? `Representative ${profile.replace('x', '×')} lumber with rectangular end-grain profile` : 'Representative framing lumber'} loading="lazy" width={profileImage ? 1536 : 992} height={profileImage ? 1024 : 672} className={focused ? 'w-24 sm:w-40 h-28 object-contain shrink-0 bg-background' : 'w-full h-32 lg:h-36 object-contain bg-background'} />
