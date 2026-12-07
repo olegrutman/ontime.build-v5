@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import batch2 from '@/data/catalogBatch2Images.json';
 import timberSquare from '@/assets/catalog-batch2-timber_rough_square.webp.asset.json';
 import tongueGroove from '@/assets/catalog-batch2-cedar_tongue_groove.webp.asset.json';
+import batch3 from '@/data/catalogBatch3Images.json';
+import ijoist from '@/assets/catalog-batch3-ijoist_deep.webp.asset.json';
+import zip from '@/assets/catalog-batch3-zip_green.webp.asset.json';
 import mappings from '@/data/catalogBatch1Images.json';
 import { uploadedCatalogImage } from '@/lib/catalogProductImage';
 import untreated2x4 from '@/assets/catalog-batch1-untreated_2x4.webp.asset.json';
@@ -45,5 +48,24 @@ describe('uploaded catalog image assignment', () => {
   });
   it.each(['OTB-00186', 'OTB-00187', 'OTB-00236', 'OTB-00243', 'OTB-00249'])('leaves square cedar post %s without a flat-board picture', supplier_sku => {
     expect(uploadedCatalogImage({ supplier_sku, category: 'FramingLumber', dimension: '6×6' })).toBeNull();
+  });
+  it('includes the 88 Batch 3 products that came with a picture', () => {
+    expect(Object.keys(batch3)).toHaveLength(88);
+  });
+  it.each(Object.entries(batch3 as Record<string, { category: string; image: string; dimension?: string; size?: string }>))('resolves Batch 3 product %s', (supplier_sku, mapping) => {
+    expect(uploadedCatalogImage({ supplier_sku, category: mapping.category, dimension: mapping.dimension ?? null, name: `Product — ${mapping.size ?? ''}` })).toEqual(expect.stringContaining('/__l5e/assets-v1/'));
+  });
+  it('gives an I-joist the I-joist picture and a ZIP panel the green panel', () => {
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-00504', category: 'Engineered', dimension: null, name: 'Engineered I-joist — 2-1/16×11-7/8 — R4001178' })).toBe(ijoist.url);
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-01605', category: 'Sheathing', dimension: '4 ft. x 8 ft.' })).toBe(zip.url);
+  });
+  it.each(['OTB-01593', 'OTB-01597', 'OTB-01601', 'OTB-01603', 'OTB-01607'])('leaves specialty panel %s without a picture', supplier_sku => {
+    expect(uploadedCatalogImage({ supplier_sku, category: 'Sheathing', dimension: '4 ft. x 8 ft.' })).toBeNull();
+  });
+  it('rejects an engineered product whose listed size changed', () => {
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-00504', category: 'Engineered', dimension: null, name: 'Engineered I-joist — 2-1/16×14' })).toBeNull();
+  });
+  it('does not show an engineered picture under another category', () => {
+    expect(uploadedCatalogImage({ supplier_sku: 'OTB-00504', category: 'FramingLumber', dimension: null, name: 'Engineered I-joist — 2-1/16×11-7/8' })).toBeNull();
   });
 });

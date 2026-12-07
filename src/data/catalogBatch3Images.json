@@ -1,0 +1,442 @@
+{
+"OTB-00495": {
+"category": "Engineered",
+"image": "lsl_shallow.webp",
+"size": "1-1/2×5-1/2"
+},
+"OTB-00496": {
+"category": "Engineered",
+"image": "lsl_shallow.webp",
+"size": "1-1/2×3.5"
+},
+"OTB-00497": {
+"category": "Engineered",
+"image": "lvl_deep.webp",
+"size": "1-3/4×11-7/8"
+},
+"OTB-00498": {
+"category": "Engineered",
+"image": "lvl_deep.webp",
+"size": "1-3/4×14"
+},
+"OTB-00499": {
+"category": "Engineered",
+"image": "lvl_deep.webp",
+"size": "1-3/4×16"
+},
+"OTB-00500": {
+"category": "Engineered",
+"image": "lvl_deep.webp",
+"size": "1-3/4×18"
+},
+"OTB-00501": {
+"category": "Engineered",
+"image": "lvl_shallow.webp",
+"size": "1-1/2×5-1/2"
+},
+"OTB-00502": {
+"category": "Engineered",
+"image": "lvl_shallow.webp",
+"size": "1-1/2×7-1/4"
+},
+"OTB-00503": {
+"category": "Engineered",
+"image": "lvl_deep.webp",
+"size": "1-3/4×9-1/2"
+},
+"OTB-00504": {
+"category": "Engineered",
+"image": "ijoist_deep.webp",
+"size": "2-1/16×11-7/8"
+},
+"OTB-00505": {
+"category": "Engineered",
+"image": "ijoist_deep.webp",
+"size": "2-1/16×9-1/2"
+},
+"OTB-00506": {
+"category": "Engineered",
+"image": "ijoist_deep.webp",
+"size": "2-5/16×11-7/8"
+},
+"OTB-00507": {
+"category": "Engineered",
+"image": "rim_board.webp",
+"size": "1-1/8×11-7/8"
+},
+"OTB-00508": {
+"category": "Engineered",
+"image": "rim_board.webp",
+"size": "1-1/8×14"
+},
+"OTB-00509": {
+"category": "Engineered",
+"image": "rim_board.webp",
+"size": "1-1/8×9-1/2"
+},
+"OTB-00510": {
+"category": "Engineered",
+"image": "ijoist_deep.webp",
+"size": "2-1/16×11-7/8"
+},
+"OTB-00511": {
+"category": "Engineered",
+"image": "ijoist_deep.webp",
+"size": "2-1/16×14"
+},
+"OTB-00512": {
+"category": "Engineered",
+"image": "ijoist_deep.webp",
+"size": "2-1/16×9-1/2"
+},
+"OTB-00513": {
+"category": "Engineered",
+"image": "ijoist_deep.webp",
+"size": "2-1/16×16"
+},
+"OTB-00514": {
+"category": "Engineered",
+"image": "lsl_deep.webp",
+"size": "1-3/4×11-7/8"
+},
+"OTB-00515": {
+"category": "Engineered",
+"image": "lsl_deep.webp",
+"size": "1-3/4×9-1/2"
+},
+"OTB-00516": {
+"category": "Engineered",
+"image": "rim_board.webp",
+"size": "1-1/8×11-7/8"
+},
+"OTB-00517": {
+"category": "Engineered",
+"image": "rim_board.webp",
+"size": "1-1/8×14"
+},
+"OTB-00518": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "3-1/2×11-7/8"
+},
+"OTB-00519": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "3-1/2×9-1/2"
+},
+"OTB-00520": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "5-1/2×11-7/8"
+},
+"OTB-00521": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "6-3/4×16-1/2"
+},
+"OTB-00522": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "3-1/8×10-1/2"
+},
+"OTB-00523": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "3-1/8×12"
+},
+"OTB-00524": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "3-1/8×13-1/2"
+},
+"OTB-00525": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "3-1/8×15"
+},
+"OTB-00526": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "3-1/8×16-1/2"
+},
+"OTB-00527": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "3-1/8×18"
+},
+"OTB-00528": {
+"category": "Engineered",
+"image": "glulam_shallow.webp",
+"size": "3-1/8×6"
+},
+"OTB-00529": {
+"category": "Engineered",
+"image": "glulam_shallow.webp",
+"size": "3-1/8×7-1/2"
+},
+"OTB-00530": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "3-1/8×9"
+},
+"OTB-00531": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "5-1/8×10-1/2"
+},
+"OTB-00532": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "5-1/8×12"
+},
+"OTB-00533": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "5-1/8×13-1/2"
+},
+"OTB-00534": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "5-1/8×15"
+},
+"OTB-00535": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "5-1/8×16-1/2"
+},
+"OTB-00536": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "5-1/8×18"
+},
+"OTB-00537": {
+"category": "Engineered",
+"image": "glulam_shallow.webp",
+"size": "5-1/8×6"
+},
+"OTB-00538": {
+"category": "Engineered",
+"image": "glulam_shallow.webp",
+"size": "5-1/8×7-1/2"
+},
+"OTB-00539": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "5-1/8×9"
+},
+"OTB-00540": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "5-1/8×19-1/2"
+},
+"OTB-00541": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "5-1/8×21"
+},
+"OTB-00542": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "5-1/8×22-1/2"
+},
+"OTB-00543": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "5-1/8×24"
+},
+"OTB-00544": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "6-3/4×10-1/2"
+},
+"OTB-00545": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "6-3/4×12"
+},
+"OTB-00546": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "6-3/4×13-1/2"
+},
+"OTB-00547": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "6-3/4×15"
+},
+"OTB-00548": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "6-3/4×18"
+},
+"OTB-00549": {
+"category": "Engineered",
+"image": "glulam_shallow.webp",
+"size": "6-3/4×6"
+},
+"OTB-00550": {
+"category": "Engineered",
+"image": "glulam_shallow.webp",
+"size": "6-3/4×7-1/2"
+},
+"OTB-00551": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "6-3/4×9"
+},
+"OTB-00552": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "6-3/4×19-1/2"
+},
+"OTB-00553": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "6-3/4×21"
+},
+"OTB-00554": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "6-3/4×22-1/2"
+},
+"OTB-00555": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "6-3/4×24"
+},
+"OTB-00556": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "8-3/4×12"
+},
+"OTB-00557": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "8-3/4×15"
+},
+"OTB-00558": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "8-3/4×9"
+},
+"OTB-00559": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "3-1/8×12"
+},
+"OTB-00560": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "3-1/8×15"
+},
+"OTB-00561": {
+"category": "Engineered",
+"image": "glulam_shallow.webp",
+"size": "3-1/8×6"
+},
+"OTB-00562": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "3-1/8×9"
+},
+"OTB-00563": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "5-1/8×12"
+},
+"OTB-00564": {
+"category": "Engineered",
+"image": "glulam_deep.webp",
+"size": "5-1/8×15"
+},
+"OTB-00565": {
+"category": "Engineered",
+"image": "glulam_shallow.webp",
+"size": "5-1/8×6"
+},
+"OTB-00566": {
+"category": "Engineered",
+"image": "glulam_medium.webp",
+"size": "5-1/8×9"
+},
+"OTB-01590": {
+"category": "Sheathing",
+"image": "osb.webp",
+"dimension": "4 ft. x 10 ft."
+},
+"OTB-01591": {
+"category": "Sheathing",
+"image": "osb.webp",
+"dimension": "4 ft. x 10 ft."
+},
+"OTB-01592": {
+"category": "Sheathing",
+"image": "plywood.webp",
+"dimension": "4 ft. x 8 ft."
+},
+"OTB-01594": {
+"category": "Sheathing",
+"image": "hardboard.webp",
+"dimension": "4 ft. x 8 ft."
+},
+"OTB-01595": {
+"category": "Sheathing",
+"image": "osb.webp",
+"dimension": "4 ft. x 8 ft."
+},
+"OTB-01596": {
+"category": "Sheathing",
+"image": "plywood.webp",
+"dimension": "4 ft. x 8 ft."
+},
+"OTB-01598": {
+"category": "Sheathing",
+"image": "tg_osb.webp",
+"dimension": "4 ft. x 8 ft."
+},
+"OTB-01599": {
+"category": "Sheathing",
+"image": "tg_plywood.webp",
+"dimension": "4 ft. x 8 ft."
+},
+"OTB-01600": {
+"category": "Sheathing",
+"image": "plywood.webp",
+"dimension": "4 ft. x 8 ft."
+},
+"OTB-01602": {
+"category": "Sheathing",
+"image": "osb.webp",
+"dimension": "4 ft. x 8 ft."
+},
+"OTB-01604": {
+"category": "Sheathing",
+"image": "osb.webp",
+"dimension": "4 ft. x 8 ft."
+},
+"OTB-01605": {
+"category": "Sheathing",
+"image": "zip_green.webp",
+"dimension": "4 ft. x 8 ft."
+},
+"OTB-01606": {
+"category": "Sheathing",
+"image": "osb.webp",
+"dimension": "4 ft. x 9 ft."
+},
+"OTB-01608": {
+"category": "Sheathing",
+"image": "osb.webp",
+"dimension": "4 ft. x 9 ft."
+},
+"OTB-01609": {
+"category": "Sheathing",
+"image": "zip_green.webp",
+"dimension": "4 ft. x 9 ft."
+},
+"OTB-01610": {
+"category": "Sheathing",
+"image": "tg_osb.webp",
+"dimension": "4 ft. x 8 ft."
+}
+}
