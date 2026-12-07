@@ -661,10 +661,15 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
             {showWorkspaceProducts && (
               <section className="px-4 py-5 sm:px-6 space-y-4">
                 <header className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
-                  <div><h3 className="font-heading text-xl font-semibold uppercase">Choose your product</h3><p className="text-xs text-muted-foreground mt-1">{products.length || (selectedProduct ? 1 : 0)} matching products</p></div>
+                  <div><h3 className="font-heading text-xl font-semibold uppercase">Choose your product</h3><p className="text-xs text-muted-foreground mt-1">{step === 'quantity' && selectedProduct ? '1 selected product' : `${products.length || (selectedProduct ? 1 : 0)} matching products`}</p></div>
                   <div className="lg:max-w-[55%]"><p className="text-[11px] text-muted-foreground mb-1.5">Selected specifications</p><SpecificationChips filters={displayFilters} /></div>
                 </header>
-                {productsLoading ? <Skeleton className="h-48 w-full" /> : <WorkspaceProducts products={products.length ? products : selectedProduct ? [selectedProduct] : []} selected={selectedProduct} onSelect={handleProductSelect} />}
+                {productsLoading ? <Skeleton className="h-48 w-full" /> : <>
+                  {step === 'quantity' && selectedProduct && products.length > 1 && (
+                    <button type="button" className="text-sm font-medium text-primary hover:underline" onClick={() => { setStep('products'); setSelectedProduct(null); }}>← Show all {products.length} products</button>
+                  )}
+                  <WorkspaceProducts products={step === 'quantity' && selectedProduct ? [selectedProduct] : products.length ? products : selectedProduct ? [selectedProduct] : []} selected={selectedProduct} onSelect={handleProductSelect} />
+                </>}
                 {step === 'quantity' && selectedProduct && <QuantityPanel key={selectedProduct.id} workspaceMode product={selectedProduct} onAdd={onAddItem} onUpdate={onUpdateItem} onClose={onExitPicker} editingItem={editingItem} hidePricing={hidePricing} trimWindowCount={materialRequest?.hints.windowCount} estimateUnitPrice={quantityEstimate?.unitPrice} estimateItemId={quantityEstimate?.itemId} estimatePackName={quantityEstimate?.packName} submitLabel={submitLabel} />}
                 {!productsLoading && products.length === 0 && !selectedProduct && <p className="text-sm text-muted-foreground py-8">No products found.</p>}
               </section>

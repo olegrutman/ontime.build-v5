@@ -1,2 +1,3 @@
 - Catalog funnel steps auto-apply a single value only when every remaining product has it; partially filled fields are skipped unfiltered, because blank specs must not hide products.
 - Funnel steps with several values and some blank products add an "Other / not listed" choice (catalogNotListed) that filters for blanks, so no product is reachable only through Skip.
+- In the guided workspace, choosing a product shows only that product with its quantity panel plus a 'Show all' link, so other sizes don't distract.
