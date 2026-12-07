@@ -89,7 +89,7 @@ export const HardwarePicker = forwardRef<HardwarePickerHandle, Props>(function H
         const image = uploadedCatalogImage(product);
         const imageLabel = uploadedCatalogImageLabel(product);
         return <Button key={product.id} variant="outline" className="h-auto w-full justify-start gap-3 whitespace-normal sm:whitespace-normal text-left py-3" onClick={() => onSelect(product)}>
-          {image && <img src={image} alt={`Category illustration — ${product.name ?? product.description}`} loading="lazy" className="h-20 w-20 shrink-0 object-contain bg-background" />}
+          {image && <img src={image} alt={`${imageLabel ? 'Category illustration' : 'Manufacturer product photo'} — ${product.name ?? product.description}`} loading="lazy" className="h-20 w-20 shrink-0 object-contain bg-background" />}
           <span className="flex-1 min-w-0 space-y-1">
             <span className="block font-medium break-words">{product.name ?? product.description}</span>
             <span className="block text-xs text-muted-foreground break-words">{product.supplier_sku}{product.finish ? ` · ${product.finish}` : ''}</span>

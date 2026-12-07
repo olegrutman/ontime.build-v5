@@ -57,6 +57,8 @@ import b5_engineered_wood_textured_lap from '@/assets/catalog-batch5-engineered_
 import b5_fiber_cement_textured_lap from '@/assets/catalog-batch5-fiber_cement_textured_lap.webp.asset.json';
 import b5_primed_combed_wood_trim from '@/assets/catalog-batch5-primed_combed_wood_trim.webp.asset.json';
 import batch6Mappings from '@/data/catalogBatch6Images.json';
+import exactHardwareMappings from '@/data/catalogHardwareExact.json';
+import { hardwareExactImages } from '@/lib/catalogHardwareExactAssets';
 import b6_anchor_hold_down from '@/assets/catalog-batch6-anchor-hold-down.webp.asset.json';
 import b6_bracket_plate_clip from '@/assets/catalog-batch6-bracket-plate-clip.webp.asset.json';
 import b6_column_connector from '@/assets/catalog-batch6-column-connector.webp.asset.json';
@@ -77,6 +79,7 @@ import b6_twist_tie from '@/assets/catalog-batch6-twist-tie.webp.asset.json';
 import b6_wall_brace from '@/assets/catalog-batch6-wall-brace.webp.asset.json';
 
 const images: Record<string, { url: string }> = {
+  ...hardwareExactImages,
   'treated_2x4.webp': treated2x4,
   'treated_2x6.webp': treated2x6,
   'treated_4x4.webp': treated4x4,
@@ -155,6 +158,7 @@ const productMappings: Record<string, ImageMapping> = {
   ...Object.fromEntries(Object.entries(batch4Mappings).map(([sku, m]) => [sku, { ...m, image: `b4/${m.image}` }])),
   ...Object.fromEntries(Object.entries(batch5Mappings).map(([sku, m]) => [sku, { ...m, image: `b5/${m.image}` }])),
   ...Object.fromEntries(Object.entries(batch6Mappings).map(([sku, m]) => [sku, { ...m, image: `b6/${m.image}`, representativeOnly: true }])),
+  ...exactHardwareMappings,
 };
 const normalizeDimension = (value: string | null | undefined) => value?.replace(/[″"'’\s]/g, '').replace(/[×X]/g, 'x');
 

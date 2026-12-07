@@ -13,6 +13,7 @@ import fiberCement from '@/assets/catalog-batch5-fiber_cement_textured_lap.webp.
 import engineeredLap from '@/assets/catalog-batch5-engineered_wood_textured_lap.webp.asset.json';
 import primedTrim from '@/assets/catalog-batch5-primed_combed_wood_trim.webp.asset.json';
 import batch6 from '@/data/catalogBatch6Images.json';
+import exactHardware from '@/data/catalogHardwareExact.json';
 import hanger from '@/assets/catalog-batch6-hanger.webp.asset.json';
 import concreteScrew from '@/assets/catalog-batch6-concrete-screw.webp.asset.json';
 import mappings from '@/data/catalogBatch1Images.json';
@@ -113,10 +114,27 @@ describe('uploaded catalog image assignment', () => {
   it('includes all 807 Batch 6 structural hardware products', () => {
     expect(Object.keys(batch6)).toHaveLength(807);
   });
-  it.each(Object.entries(batch6 as Record<string, { category: string; image: string; dimension?: string }>))('resolves Batch 6 product %s with its persistent illustration warning', (supplier_sku, mapping) => {
+  it.each(Object.entries(batch6 as Record<string, { category: string; image: string; dimension?: string }>))('resolves Batch 6 product %s with either an exact photo or its persistent illustration warning', (supplier_sku, mapping) => {
     const product = { supplier_sku, category: mapping.category, dimension: mapping.dimension ?? null };
     expect(uploadedCatalogImage(product)).toEqual(expect.stringContaining('/__l5e/assets-v1/'));
-    expect(uploadedCatalogImageLabel(product)).toBe(REPRESENTATIVE_CATALOG_IMAGE_LABEL);
+    expect(uploadedCatalogImageLabel(product)).toBe(supplier_sku in exactHardware ? null : REPRESENTATIVE_CATALOG_IMAGE_LABEL);
+  });
+  it('includes exactly 417 exact model-labeled manufacturer photo mappings', () => {
+    expect(Object.keys(exactHardware)).toHaveLength(417);
+  });
+  it.each(Object.entries(exactHardware as Record<string, { category: string; dimension?: string; sourcePage: string; sourceImage: string }>))('uses the verified manufacturer photo for %s without an illustration warning', (supplier_sku, mapping) => {
+    const product = { supplier_sku, category: mapping.category, dimension: mapping.dimension ?? null };
+    expect(uploadedCatalogImage(product)).toEqual(expect.stringContaining('/__l5e/assets-v1/'));
+    expect(uploadedCatalogImageLabel(product)).toBeNull();
+    expect(mapping.sourcePage).toMatch(/^https:\/\/www\.strongtie\.com\//);
+    expect(mapping.sourceImage).toMatch(/^https:\/\/ssttoolbox\.widen\.net\//);
+    expect(mapping.sourceImage).toContain('ProdPho');
+  });
+  it('removes the illustration warning from NS1 only when its exact category and size still match', () => {
+    const exact = { supplier_sku: 'OTB-00686', category: 'Hardware', dimension: '1-1/2 × 3 in' };
+    expect(uploadedCatalogImageLabel(exact)).toBeNull();
+    expect(uploadedCatalogImage(exact)).toEqual(expect.stringContaining('/__l5e/assets-v1/'));
+    expect(uploadedCatalogImage({ ...exact, dimension: '1-1/2 × 6 in' })).toBeNull();
   });
   it('keeps joist hangers and concrete screws on their own category illustrations', () => {
     expect(uploadedCatalogImage({ supplier_sku: 'OTB-01014', category: 'Hardware', dimension: null })).toBe(hanger.url);
