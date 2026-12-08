@@ -22,12 +22,12 @@ describe('alert text messages', () => {
     expect(normalizeUsPhone(null)).toBeNull();
   });
 
-  it('texts only people who opted in', () => {
+  it('texts everyone with a mobile number unless they turned texts off', () => {
     expect(smsEligibility({ notify_sms: false, category: true }, '(970)455-0140')).toEqual({
       send: false,
-      reason: 'sms_not_opted_in',
+      reason: 'sms_turned_off',
     });
-    expect(smsEligibility(null, '(970)455-0140')).toEqual({ send: false, reason: 'sms_not_opted_in' });
+    expect(smsEligibility(null, '(970)455-0140')).toEqual({ send: true, to: '+19704550140' });
   });
 
   it('respects the Field Report reminder switch', () => {

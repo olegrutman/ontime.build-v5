@@ -153,7 +153,7 @@ export function useProfile() {
         setUserSettings({
           user_id: user.id,
           notify_email: true,
-          notify_sms: false,
+          notify_sms: true,
           notify_change_orders: true,
           notify_invoices: true,
           notify_invites: true,

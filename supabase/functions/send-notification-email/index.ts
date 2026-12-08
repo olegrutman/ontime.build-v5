@@ -214,7 +214,7 @@ Deno.serve(async (req) => {
 
     const results: Array<{ user_id: string; status: string }> = [];
 
-    // Text messages: opt-in only, for the few alert types that allow them. Runs
+    // Text messages: on unless the person turned them off, for the few alert types that allow them. Runs
     // apart from the email so neither channel's outcome affects the other.
     if (SMS_ALERT_TYPES.has(type) && payload.notification_id) {
       await Promise.all(userIds.map(async (userId) => {

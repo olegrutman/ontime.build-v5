@@ -2,7 +2,7 @@
 // Dependency-free helpers (normalizeUsPhone, buildAlertSms, smsEligibility) are
 // unit-tested from src/test; the network call lives in smsSend.ts.
 
-// Alert types that may also go out as a text. Texts are opt-in and reserved for
+// Alert types that may also go out as a text. Texts are reserved for
 // time-sensitive field prompts; everything else stays email + in-app.
 export const SMS_ALERT_TYPES: ReadonlySet<string> = new Set(['FIELD_REPORT_REMINDER']);
 
@@ -31,12 +31,12 @@ export function buildAlertSms(title: string | null | undefined, url: string): st
 
 export type SmsDecision = { send: true; to: string } | { send: false; reason: string };
 
-/** Texts are opt-in: the person must have switched texts on, left this alert on, and have a valid mobile number. */
+/** Texts go to anyone with a valid mobile number unless they turned texts or this alert off. */
 export function smsEligibility(
   settings: { notify_sms?: boolean | null; category?: boolean | null } | null | undefined,
   phone: string | null | undefined,
 ): SmsDecision {
-  if (settings?.notify_sms !== true) return { send: false, reason: 'sms_not_opted_in' };
+  if (settings?.notify_sms === false) return { send: false, reason: 'sms_turned_off' };
   if (settings?.category === false) return { send: false, reason: 'category_disabled' };
   const to = normalizeUsPhone(phone);
   if (!to) return { send: false, reason: 'no_valid_phone' };

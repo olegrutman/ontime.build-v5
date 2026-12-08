@@ -1,0 +1,1 @@
+ALTER TABLE public.user_settings ALTER COLUMN notify_sms SET DEFAULT true;

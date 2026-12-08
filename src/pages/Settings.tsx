@@ -161,7 +161,7 @@ export default function Settings() {
                     </p>
                   </div>
                   <Switch
-                    checked={userSettings?.notify_sms ?? false}
+                    checked={userSettings?.notify_sms ?? true}
                     onCheckedChange={(v) => handleNotificationChange('notify_sms', v)}
                     disabled={!profile?.phone}
                   />
