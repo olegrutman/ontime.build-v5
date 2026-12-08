@@ -26,7 +26,8 @@ type Category =
   | 'notify_po'
   | 'notify_project_invite'
   | 'notify_join_request'
-  | 'notify_estimate';
+  | 'notify_estimate'
+  | 'notify_field_report_reminder';
 
 const CATEGORY_BY_TYPE: Record<string, Category> = {
   INVOICE_SUBMITTED: 'notify_inv_submitted',
@@ -50,6 +51,7 @@ const CATEGORY_BY_TYPE: Record<string, Category> = {
   ESTIMATE_SUBMITTED: 'notify_estimate',
   ESTIMATE_APPROVED: 'notify_estimate',
   ESTIMATE_PARSED: 'notify_estimate',
+  FIELD_REPORT_REMINDER: 'notify_field_report_reminder',
 };
 
 const CTA_BY_TYPE: Record<string, string> = {
@@ -74,6 +76,7 @@ const CTA_BY_TYPE: Record<string, string> = {
   ESTIMATE_SUBMITTED: 'Review estimate',
   ESTIMATE_APPROVED: 'View estimate',
   ESTIMATE_PARSED: 'Review items',
+  FIELD_REPORT_REMINDER: 'Open Field Reports',
 };
 
 interface TriggerBody {
@@ -280,7 +283,7 @@ Deno.serve(async (req) => {
           ? 'success'
           : t.includes('REJECTED') || t.includes('DECLINED') || t.includes('WITHDRAWN')
             ? 'danger'
-            : t.includes('REQUEST') || t.includes('SUBMITTED') || t.includes('ASSIGNED')
+            : t.includes('REQUEST') || t.includes('SUBMITTED') || t.includes('ASSIGNED') || t.includes('REMINDER')
               ? 'warning'
               : 'info';
       const html = renderEmail({

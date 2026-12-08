@@ -89,6 +89,7 @@ const typeIcons: Record<string, React.ComponentType<{ className?: string }>> = {
 
   // Field reports
   FIELD_REPORT_SUBMITTED: ClipboardList,
+  FIELD_REPORT_REMINDER: ClipboardList,
   FIELD_ITEM_RELEASED: CheckCircle2,
   FIELD_ITEM_HELD: AlertTriangle,
   FIELD_ITEM_CONVERTED: ClipboardList,
@@ -148,6 +149,7 @@ const typeColors: Record<string, string> = {
   RFI_SUBMITTED: 'text-primary',
   RFI_ANSWERED: 'text-success',
   FIELD_REPORT_SUBMITTED: 'text-primary',
+  FIELD_REPORT_REMINDER: 'text-warning',
   FIELD_ITEM_RELEASED: 'text-success',
   FIELD_ITEM_HELD: 'text-warning',
   FIELD_ITEM_CONVERTED: 'text-primary',

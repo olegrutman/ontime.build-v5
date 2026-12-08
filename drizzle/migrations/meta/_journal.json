@@ -925,6 +925,27 @@
       "when": 1796705770028,
       "tag": "0131_fix_rfi_unblocked_notifications_and_adoption_membership",
       "breakpoints": true
+    },
+    {
+      "idx": 132,
+      "version": "7",
+      "when": 1796706490153,
+      "tag": "0132_field_report_reminder_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 133,
+      "version": "7",
+      "when": 1796706568285,
+      "tag": "0133_field_report_daily_reminders",
+      "breakpoints": true
+    },
+    {
+      "idx": 134,
+      "version": "7",
+      "when": 1796706632201,
+      "tag": "0134_field_report_reminder_entity",
+      "breakpoints": true
     }
   ]
 }

@@ -10037,6 +10037,7 @@ export type Database = {
           notify_change_orders: boolean | null
           notify_email: boolean | null
           notify_estimate: boolean
+          notify_field_report_reminder: boolean | null
           notify_inv_approved: boolean
           notify_inv_paid: boolean
           notify_inv_rejected: boolean
@@ -10065,6 +10066,7 @@ export type Database = {
           notify_change_orders?: boolean | null
           notify_email?: boolean | null
           notify_estimate?: boolean
+          notify_field_report_reminder?: boolean | null
           notify_inv_approved?: boolean
           notify_inv_paid?: boolean
           notify_inv_rejected?: boolean
@@ -10092,6 +10094,7 @@ export type Database = {
           notify_change_orders?: boolean | null
           notify_email?: boolean | null
           notify_estimate?: boolean
+          notify_field_report_reminder?: boolean | null
           notify_inv_approved?: boolean
           notify_inv_paid?: boolean
           notify_inv_rejected?: boolean
@@ -11636,6 +11639,17 @@ export type Database = {
         Args: { _report: string; _user: string }
         Returns: string
       }
+      field_report_reminder_targets: {
+        Args: { _audience?: string; _day: string }
+        Returns: {
+          kind: string
+          org_id: string
+          project_id: string
+          project_name: string
+          report_id: string
+          user_id: string
+        }[]
+      }
       finalize_co_line_review: { Args: { _co_id: string }; Returns: Json }
       finalize_tm_work_order: {
         Args: {
@@ -12158,6 +12172,10 @@ export type Database = {
               org_type: string
             }[]
           }
+      send_field_report_reminders: {
+        Args: { _force?: boolean }
+        Returns: number
+      }
       send_nudge: {
         Args: { _entity_id: string; _entity_type: string }
         Returns: undefined
@@ -12480,6 +12498,7 @@ export type Database = {
         | "FIELD_ITEM_RELEASED"
         | "FIELD_ITEM_HELD"
         | "FIELD_ITEM_CONVERTED"
+        | "FIELD_REPORT_REMINDER"
       order_status:
         | "DRAFT"
         | "SUBMITTED"
@@ -12702,6 +12721,7 @@ export const Constants = {
         "FIELD_ITEM_RELEASED",
         "FIELD_ITEM_HELD",
         "FIELD_ITEM_CONVERTED",
+        "FIELD_REPORT_REMINDER",
       ],
       order_status: [
         "DRAFT",

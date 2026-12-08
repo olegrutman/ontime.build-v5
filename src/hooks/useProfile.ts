@@ -67,6 +67,7 @@ export interface UserSettings {
   notify_inv_paid: boolean;
   notify_po: boolean;
   notify_estimate: boolean;
+  notify_field_report_reminder: boolean;
   notify_join_request: boolean;
   notify_project_invite: boolean;
   email_digest_frequency: string;
@@ -167,6 +168,7 @@ export function useProfile() {
           notify_inv_paid: true,
           notify_po: true,
           notify_estimate: true,
+          notify_field_report_reminder: true,
           notify_join_request: true,
           notify_project_invite: true,
           email_digest_frequency: 'instant',

@@ -265,6 +265,22 @@ export default function Settings() {
             <Separator />
 
             <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Field Reports</p>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm">End-of-day reminder when today's report is missing or still a draft</p>
+                  <Switch
+                    className="shrink-0"
+                    checked={userSettings?.notify_field_report_reminder ?? true}
+                    onCheckedChange={(v) => handleNotificationChange('notify_field_report_reminder', v)}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <Separator />
+
+            <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Estimates</p>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
