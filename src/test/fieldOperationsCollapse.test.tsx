@@ -16,6 +16,9 @@ const companies = [{ id: 'crew', name: 'Framing Company' }, { id: 'sub', name: '
 // collapse behaviour is what this file checks, so both are stubbed here.
 const portfolio = vi.hoisted(() => ({ rows: [] as any[] }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('@/components/field-reports/RequestFieldReportButton', () => ({
+  RequestFieldReportButton: ({ projectId }: { projectId: string }) => <button type="button">Request Field Report: {projectId}</button>,
+}));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: () => ({ select: () => ({ in: () => ({ order: () => ({ range: () => Promise.resolve({ data: [], error: null }) }) }) }) }) },
 }));
@@ -67,6 +70,7 @@ describe('Field Operations card collapse', () => {
 
     // Open by default: both the detail body and the latest-update panel are visible.
     expect(screen.getByText('Latest field update')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Request Field Report: project-1' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Collapse Field Operations details' })).toHaveAttribute('aria-expanded', 'true');
 
     fireEvent.click(screen.getByRole('button', { name: 'Collapse Field Operations details' }));
@@ -142,9 +146,11 @@ describe('Field Operations card collapse', () => {
       <FieldOperationsCard model={model} isLoading={false} isError={false} onRetry={() => {}} onNavigate={() => {}} projectId="project-quiet" />,
     );
 
-    // Closed by default: the detail body and its action are hidden.
+    // Closed by default: the detail body and its navigation action are hidden,
+    // but the request action remains available without opening Field Reports.
     expect(screen.queryByText('Latest field update')).toBeNull();
     expect(screen.queryByRole('button', { name: model.actionLabel })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Request Field Report: project-quiet' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Expand Field Operations details' })).toHaveAttribute('aria-expanded', 'false');
     // The one-line summary still carries the headline, today's counts and the pulse.
     expect(screen.getByText(model.headline)).toBeInTheDocument();
@@ -167,12 +173,15 @@ describe('Field Operations card collapse', () => {
     render(<DashboardFieldOperations projects={projects} role="TC" />);
 
     expect(screen.getByRole('button', { name: 'Expand Field Operations project list' })).toHaveAttribute('aria-expanded', 'false');
-    // The collapsed line still names the most urgent project.
+    // The collapsed line still names the most urgent project and offers its request action.
     expect(screen.getByText('Project a')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Request Field Report: a' })).toBeInTheDocument();
     expect(screen.queryByText('Project b')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Show Field Operations project list' }));
     expect(screen.getByText('Project b')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Request Field Report: a' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Request Field Report: b' })).toBeInTheDocument();
     expect(localStorage.getItem('ontime_card_field-ops-dashboard-sub')).toBe('open');
   });
 

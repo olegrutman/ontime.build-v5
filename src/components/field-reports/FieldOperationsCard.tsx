@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { C, type PillType } from '@/components/shared/KpiCard';
 import type { AttentionWarning } from '@/components/project/OverviewAttentionStrip';
 import { useCardCollapse } from '@/hooks/useCardCollapse';
+import { RequestFieldReportButton } from './RequestFieldReportButton';
 import {
   fieldOperationsAttention,
   type FieldOperationsModel,
@@ -141,10 +142,13 @@ export function FieldOperationsCard({ model, isLoading, isError, onRetry, onNavi
       </div>
 
       {collapsed ? (
-        <button type="button" onClick={toggle} className="w-full px-4 py-2.5 text-left" aria-label="Show Field Operations details">
-          <span className="break-words text-sm font-bold">{model.headline}</span>
-          <CountRow model={model} className="mt-1" />
-        </button>
+        <div className="flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-2.5">
+          <button type="button" onClick={toggle} className="min-w-0 flex-1 text-left" aria-label="Show Field Operations details">
+            <span className="break-words text-sm font-bold">{model.headline}</span>
+            <CountRow model={model} className="mt-1" />
+          </button>
+          <RequestFieldReportButton projectId={projectId} className="w-full shrink-0 sm:w-auto" />
+        </div>
       ) : (
         <div id="field-operations-body" className="grid md:grid-cols-2">
           <div className="min-w-0 p-4">
@@ -160,9 +164,12 @@ export function FieldOperationsCard({ model, isLoading, isError, onRetry, onNavi
 
             <CountRow model={model} className="mt-3" />
 
-            <Button size="sm" className="mt-4" onClick={() => onNavigate(model.actionTab)}>
-              {model.actionLabel}<ArrowRight />
-            </Button>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button size="sm" onClick={() => onNavigate(model.actionTab)}>
+                {model.actionLabel}<ArrowRight />
+              </Button>
+              <RequestFieldReportButton projectId={projectId} />
+            </div>
           </div>
 
           <button

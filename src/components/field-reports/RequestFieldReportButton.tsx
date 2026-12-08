@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 
 const db = supabase as any;
 export type FieldReportRequestTarget = { org_id: string; org_name: string; state: 'can_request' | 'submitted' | 'requested' };
@@ -17,7 +18,7 @@ export function requestTargetNote(state: FieldReportRequestTarget['state']) {
 }
 
 /** Lets a company ask a company it hired on this project for today's Field Report. */
-export function RequestFieldReportButton({ projectId }: { projectId: string }) {
+export function RequestFieldReportButton({ projectId, className }: { projectId: string; className?: string }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const key = ['field-report-request-targets', projectId];
@@ -51,7 +52,7 @@ export function RequestFieldReportButton({ projectId }: { projectId: string }) {
     const only = targets[0];
     const note = requestTargetNote(only.state);
     return (
-      <Button variant="outline" disabled={busy || !!note} onClick={() => request(only)} title={`Ask ${only.org_name} for today's Field Report`} className="h-auto min-h-10 max-w-full whitespace-normal text-left">
+      <Button variant="outline" disabled={busy || !!note} onClick={() => request(only)} title={`Ask ${only.org_name} for today's Field Report`} className={cn('h-auto min-h-10 max-w-full whitespace-normal text-left', className)}>
         {note ? <Check /> : icon}
         <span className="min-w-0 break-words">{note ? `${note} · ${only.org_name}` : 'Request Field Report'}</span>
       </Button>
@@ -60,7 +61,7 @@ export function RequestFieldReportButton({ projectId }: { projectId: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" disabled={busy}>{icon}Request Field Report<ChevronDown /></Button>
+        <Button variant="outline" disabled={busy} className={className}>{icon}Request Field Report<ChevronDown /></Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72 max-w-[calc(100vw-2rem)]">
         <DropdownMenuLabel>Ask for today's Field Report</DropdownMenuLabel>

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { useCardCollapse } from '@/hooks/useCardCollapse';
+import { RequestFieldReportButton } from '@/components/field-reports/RequestFieldReportButton';
 import type { FieldOperationsRole, FieldPulseStatus } from '@/lib/fieldOperations';
 import { rankPortfolioRows, useFieldOperationsPortfolio } from '@/hooks/useFieldOperationsPortfolio';
 
@@ -90,17 +91,20 @@ export function DashboardFieldOperations({ projects, role }: Props) {
       </div>
 
       {collapsed ? (
-        <button type="button" onClick={toggle} className="w-full px-4 py-2.5 text-left" aria-label="Show Field Operations project list">
-          {top ? (
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-              {top.model.todayBlockers.length > 0 && <AlertTriangle size={14} className="shrink-0 text-destructive" />}
-              <span className="break-words text-sm font-bold">{top.projectName}</span>
-              <span className="break-words text-muted-foreground">{top.model.headline}</span>
-            </span>
-          ) : (
-            <span className="text-xs text-muted-foreground">Field Report activity is hidden.</span>
-          )}
-        </button>
+        <div className="flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-2.5">
+          <button type="button" onClick={toggle} className="min-w-0 flex-1 text-left" aria-label="Show Field Operations project list">
+            {top ? (
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                {top.model.todayBlockers.length > 0 && <AlertTriangle size={14} className="shrink-0 text-destructive" />}
+                <span className="break-words text-sm font-bold">{top.projectName}</span>
+                <span className="break-words text-muted-foreground">{top.model.headline}</span>
+              </span>
+            ) : (
+              <span className="text-xs text-muted-foreground">Field Report activity is hidden.</span>
+            )}
+          </button>
+          {top && <RequestFieldReportButton projectId={top.projectId} className="w-full shrink-0 sm:w-auto" />}
+        </div>
       ) : isLoading ? (
         <div id="dash-field-ops-body" className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading Field Operations…</div>
       ) : isError ? (
@@ -146,7 +150,7 @@ export function DashboardFieldOperations({ projects, role }: Props) {
           <p className="px-4 pt-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">All projects</p>
           <ul className="divide-y divide-border/70">
             {visible.map(({ projectId, projectName, model }) => (
-              <li key={projectId} className="flex flex-col gap-2 p-3 sm:p-4 lg:flex-row lg:items-center lg:gap-4">
+              <li key={projectId} className="flex flex-col gap-3 p-3 sm:p-4 xl:flex-row xl:items-center xl:gap-4">
                 <button type="button" onClick={() => go(projectId, model.actionTab)} className="group min-w-0 flex-1 text-left">
                   <div className="flex min-w-0 items-center gap-1.5">
                     {model.todayBlockers.length > 0 && <AlertTriangle size={14} className="shrink-0 text-destructive" />}
@@ -155,19 +159,22 @@ export function DashboardFieldOperations({ projects, role }: Props) {
                   </div>
                   <p className="mt-0.5 break-words text-xs text-muted-foreground">{model.headline} · {model.actionLabel}</p>
                 </button>
-                <div className="grid w-full min-w-0 grid-cols-5 gap-1 lg:w-[300px] lg:shrink-0" aria-label={`${projectName} five-day pulse`}>
-                  {model.pulse.map((day) => {
-                    const date = new Date(`${day.date}T12:00:00`);
-                    const label = `${projectName}, ${format(date, 'EEEE, MMMM d')}: ${PULSE_LABEL[day.status]}`;
-                    return (
-                      <button key={day.date} type="button" disabled={!day.reportId} aria-label={label} title={label}
-                        onClick={() => day.reportId && go(projectId, `daily-reports?report=${day.reportId}`)}
-                        className={cn('flex min-w-0 flex-col items-center rounded-lg border px-1 py-1 disabled:cursor-default disabled:opacity-70', PULSE_CLASS[day.status])}>
-                        <span className="text-[9px] font-bold uppercase">{format(date, 'EEE')}</span>
-                        <span className="font-mono text-xs font-semibold leading-tight">{format(date, 'd')}</span>
-                      </button>
-                    );
-                  })}
+                <div className="flex w-full min-w-0 flex-col gap-2 md:flex-row md:items-center md:justify-end xl:w-auto xl:shrink-0">
+                  <RequestFieldReportButton projectId={projectId} className="w-full md:w-auto" />
+                  <div className="grid w-full min-w-0 grid-cols-5 gap-1 md:w-[300px] md:shrink-0" aria-label={`${projectName} five-day pulse`}>
+                    {model.pulse.map((day) => {
+                      const date = new Date(`${day.date}T12:00:00`);
+                      const label = `${projectName}, ${format(date, 'EEEE, MMMM d')}: ${PULSE_LABEL[day.status]}`;
+                      return (
+                        <button key={day.date} type="button" disabled={!day.reportId} aria-label={label} title={label}
+                          onClick={() => day.reportId && go(projectId, `daily-reports?report=${day.reportId}`)}
+                          className={cn('flex min-w-0 flex-col items-center rounded-lg border px-1 py-1 disabled:cursor-default disabled:opacity-70', PULSE_CLASS[day.status])}>
+                          <span className="text-[9px] font-bold uppercase">{format(date, 'EEE')}</span>
+                          <span className="font-mono text-xs font-semibold leading-tight">{format(date, 'd')}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </li>
             ))}
