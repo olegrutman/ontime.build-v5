@@ -1,8 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/integrations/supabase/client';
+import { isRFIBlocking, useLinkedRFI } from '@/hooks/useRFIs';
 
 interface CORFIBlockBannerProps {
   blockedByRfiId: string | null | undefined;
@@ -12,22 +11,11 @@ interface CORFIBlockBannerProps {
 export function CORFIBlockBanner({ blockedByRfiId, projectId }: CORFIBlockBannerProps) {
   const navigate = useNavigate();
 
-  const { data: rfi } = useQuery({
-    queryKey: ['rfi-block-banner', blockedByRfiId],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from('rfis')
-        .select('id, rfi_number, title, status')
-        .eq('id', blockedByRfiId!)
-        .single();
-      return data;
-    },
-    enabled: !!blockedByRfiId,
-  });
+  const { data: rfi } = useLinkedRFI(blockedByRfiId);
 
   if (!blockedByRfiId || !rfi) return null;
   // If the RFI is already answered/closed, don't show the block banner
-  if (rfi.status === 'answered' || rfi.status === 'closed') return null;
+  if (!isRFIBlocking(rfi.status)) return null;
 
   return (
     <div className="bg-state-open-bg border border-state-open/30 rounded-xl px-4 py-3 flex items-center gap-3">

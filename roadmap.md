@@ -188,3 +188,4 @@
 
 - [x] Map 19 verified action windows in the existing invoice recording and align Sasha’s measured pointing fingertip toward each cursor/control; hide between mapped actions instead of guessing from yellow UI.
 - [x] Render and visually verify the revised video without repeating app actions. Nine safety tests pass; inspected every action plus five-second timeline samples and corrected transition timing. Original 1280×800, 25fps, 5,487 frames and 219.48 seconds preserved; full decode passes. No app writes; delivered version 4, in-app demos unchanged.
+- [x] Repair linked-RFI answer saves and current notification fields, correct adoption membership lookup, and align order submission/banners with saved RFI status. Transactional database regressions and five status tests pass; signed-in answer/reload/order and alert readback verified; temporary fixtures removed.

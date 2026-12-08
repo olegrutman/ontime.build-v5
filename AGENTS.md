@@ -1,4 +1,5 @@
 # Project architecture rules
+- Linked RFI banners and submission guards share the saved RFI status and refresh after answers; RFI-unblocked alerts use current notification fields and accepted company participants, because keeping an RFI link must not keep an answered order blocked.
 - Pricing-entry progress is informational and separate from hourly billing; use saved completion evidence and show unknown progress as unrecorded rather than infer it from billed amounts.
 - Project navigation uses the same lg threshold for fixed sidebar visibility and content offsets; CO/WO financial panels stack below xl and dense pricing columns begin at 2xl, because tablet widths cannot fit desktop navigation and both ledgers safely.
 - CO/WO procurement responsibility uses a narrow authenticated party-checked RPC across non-withdrawn states; saves refresh responsibility-aware financial queries and preserve approved prices, because procurement reassignment must not silently bypass review or fail under row policies.

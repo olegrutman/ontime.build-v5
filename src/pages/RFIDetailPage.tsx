@@ -157,7 +157,7 @@ export default function RFIDetailPage() {
       </div>
 
       {/* Blocked COs banner */}
-      {blockedCOs.length > 0 && (
+      {blockedCOs.length > 0 && rfi.status !== 'answered' && rfi.status !== 'closed' && (
         <div className="bg-state-open-bg border border-state-open/30 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-2">
             <AlertTriangle className="h-4 w-4 text-state-open" />

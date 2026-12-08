@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { usePermission } from '@/components/auth/RequirePermission';
 import { useChangeOrderDetail } from '@/hooks/useChangeOrderDetail';
 import { useCORealtime } from '@/hooks/useCORealtime';
+import { isRFIBlocking, useLinkedRFI } from '@/hooks/useRFIs';
 import { useProjectFCOrgs } from '@/hooks/useProjectFCOrgs';
 import { useRoleLabelsContext } from '@/contexts/RoleLabelsContext';
 import { COCrewPricingReview } from '@/components/change-orders/COCrewPricingReview';
@@ -186,6 +187,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
     submitCO, rejectCO,
   } = useChangeOrderDetail(coId);
   useCORealtime(coId);
+  const { data: linkedRFI } = useLinkedRFI(co?.blocked_by_rfi_id);
   const documentNames = useDocumentNames(projectId, [co?.org_id, co?.assigned_to_org_id]);
   const { data: projectFCOrgs = [] } = useProjectFCOrgs(projectId);
   const { photos } = useCOPhotos(coId);
@@ -570,7 +572,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
     : crewOwnEntries.length > 0 && crewOwnEntries.every(e => e.crew_review_status === 'approved') ? 'accepted' as const
     : crewSent ? 'sent' as const : 'not_sent' as const;
   const hasRejectedLineItems = lineItems.some(item => item.approval_status === 'rejected');
-  const rfiBlocked = !!(co as any).blocked_by_rfi_id;
+  const rfiBlocked = !!co.blocked_by_rfi_id && isRFIBlocking(linkedRFI?.status);
   const displayTitle = co.title ?? co.co_number ?? (co.document_type === 'WO' ? 'Work Order' : 'Change Order');
 
 

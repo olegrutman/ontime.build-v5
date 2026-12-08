@@ -24,9 +24,42 @@ export type RFIRow = {
   submitted_to_org?: { name: string } | null;
 };
 
+export function isRFIBlocking(status: string | null | undefined) {
+  return status !== 'answered' && status !== 'closed';
+}
+
+export function useLinkedRFI(rfiId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  const query = useQuery({
+    queryKey: ['rfi-block-banner', rfiId],
+    queryFn: async () => {
+      if (!rfiId) return null;
+      const { data, error } = await supabase.from('rfis')
+        .select('id, rfi_number, title, status').eq('id', rfiId).single();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!rfiId,
+  });
+  useEffect(() => {
+    if (!rfiId) return;
+    const channel = supabase.channel(`linked-rfi-${rfiId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'rfis', filter: `id=eq.${rfiId}` }, () => {
+        queryClient.invalidateQueries({ queryKey: ['rfi-block-banner', rfiId] });
+      }).subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [rfiId, queryClient]);
+  return query;
+}
+
 export function useRFIs(projectId: string | undefined) {
   const queryClient = useQueryClient();
   const queryKey = ['rfis', projectId];
+  const refreshRFIs = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey }),
+    queryClient.invalidateQueries({ queryKey: ['rfis-open', projectId] }),
+    queryClient.invalidateQueries({ queryKey: ['rfi-block-banner'] }),
+  ]);
 
   const { data: rfis = [], isLoading } = useQuery({
     queryKey,
@@ -58,7 +91,7 @@ export function useRFIs(projectId: string | undefined) {
         table: 'rfis',
         filter: `project_id=eq.${projectId}`,
       }, () => {
-        queryClient.invalidateQueries({ queryKey });
+        void refreshRFIs();
       })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
@@ -86,7 +119,7 @@ export function useRFIs(projectId: string | undefined) {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    onSuccess: refreshRFIs,
   });
 
   const answerRFI = useMutation({
@@ -102,7 +135,7 @@ export function useRFIs(projectId: string | undefined) {
         .eq('id', id);
       if (error) throw error;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    onSuccess: refreshRFIs,
   });
 
   const closeRFI = useMutation({
@@ -113,7 +146,7 @@ export function useRFIs(projectId: string | undefined) {
         .eq('id', id);
       if (error) throw error;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    onSuccess: refreshRFIs,
   });
 
   const voidRFI = useMutation({
@@ -124,7 +157,7 @@ export function useRFIs(projectId: string | undefined) {
         .eq('id', id);
       if (error) throw error;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    onSuccess: refreshRFIs,
   });
 
   return { rfis, isLoading, createRFI, answerRFI, closeRFI, voidRFI };

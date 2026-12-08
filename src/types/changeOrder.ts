@@ -66,6 +66,7 @@ export interface ChangeOrder {
   id: string;
   org_id: string;
   project_id: string;
+  blocked_by_rfi_id?: string | null;
   created_by_user_id: string;
   created_by_role: COCreatedByRole;
   co_number: string | null;
