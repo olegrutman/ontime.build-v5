@@ -56,3 +56,4 @@
 - Native auth session mirrors to Preferences, restored pre-client; phone web views wipe localStorage.
 - Company-wide CO/WO alerts route to project_participants.lead_pm_user_id via a notifications insert trigger, so all channels follow one rule.
 - Crew invoice values use only the viewer's list_billable_change_orders balance; a line trigger rejects prices above it, preventing upstream-price billing.
+- Estimate-pack product reads use the shared catalog filter translator while retaining supplier and estimate-ID constraints, because missing-spec choices represent null/empty fields, not literal catalog values.

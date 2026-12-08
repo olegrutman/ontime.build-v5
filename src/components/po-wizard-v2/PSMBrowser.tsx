@@ -18,6 +18,7 @@ import { StepByStepFilter } from './StepByStepFilter';
 import { ProductList } from './ProductList';
 import { QuantityPanel } from './QuantityPanel';
 import { PSMUnmatchedList } from './PSMUnmatchedList';
+import { applyCatalogFilters } from '@/lib/catalogNotListed';
 
 const UNMATCHED_KEY = '__UNMATCHED__';
 
@@ -279,15 +280,13 @@ export function PSMBrowser({
         filterObj.secondary_category = secondary;
       }
 
-      Object.entries(specFilters).forEach(([key, value]) => {
-        if (value) filterObj[key] = value;
-      });
-
       let query = supabase
         .from('catalog_items')
         .select('*')
         .match(filterObj)
         .in('id', estimateCatalogIds);
+
+      query = applyCatalogFilters(query, specFilters);
 
       if (!secondary && virtual.secondaryCategories.length > 0) {
         query = query.in('secondary_category', virtual.secondaryCategories);
