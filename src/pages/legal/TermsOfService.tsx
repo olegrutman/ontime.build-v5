@@ -6,7 +6,7 @@ export default function TermsOfService() {
       title="Terms of Service"
       description="The terms governing use of the Ontime.Build construction operations platform by contractors, trade partners, crews, and suppliers."
       path="/terms"
-      updated="May 21, 2026"
+      updated="December 8, 2026"
     >
       <p>
         These Terms of Service ("Terms") govern your access to and use of the Ontime.Build platform ("Service"). By creating an account or using the Service, you agree to these Terms on behalf of yourself and your organization.
@@ -43,6 +43,16 @@ export default function TermsOfService() {
       <h2>6. Third-party services</h2>
       <p>
         The Service may integrate with third-party providers (email delivery, file storage, AI providers). Your use of those integrations is subject to their respective terms.
+      </p>
+
+      <h2>6a. Text message alerts</h2>
+      <p>
+        Ontime.Build sends operational text messages about your projects (for example, Field Report reminders and
+        requests) to the mobile number in your profile. Message frequency varies with project activity. Message and
+        data rates may apply. Reply <strong>STOP</strong> to any message to cancel, or turn off Text Notifications in
+        Settings &rarr; Notifications; reply <strong>HELP</strong> for help or email{' '}
+        <a href="mailto:hello@ontime.build">hello@ontime.build</a>. Carriers are not liable for delayed or undelivered
+        messages. See our <a href="/privacy">Privacy Policy</a> for how mobile information is handled.
       </p>
 
       <h2>7. Suspension and termination</h2>
