@@ -11650,6 +11650,14 @@ export type Database = {
           user_id: string
         }[]
       }
+      field_report_request_targets: {
+        Args: { _project_id: string }
+        Returns: {
+          org_id: string
+          org_name: string
+          state: string
+        }[]
+      }
       finalize_co_line_review: { Args: { _co_id: string }; Returns: Json }
       finalize_tm_work_order: {
         Args: {
@@ -11972,6 +11980,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      request_field_report: {
+        Args: { _org_id: string; _project_id: string }
+        Returns: number
       }
       resend_project_invite: {
         Args: { _project_id: string; _team_member_id: string }

@@ -8,3 +8,4 @@
 - The dashboard Field Operations card builds per-project models with the shared Field Operations builder, so the dashboard and Overview apply the same release boundary and never diverge.
 - Field Operations cards open expanded only while Field Reports await the viewing company's review; otherwise they stay a one-line summary, because an always-open card pushed the projects the user actually wanted down the page. A choice the user made by hand is remembered and beats that default.
 - Draft deletion runs through a reporting-company-checked server action that also removes private media; submitted reports stay immutable and alerts use exact report links, preserving review history.
+- On-demand report requests go through request_field_report: only the direct hiring company may ask, once per company per project per local day, refused after a submitted report; alerts reuse the reminder type so email, preferences and routing stay in one path.
