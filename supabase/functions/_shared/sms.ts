@@ -1,0 +1,44 @@
+// Text-message rules for alerts (who gets one, and what it says).
+// Dependency-free helpers (normalizeUsPhone, buildAlertSms, smsEligibility) are
+// unit-tested from src/test; the network call lives in smsSend.ts.
+
+// Alert types that may also go out as a text. Texts are opt-in and reserved for
+// time-sensitive field prompts; everything else stays email + in-app.
+export const SMS_ALERT_TYPES: ReadonlySet<string> = new Set(['FIELD_REPORT_REMINDER']);
+
+export const SMS_MAX_LENGTH = 300;
+const SMS_PREFIX = 'Ontime.Build: ';
+const SMS_STOP = 'Reply STOP to opt out.';
+
+/** US/Canada numbers only: returns +1XXXXXXXXXX, or null when it is not a valid 10-digit number. */
+export function normalizeUsPhone(raw: string | null | undefined): string | null {
+  const digits = String(raw ?? '').replace(/\D/g, '');
+  const ten = digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits;
+  if (ten.length !== 10) return null;
+  // Area code and exchange never start with 0 or 1.
+  if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(ten)) return null;
+  return `+1${ten}`;
+}
+
+/** Short text: brand, alert title, direct link, opt-out wording. The link and STOP line are never cut. */
+export function buildAlertSms(title: string | null | undefined, url: string): string {
+  const tail = ` ${url}\n${SMS_STOP}`;
+  let headline = String(title ?? '').replace(/\s+/g, ' ').trim() || 'You have a reminder';
+  const room = SMS_MAX_LENGTH - SMS_PREFIX.length - tail.length;
+  if (headline.length > room) headline = `${headline.slice(0, Math.max(room - 1, 0)).trimEnd()}…`;
+  return `${SMS_PREFIX}${headline}${tail}`;
+}
+
+export type SmsDecision = { send: true; to: string } | { send: false; reason: string };
+
+/** Texts are opt-in: the person must have switched texts on, left this alert on, and have a valid mobile number. */
+export function smsEligibility(
+  settings: { notify_sms?: boolean | null; category?: boolean | null } | null | undefined,
+  phone: string | null | undefined,
+): SmsDecision {
+  if (settings?.notify_sms !== true) return { send: false, reason: 'sms_not_opted_in' };
+  if (settings?.category === false) return { send: false, reason: 'category_disabled' };
+  const to = normalizeUsPhone(phone);
+  if (!to) return { send: false, reason: 'no_valid_phone' };
+  return { send: true, to };
+}

@@ -151,10 +151,14 @@ export default function Settings() {
                     onCheckedChange={(v) => handleNotificationChange('notify_email', v)}
                   />
                 </div>
-                <div className="flex items-center justify-between">
-                  <div>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
                     <p className="font-medium text-sm">Text Notifications</p>
-                    <p className="text-xs text-muted-foreground">SMS updates (requires phone)</p>
+                    <p className="text-xs text-muted-foreground">
+                      {profile?.phone
+                        ? `Field Report reminders by text to ${profile.phone}. Message and data rates may apply; reply STOP to any text to stop.`
+                        : 'Add your mobile number in your Profile to get Field Report reminders by text.'}
+                    </p>
                   </div>
                   <Switch
                     checked={userSettings?.notify_sms ?? false}

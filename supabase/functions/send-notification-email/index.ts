@@ -4,6 +4,8 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { serviceClient, queueEmail, renderEmail } from '../_shared/coEmail.ts';
 import { alertIdempotencyKey } from '../_shared/alertDelivery.ts';
+import { SMS_ALERT_TYPES, buildAlertSms, smsEligibility } from '../_shared/sms.ts';
+import { sendSms } from '../_shared/smsSend.ts';
 
 const APP_URL = 'https://ontime.build';
 
@@ -211,6 +213,62 @@ Deno.serve(async (req) => {
       : null;
 
     const results: Array<{ user_id: string; status: string }> = [];
+
+    // Text messages: opt-in only, for the few alert types that allow them. Runs
+    // apart from the email so neither channel's outcome affects the other.
+    if (SMS_ALERT_TYPES.has(type) && payload.notification_id) {
+      await Promise.all(userIds.map(async (userId) => {
+        try {
+          const [settingsResult, profileResult] = await Promise.all([
+            supabase.from('user_settings').select(`notify_sms, ${category}`).eq('user_id', userId).maybeSingle(),
+            supabase.from('profiles').select('phone').eq('user_id', userId).maybeSingle(),
+          ]);
+          const settingsRow = (settingsResult.data ?? {}) as Record<string, boolean | null>;
+          const decision = smsEligibility(
+            { notify_sms: settingsRow.notify_sms, category: settingsRow[category] },
+            (profileResult.data as { phone?: string | null } | null)?.phone,
+          );
+          if (!decision.send) {
+            results.push({ user_id: userId, status: `sms_skipped:${decision.reason}` });
+            return;
+          }
+          // Claim first: the unique (alert, person) row makes a repeat call a no-op.
+          const claim = await supabase
+            .from('notification_sms_log')
+            .insert({
+              notification_id: payload.notification_id,
+              user_id: userId,
+              notification_type: type,
+              recipient_phone: decision.to,
+              status: 'pending',
+            })
+            .select('id')
+            .maybeSingle();
+          if (claim.error || !claim.data) {
+            results.push({ user_id: userId, status: 'sms_skipped:already_handled' });
+            return;
+          }
+          const sent = await sendSms(decision.to, buildAlertSms(payload.title, actionUrl));
+          await supabase
+            .from('notification_sms_log')
+            .update({
+              status: sent.ok ? 'sent' : 'failed',
+              provider_sid: sent.sid ?? null,
+              reason: sent.ok ? null : `${sent.code ?? sent.status}: ${sent.detail ?? ''}`.slice(0, 300),
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', claim.data.id);
+          // 21610 = the person replied STOP to our number; honor it in their settings too.
+          if (sent.code === 21610) {
+            await supabase.from('user_settings').update({ notify_sms: false }).eq('user_id', userId);
+          }
+          results.push({ user_id: userId, status: sent.ok ? 'sms_sent' : 'sms_failed' });
+        } catch (smsError) {
+          console.error('notification sms failed', smsError);
+          results.push({ user_id: userId, status: 'sms_failed' });
+        }
+      }));
+    }
     const cutoff = new Date(Date.now() - THROTTLE_MINUTES * 60_000).toISOString();
 
     await Promise.all(userIds.map(async (userId) => {

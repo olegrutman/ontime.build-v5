@@ -5580,6 +5580,46 @@ export type Database = {
           },
         ]
       }
+      notification_sms_log: {
+        Row: {
+          created_at: string
+          id: string
+          notification_id: string
+          notification_type: string
+          provider_sid: string | null
+          reason: string | null
+          recipient_phone: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          notification_id: string
+          notification_type: string
+          provider_sid?: string | null
+          reason?: string | null
+          recipient_phone?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notification_id?: string
+          notification_type?: string
+          provider_sid?: string | null
+          reason?: string | null
+          recipient_phone?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           action_url: string

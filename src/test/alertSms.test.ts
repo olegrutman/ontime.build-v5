@@ -1,0 +1,62 @@
+import { describe, it, expect } from 'vitest';
+import {
+  SMS_ALERT_TYPES,
+  SMS_MAX_LENGTH,
+  buildAlertSms,
+  normalizeUsPhone,
+  smsEligibility,
+} from '../../supabase/functions/_shared/sms';
+
+describe('alert text messages', () => {
+  it('only Field Report reminders go out as texts', () => {
+    expect([...SMS_ALERT_TYPES]).toEqual(['FIELD_REPORT_REMINDER']);
+  });
+
+  it('normalizes US numbers and rejects anything else', () => {
+    expect(normalizeUsPhone('(970)455-0140')).toBe('+19704550140');
+    expect(normalizeUsPhone('1 970 455 0140')).toBe('+19704550140');
+    expect(normalizeUsPhone('+19704550140')).toBe('+19704550140');
+    expect(normalizeUsPhone('455-0140')).toBeNull();
+    expect(normalizeUsPhone('(070)455-0140')).toBeNull();
+    expect(normalizeUsPhone('')).toBeNull();
+    expect(normalizeUsPhone(null)).toBeNull();
+  });
+
+  it('texts only people who opted in', () => {
+    expect(smsEligibility({ notify_sms: false, category: true }, '(970)455-0140')).toEqual({
+      send: false,
+      reason: 'sms_not_opted_in',
+    });
+    expect(smsEligibility(null, '(970)455-0140')).toEqual({ send: false, reason: 'sms_not_opted_in' });
+  });
+
+  it('respects the Field Report reminder switch', () => {
+    expect(smsEligibility({ notify_sms: true, category: false }, '(970)455-0140')).toEqual({
+      send: false,
+      reason: 'category_disabled',
+    });
+  });
+
+  it('needs a valid mobile number', () => {
+    expect(smsEligibility({ notify_sms: true, category: true }, '12345')).toEqual({
+      send: false,
+      reason: 'no_valid_phone',
+    });
+    expect(smsEligibility({ notify_sms: true, category: true }, '(970)455-0140')).toEqual({
+      send: true,
+      to: '+19704550140',
+    });
+  });
+
+  it('keeps the link and STOP wording, with no prices, inside the length limit', () => {
+    const url = 'https://ontime.build/project/766989ad-4051-4547-bb47-4ed865ef6e9a/daily-reports';
+    const short = buildAlertSms("IMIS, LLC requested today's Field Report", url);
+    expect(short).toBe(
+      `Ontime.Build: IMIS, LLC requested today's Field Report ${url}\nReply STOP to opt out.`,
+    );
+    const long = buildAlertSms('x'.repeat(600), url);
+    expect(long.length).toBeLessThanOrEqual(SMS_MAX_LENGTH);
+    expect(long).toContain(url);
+    expect(long.endsWith('Reply STOP to opt out.')).toBe(true);
+  });
+});
