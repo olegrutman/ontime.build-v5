@@ -9366,6 +9366,46 @@ export type Database = {
         }
         Relationships: []
       }
+      sms_consents: {
+        Row: {
+          consented_at: string
+          disclosure_text: string
+          disclosure_version: string
+          full_name: string
+          id: string
+          ip_address: string | null
+          phone: string
+          source_page: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          consented_at?: string
+          disclosure_text: string
+          disclosure_version: string
+          full_name: string
+          id?: string
+          ip_address?: string | null
+          phone: string
+          source_page: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          consented_at?: string
+          disclosure_text?: string
+          disclosure_version?: string
+          full_name?: string
+          id?: string
+          ip_address?: string | null
+          phone?: string
+          source_page?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       sov_invoice_lines: {
         Row: {
           amount_billed: number
@@ -11986,6 +12026,18 @@ export type Database = {
           p_percent: number
           p_request_id: string
           p_task_id: string
+        }
+        Returns: string
+      }
+      record_sms_consent: {
+        Args: {
+          _consented: boolean
+          _disclosure_text: string
+          _disclosure_version: string
+          _full_name: string
+          _phone: string
+          _source_page: string
+          _user_agent?: string
         }
         Returns: string
       }

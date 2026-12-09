@@ -967,6 +967,13 @@
       "when": 1796755811026,
       "tag": "0137_sms_on_by_default",
       "breakpoints": true
+    },
+    {
+      "idx": 138,
+      "version": "7",
+      "when": 1796828943700,
+      "tag": "0138_sms_consent_records",
+      "breakpoints": true
     }
   ]
 }

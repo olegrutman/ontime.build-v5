@@ -1,5 +1,5 @@
 # Project architecture rules
-- Public SMS consent uses an unchecked acknowledgment and a START text handoff, not anonymous SMS sending or a simulated consent save; Twilio records keyword opt-in only when the person sends the text.
+- Public SMS consent is a no-login form that saves name, number, time and the exact disclosure text/version through the anon-callable record_sms_consent RPC (sms_consents has no anon table access and one row per number and version); the form never sends a text itself, because anonymous sending invites SMS pumping.
 - Linked RFI banners and submission guards share the saved RFI status and refresh after answers; RFI-unblocked alerts use current notification fields and accepted company participants, because keeping an RFI link must not keep an answered order blocked.
 - Pricing-entry progress is informational and separate from hourly billing; use saved completion evidence and show unknown progress as unrecorded rather than infer it from billed amounts.
 - Project navigation uses the same lg threshold for fixed sidebar visibility and content offsets; CO/WO financial panels stack below xl and dense pricing columns begin at 2xl, because tablet widths cannot fit desktop navigation and both ledgers safely.
