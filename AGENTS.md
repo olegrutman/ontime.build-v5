@@ -1,5 +1,5 @@
 # Project architecture rules
-- SMS requests use the verified Messaging Service via Twilio's form field MessagingServiceSid, never From alone, so campaign routing is explicit.
+- SMS requests send Twilio's MessagingServiceSid, never From alone, so campaign routing is explicit.
 - Public SMS consent is a no-login form that saves name, number, time and the exact disclosure text/version through the anon-callable record_sms_consent RPC (sms_consents has no anon table access and one row per number and version); the form never sends a text itself, because anonymous sending invites SMS pumping.
 - Linked RFI banners and submission guards share the saved RFI status and refresh after answers; RFI-unblocked alerts use current notification fields and accepted company participants, because keeping an RFI link must not keep an answered order blocked.
 - Pricing-entry progress is informational and separate from hourly billing; use saved completion evidence and show unknown progress as unrecorded rather than infer it from billed amounts.
@@ -62,4 +62,4 @@
 - Estimate-pack product reads use the shared catalog filter translator while retaining supplier and estimate-ID constraints, because missing-spec choices represent null/empty fields, not literal catalog values.
 - Field Report reminders are notifications rows inserted by the SQL-only cron send_field_report_reminders (audience/hour/timezone in internal_config, one event key per person per day); email reuses the notification email trigger, so preferences, logging and routing stay in one path.
 - Alert texts require an sms_consents row matching the recipient's normalized profile phone plus notify_sms/category opt-ins; send-notification-email enforces this before notification_sms_log claims and Twilio sending, so saved numbers alone never subscribe anyone and SMS failures never block email.
-- SMS consent surfaces share SmsConsentForm (own source page each); pop-up visibility comes from sms_opt_in_prompt_state + shouldShowSmsPrompt, so consent wording and capture cannot drift.
+- SMS consent surfaces share SmsConsentForm; pop-up visibility: sms_opt_in_prompt_state + shouldShowSmsPrompt, so consent capture cannot drift.
