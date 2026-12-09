@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 import {
   SMS_CONSENT_SOURCE_PAGE,
   SMS_DISCLOSURE_TEXT,
@@ -16,6 +17,7 @@ import {
 import { LegalLayout } from './LegalLayout';
 
 export default function SmsConsent() {
+  const { profile } = useAuth();
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [consented, setConsented] = useState(false);
@@ -23,6 +25,14 @@ export default function SmsConsent() {
   const [submitting, setSubmitting] = useState(false);
   const [failed, setFailed] = useState(false);
   const [savedPhone, setSavedPhone] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!profile) return;
+    const accountName = profile.full_name?.trim() ||
+      [profile.first_name, profile.last_name].filter(Boolean).join(' ').trim();
+    setFullName(current => current.trim() ? current : accountName);
+    setPhone(current => current.trim() ? current : profile.phone || '');
+  }, [profile]);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();

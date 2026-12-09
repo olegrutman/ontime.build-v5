@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { Switch } from '@/components/ui/switch';
 import { HourlyRateSetting } from '@/components/change-orders/HourlyRateSetting';
 import { formatPhone } from '@/lib/formatPhone';
@@ -19,7 +20,7 @@ import {
 } from '@/components/ui/select';
 import { 
   User, Building2, DollarSign, ShieldCheck, 
-  Loader2, Save, Phone, MapPin, Wrench, Upload, Trash2, ImageIcon
+  Loader2, Save, Phone, MapPin, Wrench, Upload, Trash2, ImageIcon, MessageSquare
 } from 'lucide-react';
 import { useProfile } from '@/hooks/useProfile';
 import { useAuth } from '@/hooks/useAuth';
@@ -369,6 +370,19 @@ export default function Profile() {
                   placeholder="(303)669-1130"
                 />
               </div>
+            </div>
+
+            <div className="flex flex-col gap-3 rounded-lg border border-border bg-muted/30 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="text-sm font-medium">Text message alerts</p>
+                <p className="text-xs text-muted-foreground">Sign up for Field Report reminders and project updates by text.</p>
+              </div>
+              <Button asChild variant="outline" size="sm" className="w-full shrink-0 sm:w-auto">
+                <Link to="/sms-consent">
+                  <MessageSquare className="h-4 w-4" />
+                  Sign up for text messages
+                </Link>
+              </Button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
