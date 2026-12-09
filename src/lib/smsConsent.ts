@@ -34,3 +34,39 @@ export function validateSmsConsent(form: SmsConsentForm): SmsConsentErrors {
   if (!form.consented) errors.consented = 'Check the box to agree to receive text messages.';
   return errors;
 }
+
+/** Saved as the source of consents given in the signed-in pop-up. */
+export const SMS_PROMPT_SOURCE_PAGE = '/app/sms-opt-in-popup';
+
+/** After the first "Not now", the pop-up returns once after this many days, then stops. */
+export const SMS_PROMPT_REMIND_AFTER_DAYS = 3;
+
+export interface SmsPromptState {
+  has_consent: boolean;
+  notify_sms: boolean;
+  dismissed_at: string | null;
+  dismiss_count: number;
+}
+
+/**
+ * The pop-up is for people with no recorded consent for their account number who have not turned
+ * texts off: at first sign-in, and once more a few days after the first "Not now".
+ */
+export function shouldShowSmsPrompt(state: SmsPromptState, now: Date): boolean {
+  if (state.has_consent || state.notify_sms === false) return false;
+  if (state.dismiss_count <= 0) return true;
+  if (state.dismiss_count > 1 || !state.dismissed_at) return false;
+  const waited = now.getTime() - new Date(state.dismissed_at).getTime();
+  return waited >= SMS_PROMPT_REMIND_AFTER_DAYS * 24 * 60 * 60 * 1000;
+}
+
+const SMS_PROMPT_ROUTE_PREFIXES = [
+  '/dashboard', '/project', '/projects', '/partners', '/org', '/catalog', '/estimates',
+  '/purchase-orders', '/reminders', '/supplier', '/profile', '/settings', '/rfis',
+];
+
+/** Only ordinary signed-in screens; never public pages, sign-in, set-up or hands-free demos. */
+export function isSmsPromptRoute(pathname: string): boolean {
+  if (pathname.includes('/test-drive')) return false;
+  return SMS_PROMPT_ROUTE_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}

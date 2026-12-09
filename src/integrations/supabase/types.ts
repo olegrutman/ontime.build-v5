@@ -10135,6 +10135,8 @@ export type Database = {
           notify_wo_rejected: boolean
           notify_wo_submitted: boolean
           onboarding_dismissed: boolean
+          sms_prompt_dismiss_count: number
+          sms_prompt_dismissed_at: string | null
           updated_at: string
           user_id: string
         }
@@ -10164,6 +10166,8 @@ export type Database = {
           notify_wo_rejected?: boolean
           notify_wo_submitted?: boolean
           onboarding_dismissed?: boolean
+          sms_prompt_dismiss_count?: number
+          sms_prompt_dismissed_at?: string | null
           updated_at?: string
           user_id: string
         }
@@ -10192,6 +10196,8 @@ export type Database = {
           notify_wo_rejected?: boolean
           notify_wo_submitted?: boolean
           onboarding_dismissed?: boolean
+          sms_prompt_dismiss_count?: number
+          sms_prompt_dismissed_at?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -11703,6 +11709,10 @@ export type Database = {
         Returns: undefined
       }
       delete_own_account: { Args: Record<PropertyKey, never>; Returns: Json }
+      dismiss_sms_opt_in_prompt: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       ensure_tm_project_contracts: {
         Args: { _project_id: string }
         Returns: undefined
@@ -12423,6 +12433,10 @@ export type Database = {
       }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      sms_opt_in_prompt_state: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       storage_first_folder_uuid: { Args: { _name: string }; Returns: string }
       submit_co_correction: {
         Args: { _co_id: string; _from_org_id: string }

@@ -1,63 +1,16 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { CheckCircle2, MessageSquare } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { supabase } from '@/integrations/supabase/client';
+import { useState } from 'react';
+import { CheckCircle2 } from 'lucide-react';
+import { SmsConsentForm } from '@/components/sms/SmsConsentForm';
 import { useAuth } from '@/hooks/useAuth';
-import {
-  SMS_CONSENT_SOURCE_PAGE,
-  SMS_DISCLOSURE_TEXT,
-  SMS_DISCLOSURE_VERSION,
-  normalizeConsentPhone,
-  validateSmsConsent,
-  type SmsConsentErrors,
-} from '@/lib/smsConsent';
+import { SMS_CONSENT_SOURCE_PAGE } from '@/lib/smsConsent';
 import { LegalLayout } from './LegalLayout';
 
 export default function SmsConsent() {
   const { profile } = useAuth();
-  const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [consented, setConsented] = useState(false);
-  const [errors, setErrors] = useState<SmsConsentErrors>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [failed, setFailed] = useState(false);
   const [savedPhone, setSavedPhone] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!profile) return;
-    const accountName = profile.full_name?.trim() ||
-      [profile.first_name, profile.last_name].filter(Boolean).join(' ').trim();
-    setFullName(current => current.trim() ? current : accountName);
-    setPhone(current => current.trim() ? current : profile.phone || '');
-  }, [profile]);
-
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault();
-    const found = validateSmsConsent({ fullName, phone, consented });
-    setErrors(found);
-    setFailed(false);
-    if (Object.keys(found).length > 0) return;
-
-    setSubmitting(true);
-    const { error } = await supabase.rpc('record_sms_consent', {
-      _full_name: fullName.trim(),
-      _phone: normalizeConsentPhone(phone)!,
-      _consented: true,
-      _disclosure_version: SMS_DISCLOSURE_VERSION,
-      _disclosure_text: SMS_DISCLOSURE_TEXT,
-      _source_page: SMS_CONSENT_SOURCE_PAGE,
-      _user_agent: navigator.userAgent,
-    });
-    setSubmitting(false);
-    if (error) {
-      setFailed(true);
-      return;
-    }
-    setSavedPhone(phone.trim());
-  };
+  const accountName = profile
+    ? profile.full_name?.trim() || [profile.first_name, profile.last_name].filter(Boolean).join(' ').trim()
+    : '';
 
   return (
     <LegalLayout
@@ -84,77 +37,13 @@ export default function SmsConsent() {
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            <div className="space-y-2">
-              <Label htmlFor="sms-full-name">Full name</Label>
-              <Input
-                id="sms-full-name"
-                name="name"
-                autoComplete="name"
-                maxLength={100}
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                aria-invalid={!!errors.fullName}
-                aria-describedby={errors.fullName ? 'sms-full-name-error' : undefined}
-              />
-              {errors.fullName && (
-                <p id="sms-full-name-error" className="text-sm text-destructive">{errors.fullName}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="sms-phone">Mobile phone number</Label>
-              <Input
-                id="sms-phone"
-                name="tel"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="(555) 555-0123"
-                maxLength={20}
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                aria-invalid={!!errors.phone}
-                aria-describedby={errors.phone ? 'sms-phone-error' : undefined}
-              />
-              {errors.phone && (
-                <p id="sms-phone-error" className="text-sm text-destructive">{errors.phone}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-start gap-3">
-                <Checkbox
-                  id="sms-consent"
-                  checked={consented}
-                  onCheckedChange={(value) => setConsented(value === true)}
-                  aria-describedby={errors.consented ? 'sms-consent-error' : undefined}
-                  className="mt-1"
-                />
-                <label htmlFor="sms-consent" className="min-w-0 cursor-pointer">
-                  {SMS_DISCLOSURE_TEXT}
-                </label>
-              </div>
-              {errors.consented && (
-                <p id="sms-consent-error" className="text-sm text-destructive">{errors.consented}</p>
-              )}
-            </div>
-
-            <p>
-              Read our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Service</a>.
-              Mobile numbers and SMS opt-in consent are not shared with third parties or affiliates
-              for marketing or promotional purposes.
-            </p>
-
-            <Button type="submit" disabled={submitting} className="h-auto min-h-11 py-3">
-              <MessageSquare aria-hidden="true" /> {submitting ? 'Saving…' : 'Agree and subscribe'}
-            </Button>
-            {failed && (
-              <p role="alert" className="text-sm text-destructive">
-                We couldn't save your sign-up. Check your details and try again.
-              </p>
-            )}
-          </form>
+          <SmsConsentForm
+            idPrefix="sms"
+            sourcePage={SMS_CONSENT_SOURCE_PAGE}
+            prefillName={accountName}
+            prefillPhone={profile?.phone || ''}
+            onSaved={(displayPhone) => setSavedPhone(displayPhone)}
+          />
         )}
       </section>
 

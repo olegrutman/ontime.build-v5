@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useDemo } from "@/contexts/DemoContext";
 import { DemoBanner } from "@/components/demo";
 import { SashaBubble } from "@/components/sasha";
+import { SmsOptInPrompt } from "@/components/sms/SmsOptInPrompt";
 import { SashaGuideProvider } from "@/hooks/useSashaGuide";
 import { RequirePlatformRole } from "@/components/platform/RequirePlatformRole";
 import { ImpersonationBanner } from "@/components/platform/ImpersonationBanner";
@@ -308,6 +309,7 @@ function AppRoutes() {
         </Suspense>
       </ErrorBoundary>
       <AuthenticatedSashaBubble />
+      <SmsOptInPrompt />
     </div>
   );
 }

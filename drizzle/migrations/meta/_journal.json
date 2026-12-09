@@ -974,6 +974,13 @@
       "when": 1796828943700,
       "tag": "0138_sms_consent_records",
       "breakpoints": true
+    },
+    {
+      "idx": 139,
+      "version": "7",
+      "when": 1796845802474,
+      "tag": "0139_sms_opt_in_prompt",
+      "breakpoints": true
     }
   ]
 }
