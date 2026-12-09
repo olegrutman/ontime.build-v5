@@ -1,5 +1,6 @@
 // Sends one text through the Twilio connector gateway. Kept apart from sms.ts so
 // the pure rules there can be unit-tested outside Deno.
+import { buildSmsRequestBody } from './sms.ts';
 
 const GATEWAY_URL = 'https://connector-gateway.lovable.dev/twilio';
 
@@ -15,8 +16,7 @@ export interface SmsResult {
 export async function sendSms(to: string, body: string): Promise<SmsResult> {
   const lovableKey = Deno.env.get('LOVABLE_API_KEY');
   const twilioKey = Deno.env.get('TWILIO_API_KEY');
-  const from = Deno.env.get('TWILIO_FROM_NUMBER');
-  if (!lovableKey || !twilioKey || !from) {
+  if (!lovableKey || !twilioKey) {
     return { ok: false, status: 0, detail: 'sms_not_configured' };
   }
   const response = await fetch(`${GATEWAY_URL}/Messages.json`, {
@@ -26,7 +26,7 @@ export async function sendSms(to: string, body: string): Promise<SmsResult> {
       'X-Connection-Api-Key': twilioKey,
       'Content-Type': 'application/x-www-form-urlencoded',
     },
-    body: new URLSearchParams({ To: to, From: from, Body: body }),
+    body: buildSmsRequestBody(to, body),
   });
   const text = await response.text();
   let parsed: { sid?: string; code?: number; message?: string } = {};

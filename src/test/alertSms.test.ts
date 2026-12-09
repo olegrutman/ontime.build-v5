@@ -3,11 +3,20 @@ import {
   SMS_ALERT_TYPES,
   SMS_MAX_LENGTH,
   buildAlertSms,
+  buildSmsRequestBody,
   normalizeUsPhone,
   smsEligibility,
 } from '../../supabase/functions/_shared/sms';
 
 describe('alert text messages', () => {
+  it('routes texts through the verified Ontime Messaging Service, never From alone', () => {
+    const request = buildSmsRequestBody('+13036691140', 'OnTime Build test');
+    expect(request.get('MessagingServiceSid')).toBe('MG9bb742c815aa7f815ce07056eceebae4');
+    expect(request.has('From')).toBe(false);
+    expect(request.get('To')).toBe('+13036691140');
+    expect(request.get('Body')).toBe('OnTime Build test');
+  });
+
   it('only Field Report reminders go out as texts', () => {
     expect([...SMS_ALERT_TYPES]).toEqual(['FIELD_REPORT_REMINDER']);
   });

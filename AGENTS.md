@@ -1,4 +1,5 @@
 # Project architecture rules
+- SMS requests use the verified Messaging Service via Twilio's form field MessagingServiceSid, never From alone, so campaign routing is explicit.
 - Public SMS consent is a no-login form that saves name, number, time and the exact disclosure text/version through the anon-callable record_sms_consent RPC (sms_consents has no anon table access and one row per number and version); the form never sends a text itself, because anonymous sending invites SMS pumping.
 - Linked RFI banners and submission guards share the saved RFI status and refresh after answers; RFI-unblocked alerts use current notification fields and accepted company participants, because keeping an RFI link must not keep an answered order blocked.
 - Pricing-entry progress is informational and separate from hourly billing; use saved completion evidence and show unknown progress as unrecorded rather than infer it from billed amounts.

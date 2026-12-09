@@ -7,6 +7,14 @@
 export const SMS_ALERT_TYPES: ReadonlySet<string> = new Set(['FIELD_REPORT_REMINDER']);
 
 export const SMS_MAX_LENGTH = 300;
+// Non-secret service identifier: route every text through the verified campaign.
+export const SMS_MESSAGING_SERVICE_SID = 'MG9bb742c815aa7f815ce07056eceebae4';
+
+/** Twilio's form-encoded API uses MessagingServiceSid (not the SDK's snake_case key). */
+export function buildSmsRequestBody(to: string, body: string): URLSearchParams {
+  return new URLSearchParams({ To: to, MessagingServiceSid: SMS_MESSAGING_SERVICE_SID, Body: body });
+}
+
 const SMS_PREFIX = 'Ontime.Build: ';
 const SMS_STOP = 'Reply STOP to opt out.';
 
