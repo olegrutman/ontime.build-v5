@@ -31,14 +31,16 @@ export function buildAlertSms(title: string | null | undefined, url: string): st
 
 export type SmsDecision = { send: true; to: string } | { send: false; reason: string };
 
-/** Texts go to anyone with a valid mobile number unless they turned texts or this alert off. */
+/** Texts require affirmative consent for the current number, plus both notification switches. */
 export function smsEligibility(
   settings: { notify_sms?: boolean | null; category?: boolean | null } | null | undefined,
   phone: string | null | undefined,
+  hasRecordedConsent: boolean,
 ): SmsDecision {
   if (settings?.notify_sms === false) return { send: false, reason: 'sms_turned_off' };
   if (settings?.category === false) return { send: false, reason: 'category_disabled' };
   const to = normalizeUsPhone(phone);
   if (!to) return { send: false, reason: 'no_valid_phone' };
+  if (!hasRecordedConsent) return { send: false, reason: 'no_recorded_consent' };
   return { send: true, to };
 }

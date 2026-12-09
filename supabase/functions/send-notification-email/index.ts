@@ -4,7 +4,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { serviceClient, queueEmail, renderEmail } from '../_shared/coEmail.ts';
 import { alertIdempotencyKey } from '../_shared/alertDelivery.ts';
-import { SMS_ALERT_TYPES, buildAlertSms, smsEligibility } from '../_shared/sms.ts';
+import { SMS_ALERT_TYPES, buildAlertSms, normalizeUsPhone, smsEligibility } from '../_shared/sms.ts';
 import { sendSms } from '../_shared/smsSend.ts';
 
 const APP_URL = 'https://ontime.build';
@@ -214,8 +214,8 @@ Deno.serve(async (req) => {
 
     const results: Array<{ user_id: string; status: string }> = [];
 
-    // Text messages: on unless the person turned them off, for the few alert types that allow them. Runs
-    // apart from the email so neither channel's outcome affects the other.
+    // Text messages require recorded consent for the current phone number, plus the personal
+    // switches. Runs apart from email so neither channel's outcome affects the other.
     if (SMS_ALERT_TYPES.has(type) && payload.notification_id) {
       await Promise.all(userIds.map(async (userId) => {
         try {
@@ -224,9 +224,22 @@ Deno.serve(async (req) => {
             supabase.from('profiles').select('phone').eq('user_id', userId).maybeSingle(),
           ]);
           const settingsRow = (settingsResult.data ?? {}) as Record<string, boolean | null>;
+          const profilePhone = (profileResult.data as { phone?: string | null } | null)?.phone;
+          const normalizedPhone = normalizeUsPhone(profilePhone);
+          let hasRecordedConsent = false;
+          if (normalizedPhone && settingsRow.notify_sms !== false && settingsRow[category] !== false) {
+            const consentResult = await supabase
+              .from('sms_consents')
+              .select('id')
+              .eq('phone', normalizedPhone)
+              .limit(1);
+            if (consentResult.error) console.error('SMS consent lookup failed', consentResult.error);
+            hasRecordedConsent = !consentResult.error && consentResult.data.length > 0;
+          }
           const decision = smsEligibility(
             { notify_sms: settingsRow.notify_sms, category: settingsRow[category] },
-            (profileResult.data as { phone?: string | null } | null)?.phone,
+            profilePhone,
+            hasRecordedConsent,
           );
           if (!decision.send) {
             results.push({ user_id: userId, status: `sms_skipped:${decision.reason}` });

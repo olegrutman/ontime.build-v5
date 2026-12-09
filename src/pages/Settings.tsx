@@ -156,8 +156,10 @@ export default function Settings() {
                     <p className="font-medium text-sm">Text Notifications</p>
                     <p className="text-xs text-muted-foreground">
                       {profile?.phone
-                        ? `Field Report reminders by text to ${profile.phone}. Message and data rates may apply; reply STOP to any text to stop.`
-                        : 'Add your mobile number in your Profile to get Field Report reminders by text.'}
+                        ? `Field Report reminders by text to ${profile.phone} after you sign up on the consent page. `
+                        : 'Add your mobile number in your Profile, then sign up on the consent page. '}
+                      <a href="/sms-consent" className="underline underline-offset-2">Text message sign-up</a>.
+                      {' '}Message and data rates may apply; reply STOP to stop.
                     </p>
                   </div>
                   <Switch

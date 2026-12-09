@@ -22,29 +22,43 @@ describe('alert text messages', () => {
     expect(normalizeUsPhone(null)).toBeNull();
   });
 
-  it('texts everyone with a mobile number unless they turned texts off', () => {
-    expect(smsEligibility({ notify_sms: false, category: true }, '(970)455-0140')).toEqual({
+  it('never treats a saved mobile number or enabled setting as consent', () => {
+    expect(smsEligibility({ notify_sms: false, category: true }, '(970)455-0140', true)).toEqual({
       send: false,
       reason: 'sms_turned_off',
     });
-    expect(smsEligibility(null, '(970)455-0140')).toEqual({ send: true, to: '+19704550140' });
+    expect(smsEligibility({ notify_sms: true, category: true }, '(970)455-0140', false)).toEqual({
+      send: false,
+      reason: 'no_recorded_consent',
+    });
+    expect(smsEligibility(null, '(970)455-0140', false)).toEqual({
+      send: false,
+      reason: 'no_recorded_consent',
+    });
+  });
+
+  it('sends only after affirmative consent for the current number', () => {
+    expect(smsEligibility({ notify_sms: true, category: true }, '(970)455-0140', true)).toEqual({
+      send: true,
+      to: '+19704550140',
+    });
+    expect(smsEligibility(null, '(970)455-0140', true)).toEqual({
+      send: true,
+      to: '+19704550140',
+    });
   });
 
   it('respects the Field Report reminder switch', () => {
-    expect(smsEligibility({ notify_sms: true, category: false }, '(970)455-0140')).toEqual({
+    expect(smsEligibility({ notify_sms: true, category: false }, '(970)455-0140', true)).toEqual({
       send: false,
       reason: 'category_disabled',
     });
   });
 
-  it('needs a valid mobile number', () => {
-    expect(smsEligibility({ notify_sms: true, category: true }, '12345')).toEqual({
+  it('needs a valid mobile number even after consent', () => {
+    expect(smsEligibility({ notify_sms: true, category: true }, '12345', true)).toEqual({
       send: false,
       reason: 'no_valid_phone',
-    });
-    expect(smsEligibility({ notify_sms: true, category: true }, '(970)455-0140')).toEqual({
-      send: true,
-      to: '+19704550140',
     });
   });
 
