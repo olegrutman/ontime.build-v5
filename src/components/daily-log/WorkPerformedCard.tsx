@@ -39,13 +39,7 @@ export function WorkPerformedCard({ scheduleItems, onProgressChange, disabled }:
               onValueChange={([val]) => onProgressChange(item.id, val)}
               className="w-full"
             />
-            {item.sov_item && (
-              <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                <span>Billed: {item.sov_item.billing_progress}%</span>
-                <span>·</span>
-                <span>${item.sov_item.total_billed_amount.toLocaleString()} / ${item.sov_item.value_amount.toLocaleString()}</span>
-              </div>
-            )}
+            {/* No billing or dollar amounts here: Field Reports never show prices. */}
           </div>
         ))}
       </div>

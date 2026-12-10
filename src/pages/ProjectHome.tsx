@@ -57,7 +57,6 @@ import { ContractSOVEditor } from '@/components/sov';
 import { RFIsTab } from '@/components/rfi';
 import RFIListPage from '@/pages/RFIListPage';
 import { ScheduleTab } from '@/components/schedule/ScheduleTab';
-import { DailyLogPanel } from '@/components/daily-log/DailyLogPanel';
 import { DailyReportsPage } from '@/components/field-reports/DailyReportsPage';
 import { useToast } from '@/hooks/use-toast';
 import { FeatureGate, useFeatureEnabled } from '@/components/auth/FeatureGate';
@@ -196,6 +195,12 @@ export default function ProjectHome() {
       !!projectSupplierOrgId
     );
 
+
+  // The old Daily Log address now opens the Daily summary inside Field Reports.
+  useEffect(() => {
+    if (activeTab !== 'daily-log') return;
+    navigate(`/project/${id}/daily-reports?view=summary`, { replace: true });
+  }, [activeTab, id, navigate]);
 
   useEffect(() => {
     if (activeTab !== 'work-orders') return;
@@ -516,11 +521,6 @@ export default function ProjectHome() {
             {activeTab === 'schedule' && (
               <FeatureGate feature="schedule_gantt">
                 <ScheduleTab projectId={id!} />
-              </FeatureGate>
-            )}
-            {activeTab === 'daily-log' && (
-              <FeatureGate feature="daily_logs">
-                <DailyLogPanel projectId={id!} />
               </FeatureGate>
             )}
             {activeTab === 'returns' && (

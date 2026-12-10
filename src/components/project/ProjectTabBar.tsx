@@ -18,7 +18,7 @@ const TABS: Tab[] = [
   { key: 'backcharges', label: 'Backcharges' },
   { key: 'payment-apps', label: 'Payment Apps', hideForSupplier: true },
   { key: 'schedule', label: 'Schedule', featureKey: 'schedule_gantt', hideForSupplier: true },
-  { key: 'daily-log', label: 'Daily Log', featureKey: 'daily_logs', hideForSupplier: true },
+  { key: 'daily-reports', label: 'Field Reports', hideForSupplier: true },
 ];
 
 interface ProjectTabBarProps {

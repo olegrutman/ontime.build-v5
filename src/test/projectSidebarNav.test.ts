@@ -79,15 +79,23 @@ describe('project sidebar nav — all user types', () => {
     expect(groups[0].items.map((i) => i.key)).toEqual(['overview', 'estimates', 'purchase-orders']);
 
     const keys = flatten(false, true).map((i) => i.key);
-    ['change-orders', 'sov', 'backcharges', 'payment-apps', 'rfis', 'schedule', 'daily-log'].forEach(
+    ['change-orders', 'sov', 'backcharges', 'payment-apps', 'rfis', 'schedule', 'daily-log', 'daily-reports'].forEach(
       (hidden) => expect(keys).not.toContain(hidden)
     );
   });
 
   it('non-suppliers keep the field ops and long-tail pages', () => {
     const keys = flatten(false, false).map((i) => i.key);
-    ['schedule', 'daily-log', 'rfis', 'backcharges', 'payment-apps', 'returns'].forEach((k) =>
+    ['schedule', 'daily-reports', 'rfis', 'backcharges', 'payment-apps', 'returns'].forEach((k) =>
       expect(keys).toContain(k)
     );
+  });
+
+  it('offers one field reporting destination and no separate Daily Log', () => {
+    [getNavGroups(false, false), getNavGroups(true, false), getNavGroups(false, false, true)].forEach(({ groups, more }) => {
+      const keys = [...groups.flatMap((g) => g.items), ...more].map((i) => i.key);
+      expect(keys).toContain('daily-reports');
+      expect(keys).not.toContain('daily-log');
+    });
   });
 });

@@ -94,7 +94,6 @@ function getMoreGroups(isTM: boolean): MoreGroup[] {
         { label: 'Schedule', icon: CalendarDays, route: 'schedule', featureKey: 'schedule_gantt', hideForSupplier: true },
         { label: 'Crew Tracker', icon: Users, route: 'crew-tracker', hideForSupplier: true, crewOnly: true },
         { label: 'Purchase Orders', icon: Package, route: 'purchase-orders', hideForFC: true, hideForSupplier: true },
-        { label: 'Daily Log', icon: PenLine, route: 'daily-log', featureKey: 'daily_logs', hideForSupplier: true },
       ],
     },
     {

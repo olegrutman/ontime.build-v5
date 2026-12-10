@@ -60,7 +60,6 @@ const ITEMS = {
   sov: { key: 'sov', label: 'Schedule of Values', icon: DollarSign, route: 'sov', featureKey: 'sov_contracts' },
   estimates: { key: 'estimates', label: 'Estimates', icon: FileText, route: 'estimates', featureKey: 'supplier_estimates' },
   schedule: { key: 'schedule', label: 'Schedule', icon: CalendarDays, route: 'schedule', featureKey: 'schedule_gantt', premium: true },
-  dailyLog: { key: 'daily-log', label: 'Daily Log', icon: PenLine, route: 'daily-log', featureKey: 'daily_logs' },
   dailyReports: { key: 'daily-reports', label: 'Field Reports', icon: PenLine, route: 'daily-reports' },
   crewTracker: { key: 'crew-tracker', label: 'Crew Tracker', icon: Receipt, route: 'crew-tracker' },
   rfis: { key: 'rfis', label: 'RFIs', icon: MessageSquareMore, route: 'rfis', premium: true },
@@ -99,7 +98,7 @@ export function getNavGroups(isTM: boolean, isSupplier: boolean, isFC = false): 
         { key: 'primary', items: [ITEMS.overview, ITEMS.dailyReports, ITEMS.changeOrders(isTM), ITEMS.invoices] },
         // Crews see the Schedule of Values for their own contract (read-only).
         ...(!isTM ? [{ key: 'financials', label: 'Financials', items: [ITEMS.sov] }] : []),
-        { key: 'field', label: 'Field', items: [ITEMS.crewTracker, ITEMS.schedule, ITEMS.dailyLog] },
+        { key: 'field', label: 'Field', items: [ITEMS.crewTracker, ITEMS.schedule] },
       ],
       more: [ITEMS.rfis, ITEMS.team, ITEMS.projectInfo, ITEMS.settings],
     };
@@ -113,7 +112,7 @@ export function getNavGroups(isTM: boolean, isSupplier: boolean, isFC = false): 
         label: 'Financials',
         items: [ITEMS.purchaseOrders, ...(!isTM ? [ITEMS.sov] : []), ITEMS.estimates],
       },
-      { key: 'field', label: 'Field', items: [ITEMS.schedule, ITEMS.dailyLog] },
+      { key: 'field', label: 'Field', items: [ITEMS.schedule] },
     ],
     more: [
       ITEMS.rfis,
