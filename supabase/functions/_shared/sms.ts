@@ -52,3 +52,8 @@ export function smsEligibility(
   if (!hasRecordedConsent) return { send: false, reason: 'no_recorded_consent' };
   return { send: true, to };
 }
+
+/** A notification can limit outside delivery to the channels its sender chose; no list leaves both open. */
+export function channelAllowed(channels: readonly string[] | null | undefined, channel: 'email' | 'sms'): boolean {
+  return !Array.isArray(channels) || channels.includes(channel);
+}

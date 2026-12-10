@@ -4761,6 +4761,156 @@ export type Database = {
           },
         ]
       }
+      field_report_request_log: {
+        Row: {
+          id: string
+          local_day: string
+          outcome: string
+          recipients: number
+          rule_id: string
+          sent_at: string
+          step: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          local_day: string
+          outcome: string
+          recipients?: number
+          rule_id: string
+          sent_at?: string
+          step: string
+        }
+        Update: {
+          id?: string
+          local_day?: string
+          outcome?: string
+          recipients?: number
+          rule_id?: string
+          sent_at?: string
+          step?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "field_report_request_log_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "field_report_request_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      field_report_request_rules: {
+        Row: {
+          created_at: string
+          created_by: string
+          days: number[]
+          enabled: boolean
+          followup_time: string | null
+          id: string
+          org_id: string
+          project_id: string
+          recipient_user_id: string | null
+          request_kind: string
+          send_time: string
+          skip_if_submitted: boolean
+          target_org_id: string
+          updated_at: string
+          updated_by: string | null
+          via_email: boolean
+          via_text: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          days?: number[]
+          enabled?: boolean
+          followup_time?: string | null
+          id?: string
+          org_id: string
+          project_id: string
+          recipient_user_id?: string | null
+          request_kind?: string
+          send_time?: string
+          skip_if_submitted?: boolean
+          target_org_id: string
+          updated_at?: string
+          updated_by?: string | null
+          via_email?: boolean
+          via_text?: boolean
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          days?: number[]
+          enabled?: boolean
+          followup_time?: string | null
+          id?: string
+          org_id?: string
+          project_id?: string
+          recipient_user_id?: string | null
+          request_kind?: string
+          send_time?: string
+          skip_if_submitted?: boolean
+          target_org_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          via_email?: boolean
+          via_text?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "field_report_request_rules_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "connected_team_target_directory"
+            referencedColumns: ["org_id"]
+          },
+          {
+            foreignKeyName: "field_report_request_rules_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organization_join_directory"
+            referencedColumns: ["org_id"]
+          },
+          {
+            foreignKeyName: "field_report_request_rules_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "field_report_request_rules_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "field_report_request_rules_target_org_id_fkey"
+            columns: ["target_org_id"]
+            isOneToOne: false
+            referencedRelation: "connected_team_target_directory"
+            referencedColumns: ["org_id"]
+          },
+          {
+            foreignKeyName: "field_report_request_rules_target_org_id_fkey"
+            columns: ["target_org_id"]
+            isOneToOne: false
+            referencedRelation: "organization_join_directory"
+            referencedColumns: ["org_id"]
+          },
+          {
+            foreignKeyName: "field_report_request_rules_target_org_id_fkey"
+            columns: ["target_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       field_reports: {
         Row: {
           audio_path: string | null
@@ -5626,6 +5776,7 @@ export type Database = {
           body: string | null
           created_at: string
           created_by: string | null
+          delivery_channels: string[] | null
           entity_id: string
           entity_type: string
           event_key: string | null
@@ -5642,6 +5793,7 @@ export type Database = {
           body?: string | null
           created_at?: string
           created_by?: string | null
+          delivery_channels?: string[] | null
           entity_id: string
           entity_type: string
           event_key?: string | null
@@ -5657,6 +5809,7 @@ export type Database = {
           body?: string | null
           created_at?: string
           created_by?: string | null
+          delivery_channels?: string[] | null
           entity_id?: string
           entity_type?: string
           event_key?: string | null
@@ -11708,6 +11861,10 @@ export type Database = {
         Args: { _project_id: string }
         Returns: undefined
       }
+      delete_field_report_request_rule: {
+        Args: { _id: string }
+        Returns: undefined
+      }
       delete_own_account: { Args: Record<PropertyKey, never>; Returns: Json }
       dismiss_sms_opt_in_prompt: {
         Args: Record<PropertyKey, never>
@@ -11739,6 +11896,27 @@ export type Database = {
           report_id: string
           user_id: string
         }[]
+      }
+      field_report_request_options: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          lead_user_id: string
+          org_id: string
+          people: Json
+          project_id: string
+          project_name: string
+          target_org_id: string
+          target_org_name: string
+        }[]
+      }
+      field_report_request_people: {
+        Args: {
+          _day: string
+          _org_id: string
+          _project_id: string
+          _recipient: string
+        }
+        Returns: string[]
       }
       field_report_request_targets: {
         Args: { _project_id: string }
@@ -11933,6 +12111,47 @@ export type Database = {
           to_org_id: string
           to_org_name: string
           to_role: string
+        }[]
+      }
+      list_field_report_request_history: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          direction: string
+          id: string
+          org_name: string
+          outcome: string
+          project_name: string
+          recipients: number
+          sent_at: string
+          step: string
+          target_org_name: string
+        }[]
+      }
+      list_field_report_request_rules: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          asked_today_at: string
+          days: number[]
+          direction: string
+          enabled: boolean
+          followup_time: string
+          id: string
+          org_id: string
+          org_name: string
+          project_id: string
+          project_name: string
+          received_today: boolean
+          recipient_name: string
+          recipient_user_id: string
+          request_kind: string
+          send_time: string
+          set_by_name: string
+          skip_if_submitted: boolean
+          target_org_id: string
+          target_org_name: string
+          texts_ready: boolean
+          via_email: boolean
+          via_text: boolean
         }[]
       }
       list_project_co_scopes: {
@@ -12152,6 +12371,23 @@ export type Database = {
         }
       }
       run_integrity_audit: { Args: { _source?: string }; Returns: string }
+      save_field_report_request_rule: {
+        Args: {
+          _days: number[]
+          _enabled: boolean
+          _followup_time: string
+          _id: string
+          _project_id: string
+          _recipient_user_id: string
+          _request_kind: string
+          _send_time: string
+          _skip_if_submitted: boolean
+          _target_org_id: string
+          _via_email: boolean
+          _via_text: boolean
+        }
+        Returns: string
+      }
       save_picker_order: {
         Args: { _existing_co_id: string; _orders: Json; _project_id: string }
         Returns: Json
@@ -12290,6 +12526,10 @@ export type Database = {
         Args: { _force?: boolean }
         Returns: number
       }
+      send_field_report_request_rules: {
+        Args: { _at?: string }
+        Returns: number
+      }
       send_nudge: {
         Args: { _entity_id: string; _entity_type: string }
         Returns: undefined
@@ -12413,6 +12653,10 @@ export type Database = {
       }
       set_crew_pricing_base: {
         Args: { _co_id: string; _enabled: boolean; _org_id: string }
+        Returns: undefined
+      }
+      set_field_report_request_rule_enabled: {
+        Args: { _enabled: boolean; _id: string }
         Returns: undefined
       }
       set_member_project_scope: {

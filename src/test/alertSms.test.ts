@@ -4,6 +4,7 @@ import {
   SMS_MAX_LENGTH,
   buildAlertSms,
   buildSmsRequestBody,
+  channelAllowed,
   normalizeUsPhone,
   smsEligibility,
 } from '../../supabase/functions/_shared/sms';
@@ -81,5 +82,13 @@ describe('alert text messages', () => {
     expect(long.length).toBeLessThanOrEqual(SMS_MAX_LENGTH);
     expect(long).toContain(url);
     expect(long.endsWith('Reply STOP to opt out.')).toBe(true);
+  });
+
+  it('honors the channels a scheduled request chose and leaves other alerts open', () => {
+    expect(channelAllowed(null, 'sms')).toBe(true);
+    expect(channelAllowed(undefined, 'email')).toBe(true);
+    expect(channelAllowed(['email'], 'sms')).toBe(false);
+    expect(channelAllowed(['email'], 'email')).toBe(true);
+    expect(channelAllowed([], 'email')).toBe(false);
   });
 });

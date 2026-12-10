@@ -50,6 +50,7 @@ const SupplierEstimates = lazy(() => import("./pages/SupplierEstimates"));
 // MaterialOrders removed — flow consolidated into PurchaseOrders; /orders now redirects.
 const PurchaseOrders = lazy(() => import("./pages/PurchaseOrders"));
 const Reminders = lazy(() => import("./pages/Reminders"));
+const FieldReportRequests = lazy(() => import("./pages/FieldReportRequests"));
 const SupplierInventory = lazy(() => import("./pages/SupplierInventory"));
 const SupplierProjectEstimates = lazy(() => import("./pages/SupplierProjectEstimates"));
 const RFIs = lazy(() => import("./pages/RFIs"));
@@ -279,6 +280,7 @@ function AppRoutes() {
             <Route path="/orders" element={<Navigate to="/purchase-orders" replace />} />
             <Route path="/purchase-orders" element={<RequireAuth><PurchaseOrders /></RequireAuth>} />
             <Route path="/reminders" element={<RequireAuth><Reminders /></RequireAuth>} />
+            <Route path="/field-report-requests" element={<RequireAuth><FieldReportRequests /></RequireAuth>} />
             
             <Route path="/supplier/inventory" element={<RequireAuth><SupplierInventory /></RequireAuth>} />
             <Route path="/supplier/estimates" element={<RequireAuth><SupplierProjectEstimates /></RequireAuth>} />

@@ -4,7 +4,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { serviceClient, queueEmail, renderEmail } from '../_shared/coEmail.ts';
 import { alertIdempotencyKey } from '../_shared/alertDelivery.ts';
-import { SMS_ALERT_TYPES, buildAlertSms, normalizeUsPhone, smsEligibility } from '../_shared/sms.ts';
+import { SMS_ALERT_TYPES, buildAlertSms, channelAllowed, normalizeUsPhone, smsEligibility } from '../_shared/sms.ts';
 import { sendSms } from '../_shared/smsSend.ts';
 
 const APP_URL = 'https://ontime.build';
@@ -216,7 +216,15 @@ Deno.serve(async (req) => {
 
     // Text messages require recorded consent for the current phone number, plus the personal
     // switches. Runs apart from email so neither channel's outcome affects the other.
-    if (SMS_ALERT_TYPES.has(type) && payload.notification_id) {
+    // A scheduled request carries the channels the asking company chose; other alerts have none.
+    let deliveryChannels: string[] | null = null;
+    if (payload.notification_id) {
+      const { data: channelRow } = await supabase
+        .from('notifications').select('delivery_channels').eq('id', payload.notification_id).maybeSingle();
+      deliveryChannels = (channelRow as { delivery_channels?: string[] | null } | null)?.delivery_channels ?? null;
+    }
+
+    if (SMS_ALERT_TYPES.has(type) && payload.notification_id && channelAllowed(deliveryChannels, 'sms')) {
       await Promise.all(userIds.map(async (userId) => {
         try {
           const [settingsResult, profileResult] = await Promise.all([
@@ -281,6 +289,9 @@ Deno.serve(async (req) => {
           results.push({ user_id: userId, status: 'sms_failed' });
         }
       }));
+    }
+    if (!channelAllowed(deliveryChannels, 'email')) {
+      return json({ results, skipped: 'email_not_requested' });
     }
     const cutoff = new Date(Date.now() - THROTTLE_MINUTES * 60_000).toISOString();
 

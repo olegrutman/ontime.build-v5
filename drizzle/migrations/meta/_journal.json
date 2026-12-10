@@ -981,6 +981,20 @@
       "when": 1796845802474,
       "tag": "0139_sms_opt_in_prompt",
       "breakpoints": true
+    },
+    {
+      "idx": 140,
+      "version": "7",
+      "when": 1796933346397,
+      "tag": "0140_field_report_request_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 141,
+      "version": "7",
+      "when": 1796933415868,
+      "tag": "0141_field_report_request_kinds",
+      "breakpoints": true
     }
   ]
 }

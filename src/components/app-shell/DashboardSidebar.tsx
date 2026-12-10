@@ -8,6 +8,7 @@ import {
   Bell,
   LogOut,
   Package,
+  ClipboardList,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
@@ -65,7 +66,9 @@ export function DashboardSidebar() {
         ...NAV_SECTIONS,
         { label: 'Catalog', items: [{ label: 'Catalog Management', icon: Package, path: '/supplier/inventory' }] },
       ]
-    : NAV_SECTIONS;
+    : NAV_SECTIONS.map((section) => section.label === 'Work'
+        ? { ...section, items: [...section.items, { label: 'Report requests', icon: ClipboardList, path: '/field-report-requests' }] }
+        : section);
 
   const initials = profile?.full_name
     ? profile.full_name.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)

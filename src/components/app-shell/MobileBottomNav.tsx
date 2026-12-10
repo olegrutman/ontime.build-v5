@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, Handshake, Bell, MessageSquareMore, MoreHorizontal, Users, Package } from 'lucide-react';
+import { Home, Handshake, Bell, MessageSquareMore, MoreHorizontal, Users, Package, ClipboardList } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
@@ -42,7 +42,7 @@ export function MobileBottomNav() {
   ];
 
   const moreItems: NavItem[] = [
-    ...(isSupplier ? [{ label: 'Catalog', icon: Package, path: '/supplier/inventory' }] : []),
+    ...(isSupplier ? [{ label: 'Catalog', icon: Package, path: '/supplier/inventory' }] : [{ label: 'Report requests', icon: ClipboardList, path: '/field-report-requests' }]),
     ...(canManageOrg ? [{ label: 'My Team', icon: Users, path: '/org/team' }] : []),
   ];
 
