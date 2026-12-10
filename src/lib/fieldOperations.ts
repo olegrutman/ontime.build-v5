@@ -319,3 +319,46 @@ export function fieldOperationsAttention(model: FieldOperationsModel): FieldOper
   }
   return attention;
 }
+
+/** Where a job sits in the Field Operations list: review first, then today's reports, then nothing. */
+export type FieldOperationsGroup = 'awaiting' | 'reported' | 'none';
+
+export function fieldOperationsGroup(model: FieldOperationsModel): FieldOperationsGroup {
+  if (model.pendingReviewReports.length > 0) return 'awaiting';
+  if (model.todayReports.length > 0) return 'reported';
+  return 'none';
+}
+
+/** The card opens on its own only when there is a report to look at. */
+export function fieldOperationsHasReport(model: FieldOperationsModel | null) {
+  return !!model && fieldOperationsGroup(model) !== 'none';
+}
+
+/** Today's report received from the field (drafts do not count). */
+export function fieldOperationsReportedToday(model: FieldOperationsModel) {
+  return model.todayReports.find((report) => report.status !== 'draft') || null;
+}
+
+export interface FieldOperationsTodayStatus {
+  label: string;
+  /** attention = the viewer or the field has something open; done = received; quiet = nothing today. */
+  tone: 'attention' | 'done' | 'quiet';
+  blocker: boolean;
+}
+
+export function fieldOperationsTodayStatus(model: FieldOperationsModel): FieldOperationsTodayStatus {
+  const blocker = model.todayBlockers.length > 0;
+  if (model.pendingReviewReports.length > 0) {
+    return { label: blocker ? 'Blocker reported' : 'Awaiting review', tone: 'attention', blocker };
+  }
+  if (model.ownDraft) return { label: 'Draft not submitted', tone: 'attention', blocker: false };
+  const reported = model.todayReports.filter((report) => report.status !== 'draft');
+  if (reported.length > 0) {
+    if (blocker) return { label: 'Blocker reported', tone: 'attention', blocker };
+    const ids = new Set(reported.map((report) => report.id));
+    const decided = reported.every((report) => ['reviewed', 'released'].includes(report.status)) ||
+      !model.items.some((item) => ids.has(item.report_id) && item.status === 'crew_confirmed');
+    return { label: decided ? 'Released' : 'Submitted', tone: 'done', blocker: false };
+  }
+  return { label: 'No report today', tone: 'quiet', blocker: false };
+}

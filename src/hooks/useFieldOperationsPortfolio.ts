@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import {
   buildFieldOperationsModel,
+  fieldOperationsGroup,
   type FieldOperationsModel,
   type FieldOperationsRole,
 } from '@/lib/fieldOperations';
@@ -72,14 +73,13 @@ export function useFieldOperationsPortfolio(projects: { id: string; name: string
   return { ...query, rows };
 }
 
-/** Urgency order: blockers, review, drafts to submit, today's activity, missing reports, then the rest. */
+/** Jobs with reports awaiting review first (blockers leading), then jobs reported today, then jobs with nothing. */
 export function rankPortfolioRows(rows: PortfolioFieldRow[]) {
-  const score = (m: FieldOperationsModel) =>
-    m.todayBlockers.length ? 0
-      : m.pendingReviewReports.length ? 1
-        : m.ownDraft ? 2
-          : m.todayReports.length ? 3
-            : m.canAuthor ? 4
-              : m.reports.length ? 5 : 6;
+  const score = (m: FieldOperationsModel) => {
+    const group = fieldOperationsGroup(m);
+    if (group === 'awaiting') return m.todayBlockers.length ? 0 : 1;
+    if (group === 'reported') return 2;
+    return m.reports.length ? 3 : 4;
+  };
   return [...rows].sort((a, b) => score(a.model) - score(b.model) || a.projectName.localeCompare(b.projectName));
 }
