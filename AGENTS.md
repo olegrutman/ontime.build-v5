@@ -60,6 +60,6 @@
 - Company-wide CO/WO alerts route to project_participants.lead_pm_user_id via a notifications insert trigger, so all channels follow one rule.
 - Crew invoice values use only the viewer's list_billable_change_orders balance; a line trigger rejects prices above it, preventing upstream-price billing.
 - Estimate-pack product reads use the shared catalog filter translator while retaining supplier and estimate-ID constraints, because missing-spec choices represent null/empty fields, not literal catalog values.
-- Field Report reminders are notifications rows inserted by the SQL-only cron send_field_report_reminders (audience/hour/timezone in internal_config, one event key per person per day); email reuses the notification email trigger, so preferences, logging and routing stay in one path.
+- Field Report requests use send_field_report_request_rules; delivery requires current enabled company/job setup, with no legacy default, so missing setup cannot send email or SMS.
 - Alert texts require an sms_consents row matching the recipient's normalized profile phone plus notify_sms/category opt-ins; send-notification-email enforces this before notification_sms_log claims and Twilio sending, so saved numbers alone never subscribe anyone and SMS failures never block email.
 - SMS consent surfaces share SmsConsentForm; pop-up visibility: sms_opt_in_prompt_state + shouldShowSmsPrompt, so consent capture cannot drift.

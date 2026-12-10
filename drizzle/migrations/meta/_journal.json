@@ -995,6 +995,13 @@
       "when": 1796933415868,
       "tag": "0141_field_report_request_kinds",
       "breakpoints": true
+    },
+    {
+      "idx": 142,
+      "version": "7",
+      "when": 1796938507137,
+      "tag": "0142_field_report_request_required_for_delivery",
+      "breakpoints": true
     }
   ]
 }

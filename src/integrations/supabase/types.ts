@@ -5786,8 +5786,9 @@ export type Database = {
           recipient_user_id: string | null
           title: string
           type: Database["public"]["Enums"]["notification_type"]
+          field_report_request_channels: string[] | null
         }
-        ComputedFields: never
+        ComputedFields: "field_report_request_channels"
         Insert: {
           action_url: string
           body?: string | null
@@ -11882,6 +11883,10 @@ export type Database = {
           supplier_name: string
         }[]
       }
+      field_report_notification_channels: {
+        Args: { _notification_id: string }
+        Returns: string[]
+      }
       field_report_party: {
         Args: { _report: string; _user: string }
         Returns: string
@@ -11896,6 +11901,15 @@ export type Database = {
           report_id: string
           user_id: string
         }[]
+      }
+      field_report_request_channels: {
+        Args: {
+          _alert: Omit<
+            Database["public"]["Tables"]["notifications"]["Row"],
+            Database["public"]["Tables"]["notifications"]["ComputedFields"]
+          >
+        }
+        Returns: string[]
       }
       field_report_request_options: {
         Args: Record<PropertyKey, never>

@@ -71,7 +71,7 @@ BEGIN
   -- Still missing at the second time: ask again and tell the person who set it up
   PERFORM send_field_report_request_rules((day + time '17:02') AT TIME ZONE 'America/Denver');
   IF NOT EXISTS (SELECT 1 FROM notifications WHERE event_key = 'field_report_rule:' || day || ':' || rule || ':followup:' || crew_user)
-     OR NOT EXISTS (SELECT 1 FROM notifications WHERE event_key = 'field_report_rule:' || day || ':' || rule || ':missed' AND recipient_user_id = sub_user AND delivery_channels IS NULL) THEN
+     OR NOT EXISTS (SELECT 1 FROM notifications WHERE event_key = 'field_report_rule:' || day || ':' || rule || ':missed' AND recipient_user_id = sub_user AND delivery_channels = ARRAY['sms']) THEN
     RAISE EXCEPTION 'second request or heads-up missing';
   END IF;
 

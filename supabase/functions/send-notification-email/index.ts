@@ -152,6 +152,20 @@ Deno.serve(async (req) => {
       return json({ skipped: 'type_not_emailable' });
     }
 
+    // Field Report requests never fall back to default delivery. Resolve the saved
+    // notification's current request setup before either outside channel runs.
+    let fieldReportChannels: string[] | null = null;
+    if (type === 'FIELD_REPORT_REMINDER') {
+      if (!payload.notification_id) return json({ skipped: 'field_report_request_not_configured' });
+      const setup = await supabase.rpc('field_report_notification_channels', {
+        _notification_id: payload.notification_id,
+      });
+      if (setup.error || !Array.isArray(setup.data) || setup.data.length === 0) {
+        return json({ skipped: 'field_report_request_not_configured' });
+      }
+      fieldReportChannels = setup.data;
+    }
+
     // Resolve who should get the email.
     const userIds: string[] = [];
     if (payload.recipient_user_id) {
@@ -217,8 +231,8 @@ Deno.serve(async (req) => {
     // Text messages require recorded consent for the current phone number, plus the personal
     // switches. Runs apart from email so neither channel's outcome affects the other.
     // A scheduled request carries the channels the asking company chose; other alerts have none.
-    let deliveryChannels: string[] | null = null;
-    if (payload.notification_id) {
+    let deliveryChannels: string[] | null = fieldReportChannels;
+    if (payload.notification_id && type !== 'FIELD_REPORT_REMINDER') {
       const { data: channelRow } = await supabase
         .from('notifications').select('delivery_channels').eq('id', payload.notification_id).maybeSingle();
       deliveryChannels = (channelRow as { delivery_channels?: string[] | null } | null)?.delivery_channels ?? null;
