@@ -213,7 +213,7 @@ export default function FieldReportRequests() {
               {options.length > 0 && !sent.length && (
                 <div className="rounded-2xl border border-dashed border-border bg-card p-6 text-sm">
                   <p className="font-semibold">No requests set up yet.</p>
-                  <p className="mt-1 text-muted-foreground">Until you add one, the companies you hired only get the standard 4:00 PM reminder.</p>
+                  <p className="mt-1 text-muted-foreground">No Field Report texts or emails are sent until you complete and turn on a request for the company and job.</p>
                 </div>
               )}
 
@@ -248,7 +248,7 @@ export default function FieldReportRequests() {
 
               {uncovered.length > 0 && sent.length > 0 && (
                 <div className="rounded-2xl border border-dashed border-border bg-accent p-4 text-sm">
-                  <p><span className="font-bold">Jobs without a request:</span> <span className="text-muted-foreground">only the standard 4:00 PM reminder applies.</span></p>
+                  <p><span className="font-bold">Jobs without a request:</span> <span className="text-muted-foreground">no Field Report texts or emails are sent without a complete, enabled request.</span></p>
                   <ul className="mt-2 space-y-1.5">
                     {uncovered.map((o) => (
                       <li key={`${o.project_id}:${o.target_org_id}`} className="flex flex-wrap items-center justify-between gap-2">
@@ -270,7 +270,7 @@ export default function FieldReportRequests() {
           </div>
         ) : tab === 'received' ? (
           <div className="space-y-2.5">
-            {!received.length && <div className="rounded-2xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">No company has set up a request for you. You still get the standard 4:00 PM reminder when a report is due.</div>}
+            {!received.length && <div className="rounded-2xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">No company has set up a request for you. Field Report texts and emails require a complete, enabled request from the company asking for your report.</div>}
             {received.map((rule) => (
               <div key={rule.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
                 <div className="flex min-w-0 flex-1 basis-full items-center gap-3 sm:basis-0">
