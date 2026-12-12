@@ -50,6 +50,9 @@ export function MyProjectsHero({
   const hideCost = orgType === 'FC'; // FC shouldn't see upstream pricing
 
   const pfMap = new Map(projectFinancials.map((p) => [p.projectId, p]));
+  const actions = new Map(active.map(p => [p.id, resolveProjectNextAction(p.id, recentDocs, attentionItems)]));
+  const orderedProjects = [...active].sort((a, b) =>
+    Number(actions.get(b.id)?.orderReview === 'required') - Number(actions.get(a.id)?.orderReview === 'required'));
 
   return (
     <section
@@ -131,14 +134,14 @@ export function MyProjectsHero({
             gap: 12,
           }}
         >
-          {active.map((p) => {
+          {orderedProjects.map((p) => {
             const pf = pfMap.get(p.id);
             const revenue = pf?.revenue ?? p.contractValue ?? 0;
             const costs = pf?.costs ?? 0;
             const paidToYou = pf?.paidToYou ?? 0;
             const paidByYou = pf?.paidByYou ?? 0;
             const pendingToCollect = pf?.pendingToCollect ?? 0;
-            const action = resolveProjectNextAction(p.id, recentDocs, attentionItems);
+            const action = actions.get(p.id) ?? resolveProjectNextAction(p.id, recentDocs, attentionItems);
             return (
               <RichProjectCard
                 key={p.id}

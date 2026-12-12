@@ -13,6 +13,17 @@ export interface NextAction {
   label: string;
   href: string;
   tone: 'urgent' | 'normal' | 'neutral';
+  orderReview?: 'required' | 'waiting';
+}
+
+/** Only a saved submission to the viewer's company requires its review. */
+export function projectOrderReview(doc: RecentDoc): NextAction['orderReview'] {
+  if (doc.type !== 'change_order' || doc.status !== 'submitted' || !doc.viewerOrgId) return undefined;
+  if (doc.orderOrgId === doc.viewerOrgId) return doc.assignedOrgId && doc.assignedOrgId !== doc.viewerOrgId ? 'waiting' : undefined;
+  // A forwarded crew-origin order is still waiting on the hiring company, not reviewing upstream pricing.
+  if (doc.originatingOrgId === doc.viewerOrgId) return 'waiting';
+  if (doc.assignedOrgId === doc.viewerOrgId) return 'required';
+  return undefined;
 }
 
 /**
@@ -21,9 +32,9 @@ export interface NextAction {
  *
  * Priority order:
  *   1. Attention item belonging to this project (invoice awaiting approval, sent invite)
- *   2. Pending change order on this project
+ *   2. Submitted order requiring this company's review
  *   3. Submitted invoice on this project
- *   4. Fallback: "View project"
+ *   4. Submitted order waiting on another company; otherwise "View project"
  */
 export function resolveProjectNextAction(
   projectId: string,
@@ -40,11 +51,10 @@ export function resolveProjectNextAction(
     }
   }
 
-  const pendingCO = recentDocs.find(
-    (d) => d.projectId === projectId && d.type === 'change_order' && ['draft', 'shared', 'submitted'].includes(d.status),
-  );
-  if (pendingCO) {
-    return { label: `Review ${truncate(pendingCO.title, 22)}`, href: `/project/${projectId}/change-orders`, tone: 'normal' };
+  const orders = recentDocs.filter(d => d.projectId === projectId && d.type === 'change_order');
+  const review = orders.find(d => projectOrderReview(d) === 'required');
+  if (review) {
+    return { label: `Review required — ${review.title}`, href: `/project/${projectId}/change-orders/${review.id}`, tone: 'normal', orderReview: 'required' };
   }
 
   const submittedInvoice = recentDocs.find(
@@ -52,6 +62,11 @@ export function resolveProjectNextAction(
   );
   if (submittedInvoice) {
     return { label: `Invoice ${truncate(submittedInvoice.title, 22)}`, href: invoiceDetailHref(projectId, submittedInvoice.id), tone: 'normal' };
+  }
+
+  const waiting = orders.find(d => projectOrderReview(d) === 'waiting');
+  if (waiting) {
+    return { label: `Waiting for ${waiting.reviewerName || 'the reviewing company'} — ${waiting.title}`, href: `/project/${projectId}/change-orders/${waiting.id}`, tone: 'neutral', orderReview: 'waiting' };
   }
 
   return { label: 'View project', href: `/project/${projectId}`, tone: 'neutral' };

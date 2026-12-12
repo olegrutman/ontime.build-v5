@@ -104,6 +104,12 @@ export interface RecentDoc {
   created_at: string;
   projectName: string;
   projectId: string;
+  /** Saved parties for the submitted agreement; never infer review from lifecycle alone. */
+  orderOrgId?: string | null;
+  assignedOrgId?: string | null;
+  originatingOrgId?: string | null;
+  viewerOrgId?: string;
+  reviewerName?: string;
 }
 
 export interface ProjectFinancialDetail {
@@ -602,6 +608,11 @@ export function useDashboardData(): DashboardData {
 
       // Add change orders to recent docs
       const recentCOs = (recentCOsResult.data || []) as any[];
+      const orderPartyIds = [...new Set(recentCOs.flatMap(co => [co.org_id, co.assigned_to_org_id]).filter(Boolean))] as string[];
+      const { data: orderParties } = orderPartyIds.length
+        ? await supabase.from('organizations').select('id, name').in('id', orderPartyIds)
+        : { data: [] };
+      const orderPartyNames = new Map((orderParties ?? []).map(org => [org.id, org.name]));
       recentCOs.forEach((co: any) => {
         if (orgType !== 'GC' && co.org_id !== currentOrg.id && resolveUpstreamBillerOrgId(co) !== currentOrg.id && !(orgType === 'FC' && co.originating_org_id === currentOrg.id)) return;
         const proj = allProjects.find(p => p.id === co.project_id);
@@ -614,6 +625,11 @@ export function useDashboardData(): DashboardData {
           created_at: co.created_at,
           projectName: proj?.name || 'Unknown',
           projectId: co.project_id,
+          orderOrgId: co.org_id,
+          assignedOrgId: co.assigned_to_org_id,
+          originatingOrgId: co.originating_org_id,
+          viewerOrgId: currentOrg.id,
+          reviewerName: orderPartyNames.get(co.originating_org_id === currentOrg.id && co.org_id !== currentOrg.id ? co.org_id : co.assigned_to_org_id) ?? undefined,
         });
       });
 

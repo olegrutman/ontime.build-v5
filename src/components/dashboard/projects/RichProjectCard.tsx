@@ -179,10 +179,10 @@ export function RichProjectCard({
         }}
         className="hover:brightness-95"
       >
-        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <span className="min-w-0 break-words">
           {nextAction.label}
         </span>
-        <ChevronRight size={13} />
+        <ChevronRight size={13} className="shrink-0" />
       </div>
     </div>
   );
