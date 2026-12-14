@@ -107,12 +107,16 @@ export function buildCONotification(
       body: `${label} has new line items added.`,
     },
     NTE_WARNING_80: {
-      title: 'NTE cap at 80%',
-      body: `${label} has reached 80% of the NTE cap.`,
+      title: '80% of the Not-to-exceed maximum used',
+      body: `${label} has used 80% of its approved maximum.`,
+    },
+    NTE_WARNING_95: {
+      title: '95% of the Not-to-exceed maximum used',
+      body: `${label} has used 95% of its approved maximum.`,
     },
     NTE_BLOCKED_100: {
-      title: 'NTE cap reached — additions blocked',
-      body: `${label} has reached 100% of the NTE cap. It must be increased or closed.`,
+      title: 'Not-to-exceed maximum reached',
+      body: `${label} has reached its approved maximum. It must be increased or closed.`,
     },
     FC_PRICING_SUBMITTED: {
       title: 'Crew pricing submitted',

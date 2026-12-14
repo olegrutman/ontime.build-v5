@@ -889,6 +889,8 @@ export type Database = {
           materials_responsible: string | null
           materials_tax: number | null
           not_passed_reason: string | null
+          nte_alert_cap: number | null
+          nte_alert_level: number | null
           nte_cap: number | null
           nte_increase_approved: boolean | null
           nte_increase_requested: number | null
@@ -985,6 +987,8 @@ export type Database = {
           materials_responsible?: string | null
           materials_tax?: number | null
           not_passed_reason?: string | null
+          nte_alert_cap?: number | null
+          nte_alert_level?: number | null
           nte_cap?: number | null
           nte_increase_approved?: boolean | null
           nte_increase_requested?: number | null
@@ -1079,6 +1083,8 @@ export type Database = {
           materials_responsible?: string | null
           materials_tax?: number | null
           not_passed_reason?: string | null
+          nte_alert_cap?: number | null
+          nte_alert_level?: number | null
           nte_cap?: number | null
           nte_increase_approved?: boolean | null
           nte_increase_requested?: number | null
@@ -11625,6 +11631,8 @@ export type Database = {
           materials_responsible: string | null
           materials_tax: number | null
           not_passed_reason: string | null
+          nte_alert_cap: number | null
+          nte_alert_level: number | null
           nte_cap: number | null
           nte_increase_approved: boolean | null
           nte_increase_requested: number | null
@@ -12338,6 +12346,10 @@ export type Database = {
         Args: { _target_role_id: string }
         Returns: undefined
       }
+      report_nte_usage: {
+        Args: { _co_id: string; _used: number }
+        Returns: number
+      }
       request_fc_change_order_input: {
         Args: { _co_id: string; _fc_org_id: string }
         Returns: {
@@ -12676,6 +12688,8 @@ export type Database = {
           materials_responsible: string | null
           materials_tax: number | null
           not_passed_reason: string | null
+          nte_alert_cap: number | null
+          nte_alert_level: number | null
           nte_cap: number | null
           nte_increase_approved: boolean | null
           nte_increase_requested: number | null
@@ -12939,6 +12953,7 @@ export type Database = {
         | "FIELD_ITEM_CONVERTED"
         | "FIELD_REPORT_REMINDER"
         | "CO_WORK_CHECKIN"
+        | "NTE_WARNING_95"
       order_status:
         | "DRAFT"
         | "SUBMITTED"
@@ -13163,6 +13178,7 @@ export const Constants = {
         "FIELD_ITEM_CONVERTED",
         "FIELD_REPORT_REMINDER",
         "CO_WORK_CHECKIN",
+        "NTE_WARNING_95",
       ],
       order_status: [
         "DRAFT",

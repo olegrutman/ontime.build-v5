@@ -76,6 +76,7 @@ const typeIcons: Record<string, React.ComponentType<{ className?: string }>> = {
   NTE_APPROVED: CheckCircle2,
   NTE_REJECTED: XCircle,
   NTE_WARNING_80: AlertTriangle,
+  NTE_WARNING_95: AlertTriangle,
   NTE_BLOCKED_100: ShieldAlert,
 
   // Invoices
@@ -139,6 +140,7 @@ const typeColors: Record<string, string> = {
   NTE_APPROVED: 'text-success',
   NTE_REJECTED: 'text-destructive',
   NTE_WARNING_80: 'text-warning',
+  NTE_WARNING_95: 'text-destructive',
   NTE_BLOCKED_100: 'text-destructive',
 
   // Invoices

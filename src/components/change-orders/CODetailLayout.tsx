@@ -58,6 +58,7 @@ import { COMaterialsPanel } from './COMaterialsPanel';
 import { COEquipmentPanel } from './COEquipmentPanel';
 import { COMaterialResponsibilityToggle } from './COMaterialResponsibilityToggle';
 import { CONTEPanel } from './CONTEPanel';
+import { NteUsageWarning } from './NteUsageWarning';
 import { COOrderNteCeiling } from './COOrderNteCeiling';
 import { fetchWoBilledToDate } from '@/lib/woProgressBillingData';
 import { hasBillableBalance } from '@/lib/woProgressBilling';
@@ -1059,6 +1060,16 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
                 workStatus={tmOrderWork}
                 onSaved={refreshDetail}
               />
+              {co.pricing_type === 'nte' && (co.org_id === myOrgId || co.assigned_to_org_id === myOrgId) && (
+                <NteUsageWarning
+                  coId={co.id}
+                  cap={co.nte_cap}
+                  used={financials.nteUsedAmount}
+                  canReport={status !== 'withdrawn' && status !== 'rejected'}
+                  canRequest={isTC || isFC}
+                  pendingIncrease={nteLog.some(e => !e.approved_at && !e.rejected_at)}
+                />
+              )}
               <TMKpiRow items={tmKpis} />
               {lineItems.length > 0 && (
                 <TMScopeCards

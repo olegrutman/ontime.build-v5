@@ -332,30 +332,7 @@ export function LaborEntryForm({
         });
       }
 
-      // NTE threshold notifications
-      if (nteCap && nteCap > 0 && !isActualCost) {
-        const newUsed = nteUsed + computedTotal;
-        const pct = (newUsed / nteCap) * 100;
-        const prevPct = (nteUsed / nteCap) * 100;
-        if ((pct >= 100 && prevPct < 100) || (pct >= 80 && prevPct < 80)) {
-          try {
-            const { sendCONotification, buildCONotification } = await import('@/lib/coNotifications');
-            const { data: coData } = await supabase.from('change_orders').select('title, project_id, org_id, assigned_to_org_id').eq('id', coId).single();
-            if (coData) {
-              const notifType = pct >= 100 ? 'NTE_BLOCKED_100' : 'NTE_WARNING_80';
-              const orgs = [coData.org_id, coData.assigned_to_org_id].filter(Boolean) as string[];
-              const { title, body } = buildCONotification(notifType, coData.title);
-              for (const oid of orgs) {
-                const { data: members } = await supabase.from('user_org_roles').select('user_id').eq('organization_id', oid).limit(10);
-                if (members) {
-                  // Exclude the actor from receiving their own NTE notification
-                  for (const m of members) { if (m.user_id !== user.id) { sendCONotification({ recipient_user_id: m.user_id, recipient_org_id: oid, co_id: coId, project_id: coData.project_id, type: notifType, title, body }); } }
-                }
-              }
-            }
-          } catch { /* non-critical */ }
-        }
-      }
+      // Not-to-exceed usage alerts (80%, 95%, reached) are raised by NteUsageWarning on the order screen.
 
       toast.success('Entry saved');
       resetForm();
@@ -659,7 +636,7 @@ export function LaborEntryForm({
             </div>
             <p className={cn('mt-1 text-xs leading-relaxed', willExceed ? 'text-destructive' : 'text-muted-foreground')}>
               Projected: {money(projectedUsed)} of {money(nteCap)} ({ntePercent?.toFixed(1)}%).
-              {willExceed ? ' Reduce this entry or request an approved cap increase.' : nteStatus.approachingCap ? ' This entry uses at least 80% of the ceiling.' : ''}
+              {willExceed ? ' Reduce this entry or request an approved cap increase.' : nteStatus.approachingCap ? (nteStatus.percentUsed >= 95 ? ' This entry brings the order to at least 95% of the ceiling.' : ' This entry brings the order to at least 80% of the ceiling.') : ''}
             </p>
           </div>
         )}
