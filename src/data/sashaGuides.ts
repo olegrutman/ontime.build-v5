@@ -653,7 +653,7 @@ export const SASHA_GUIDES: SashaGuideDefinition[] = [
       {
         id: 'review-scope-labor',
         title: 'Open an item',
-        instruction: 'In Scope & Labor, open an item to review its hours and actuals. Each item keeps its own labor pricing method and completion action.',
+        instruction: 'In the scope items, open an item to review its hours and actuals. Each item keeps its own labor pricing method and completion action.',
         targetSelector: '[data-sasha-target="scope-labor"]',
         advanceOn: 'manual',
       },
@@ -743,7 +743,7 @@ export const SASHA_GUIDES: SashaGuideDefinition[] = [
       {
         id: 'price-scope-items',
         title: 'Set each item’s method',
-        instruction: 'In Scope & Labor, open an item and choose Use crew hours or Set manually. This is separate from the order’s Fixed, T&M or Not to exceed label.',
+        instruction: 'In the scope items, open an item and choose Use crew hours or Set manually. This is separate from the order’s Fixed, T&M or Not to exceed label.',
         explanation: 'Different items can use different methods, each with its own hours and actuals log.',
         targetSelector: '[data-sasha-target="scope-labor"]',
         advanceOn: 'manual',

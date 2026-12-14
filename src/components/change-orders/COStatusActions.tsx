@@ -51,6 +51,8 @@ interface COStatusActionsProps {
   lineItems?: COLineItem[];
   laborEntries?: COLaborEntry[];
   pricingReadiness?: COPricingReadiness;
+  /** The running-order workspace supplies its own Actions heading and frame. */
+  bare?: boolean;
 }
 
 export function COStatusActions({
@@ -68,6 +70,7 @@ export function COStatusActions({
   lineItems = [],
   laborEntries = [],
   pricingReadiness,
+  bare = false,
 }: COStatusActionsProps) {
   const { submitCO, approveCO, rejectCO } = useChangeOrderDetail(co.id);
   const { shareCO, updateCO } = useChangeOrders(projectId);
@@ -831,11 +834,11 @@ export function COStatusActions({
 
   return (
     <>
-      <div className="co-light-shell overflow-hidden">
-        <div className="px-4 py-3 border-b border-border co-light-header">
+      <div className={bare ? undefined : 'co-light-shell overflow-hidden'}>
+        {!bare && <div className="px-4 py-3 border-b border-border co-light-header">
           <h3 className="text-sm font-semibold text-foreground">Actions</h3>
-        </div>
-        <div className="px-4 py-3 space-y-2">
+        </div>}
+        <div className={bare ? 'space-y-2' : 'px-4 py-3 space-y-2'}>
           {canShare && (
             <Button variant="outline" size="sm" className="w-full min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs gap-1" onClick={doShare} disabled={acting}>
               {acting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Share2 className="h-3 w-3" />}
@@ -857,7 +860,7 @@ export function COStatusActions({
           {canSubmit && (
             <Button size="sm" className="w-full min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs gap-1" onClick={doSubmit} disabled={acting}>
               {acting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
-              {ownInternalApproved ? `Submit to ${rl.GC}` : co.pricing_type === 'fixed' ? 'Submit scope & price' : co.pricing_type === 'tm' ? 'Submit rates & actuals' : 'Submit rates & ceiling'}
+              {ownInternalApproved ? `Submit to ${rl.GC}` : co.pricing_type === 'fixed' ? 'Submit scope & price' : co.pricing_type === 'tm' ? 'Submit hours & materials' : 'Submit rates & ceiling'}
             </Button>
           )}
           {ownInternalEligible && (
@@ -937,7 +940,7 @@ export function COStatusActions({
           {canMarkCompleted && (
             <Button size="sm" variant="outline" className="w-full min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs gap-1" onClick={doMarkCompleted} disabled={acting}>
               {acting ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3" />}
-              {co.pricing_type === 'fixed' ? 'Mark Work Completed' : 'Close out order'}
+              {co.pricing_type === 'fixed' ? 'Mark Work Completed' : 'Mark work completed'}
             </Button>
           )}
           {canAcknowledge && (
@@ -950,7 +953,7 @@ export function COStatusActions({
 
         {/* Destructive zone — deliberately separated from workflow actions */}
         {(canWithdraw || canDelete) && (
-          <details className="border-t border-border px-4 pt-2 pb-2 space-y-1.5 group">
+          <details className={`border-t border-border pt-2 pb-2 space-y-1.5 group ${bare ? 'mt-3' : 'px-4'}`}>
             <summary className="cursor-pointer list-none text-xs text-muted-foreground hover:text-foreground py-1 select-none">
               More options
             </summary>

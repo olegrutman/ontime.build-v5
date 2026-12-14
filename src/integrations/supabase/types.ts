@@ -874,6 +874,7 @@ export type Database = {
           equipment_needed: boolean
           equipment_responsible: string | null
           equipment_tax: number | null
+          estimated_finish_date: string | null
           fc_input_needed: boolean
           fc_pricing_submitted_at: string | null
           gc_budget: number | null
@@ -927,6 +928,7 @@ export type Database = {
           use_fc_pricing_base: boolean | null
           withdrawn_at: string | null
           withdrawn_reason: string | null
+          work_start_date: string | null
           _co_pricing_change_block: string | null
         }
         ComputedFields: "_co_pricing_change_block"
@@ -964,6 +966,7 @@ export type Database = {
           equipment_needed?: boolean
           equipment_responsible?: string | null
           equipment_tax?: number | null
+          estimated_finish_date?: string | null
           fc_input_needed?: boolean
           fc_pricing_submitted_at?: string | null
           gc_budget?: number | null
@@ -1017,6 +1020,7 @@ export type Database = {
           use_fc_pricing_base?: boolean | null
           withdrawn_at?: string | null
           withdrawn_reason?: string | null
+          work_start_date?: string | null
         }
         Update: {
           ai_intake_id?: string | null
@@ -1052,6 +1056,7 @@ export type Database = {
           equipment_needed?: boolean
           equipment_responsible?: string | null
           equipment_tax?: number | null
+          estimated_finish_date?: string | null
           fc_input_needed?: boolean
           fc_pricing_submitted_at?: string | null
           gc_budget?: number | null
@@ -1105,6 +1110,7 @@ export type Database = {
           use_fc_pricing_base?: boolean | null
           withdrawn_at?: string | null
           withdrawn_reason?: string | null
+          work_start_date?: string | null
         }
         Relationships: [
           {
@@ -11571,6 +11577,7 @@ export type Database = {
           equipment_needed: boolean
           equipment_responsible: string | null
           equipment_tax: number | null
+          estimated_finish_date: string | null
           fc_input_needed: boolean
           fc_pricing_submitted_at: string | null
           gc_budget: number | null
@@ -11624,6 +11631,7 @@ export type Database = {
           use_fc_pricing_base: boolean | null
           withdrawn_at: string | null
           withdrawn_reason: string | null
+          work_start_date: string | null
         }
         SetofOptions: {
           from: "*"
@@ -12568,6 +12576,10 @@ export type Database = {
         Args: { _co_id: string; _kind: string; _responsible: string }
         Returns: undefined
       }
+      set_co_work_dates: {
+        Args: { _co_id: string; _finish: string; _start: string }
+        Returns: undefined
+      }
       set_crew_change_order_internal: {
         Args: { _co_id: string; _internal: boolean }
         Returns: {
@@ -12604,6 +12616,7 @@ export type Database = {
           equipment_needed: boolean
           equipment_responsible: string | null
           equipment_tax: number | null
+          estimated_finish_date: string | null
           fc_input_needed: boolean
           fc_pricing_submitted_at: string | null
           gc_budget: number | null
@@ -12657,6 +12670,7 @@ export type Database = {
           use_fc_pricing_base: boolean | null
           withdrawn_at: string | null
           withdrawn_reason: string | null
+          work_start_date: string | null
         }
         SetofOptions: {
           from: "*"
