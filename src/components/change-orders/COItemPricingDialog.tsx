@@ -21,7 +21,6 @@ import { LaborEntryForm } from './LaborEntryForm';
 import { COLineItemReview } from './COLineReview';
 import { crewItemBillingState } from '@/lib/agreementStatus';
 import { COCrewPricingSendButton } from './COCrewPricingSendButton';
-import { BackToOrderButton } from './BackToOrderButton';
 
 const money = (value: number) => `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -467,7 +466,6 @@ export function COItemPricingDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-4xl flex-col gap-0 overflow-hidden rounded-2xl p-0">
         <DialogHeader className="shrink-0 border-b border-border bg-card px-5 py-4 pr-12 text-left">
-          <BackToOrderButton onClick={() => onOpenChange(false)} />
           <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
             <DialogTitle className="min-w-0 break-words font-heading text-2xl text-foreground">{item.item_name}</DialogTitle>
             <span className="min-w-0 sm:mt-1 sm:shrink-0">{agreementTags}</span>
@@ -661,6 +659,9 @@ export function COItemPricingDialog({
             )}
           </div>
         )}
+        <div className="flex shrink-0 justify-end border-t border-border bg-card px-4 py-3 sm:px-5">
+          <Button type="button" onClick={() => onOpenChange(false)} className="w-full sm:w-auto sm:min-w-28">Done</Button>
+        </div>
       </DialogContent>
     </Dialog>
   );
