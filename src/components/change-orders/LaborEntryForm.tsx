@@ -14,6 +14,7 @@ import { seedFromEntry, seedForNewEntry } from '@/lib/laborEntrySeed';
 import { calculateLaborEntryAmount } from '@/lib/laborEntryMath';
 import { getNteEntryStatus } from '@/lib/coPricingPresentation';
 import { crewPricingEntries } from '@/lib/crewHourReview';
+import { PRIVATE_COST_TYPES, privateCostDescription, privateCostTypeFromDescription, type PrivateCostType } from '@/lib/privateCostType';
 
 
 function fmtHours(n: number) {
@@ -57,7 +58,7 @@ export function LaborEntryForm({
   const [mode, setMode] = useState<EntryMode>(
     editingEntry
       ? (editingEntry.pricing_mode === 'lump_sum' ? 'lump_sum' : 'hourly')
-      : (pricingType === 'fixed' ? 'lump_sum' : 'hourly'),
+      : (isActualCost || pricingType === 'fixed' ? 'lump_sum' : 'hourly'),
   );
   const [entryDate, setEntryDate] = useState(editingEntry?.entry_date ?? format(new Date(), 'yyyy-MM-dd'));
   const [hours, setHours] = useState(editingEntry?.hours != null ? String(editingEntry.hours) : '');
@@ -74,7 +75,10 @@ export function LaborEntryForm({
   const [completedAt, setCompletedAt] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [internalCost, setInternalCost] = useState('');
-  const [costType, setCostType] = useState('labor_wages');
+  // Private costs carry a category; a custom historical note is preserved as written.
+  const savedCostType = isActualCost ? privateCostTypeFromDescription(editingEntry?.description) : null;
+  const keepsCustomNote = isActualCost && !!description.trim() && !savedCostType;
+  const [costType, setCostType] = useState<PrivateCostType>(savedCostType ?? 'labor_wages');
 
   // Crew workload math: crew_size × days × hours_per_day = total hours.
   const hasCrewFields = !!(editingEntry?.crew_size ?? editingEntry?.days ?? editingEntry?.hours_per_day);
@@ -160,7 +164,6 @@ export function LaborEntryForm({
         setHours(String(totalHours));
         if (totalCost > 0) {
           setInternalCost(String(totalCost));
-          setCostType('labor_wages');
           setImportedFC(true);
         }
         setPrefilledFromCrew(true);
@@ -170,20 +173,8 @@ export function LaborEntryForm({
     return () => { cancelled = true; };
   }, [lineItemId, coId, isTC, isActualCost, isEditing, useCrewPricingBase]);
 
-  const fcAvailable = fcCost > 0 || fcHours > 0;
   const crewHoursLocked = isTC && useCrewPricingBase && !isActualCost
     && (fcHours > 0 || !!editingEntry?.crew_pricing_derived);
-  function importFCHours() {
-    if (fcCost > 0) setInternalCost(String(fcCost));
-    if (fcHours > 0 && !hours) { setHours(String(fcHours)); setMode('hourly'); }
-    setCostType('labor_wages');
-    setImportedFC(true);
-    toast.success(`Imported ${fcHours}h of crew time`);
-  }
-
-
-
-
   const crewSizeValue = parseFloat(crewSize) || 0;
   const daysValue = parseFloat(days) || 0;
   const hoursPerDayValue = parseFloat(hoursPerDay) || 0;
@@ -206,10 +197,6 @@ export function LaborEntryForm({
     markupPercent: markupPct,
   });
   const { markupAmount, total: computedTotal } = amounts;
-
-  const showMarginPreview = !isActualCost && computedTotal > 0 && internalCostValue > 0;
-  const marginDollars = computedTotal - internalCostValue;
-  const marginPercent = computedTotal > 0 ? (marginDollars / computedTotal) * 100 : 0;
 
   const replacedEntryAmount = isEditing && !isActualCost ? Number(editingEntry?.line_total ?? 0) : 0;
   const nteStatus = getNteEntryStatus(nteUsed, computedTotal, nteCap, replacedEntryAmount);
@@ -243,7 +230,7 @@ export function LaborEntryForm({
 
   function resetForm() {
     setHours(''); setLumpSum('');
-    setInternalCost(''); setCostType('labor_wages');
+    setInternalCost('');
     setImportedFC(false);
     setEntryDate(format(new Date(), 'yyyy-MM-dd'));
     setCrewSize(''); setDays(''); setHoursPerDay(''); setUseCrewMath(true);
@@ -266,6 +253,10 @@ export function LaborEntryForm({
   function billableHourly() { return amounts.effectiveRate; }
   function baseLump() { return mode === 'lump_sum' ? lumpSumValue : null; }
   function billableLump() { return amounts.effectiveLumpSum; }
+
+  const savedDescription = isActualCost && !keepsCustomNote
+    ? privateCostDescription(costType)
+    : (description.trim() || null);
 
   async function attemptSave() {
     if (!user) { toast.error('Sign in required'); return; }
@@ -293,7 +284,7 @@ export function LaborEntryForm({
             markup_percent: effectiveMarkup,
             hourly_rate: billableHourly(),
             lump_sum: billableLump(),
-            description: description.trim() || null,
+            description: savedDescription,
             crew_size: crewFields.crew_size,
             days: crewFields.days,
             hours_per_day: crewFields.hours_per_day,
@@ -315,7 +306,7 @@ export function LaborEntryForm({
         markup_percent: effectiveMarkup,
         hourly_rate: billableHourly(),
         lump_sum: billableLump(),
-        description: description.trim() || null, is_actual_cost: isActualCost,
+        description: savedDescription, is_actual_cost: isActualCost,
         crew_pricing_derived: isTC && prefilledFromCrew && hoursValue === fcHours && !isActualCost,
         crew_size: crewFields.crew_size,
         days: crewFields.days,
@@ -323,7 +314,9 @@ export function LaborEntryForm({
       });
       if (error) throw error;
 
-      if (!isActualCost && internalCostValue > 0) {
+      // Only the crew's own charge on a crew-priced item is mirrored automatically;
+      // every other private cost is added from the separate Private costs area.
+      if (!isActualCost && prefilledFromCrew && importedFC && internalCostValue > 0) {
         await supabase.from('co_labor_entries').insert({
           co_id: coId, co_line_item_id: lineItemId, org_id: orgId,
           entered_by_role: enteredByRole, entry_date: entryDate,
@@ -331,7 +324,7 @@ export function LaborEntryForm({
           base_lump_sum: internalCostValue,
           markup_percent: 0,
           lump_sum: internalCostValue,
-          description: description.trim() ? `Internal: ${description.trim()}` : `Internal cost (${costType.replace(/_/g, ' ')})`,
+          description: privateCostDescription('labor_wages'),
           is_actual_cost: true,
           crew_pricing_derived: isTC && prefilledFromCrew && importedFC && internalCostValue === fcCost,
           // Provenance: ties this internal cost row back to the crew time it came from.
@@ -375,14 +368,6 @@ export function LaborEntryForm({
   const fieldInput = 'w-full h-10 rounded-lg px-3 text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:border-[hsl(var(--amber))] focus:ring-2 focus:ring-[hsl(var(--amber)/0.25)] transition-colors';
   const microLabel = 'text-[10px] uppercase tracking-wider font-bold text-muted-foreground';
   const mono = { fontFamily: "'IBM Plex Mono', monospace" };
-  const COST_TYPES: { key: string; label: string }[] = [
-    { key: 'labor_wages', label: 'Wages' },
-    { key: 'subcontractor', label: 'Sub' },
-    { key: 'materials', label: 'Materials' },
-    { key: 'equipment', label: 'Equipment' },
-    { key: 'other', label: 'Other' },
-  ];
-
   const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
   return (
@@ -394,13 +379,13 @@ export function LaborEntryForm({
           <h3 className="text-xs uppercase tracking-widest font-bold text-muted-foreground truncate font-heading">
             {isEditing
               ? (isActualCost ? 'Edit private cost' : 'Edit pricing entry')
-              : (isActualCost ? 'Log private cost' : pricingType === 'fixed' ? 'Add pricing entry' : 'Log dated actuals')}
+              : (isActualCost ? 'Add private cost' : pricingType === 'fixed' ? 'Add pricing entry' : 'Log dated actuals')}
           </h3>
         </div>
         <div className="grid grid-cols-2 w-full sm:w-auto p-1 rounded-lg bg-background border border-border">
           {([
-            { key: 'hourly' as const, label: 'Hours', icon: Clock },
-            { key: 'lump_sum' as const, label: 'Flat rate', icon: DollarSign },
+            { key: 'hourly' as const, label: isActualCost ? 'Hours × rate' : 'Hours', icon: Clock },
+            { key: 'lump_sum' as const, label: isActualCost ? 'Amount' : 'Flat rate', icon: DollarSign },
           ]).map(opt => (
             <button
               key={opt.key}
@@ -421,6 +406,23 @@ export function LaborEntryForm({
       </div>
 
       <div className="p-4 space-y-4">
+        {isActualCost && (
+          <section className="space-y-2" aria-label="Cost type">
+            <h4 className="text-sm font-semibold text-foreground">What kind of cost is this?</h4>
+            {keepsCustomNote ? (
+              <p className="break-words text-sm text-muted-foreground">Saved note: {description.trim()}</p>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {PRIVATE_COST_TYPES.map(t => (
+                  <Button key={t.key} type="button" size="sm" variant={costType === t.key ? 'default' : 'outline'} aria-pressed={costType === t.key} onClick={() => setCostType(t.key)}>
+                    {t.label}
+                  </Button>
+                ))}
+              </div>
+            )}
+            <p className="text-sm leading-relaxed text-muted-foreground">Private costs are never billed and never shown to the other company. They only feed your margin.</p>
+          </section>
+        )}
         {mode === 'hourly' && (crewHoursLocked ? (
           <section className="rounded-xl border border-border bg-muted/30 p-3" aria-label="Approved crew hours">
             <h4 className="text-sm font-semibold text-foreground">Approved Crew hours: {fmtHours(hoursValue)}</h4>
@@ -512,7 +514,7 @@ export function LaborEntryForm({
             </>
           ) : (
             <div className="col-span-12 sm:col-span-8 space-y-1.5">
-              <label className={microLabel} style={{ color: 'hsl(var(--amber-d))' }}>Billable amount</label>
+              <label className={microLabel} style={{ color: 'hsl(var(--amber-d))' }}>{isActualCost ? 'Cost amount' : 'Billable amount'}</label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">$</span>
                 <input
@@ -598,8 +600,8 @@ export function LaborEntryForm({
             </div>
           )}
           <div className="w-40 max-w-full space-y-1.5 sm:w-44 sm:shrink-0">
-            <Label htmlFor={`labor-date-${lineItemId}`} className="text-xs text-muted-foreground">Work date</Label>
-            <Input id={`labor-date-${lineItemId}`} type="date" value={entryDate} onChange={e => setEntryDate(e.target.value)} aria-label="Work date" className="h-9 text-sm" />
+            <Label htmlFor={`labor-date-${lineItemId}`} className="text-xs text-muted-foreground">{isActualCost ? 'Cost date' : 'Work date'}</Label>
+            <Input id={`labor-date-${lineItemId}`} type="date" value={entryDate} onChange={e => setEntryDate(e.target.value)} aria-label={isActualCost ? 'Cost date' : 'Work date'} className="h-9 text-sm" />
           </div>
         </div>
 
@@ -632,55 +634,15 @@ export function LaborEntryForm({
           <span className="font-semibold text-foreground">Total below</span>
         </div>
 
-        {/* Private internal cost band */}
         {!isActualCost && !isEditing && (isTC || isFC) && (
-          <div className="rounded-xl border border-dashed border-border bg-muted/40 p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div className="flex items-center gap-2 min-w-0">
-                <Lock className="h-3 w-3 text-muted-foreground" />
-                <span className="text-[11px] font-bold uppercase tracking-tight text-muted-foreground truncate">
-                  Additional private cost
-                </span>
-              </div>
-              {fcAvailable && (
-                <button
-                  type="button"
-                  onClick={importFCHours}
-                  className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded transition-colors shrink-0"
-                  style={{ color: 'hsl(var(--amber-d))', background: 'hsl(var(--amber)/0.14)' }}
-                >
-                  + Import field hours ({fcHours}h · ${fcCost.toLocaleString('en-US', { maximumFractionDigits: 0 })})
-                </button>
-              )}
-            </div>
-            <div className="space-y-2.5">
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] uppercase font-bold text-muted-foreground">Your cost</span>
-                <input
-                  type="number" step="0.01" min="0" value={internalCost} onChange={e => setInternalCost(e.target.value)} placeholder="0.00"
-                  className={cn(fieldInput, 'text-right pl-24 font-semibold')}
-                  style={mono}
-                />
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {COST_TYPES.map(t => (
-                  <button
-                    key={t.key} type="button" onClick={() => setCostType(t.key)}
-                    className={cn(
-                      'px-2.5 h-7 rounded-lg text-[11px] font-bold border transition-colors',
-                      costType === t.key
-                        ? 'border-transparent'
-                        : 'border-border bg-background text-muted-foreground hover:text-foreground',
-                    )}
-                    style={costType === t.key ? { background: 'hsl(var(--amber))', color: 'hsl(var(--navy))' } : undefined}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2.5">Never shared upstream — used for your margin tracking only.</p>
-          </div>
+          <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
+            <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span>
+              {prefilledFromCrew && importedFC
+                ? `This entry is billable only. The crew's ${money(internalCostValue)} charge is kept as your private cost for this item.`
+                : 'This entry is billable only. Add wages and other private costs separately under Private costs.'}
+            </span>
+          </p>
         )}
 
         {/* The NTE ceiling is a hard stop, not a warning that can be bypassed. */}
@@ -712,17 +674,6 @@ export function LaborEntryForm({
               </span>
               <span className="text-lg font-bold text-foreground" style={mono}>{money(computedTotal)}</span>
             </div>
-            {showMarginPreview && (
-              <>
-                <div className="h-8 w-px bg-border" />
-                <div className="flex flex-col">
-                  <span className="text-[9px] uppercase tracking-widest font-bold text-muted-foreground">Est. margin</span>
-                  <span className={cn('text-lg font-bold', marginDollars >= 0 ? 'text-state-approved' : 'text-destructive')} style={mono}>
-                    {marginPercent.toFixed(1)}%
-                  </span>
-                </div>
-              </>
-            )}
           </div>
           <div className="flex items-center gap-2">
             {isEditing && onDelete && (
@@ -745,7 +696,7 @@ export function LaborEntryForm({
               style={{ background: 'hsl(var(--amber))', color: 'hsl(var(--navy))' }}
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              {isEditing ? 'Update entry' : 'Save entry'}
+              {isActualCost ? (isEditing ? 'Update cost' : 'Save cost') : isEditing ? 'Update entry' : 'Save entry'}
             </Button>
           </div>
         </div>

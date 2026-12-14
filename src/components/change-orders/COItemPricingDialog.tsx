@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { canRemoveLaborEntry } from '@/lib/laborEntryDelete';
 import { actualEntryBaseCost } from '@/lib/laborEntryMath';
+import { privateCostLabel } from '@/lib/privateCostType';
 import { crewReviewDecisionError } from '@/lib/crewHourReview';
 import { formatWorkloadTooltip, fmtHours } from '@/lib/crewWorkload';
 import { useRoleLabelsContext } from '@/contexts/RoleLabelsContext';
@@ -101,7 +102,7 @@ function EntryRow({
           <div className="flex flex-wrap items-center gap-2">
             {(privateEntry || downstream) && <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
             <p className="min-w-0 break-words text-sm font-semibold text-foreground">
-              {entry.description || (privateEntry ? 'Private cost' : downstream ? 'Crew charge' : 'Billing entry')}
+              {privateEntry ? privateCostLabel(entry.description) : entry.description || (downstream ? 'Crew charge' : 'Billing entry')}
             </p>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">{entry.entry_date}</p>
@@ -199,6 +200,8 @@ interface COItemPricingDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   openFormOnOpen?: boolean;
+  /** Which section the window opens on. */
+  initialTab?: 'billing' | 'private';
   item: COLineItem;
   laborEntries: COLaborEntry[];
   coId: string;
@@ -231,6 +234,7 @@ export function COItemPricingDialog({
   open,
   onOpenChange,
   openFormOnOpen = false,
+  initialTab = 'billing',
   item,
   laborEntries,
   agreementTags,
@@ -292,14 +296,14 @@ export function COItemPricingDialog({
 
   useEffect(() => {
     if (open) {
-      setActiveTab('billing');
+      setActiveTab(initialTab === 'private' && (isTC || isFC) ? 'private' : 'billing');
       setEditingEntry(null);
       setFormMode(openFormOnOpen && !(isTC && laborPricingMethod === 'crew') ? 'billable' : null);
     } else {
       setEditingEntry(null);
       setFormMode(null);
     }
-  }, [open, openFormOnOpen, isTC, laborPricingMethod]);
+  }, [open, openFormOnOpen, initialTab, isTC, isFC, laborPricingMethod]);
 
   const myRole = isFC ? 'FC' : isTC ? 'TC' : null;
   const billableRows = useMemo(() => laborEntries.filter(entry => !entry.is_actual_cost), [laborEntries]);
@@ -464,9 +468,9 @@ export function COItemPricingDialog({
       <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-4xl flex-col gap-0 overflow-hidden rounded-2xl p-0">
         <DialogHeader className="shrink-0 border-b border-border bg-card px-5 py-4 pr-12 text-left">
           <BackToOrderButton onClick={() => onOpenChange(false)} />
-          <div className="flex items-start justify-between gap-3">
-            <DialogTitle className="min-w-0 font-heading text-2xl text-foreground">{item.item_name}</DialogTitle>
-            <span className="mt-1 shrink-0">{agreementTags}</span>
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+            <DialogTitle className="min-w-0 break-words font-heading text-2xl text-foreground">{item.item_name}</DialogTitle>
+            <span className="min-w-0 sm:mt-1 sm:shrink-0">{agreementTags}</span>
           </div>
           <DialogDescription className="whitespace-pre-line break-words text-sm text-muted-foreground">
             {cleanDescription || 'Review scope, pricing and private costs for this item.'}
@@ -594,7 +598,7 @@ export function COItemPricingDialog({
                       </section>
                     )}
                     <section>
-                      <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Your actual costs · no markup</h3>
+                      <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Your private costs · wages, subcontractors, materials, equipment</h3>
                       {actualCosts.length > 0 ? renderRows(actualCosts, { privateEntry: true }) : (
                         <p className="rounded-xl border border-dashed border-border px-4 py-5 text-sm text-muted-foreground">No private costs logged.</p>
                       )}
@@ -615,7 +619,7 @@ export function COItemPricingDialog({
                     </div>
                     {canEditInternal && (
                       <Button type="button" variant="outline" className="gap-2" onClick={() => setFormMode('cost')}>
-                        <Lock className="h-3.5 w-3.5" /> Log private cost
+                        <Plus className="h-4 w-4" /> Add cost
                       </Button>
                     )}
                     <p className="text-xs text-muted-foreground">Private costs are never shown to the other company.</p>

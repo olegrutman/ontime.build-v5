@@ -4,3 +4,4 @@
 - The item window scopes review strips, entry labels, accepted billing totals and completion affordances to the viewer's agreement; shared upstream item completion must not imply crew billing acceptance.
 - Crew collaborator send controls share the order-level confirmation and complete_fc_change_order_input handoff, never submitCO; upstream approval must not hide an unsent crew agreement.
 - Running orders (T&M/NTE) render the scope-centered workspace from shared lib/tmWorkspace rules; entry review labels follow the viewer's own agreement and work dates save only through set_co_work_dates, so progress display never changes pricing, approval or correction flags.
+- The billable labor entry form never collects private costs; they are added from the item's Private costs area, with the category saved through lib/privateCostType, so a private amount cannot be mistaken for a customer charge.

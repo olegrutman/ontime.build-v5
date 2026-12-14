@@ -139,8 +139,9 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
     setFormOpen(true);
   }, [entryRequestToken]);
 
+  const [openTab, setOpenTab] = useState<'billing' | 'private'>('billing');
   useEffect(() => {
-    if (openRequestToken) setExpanded(true);
+    if (openRequestToken) { setOpenTab('billing'); setExpanded(true); }
   }, [openRequestToken]);
 
   const isMyOrgItem = item.org_id === orgId;
@@ -545,6 +546,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
           if (!open) setFormOpen(false);
         }}
         openFormOnOpen={formOpen}
+        initialTab={openTab}
         item={item}
         laborEntries={laborEntries}
         agreementTags={agreementTags()}
@@ -582,12 +584,17 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
 
   if (variant === 'workspace') {
     return (
-      <div ref={ref} className="flex shrink-0 items-center gap-1.5">
+      <div ref={ref} className="flex min-w-0 flex-wrap items-center gap-1.5">
         {editPopover}
         {!canEditExternal && isMyOrgItem && (
           <span title="Locked — order submitted" className="text-muted-foreground/60"><Lock className="h-3.5 w-3.5" /></span>
         )}
-        <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={() => setExpanded(true)} aria-label={`Open ${item.item_name} details`}>
+        {(isTC || isFC) && (
+          <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={() => { setOpenTab('private'); setFormOpen(false); setExpanded(true); }} aria-label={`Private costs for ${item.item_name}`}>
+            <Lock className="h-4 w-4 shrink-0" />Private costs
+          </Button>
+        )}
+        <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={() => { setOpenTab('billing'); setExpanded(true); }} aria-label={`Open ${item.item_name} details`}>
           <ArrowUpRight className="h-4 w-4 shrink-0" />Open item
         </Button>
         {dialog}
