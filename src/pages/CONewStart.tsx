@@ -1,75 +1,61 @@
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Mic, Sparkles, FileText, ListChecks, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Sparkles, FileText, ListChecks, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { coLabel, docTypeFromMode } from '@/lib/coLabel';
 import { BrandLockup } from '@/components/brand/BrandLockup';
 
-type Mode = 'voice' | 'guided' | 'describe' | 'manual';
+type Mode = 'guided' | 'describe' | 'manual';
 
 const cards: Array<{
   mode: Mode;
   title: string;
   desc: string;
   cta: string;
-  Icon: typeof Mic;
+  Icon: typeof FileText;
   accent: { border: string; iconBg: string; iconText: string; hoverIcon: string; cta: string };
 }> = [
   {
-    mode: 'voice',
-    title: 'Voice',
-    desc: 'Dictate the change. Fastest from the field — just hold and talk.',
-    cta: 'Start speaking',
-    Icon: Mic,
+    mode: 'describe',
+    title: 'Describe the work',
+    desc: 'Type, paste, or speak.',
+    cta: 'Start describing',
+    Icon: FileText,
     accent: {
       border: 'hover:border-state-open/30',
       iconBg: 'bg-state-open-bg',
       iconText: 'text-state-open',
-      hoverIcon: 'group-hover:bg-state-open group-hover:text-white',
+      hoverIcon: 'group-hover:bg-state-open group-hover:text-primary-foreground',
       cta: 'text-state-open',
     },
   },
   {
     mode: 'guided',
     title: 'Guided',
-    desc: 'Step-by-step wizard. Best when scope is structural and needs locations.',
-    cta: 'Launch wizard',
+    desc: 'Answer questions about the work and location.',
+    cta: 'Start guided',
     Icon: Sparkles,
     accent: {
       border: 'hover:border-type-sov/30',
       iconBg: 'bg-type-sov/10',
       iconText: 'text-type-sov',
-      hoverIcon: 'group-hover:bg-type-sov group-hover:text-white',
+      hoverIcon: 'group-hover:bg-type-sov group-hover:text-primary-foreground',
       cta: 'text-type-sov',
-    },
-  },
-  {
-    mode: 'describe',
-    title: 'Describe',
-    desc: 'Type, paste an RFI, or drop a quick note. AI turns it into a draft.',
-    cta: 'Open editor',
-    Icon: FileText,
-    accent: {
-      border: 'hover:border-indigo-300',
-      iconBg: 'bg-indigo-50',
-      iconText: 'text-indigo-600',
-      hoverIcon: 'group-hover:bg-indigo-600 group-hover:text-white',
-      cta: 'text-indigo-600',
     },
   },
   {
     mode: 'manual',
     title: 'Pick items',
-    desc: 'Browse the scope catalog and select line items yourself.',
+    desc: 'Select the work items from the catalog.',
     cta: 'Open picker',
     Icon: ListChecks,
     accent: {
       border: 'hover:border-state-approved/30',
       iconBg: 'bg-state-approved-bg',
       iconText: 'text-state-approved',
-      hoverIcon: 'group-hover:bg-state-approved group-hover:text-white',
+      hoverIcon: 'group-hover:bg-state-approved group-hover:text-primary-foreground',
       cta: 'text-state-approved',
     },
   },
@@ -90,10 +76,11 @@ export default function CONewStartPage() {
     queryKey: ['project-contract-mode', projectId],
     enabled: !!projectId,
     queryFn: async () => {
+      if (!projectId) return null;
       const { data } = await supabase
         .from('projects')
         .select('contract_mode')
-        .eq('id', projectId!)
+        .eq('id', projectId)
         .maybeSingle();
       return data;
     },
@@ -106,8 +93,7 @@ export default function CONewStartPage() {
 
   const pick = (mode: Mode) => {
     const base = `/project/${projectId}/change-orders`;
-    if (mode === 'voice') navigate(`${base}/new?mode=voice${reason ? `&reason=${reason}` : ''}`);
-    else if (mode === 'guided') navigate(`${base}/guided${suffix}`);
+    if (mode === 'guided') navigate(`${base}/guided${suffix}`);
     else if (mode === 'manual') navigate(`${base}/new/manual${suffix}`);
     else navigate(`${base}/new${suffix}`);
   };
@@ -130,7 +116,7 @@ export default function CONewStartPage() {
 
         <div className="flex items-end justify-between gap-3 flex-wrap mb-5 sm:mb-7">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground">
               New {label}
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground mt-1">Pick how you want to start.</p>
@@ -140,15 +126,16 @@ export default function CONewStartPage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
           {cards.map(({ mode, title, desc, cta, Icon, accent }) => (
-            <button
+            <Button
+              variant="outline"
               key={mode}
               type="button"
               data-sasha-target={`change-order-${mode}`}
               onClick={() => pick(mode)}
               className={cn(
-                'group relative flex flex-col items-start text-left p-5 bg-card border border-border rounded-2xl shadow-sm',
+                'group relative min-w-0 h-auto whitespace-normal flex flex-col items-start text-left p-5 bg-card hover:bg-card border border-border rounded-2xl shadow-sm',
                 'transition-all duration-300 cursor-pointer hover:shadow-xl hover:-translate-y-1',
                 accent.border,
               )}
@@ -164,17 +151,17 @@ export default function CONewStartPage() {
                 <Icon className="w-6 h-6" />
               </div>
               <h3 className="text-lg font-bold text-foreground mb-1.5">{title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-4">{desc}</p>
+              <p className="w-full whitespace-normal text-sm text-muted-foreground leading-relaxed mb-4">{desc}</p>
               <span
                 className={cn(
-                  'mt-auto inline-flex items-center text-sm font-semibold sm:opacity-0 group-hover:opacity-100 transition-opacity',
+                  'mt-auto inline-flex items-center text-sm font-semibold',
                   accent.cta,
                 )}
               >
                 {cta}
                 <ArrowRight className="w-4 h-4 ml-1" />
               </span>
-            </button>
+            </Button>
           ))}
         </div>
       </div>
