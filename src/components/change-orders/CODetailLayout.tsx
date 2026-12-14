@@ -1,6 +1,6 @@
 import { useState, useRef, type RefObject } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Flag, Users, ArrowLeft, Loader2, Send, Hammer, ShieldCheck, MessageSquare, Clock3 } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Flag, Users, ArrowLeft, Loader2, Send, Hammer, ShieldCheck, MessageSquare, Clock3, Plus } from 'lucide-react';
 import { VoiceInputButton } from '@/components/VoiceInputButton';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -83,7 +83,11 @@ import { CreateInvoiceFromCOs } from '@/components/invoices/CreateInvoiceFromCOs
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { type COStatus, type COFCOrgOption } from '@/types/changeOrder';
+import { type COStatus, type COFCOrgOption, type COLineItem, type COLaborPricingMethod } from '@/types/changeOrder';
+import { TMDatesBar, TMItemPanel, TMKpiRow, TMRailTotals, TMScopeCards, TMUnsubmittedNotice, type TMTab } from './TMOrderWorkspace';
+import { TM_WORK_STATUS_LABEL, tmDateLabel, tmEntryReview, tmSummary, tmUniformRate, tmWorkStatus } from '@/lib/tmWorkspace';
+import { itemLaborPricingMethod, manualItemPriceBlocksCrew } from '@/lib/coItemLaborPricingMethod';
+import { fmtHours } from '@/lib/crewWorkload';
 
 interface CODetailLayoutProps {
   coId: string;
@@ -117,6 +121,17 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
   const [entryRequest, setEntryRequest] = useState<{ itemId: string; token: number } | null>(null);
   const [crewSendOpen, setCrewSendOpen] = useState(false);
   const [sheetView, setSheetView] = useState<SheetView>('standard');
+  // Running-order workspace: the selected scope item and its section live in the address.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [openItemRequest, setOpenItemRequest] = useState<{ itemId: string; token: number } | null>(null);
+  // One call per change: back-to-back search-param updates overwrite each other.
+  function setWorkspaceParams(values: { item?: string; tab?: string }) {
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous);
+      Object.entries(values).forEach(([key, value]) => { if (value) next.set(key, value); });
+      return next;
+    }, { replace: true });
+  }
 
   async function downloadPdfWithPerspective(
     perspective?: 'upstream' | 'downstream',
@@ -314,15 +329,18 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
   }
 
   function openPhotos(type?: 'before' | 'during' | 'after') {
+    if (co && co.pricing_type !== 'fixed') setWorkspaceParams({ tab: 'photos' });
     photosCardRef.current?.openAdd(type);
   }
 
   function openFirstEntry() {
-    const item = lineItems.find(row => row.approval_status !== 'rejected');
+    const chosen = co && co.pricing_type !== 'fixed' ? lineItems.find(row => row.id === searchParams.get('item')) : undefined;
+    const item = chosen && chosen.approval_status !== 'rejected' ? chosen : lineItems.find(row => row.approval_status !== 'rejected');
     if (!item) {
       toast.info('Add a scope item before logging work.');
       return;
     }
+    if (co && co.pricing_type !== 'fixed') setWorkspaceParams({ item: item.id, tab: 'labor' });
     setEntryRequest({ itemId: item.id, token: Date.now() });
     goToSection(scopeRef);
   }
@@ -330,7 +348,10 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
   async function handleAction(action: string) {
     switch (action) {
       case 'scroll_scope': goToSection(scopeRef); break;
-      case 'scroll_materials': goToSection(materialsRef); break;
+      case 'scroll_materials':
+        if (co && co.pricing_type !== 'fixed') { setWorkspaceParams({ tab: 'materials' }); goToSection(scopeRef); }
+        else goToSection(materialsRef);
+        break;
       case 'scroll_pricing': goToSection(pricingRef); break;
       case 'scroll_fc': goToSection(scopeRef); break;
       case 'log_hours': openFirstEntry(); break;
@@ -705,6 +726,201 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
     />
   );
 
+
+  // ====== Running-order workspace (T&M / Not to exceed) ======
+  const isRunning = co.pricing_type !== 'fixed';
+  const tmCrewSent = crewSent || (co.created_by_role === 'FC' && !!co.submitted_at);
+  const tmReviewOf = (entry: { crew_review_status?: string | null }) =>
+    tmEntryReview(entry, { agreement: isFC ? 'crew' : 'upstream', orderStatus: status, crewSent: tmCrewSent });
+  const tmLines = laborEntries
+    .filter(e => !e.is_actual_cost && (isGC ? e.entered_by_role === 'TC' : e.entered_by_role === viewerEntryRole && e.org_id === myOrgId))
+    .slice().sort((a, b) => a.entry_date.localeCompare(b.entry_date) || a.created_at.localeCompare(b.created_at))
+    .map(entry => ({ entry, review: tmReviewOf(entry) }));
+  const tmSum = tmSummary(tmLines.map(({ entry, review }) => ({
+    date: entry.entry_date, hours: Number(entry.hours ?? 0), amount: Number(entry.line_total ?? 0), crewSize: entry.crew_size, review,
+  })));
+  const tmMaterials = Number(isFC ? financials.viewer.ownMaterialsTotal : financials.billableMaterialsTotal) || 0;
+  const tmEquipment = Number(isFC ? financials.viewer.ownEquipmentTotal : financials.billableEquipmentTotal) || 0;
+  const tmProcurement = tmMaterials + tmEquipment;
+  // Materials and equipment follow the order's own submission upstream; a crew's are reviewed separately.
+  const tmProcurementReview = isFC ? null : tmReviewOf({});
+  const tmLogged = tmSum.labor + tmProcurement;
+  const tmAccepted = tmSum.accepted + (tmProcurementReview === 'accepted' ? tmProcurement : 0);
+  const tmWaiting = tmSum.waiting + (tmProcurementReview === 'waiting' ? tmProcurement : 0);
+  const tmOpenProcurement = tmProcurementReview === 'not_submitted' ? tmProcurement : 0;
+  const tmOrderWork = tmWorkStatus(co.completed_at, laborEntries.length > 0 || materials.length > 0 || equipment.length > 0);
+  const tmEntriesHidden = isGC && markupVisibility === 'summary';
+  const tmOpenRange = tmSum.notSubmittedFrom === tmSum.notSubmittedTo
+    ? tmDateLabel(tmSum.notSubmittedFrom, { month: 'short', day: 'numeric' })
+    : `${tmDateLabel(tmSum.notSubmittedFrom, { month: 'short', day: 'numeric' })} – ${tmDateLabel(tmSum.notSubmittedTo, { month: 'short', day: 'numeric' })}`;
+  const tmKpis = [
+    {
+      label: 'Logged total · before tax', value: fmtMoney2(tmLogged),
+      note: `Labor ${fmtMoney2(tmSum.labor)} · ${tmEquipment > 0 ? 'Materials & equipment' : 'Materials'} ${fmtMoney2(tmProcurement)}`,
+    },
+    {
+      label: 'Hours logged', value: `${fmtHours(tmSum.hours)} h`,
+      note: tmSum.workdays === 0 ? 'No hours logged yet'
+        : `${tmSum.workers ? `${tmSum.workers} worker${tmSum.workers === 1 ? '' : 's'} · ` : ''}${tmSum.workdays} workday${tmSum.workdays === 1 ? '' : 's'}`,
+    },
+    {
+      label: 'Accepted entries', value: fmtMoney2(tmAccepted),
+      note: tmAccepted > 0 ? `Accepted by ${isFC ? crewRecipientName : isGC ? myOrgName : rl.GC}` : 'Nothing accepted yet',
+    },
+    isGC ? {
+      label: 'Awaiting your review', value: fmtMoney2(tmWaiting),
+      note: tmWaiting > 0 ? `Submitted by ${rl.TC}` : 'Nothing is waiting for you',
+    } : {
+      label: 'Not submitted', value: fmtMoney2(tmSum.notSubmitted + tmOpenProcurement),
+      note: tmSum.notSubmittedCount > 0 ? `${tmOpenRange} · ${tmSum.notSubmittedCount} daily ${tmSum.notSubmittedCount === 1 ? 'entry' : 'entries'}`
+        : tmOpenProcurement > 0 ? 'Materials not submitted yet'
+        : tmWaiting > 0 ? `${fmtMoney2(tmWaiting)} waiting for review` : 'Everything is submitted',
+    },
+  ];
+  const tmCards = lineItems.map(li => {
+    const own = tmLines.filter(line => line.entry.co_line_item_id === li.id);
+    return {
+      id: li.id, name: li.item_name, rejected: li.approval_status === 'rejected',
+      status: tmWorkStatus(li.completed_at, laborEntries.some(e => e.co_line_item_id === li.id)),
+      amount: own.length ? own.reduce((sum, line) => sum + Number(line.entry.line_total ?? 0), 0) : null,
+      hours: own.reduce((sum, line) => sum + Number(line.entry.hours ?? 0), 0),
+    };
+  });
+  const tmSelected = lineItems.find(li => li.id === searchParams.get('item')) ?? lineItems[0] ?? null;
+  const tmSelectedIndex = tmSelected ? lineItems.indexOf(tmSelected) : -1;
+  const tmSelectedCard = tmCards[tmSelectedIndex];
+  const tmTabParam = searchParams.get('tab');
+  const tmTab: TMTab = tmTabParam === 'materials' || tmTabParam === 'photos' ? tmTabParam : 'labor';
+  const tmSelectedEntries = tmSelected ? laborEntries.filter(e => e.co_line_item_id === tmSelected.id) : [];
+  const tmCrewHours = tmSelectedEntries.filter(e => e.entered_by_role === 'FC' && !e.is_actual_cost).reduce((sum, e) => sum + Number(e.hours ?? 0), 0);
+  const tmLaborMethod = isTC && tmSelected ? itemLaborPricingMethod(tmSelected, !!co.use_fc_pricing_base) : undefined;
+  const tmCanAddEntry = (isTC || isFC) && canEdit && !nteBlocked && !!tmSelected && tmSelected.approval_status !== 'rejected';
+  const tmRate = tmEntriesHidden ? null : tmUniformRate(tmLines.map(line => line.entry));
+  async function changeItemLaborMethod(method: COLaborPricingMethod) {
+    if (!tmSelected) return;
+    const { error } = await supabase.rpc('set_co_item_labor_pricing_method', { _item_id: tmSelected.id, _method: method, _org_id: myOrgId });
+    if (error) { toast.error(error.message ?? 'Could not change this item’s pricing method'); throw error; }
+    toast.success(method === 'crew' ? 'This item now uses crew hours' : 'This item is now priced manually');
+    await refreshDetail();
+  }
+
+  const itemRow = (item: COLineItem, idx: number, workspace = false) => (
+                        <COLineItemRow
+                          item={item}
+                          laborEntries={laborEntries.filter(e => e.co_line_item_id === item.id)}
+                          role={role} isGC={isGC} isTC={isTC} isFC={isFC}
+                          coId={co.id} orgId={myOrgId} coPricingType={pricingType}
+                          coNteCap={co.nte_cap} coNteUsed={financials.nteUsedAmount}
+                          entryRequestToken={entryRequest?.itemId === item.id ? entryRequest.token : undefined}
+                          canAddLabor={canEdit && (isTC || isFC) && !nteBlocked}
+                          canEditExternal={canEditExternal}
+                          canEditInternal={canEditInternal}
+                          onRefresh={refreshDetail}
+                          isEven={idx % 2 === 0}
+                          index={idx + 1}
+                          markupVisibility={markupVisibility}
+                          crewPricingBase={crewPricingBase}
+                          coStatus={co.status}
+                          canReview={canReviewLineItems}
+                          canChangeLaborPricingMethod={isTC && canChangeCrewPricingBase(co, myOrgId)}
+                          agreementView={agreementView}
+                          crewPricingSent={crewSent}
+                          crewName={fcCollabName || rl.FC}
+                          upstreamName={rl.GC}
+                          hirerName={rl.TC}
+                          onSendCrewPricing={canSendOwnCrewPricing ? () => setCrewSendOpen(true) : undefined}
+                          sendingCrewPricing={completeFCInput.isPending}
+                          variant={workspace ? 'workspace' : 'row'}
+                          openRequestToken={openItemRequest?.itemId === item.id ? openItemRequest.token : undefined}
+                        />
+  );
+
+  const kpiProps = {
+    co: co,
+    crewHandoff: crewHandoff,
+    isGC: isGC,
+    isTC: isTC,
+    isFC: isFC,
+    financials: financials,
+    hasMaterials: co.materials_needed || materials.length > 0 || (canEdit && isMaterialsOwner),
+    hasEquipment: co.equipment_needed || equipment.length > 0 || (canEdit && isEquipmentOwner),
+    materialResponsible: responsibility.materialResponsible,
+    equipmentResponsible: responsibility.equipmentResponsible,
+    tcBillableTotal: tcBillableTotal,
+    onRefresh: refreshDetail,
+    markupVisibility: markupVisibility,
+    pricedCount: pricedCount,
+    itemCount: lineItems.length,
+    itemBreakdown: itemBreakdown,
+    billedToDate: billedToDate,
+    draftBilling: draftBilling,
+    billingLoaded: billingInfo != null,
+    loggedHours: totalLoggedHours,
+    completedItemCount: completedItemCount,
+    activeItemCount: activeLineItems.length,
+  };
+
+  const materialsPanels = (
+    <>
+              {/* Materials — always visible so the responsibility tag and add controls never disappear */}
+              <div ref={materialsRef}>
+                <COMaterialsPanel
+                    coId={co.id} orgId={myOrgId} projectId={projectId}
+                    coTitle={displayTitle} materials={materials}
+                    isTC={isTC} isGC={isGC} isFC={isFC}
+                    materialsOnSite={co.materials_on_site}
+                    materialsResponsible={responsibility.materialResponsible}
+                    canEdit={canEdit}
+                    canEditExternal={canEditExternal}
+                    responsibilityControl={
+                      <COMaterialResponsibilityToggle
+                        type="material"
+                        responsible={responsibility.materialResponsible}
+                        isOverridden={responsibility.materialOverridden}
+                        canEdit={(isGC || isTC) && (co.org_id === myOrgId || co.assigned_to_org_id === myOrgId) && status !== 'withdrawn'}
+                        isSaving={responsibility.isSaving}
+                        onSet={responsibility.setMaterialOverride}
+                      />
+                    }
+                    onRefresh={refreshDetail}
+                    nteCap={co.pricing_type === 'nte' ? co.nte_cap : null}
+                    nteUsed={financials.nteUsedAmount}
+                  />
+                </div>
+
+              {/* Equipment — always visible for the same reason */}
+              <COEquipmentPanel
+                  coId={co.id} orgId={myOrgId} equipment={equipment}
+                  isTC={isTC} isGC={isGC} isFC={isFC}
+                  equipmentResponsible={responsibility.equipmentResponsible}
+                  canEdit={canEdit}
+                  canEditExternal={canEditExternal}
+                  responsibilityControl={
+                    <COMaterialResponsibilityToggle
+                      type="equipment"
+                      responsible={responsibility.equipmentResponsible}
+                      isOverridden={responsibility.equipmentOverridden}
+                      canEdit={(isGC || isTC) && (co.org_id === myOrgId || co.assigned_to_org_id === myOrgId) && status !== 'withdrawn'}
+                      isSaving={responsibility.isSaving}
+                      onSet={responsibility.setEquipmentOverride}
+                    />
+                  }
+                  onRefresh={refreshDetail}
+                  nteCap={co.pricing_type === 'nte' ? co.nte_cap : null}
+                  nteUsed={financials.nteUsedAmount}
+                />
+
+    </>
+  );
+
+  const photosPanels = (
+    <>
+              {/* Photos */}
+              <COPhotosCard ref={photosCardRef} coId={co.id} role={role} lineItems={lineItems} />
+              <LinkedFieldReportPhotos coId={co.id} />
+    </>
+  );
+
   return (
     <div className="flex flex-col flex-1 min-h-0" style={{ background: 'hsl(var(--background))' }}>
       {/* Breadcrumb bar */}
@@ -749,6 +965,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
             fromLabel={isGC ? rl.TC : myOrgName}
             toLabel={isFC ? rl.TC : rl.GC}
             documentActions={documentActions}
+            workspace={isRunning ? { projectName: documentNames.projectName, workLabel: TM_WORK_STATUS_LABEL[tmOrderWork] } : undefined}
           />
           <OrderLeadContacts projectId={projectId} orgIds={[co.org_id, co.assigned_to_org_id]} />
           <SheetViewSwitch value={sheetView} onChange={setSheetView} />
@@ -766,7 +983,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
             equipmentResponsible={responsibility.equipmentResponsible === 'GC' ? rl.GC : rl.TC}
           />}
           <div className={sheetView === 'typed' ? 'hidden' : 'space-y-4'}>
-          {canSendOwnCrewPricing && (
+          {canSendOwnCrewPricing && !isRunning && (
             <section aria-label="Your pricing handoff" className="flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-foreground">Your pricing · not sent</p>
@@ -777,39 +994,49 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
           )}
 
           {/* Desktop: compact numbers span the page in one row; phones keep their compact grid below the items. */}
-          <div className="hidden lg:block">
-            <COKPIStrip
-              co={co}
-              crewHandoff={crewHandoff}
-              isGC={isGC}
-              isTC={isTC}
-              isFC={isFC}
-              financials={financials}
-              hasMaterials={co.materials_needed || materials.length > 0 || (canEdit && isMaterialsOwner)}
-              hasEquipment={co.equipment_needed || equipment.length > 0 || (canEdit && isEquipmentOwner)}
-              materialResponsible={responsibility.materialResponsible}
-              equipmentResponsible={responsibility.equipmentResponsible}
-              tcBillableTotal={tcBillableTotal}
-              onRefresh={refreshDetail}
-              markupVisibility={markupVisibility}
-              pricedCount={pricedCount}
-              itemCount={lineItems.length}
-              itemBreakdown={itemBreakdown}
-              billedToDate={billedToDate}
-              draftBilling={draftBilling}
-              billingLoaded={billingInfo != null}
-              loggedHours={totalLoggedHours}
-              completedItemCount={completedItemCount}
-              activeItemCount={activeLineItems.length}
-            />
-          </div>
-          <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_340px]">
+          {isRunning ? (
+            <>
+              <TMDatesBar
+                coId={co.id}
+                startDate={co.work_start_date ?? null}
+                finishDate={co.estimated_finish_date ?? null}
+                canEdit={status !== 'withdrawn' && (isGC || isTC || isFC)}
+                workStatus={tmOrderWork}
+                onSaved={refreshDetail}
+              />
+              <TMKpiRow items={tmKpis} />
+              {lineItems.length > 0 && (
+                <TMScopeCards
+                  items={tmCards}
+                  selectedId={tmSelected?.id ?? null}
+                  onSelect={id => setWorkspaceParams({ item: id, tab: 'labor' })}
+                  footer={canEdit && !nteBlocked ? <div className="flex justify-end"><AddItemsChooser projectId={projectId} coId={co.id} variant="ghost" label="Add item" /></div> : undefined}
+                />
+              )}
+            </>
+          ) : (
+            <div className="hidden lg:block">
+              <COKPIStrip {...kpiProps} />
+            </div>
+          )}
+          <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_340px] xl:grid-rows-[auto_1fr]">
             <div className="min-w-0 xl:col-start-1 xl:row-start-1">
               <CONextActionBanner co={co} isGC={isGC} isTC={isTC} isFC={isFC} isFCCollaborator={isFC && collaborators.some(c => c.organization_id === myOrgId && c.status === 'active') && co.org_id !== myOrgId} financials={financials} fcCollabName={fcCollabName} upstreamOrgId={coRouting?.defaultId ?? null} onAction={handleAction} lineReview={lineItems.length > 1} pricingReadiness={pricingReadiness} crewForwardPricingError={crewForwardPricingError} />
             </div>
-            <aside className="min-w-0 space-y-3 xl:col-start-2 xl:row-span-2 xl:row-start-1">
-            <section ref={actionsRef} aria-label="Actions" className="space-y-3 rounded-2xl border-2 border-primary/30 bg-card p-3 shadow-sm empty:hidden">
-              {(isTC || isFC) && co.pricing_type !== 'fixed' && canEdit && !nteBlocked && lineItems.some(item => item.approval_status !== 'rejected') && (
+            <aside className={cn('min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1', isRunning ? 'space-y-5 xl:border-l xl:border-border xl:pl-5' : 'space-y-3')}>
+            <section ref={actionsRef} aria-label="Actions" className={isRunning ? 'space-y-3 border-b border-border pb-5' : 'space-y-3 rounded-2xl border-2 border-primary/30 bg-card p-3 shadow-sm empty:hidden'}>
+              {isRunning && (
+                <>
+                  <h3 className="font-heading text-xl font-bold normal-case text-foreground">Actions</h3>
+                  {!isGC && <TMUnsubmittedNotice summary={tmSum} extra={tmOpenProcurement} />}
+                  {canSendOwnCrewPricing && (
+                    <Button className="min-h-10 w-full gap-2 whitespace-normal font-bold" disabled={completeFCInput.isPending} onClick={() => setCrewSendOpen(true)}>
+                      <Send className="h-4 w-4 shrink-0" />Submit hours &amp; materials
+                    </Button>
+                  )}
+                </>
+              )}
+              {!isRunning && (isTC || isFC) && co.pricing_type !== 'fixed' && canEdit && !nteBlocked && lineItems.some(item => item.approval_status !== 'rejected') && (
                 <Button className="min-h-10 w-full gap-2 whitespace-normal" onClick={openFirstEntry}>
                   <Clock3 className="h-4 w-4 shrink-0" />Log hours &amp; actuals
                 </Button>
@@ -857,7 +1084,13 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
               lineItems={lineItems}
               laborEntries={laborEntries}
               pricingReadiness={pricingReadiness}
+              bare={isRunning}
             />
+              {isRunning && tmCanAddEntry && (
+                <Button variant="outline" className="min-h-10 w-full gap-2 whitespace-normal" onClick={openFirstEntry}>
+                  <Plus className="h-4 w-4 shrink-0" />Add daily entry
+                </Button>
+              )}
           {pricingType === 'fixed' && (
             <COPricingUnlockBar
               co={co}
@@ -869,6 +1102,19 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
           {pricingType === 'fixed' && !hasRejectedLineItems && <COPriceRevisionActions co={co} myOrgId={myOrgId} isTC={isTC} isGC={isGC} currentLabor={financials.billableGrandTotal} onRefresh={refreshDetail} correctionManaged={corrections.some(c => c.from_org_id === myOrgId && c.version > c.approved_version)} />}
               <COCorrectionCard presentation="actions" corrections={corrections} myOrgId={myOrgId} projectId={projectId} onRefresh={refreshDetail} />
             </section>
+              {isRunning && (
+                <TMRailTotals
+                  rows={[
+                    { label: `Labor · ${fmtHours(tmSum.hours)} h${tmRate != null ? ` × ${fmtMoney2(tmRate)}` : ''}`, value: tmSum.labor },
+                    { label: 'Materials', value: tmMaterials },
+                    ...(tmEquipment > 0 ? [{ label: 'Equipment', value: tmEquipment }] : []),
+                  ]}
+                  total={tmLogged}
+                  completed={completedItemCount}
+                  itemCount={activeLineItems.length}
+                  finishDate={co.estimated_finish_date ?? null}
+                />
+              )}
               <div className="hidden space-y-3 xl:block">
                 <COSidebar {...sidebarProps} currentLaborTotal={totalLogged} />
                 {coV4 && <CombinedSOVCard projectId={projectId} currentCoId={coId} />}
@@ -913,8 +1159,61 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
           />
 
 
+              {/* ====== Running orders: scope-centered workspace ====== */}
+              {isRunning && (
+                <div ref={scopeRef} data-sasha-target="scope-labor" className="min-w-0 space-y-4">
+                  {isTC && (
+                    <COCrewPricingReview
+                      crewName={fcCollabName || rl.FC}
+                      lineItems={lineItems}
+                      laborEntries={laborEntries}
+                      collaborators={collaborators}
+                      pricingType={co.pricing_type}
+                      submitted={tmCrewSent}
+                      onRefresh={refreshDetail}
+                    />
+                  )}
+                  {!isCrewCollaborator && (
+                    <COLineReviewBar coId={co.id} items={lineItems} canReview={canReviewOrder} onRefresh={refreshDetail}
+                      title={hasCrewAgreement ? `Review with ${rl.GC}` : undefined} />
+                  )}
+                  {tmSelected && tmSelectedCard ? (
+                    <TMItemPanel
+                      key={tmSelected.id}
+                      item={tmSelected}
+                      status={tmSelectedCard.status}
+                      rejected={tmSelectedCard.rejected}
+                      toolbar={itemRow(tmSelected, tmSelectedIndex, true)}
+                      tab={tmTab}
+                      onTab={tab => setWorkspaceParams({ tab })}
+                      lines={tmLines.filter(line => line.entry.co_line_item_id === tmSelected.id)}
+                      entriesHidden={tmEntriesHidden}
+                      hideRates={tmEntriesHidden}
+                      materialsCount={materials.length + equipment.length}
+                      photosCount={photos.length}
+                      materialsPane={materialsPanels}
+                      photosPane={photosPanels}
+                      crewNote={isTC && tmCrewHours > 0 ? `${fcCollabName || rl.FC} logged ${fmtHours(tmCrewHours)} h on this item. Open the item to see or review those hours.` : null}
+                      laborMethod={tmLaborMethod}
+                      canChangeMethod={isTC && canChangeCrewPricingBase(co, myOrgId)}
+                      methodBlockedReason={tmLaborMethod === 'manual' && manualItemPriceBlocksCrew(tmSelectedEntries.filter(e => !e.is_actual_cost && e.entered_by_role === 'TC'), myOrgId) ? 'Remove this item’s manual billing entries before using crew hours.' : null}
+                      onMethodChange={changeItemLaborMethod}
+                      canAddEntry={tmCanAddEntry}
+                      onAddEntry={openFirstEntry}
+                      showMethodNote={isTC}
+                    />
+                  ) : (
+                    <div className="rounded-xl border border-dashed border-border bg-card px-6 py-10 text-center">
+                      <p className="text-sm font-semibold text-foreground">No scope items yet</p>
+                      <p className="mb-4 mt-1 text-xs text-muted-foreground">Add a scope item to start logging hours and materials.</p>
+                      {canEdit && !nteBlocked && <AddItemsChooser projectId={projectId} coId={co.id} />}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* ====== SCOPE & LABOR ====== */}
-              <div ref={scopeRef} data-sasha-target="scope-labor" className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
+              {!isRunning && <div ref={scopeRef} data-sasha-target="scope-labor" className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
                 {/* Card header */}
                 <div className="px-3 py-3 sm:px-5 sm:py-4 border-b border-border">
                   <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -1004,32 +1303,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
                   ) : (
                     <div className="space-y-2 p-2 sm:p-3">{lineItems.map((item, idx) => (
                       <div key={item.id} className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-                        <COLineItemRow
-                          item={item}
-                          laborEntries={laborEntries.filter(e => e.co_line_item_id === item.id)}
-                          role={role} isGC={isGC} isTC={isTC} isFC={isFC}
-                          coId={co.id} orgId={myOrgId} coPricingType={pricingType}
-                          coNteCap={co.nte_cap} coNteUsed={financials.nteUsedAmount}
-                          entryRequestToken={entryRequest?.itemId === item.id ? entryRequest.token : undefined}
-                          canAddLabor={canEdit && (isTC || isFC) && !nteBlocked}
-                          canEditExternal={canEditExternal}
-                          canEditInternal={canEditInternal}
-                          onRefresh={refreshDetail}
-                          isEven={idx % 2 === 0}
-                          index={idx + 1}
-                          markupVisibility={markupVisibility}
-                          crewPricingBase={crewPricingBase}
-                          coStatus={co.status}
-                          canReview={canReviewLineItems}
-                          canChangeLaborPricingMethod={isTC && canChangeCrewPricingBase(co, myOrgId)}
-                          agreementView={agreementView}
-                          crewPricingSent={crewSent}
-                          crewName={fcCollabName || rl.FC}
-                          upstreamName={rl.GC}
-                          hirerName={rl.TC}
-                          onSendCrewPricing={canSendOwnCrewPricing ? () => setCrewSendOpen(true) : undefined}
-                          sendingCrewPricing={completeFCInput.isPending}
-                        />
+                        {itemRow(item, idx)}
                       </div>
                     ))}</div>
                   )}
@@ -1051,90 +1325,24 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
                     </div>
                   )}
                 </div>
-              </div>
+              </div>}
 
-              <div className="lg:hidden">
-                <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Order numbers · tap for item breakdown</p>
-                <COKPIStrip
-            co={co}
-            crewHandoff={crewHandoff}
-            isGC={isGC}
-            isTC={isTC}
-            isFC={isFC}
-            financials={financials}
-            hasMaterials={co.materials_needed || materials.length > 0 || (canEdit && isMaterialsOwner)}
-            hasEquipment={co.equipment_needed || equipment.length > 0 || (canEdit && isEquipmentOwner)}
-            materialResponsible={responsibility.materialResponsible}
-            equipmentResponsible={responsibility.equipmentResponsible}
-            tcBillableTotal={tcBillableTotal}
-            onRefresh={refreshDetail}
-            markupVisibility={markupVisibility}
-            pricedCount={pricedCount}
-            itemCount={lineItems.length}
-            itemBreakdown={itemBreakdown}
-            billedToDate={billedToDate}
-            draftBilling={draftBilling}
-            billingLoaded={billingInfo != null}
-            loggedHours={totalLoggedHours}
-            completedItemCount={completedItemCount}
-            activeItemCount={activeLineItems.length}
-                  compact
-                />
-              </div>
+              {isRunning ? (
+                <details className="rounded-xl border border-border bg-card">
+                  <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-foreground">Billing, costs &amp; margin</summary>
+                  <div className="border-t border-border p-3"><COKPIStrip {...kpiProps} compact /></div>
+                </details>
+              ) : (
+                <div className="lg:hidden">
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Order numbers · tap for item breakdown</p>
+                  <COKPIStrip {...kpiProps} compact />
+                </div>
+              )}
 
               {billedCard}
 
-              {/* Materials — always visible so the responsibility tag and add controls never disappear */}
-              <div ref={materialsRef}>
-                <COMaterialsPanel
-                    coId={co.id} orgId={myOrgId} projectId={projectId}
-                    coTitle={displayTitle} materials={materials}
-                    isTC={isTC} isGC={isGC} isFC={isFC}
-                    materialsOnSite={co.materials_on_site}
-                    materialsResponsible={responsibility.materialResponsible}
-                    canEdit={canEdit}
-                    canEditExternal={canEditExternal}
-                    responsibilityControl={
-                      <COMaterialResponsibilityToggle
-                        type="material"
-                        responsible={responsibility.materialResponsible}
-                        isOverridden={responsibility.materialOverridden}
-                        canEdit={(isGC || isTC) && (co.org_id === myOrgId || co.assigned_to_org_id === myOrgId) && status !== 'withdrawn'}
-                        isSaving={responsibility.isSaving}
-                        onSet={responsibility.setMaterialOverride}
-                      />
-                    }
-                    onRefresh={refreshDetail}
-                    nteCap={co.pricing_type === 'nte' ? co.nte_cap : null}
-                    nteUsed={financials.nteUsedAmount}
-                  />
-                </div>
-
-              {/* Equipment — always visible for the same reason */}
-              <COEquipmentPanel
-                  coId={co.id} orgId={myOrgId} equipment={equipment}
-                  isTC={isTC} isGC={isGC} isFC={isFC}
-                  equipmentResponsible={responsibility.equipmentResponsible}
-                  canEdit={canEdit}
-                  canEditExternal={canEditExternal}
-                  responsibilityControl={
-                    <COMaterialResponsibilityToggle
-                      type="equipment"
-                      responsible={responsibility.equipmentResponsible}
-                      isOverridden={responsibility.equipmentOverridden}
-                      canEdit={(isGC || isTC) && (co.org_id === myOrgId || co.assigned_to_org_id === myOrgId) && status !== 'withdrawn'}
-                      isSaving={responsibility.isSaving}
-                      onSet={responsibility.setEquipmentOverride}
-                    />
-                  }
-                  onRefresh={refreshDetail}
-                  nteCap={co.pricing_type === 'nte' ? co.nte_cap : null}
-                  nteUsed={financials.nteUsedAmount}
-                />
-
-              {/* Photos */}
-              <COPhotosCard ref={photosCardRef} coId={co.id} role={role} lineItems={lineItems} />
-              <LinkedFieldReportPhotos coId={co.id} />
+              {!isRunning && materialsPanels}
+              {!isRunning && photosPanels}
 
               {/* External Invites */}
               <COExternalInvitesCard coId={co.id} coNumber={co.co_number} coTitle={displayTitle} />

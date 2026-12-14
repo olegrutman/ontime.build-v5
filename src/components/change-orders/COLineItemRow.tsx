@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { COItemPricingDialog } from './COItemPricingDialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ChevronDown, CheckCircle, MapPin, Lock, DollarSign, Trash2, Pencil, Loader2, AlertTriangle } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, CheckCircle, MapPin, Lock, DollarSign, Trash2, Pencil, Loader2, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { COAgreementTags } from './COAgreementTags';
 import { crewItemStatus, crewMayComplete, type AgreementView } from '@/lib/agreementStatus';
@@ -69,6 +69,10 @@ interface COLineItemRowProps {
   hirerName?: string;
   onSendCrewPricing?: () => void;
   sendingCrewPricing?: boolean;
+  /** 'workspace' renders only this item's edit and Open item controls plus its window. */
+  variant?: 'row' | 'workspace';
+  /** Opens this item's window without starting a new entry. */
+  openRequestToken?: number;
 }
 
 
@@ -103,6 +107,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
   canChangeLaborPricingMethod = false,
   agreementView = 'upstream', crewPricingSent = true, crewName, upstreamName, hirerName,
   onSendCrewPricing, sendingCrewPricing,
+  variant = 'row', openRequestToken,
 }, ref) {
   const rl = useRoleLabelsContext();
   const crewStatus = crewItemStatus(laborEntries, crewPricingSent);
@@ -133,6 +138,10 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
     setExpanded(true);
     setFormOpen(true);
   }, [entryRequestToken]);
+
+  useEffect(() => {
+    if (openRequestToken) setExpanded(true);
+  }, [openRequestToken]);
 
   const isMyOrgItem = item.org_id === orgId;
   const canEditHeader = canEditExternal && isMyOrgItem;
@@ -405,6 +414,187 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
     }
   }
 
+  const editPopover = canEditHeader && (
+                <Popover open={editHeaderOpen} onOpenChange={(o) => {
+                  setEditHeaderOpen(o);
+                  if (o) {
+                    setDraftName(item.item_name);
+                    setDraftDesc(item.description ?? '');
+                    setDraftQty(item.qty != null ? String(item.qty) : '');
+                    setDraftLocation(item.location_tag ?? '');
+                    setDraftReason(item.reason ?? '');
+                    setDraftPricingType(item.pricing_type as COPricingType ?? '');
+                    setDraftNteCap(item.nte_cap != null ? String(item.nte_cap) : '');
+                  }
+                }}>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label="Edit scope item"
+                      className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent align="end" className="w-[calc(100vw-2.5rem)] max-w-96 p-4 space-y-3" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-bold text-foreground">Edit scope item</p>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Unit: {item.unit}</span>
+                    </div>
+                    <div className="space-y-2">
+                      <div>
+                        <Label className="text-xs text-muted-foreground">Name</Label>
+                        <Input value={draftName} onChange={(e) => setDraftName(e.target.value)} className="h-8 text-sm" />
+                      </div>
+                      <div>
+                        <Label className="text-xs text-muted-foreground">Description</Label>
+                        <Textarea
+                          value={draftDesc}
+                          onChange={(e) => setDraftDesc(e.target.value)}
+                          rows={4}
+                          className="text-sm whitespace-pre-line"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Quantity</Label>
+                          <Input
+                            type="number"
+                            inputMode="decimal"
+                            value={draftQty}
+                            onChange={(e) => setDraftQty(e.target.value)}
+                            className="h-8 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Location</Label>
+                          <Input value={draftLocation} onChange={(e) => setDraftLocation(e.target.value)} className="h-8 text-sm" />
+                        </div>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-muted-foreground">Reason</Label>
+                        <Select value={draftReason || 'none'} onValueChange={(v) => setDraftReason(v === 'none' ? '' : (v as COReasonCode))}>
+                          <SelectTrigger className="h-8 text-sm">
+                            <SelectValue placeholder="No reason" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">No reason</SelectItem>
+                            {(Object.keys(CO_REASON_LABELS) as COReasonCode[]).map((r) => (
+                              <SelectItem key={r} value={r}>{CO_REASON_LABELS[r]}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Pricing type</Label>
+                          <Select value={draftPricingType || 'inherit'} onValueChange={(v) => setDraftPricingType(v === 'inherit' ? '' : (v as COPricingType))}>
+                            <SelectTrigger className="h-8 text-sm">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="inherit">CO default ({coPricingType === 'fixed' ? 'Fixed' : coPricingType === 'tm' ? 'T&M' : 'NTE'})</SelectItem>
+                              <SelectItem value="fixed">Fixed</SelectItem>
+                              <SelectItem value="tm">T&M</SelectItem>
+                              <SelectItem value="nte">NTE</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        {(draftPricingType === 'nte') && (
+                          <div>
+                            <Label className="text-xs text-muted-foreground">NTE cap ($)</Label>
+                            <Input
+                              type="number"
+                              inputMode="decimal"
+                              value={draftNteCap}
+                              onChange={(e) => setDraftNteCap(e.target.value)}
+                              className="h-8 text-sm"
+                              placeholder="Cap amount"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between pt-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive hover:text-destructive hover:bg-destructive/10 gap-1"
+                        onClick={deleteItem}
+                        disabled={savingHeader || deleting}
+                      >
+                        {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                        Delete item
+                      </Button>
+                      <div className="flex gap-2">
+                        <Button variant="ghost" size="sm" onClick={() => setEditHeaderOpen(false)} disabled={savingHeader || deleting}>Cancel</Button>
+                        <Button size="sm" onClick={saveHeader} disabled={savingHeader || deleting}>
+                          {savingHeader ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Save'}
+                        </Button>
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
+  );
+
+  const dialog = (
+      <COItemPricingDialog
+        open={expanded}
+        onOpenChange={(open) => {
+          setExpanded(open);
+          if (!open) setFormOpen(false);
+        }}
+        openFormOnOpen={formOpen}
+        item={item}
+        laborEntries={laborEntries}
+        agreementTags={agreementTags()}
+        hideUpstreamReview={agreementView === 'crew'}
+        crewPricingSent={crewPricingSent}
+        hirerName={hirerName}
+        onSendCrewPricing={onSendCrewPricing}
+        sendingCrewPricing={sendingCrewPricing}
+        coId={coId}
+        orgId={orgId}
+        pricingType={pricingType}
+        nteCap={nteCap}
+        nteUsed={nteUsed}
+        isGC={isGC}
+        isTC={isTC}
+        isFC={isFC}
+        canAddLabor={canAddLabor}
+        canEditExternal={canEditExternal}
+        canEditInternal={canEditInternal}
+        onRefresh={onRefresh}
+        markupVisibility={markupVisibility}
+        canReview={canReview}
+        provisionalAmount={provisionalAmount}
+        confirmingCrewPrice={confirmingCrewPrice}
+        onConfirmCrewPrice={confirmCrewPrice}
+        laborPricingMethod={laborPricingMethod}
+        canChangeLaborPricingMethod={canChangeLaborPricingMethod}
+        crewMethodBlockedReason={crewMethodBlockedReason}
+        onLaborPricingMethodChange={changeLaborPricingMethod}
+        canCompleteItem={canCompleteItem}
+        completingItem={completing}
+        onCompleteItem={completeItem}
+      />
+  );
+
+  if (variant === 'workspace') {
+    return (
+      <div ref={ref} className="flex shrink-0 items-center gap-1.5">
+        {editPopover}
+        {!canEditExternal && isMyOrgItem && (
+          <span title="Locked — order submitted" className="text-muted-foreground/60"><Lock className="h-3.5 w-3.5" /></span>
+        )}
+        <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={() => setExpanded(true)} aria-label={`Open ${item.item_name} details`}>
+          <ArrowUpRight className="h-4 w-4 shrink-0" />Open item
+        </Button>
+        {dialog}
+      </div>
+    );
+  }
+
   return (
     <div ref={ref} className={cn('border-b border-l-2 border-border last:border-b-0', STATUS_BORDER_CLASS[statusColor])}>
       {/* Item header — clickable to expand */}
@@ -602,128 +792,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
                   <span className="hidden sm:inline">Price</span>
                 </button>
               )}
-              {canEditHeader && (
-                <Popover open={editHeaderOpen} onOpenChange={(o) => {
-                  setEditHeaderOpen(o);
-                  if (o) {
-                    setDraftName(item.item_name);
-                    setDraftDesc(item.description ?? '');
-                    setDraftQty(item.qty != null ? String(item.qty) : '');
-                    setDraftLocation(item.location_tag ?? '');
-                    setDraftReason(item.reason ?? '');
-                    setDraftPricingType(item.pricing_type as COPricingType ?? '');
-                    setDraftNteCap(item.nte_cap != null ? String(item.nte_cap) : '');
-                  }
-                }}>
-                  <PopoverTrigger asChild>
-                    <button
-                      type="button"
-                      aria-label="Edit scope item"
-                      className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent align="end" className="w-[calc(100vw-2.5rem)] max-w-96 p-4 space-y-3" onClick={(e) => e.stopPropagation()}>
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-bold text-foreground">Edit scope item</p>
-                      <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Unit: {item.unit}</span>
-                    </div>
-                    <div className="space-y-2">
-                      <div>
-                        <Label className="text-xs text-muted-foreground">Name</Label>
-                        <Input value={draftName} onChange={(e) => setDraftName(e.target.value)} className="h-8 text-sm" />
-                      </div>
-                      <div>
-                        <Label className="text-xs text-muted-foreground">Description</Label>
-                        <Textarea
-                          value={draftDesc}
-                          onChange={(e) => setDraftDesc(e.target.value)}
-                          rows={4}
-                          className="text-sm whitespace-pre-line"
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <Label className="text-xs text-muted-foreground">Quantity</Label>
-                          <Input
-                            type="number"
-                            inputMode="decimal"
-                            value={draftQty}
-                            onChange={(e) => setDraftQty(e.target.value)}
-                            className="h-8 text-sm"
-                          />
-                        </div>
-                        <div>
-                          <Label className="text-xs text-muted-foreground">Location</Label>
-                          <Input value={draftLocation} onChange={(e) => setDraftLocation(e.target.value)} className="h-8 text-sm" />
-                        </div>
-                      </div>
-                      <div>
-                        <Label className="text-xs text-muted-foreground">Reason</Label>
-                        <Select value={draftReason || 'none'} onValueChange={(v) => setDraftReason(v === 'none' ? '' : (v as COReasonCode))}>
-                          <SelectTrigger className="h-8 text-sm">
-                            <SelectValue placeholder="No reason" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="none">No reason</SelectItem>
-                            {(Object.keys(CO_REASON_LABELS) as COReasonCode[]).map((r) => (
-                              <SelectItem key={r} value={r}>{CO_REASON_LABELS[r]}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <Label className="text-xs text-muted-foreground">Pricing type</Label>
-                          <Select value={draftPricingType || 'inherit'} onValueChange={(v) => setDraftPricingType(v === 'inherit' ? '' : (v as COPricingType))}>
-                            <SelectTrigger className="h-8 text-sm">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="inherit">CO default ({coPricingType === 'fixed' ? 'Fixed' : coPricingType === 'tm' ? 'T&M' : 'NTE'})</SelectItem>
-                              <SelectItem value="fixed">Fixed</SelectItem>
-                              <SelectItem value="tm">T&M</SelectItem>
-                              <SelectItem value="nte">NTE</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        {(draftPricingType === 'nte') && (
-                          <div>
-                            <Label className="text-xs text-muted-foreground">NTE cap ($)</Label>
-                            <Input
-                              type="number"
-                              inputMode="decimal"
-                              value={draftNteCap}
-                              onChange={(e) => setDraftNteCap(e.target.value)}
-                              className="h-8 text-sm"
-                              placeholder="Cap amount"
-                            />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between pt-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-destructive hover:text-destructive hover:bg-destructive/10 gap-1"
-                        onClick={deleteItem}
-                        disabled={savingHeader || deleting}
-                      >
-                        {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-                        Delete item
-                      </Button>
-                      <div className="flex gap-2">
-                        <Button variant="ghost" size="sm" onClick={() => setEditHeaderOpen(false)} disabled={savingHeader || deleting}>Cancel</Button>
-                        <Button size="sm" onClick={saveHeader} disabled={savingHeader || deleting}>
-                          {savingHeader ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Save'}
-                        </Button>
-                      </div>
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              )}
+              {editPopover}
               {!canEditExternal && isMyOrgItem && (
                 <span title="Locked — CO submitted" className="text-muted-foreground/60">
                   <Lock className="h-3 w-3" />
@@ -742,46 +811,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
           </div>
         </div>
 
-      <COItemPricingDialog
-        open={expanded}
-        onOpenChange={(open) => {
-          setExpanded(open);
-          if (!open) setFormOpen(false);
-        }}
-        openFormOnOpen={formOpen}
-        item={item}
-        laborEntries={laborEntries}
-        agreementTags={agreementTags()}
-        hideUpstreamReview={agreementView === 'crew'}
-        crewPricingSent={crewPricingSent}
-        hirerName={hirerName}
-        onSendCrewPricing={onSendCrewPricing}
-        sendingCrewPricing={sendingCrewPricing}
-        coId={coId}
-        orgId={orgId}
-        pricingType={pricingType}
-        nteCap={nteCap}
-        nteUsed={nteUsed}
-        isGC={isGC}
-        isTC={isTC}
-        isFC={isFC}
-        canAddLabor={canAddLabor}
-        canEditExternal={canEditExternal}
-        canEditInternal={canEditInternal}
-        onRefresh={onRefresh}
-        markupVisibility={markupVisibility}
-        canReview={canReview}
-        provisionalAmount={provisionalAmount}
-        confirmingCrewPrice={confirmingCrewPrice}
-        onConfirmCrewPrice={confirmCrewPrice}
-        laborPricingMethod={laborPricingMethod}
-        canChangeLaborPricingMethod={canChangeLaborPricingMethod}
-        crewMethodBlockedReason={crewMethodBlockedReason}
-        onLaborPricingMethodChange={changeLaborPricingMethod}
-        canCompleteItem={canCompleteItem}
-        completingItem={completing}
-        onCompleteItem={completeItem}
-      />
+      {dialog}
     </div>
   );
 });

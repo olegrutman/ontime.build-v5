@@ -112,6 +112,9 @@ export interface ChangeOrder {
   crew_approved_by_user_id?: string | null;
   /** Crew-approved work the subcontractor keeps as its own cost (not billed upstream). Reversible. */
   kept_internal?: boolean;
+  /** Optional schedule for the work itself; never affects pricing or approval. */
+  work_start_date?: string | null;
+  estimated_finish_date?: string | null;
   created_at: string;
   updated_at: string;
 }
