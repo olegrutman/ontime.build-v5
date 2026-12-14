@@ -1009,6 +1009,13 @@
       "when": 1797227186106,
       "tag": "0143_co_work_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "7",
+      "when": 1797277617271,
+      "tag": "0144_co_updated_pricing_for_daily_entries",
+      "breakpoints": true
     }
   ]
 }

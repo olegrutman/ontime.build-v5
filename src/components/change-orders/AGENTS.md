@@ -5,3 +5,4 @@
 - Crew collaborator send controls share the order-level confirmation and complete_fc_change_order_input handoff, never submitCO; upstream approval must not hide an unsent crew agreement.
 - Running orders (T&M/NTE) render the scope-centered workspace from shared lib/tmWorkspace rules; entry review labels follow the viewer's own agreement and work dates save only through set_co_work_dates, so progress display never changes pricing, approval or correction flags.
 - The billable labor entry form never collects private costs; they are added from the item's Private costs area, with the category saved through lib/privateCostType, so a private amount cannot be mistaken for a customer charge.
+- Agreement-change wording comes from co_corrections.change_kind through lib/coCorrection (update = new dated entries on a running order, revision = any other tracked change; the DB trigger decides, never the client), so accrual is not presented as renegotiation.

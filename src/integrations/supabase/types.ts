@@ -1519,6 +1519,7 @@ export type Database = {
         Row: {
           approved_scope_snapshot: Json | null
           approved_version: number
+          change_kind: string
           changed_at: string
           changed_by: string | null
           co_id: string
@@ -1539,6 +1540,7 @@ export type Database = {
         Insert: {
           approved_scope_snapshot?: Json | null
           approved_version?: number
+          change_kind?: string
           changed_at?: string
           changed_by?: string | null
           co_id: string
@@ -1558,6 +1560,7 @@ export type Database = {
         Update: {
           approved_scope_snapshot?: Json | null
           approved_version?: number
+          change_kind?: string
           changed_at?: string
           changed_by?: string | null
           co_id?: string
@@ -1649,6 +1652,7 @@ export type Database = {
       }
       co_crew_submissions: {
         Row: {
+          change_kind: string | null
           co_id: string
           decisions_snapshot: Json | null
           entries_snapshot: NonNullable<Json>
@@ -1666,6 +1670,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          change_kind?: string | null
           co_id: string
           decisions_snapshot?: Json | null
           entries_snapshot: NonNullable<Json>
@@ -1682,6 +1687,7 @@ export type Database = {
           version: number
         }
         Update: {
+          change_kind?: string | null
           co_id?: string
           decisions_snapshot?: Json | null
           entries_snapshot?: NonNullable<Json>

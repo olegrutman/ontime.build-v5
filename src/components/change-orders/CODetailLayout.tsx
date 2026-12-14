@@ -71,7 +71,7 @@ import { COPhotoNudgeBanner } from './COPhotoNudgeBanner';
 import { COAcceptBanner } from './COAcceptBanner';
 import { COExternalApprovalBanner } from './COExternalApprovalBanner';
 import { COAttentionChips } from './COAttentionChips';
-import { correctionLabel } from '@/lib/coCorrection';
+import { correctionLabel, correctionSummaryLabel } from '@/lib/coCorrection';
 import { COOwnerApprovalCard } from './COOwnerApprovalCard';
 import { useCOAuditLog } from '@/hooks/useCOAuditLog';
 import { useCOPhotos } from '@/hooks/useCOPhotos';
@@ -730,8 +730,11 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
   // ====== Running-order workspace (T&M / Not to exceed) ======
   const isRunning = co.pricing_type !== 'fixed';
   const tmCrewSent = crewSent || (co.created_by_role === 'FC' && !!co.submitted_at);
-  const tmReviewOf = (entry: { crew_review_status?: string | null }) =>
-    tmEntryReview(entry, { agreement: isFC ? 'crew' : 'upstream', orderStatus: status, crewSent: tmCrewSent });
+  // Entries the crew added after its last send stay "Not submitted" until it sends updated pricing.
+  const myOpenCorrection = corrections.find(c => c.from_org_id === myOrgId && c.version > c.approved_version && c.state === 'needs_correction');
+  const tmSentThrough = isFC && myOpenCorrection ? (myOpenCorrection.submitted_at ?? co.submitted_at ?? null) : null;
+  const tmReviewOf = (entry: { crew_review_status?: string | null; created_at?: string | null }) =>
+    tmEntryReview(entry, { agreement: isFC ? 'crew' : 'upstream', orderStatus: status, crewSent: tmCrewSent, sentThrough: tmSentThrough });
   const tmLines = laborEntries
     .filter(e => !e.is_actual_cost && (isGC ? e.entered_by_role === 'TC' : e.entered_by_role === viewerEntryRole && e.org_id === myOrgId))
     .slice().sort((a, b) => a.entry_date.localeCompare(b.entry_date) || a.created_at.localeCompare(b.created_at))
@@ -1137,7 +1140,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
             const items = [
               ...(activeCorrections.length ? [{
                 key: 'corrections', tone: 'alert' as const, icon: <Flag className="h-3.5 w-3.5" />,
-                label: activeCorrections.every(c => c.state === 'pending') ? `${activeCorrections.length} revision${activeCorrections.length === 1 ? '' : 's'} awaiting review` : `${activeCorrections.length} agreement${activeCorrections.length === 1 ? '' : 's'} with changes`,
+                label: correctionSummaryLabel(activeCorrections),
                 content: <COCorrectionCard corrections={corrections} myOrgId={myOrgId} projectId={projectId} onRefresh={refreshDetail} />,
               }] : []),
               ...((isGC || isTC || isFC) ? [{

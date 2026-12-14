@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { crewReviewSubmission, type CrewReviewChoice } from '@/lib/crewHourReview';
 import { fmtHours } from '@/lib/crewWorkload';
+import { pricingVersionLabel } from '@/lib/coCorrection';
 import type { COCollaborator, COLaborEntry, COLineItem } from '@/types/changeOrder';
 
 const money = (v: number) => `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -101,9 +102,9 @@ function CrewAgreementReview({ crewName, lineItems, laborEntries, submitted, onR
         <div className="w-full min-w-0 sm:w-auto sm:flex-1">
           <p className="text-sm font-semibold text-foreground break-words">Review {crewName} pricing</p>
           <p className="mt-0.5 break-words text-[11px] text-muted-foreground">
-            {submission && submission.version > 1 ? `Revised pricing · version ${submission.version}` : 'Original pricing'} · {pending.length} entr{pending.length === 1 ? 'y' : 'ies'} · {money(total)} · {decided} decided. Nothing is saved until you confirm your decisions.
+            {submission && submission.version > 1 ? `${pricingVersionLabel(submission.version, submission.change_kind)} · version ${submission.version}` : 'Original pricing'} · {pending.length} entr{pending.length === 1 ? 'y' : 'ies'} · {money(total)} · {decided} decided. Nothing is saved until you confirm your decisions.
           </p>
-          {acceptedVersion && <p className="mt-1 break-words text-[11px] text-muted-foreground">Previously accepted version {acceptedVersion.version} stays in the review history until these changes are accepted.</p>}
+          {acceptedVersion && <p className="mt-1 break-words text-[11px] text-muted-foreground">{submission?.change_kind === 'update' ? `Entries accepted in version ${acceptedVersion.version} stay accepted; only the new entries need a decision.` : `Previously accepted version ${acceptedVersion.version} stays in the review history until these changes are accepted.`}</p>}
         </div>
         <Button type="button" size="sm" variant="outline" className="h-8 shrink-0 gap-1.5 text-xs" disabled={saving}
           onClick={() => setChoices(prev => Object.fromEntries(pending.map(e => [e.id, prev[e.id] ?? { decision: 'approved' }])))}>

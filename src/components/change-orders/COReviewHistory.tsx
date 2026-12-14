@@ -3,6 +3,7 @@ import { Check, History, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useRoleLabelsContext } from '@/contexts/RoleLabelsContext';
 import { cn } from '@/lib/utils';
+import { pricingVersionLabel } from '@/lib/coCorrection';
 
 interface VersionEntry { id: string; co_line_item_id: string; description?: string; line_total?: number; }
 interface VersionDecision { id: string; decision: string; note?: string; }
@@ -41,7 +42,7 @@ export function COReviewHistory({ coId }: { coId: string }) {
   const { data: versions = [] } = useQuery({
     queryKey: ['co-crew-submissions', coId, 'history'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('co_crew_submissions').select('id,version,state,submitted_at,reviewed_at,scope_snapshot,entries_snapshot,decisions_snapshot').eq('co_id', coId).order('submitted_at', { ascending: false });
+      const { data, error } = await supabase.from('co_crew_submissions').select('id,from_org_id,version,change_kind,state,submitted_at,reviewed_at,scope_snapshot,entries_snapshot,decisions_snapshot').eq('co_id', coId).order('submitted_at', { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
@@ -68,7 +69,7 @@ export function COReviewHistory({ coId }: { coId: string }) {
           const accepted = entries.filter(e => decisions.find(d => d.id === e.id)?.decision === 'approved');
           const total = (v.state === 'accepted' ? entries : accepted).reduce((sum, e) => sum + Number(e.line_total ?? 0), 0);
           return <div key={v.id} className="border-t border-border pt-2 text-xs">
-            <p className="break-words font-semibold text-foreground">{v.version === 1 ? 'Original pricing' : 'Revised pricing'} · version {v.version} · {v.state === 'accepted' ? 'Accepted' : v.state === 'partial' ? 'Partially accepted' : v.state === 'returned' ? 'Returned' : 'Awaiting review'}</p>
+            <p className="break-words font-semibold text-foreground">{pricingVersionLabel(v.version, v.change_kind)} · version {v.version} · {v.state === 'accepted' ? 'Accepted' : v.state === 'partial' ? 'Partially accepted' : v.state === 'returned' ? 'Returned' : versions.some(o => o.from_org_id === v.from_org_id && o.version > v.version) ? 'Replaced by a newer version' : 'Awaiting review'}</p>
             <p className="mt-1 text-muted-foreground">Sent {when(v.submitted_at)}{v.reviewed_at ? ` · Reviewed ${when(v.reviewed_at)}` : ''}</p>
             {v.state !== 'pending' && <p className="mt-1 font-mono text-foreground">Accepted: ${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>}
             <ul className="mt-1 space-y-1">{scope.map((item, index) => <li key={index} className="flex flex-wrap justify-between gap-1 text-muted-foreground"><span className="min-w-0 break-words">{item.item}</span><span className="shrink-0 font-mono">${Number(item.amount ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></li>)}</ul>

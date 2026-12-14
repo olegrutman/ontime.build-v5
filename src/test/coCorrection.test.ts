@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { correctionLabel, correctionNeedsAction, primaryCorrection, type OrderCorrection } from '@/lib/coCorrection';
+import { correctionIsUpdate, correctionLabel, correctionNeedsAction, correctionSendLabel, correctionSummaryLabel, pricingVersionLabel, primaryCorrection, type OrderCorrection } from '@/lib/coCorrection';
 
 const correction: OrderCorrection = { co_id: 'order', from_org_id: 'crew', to_org_id: 'subcontractor', version: 2, approved_version: 1, submitted_version: null, state: 'needs_correction', changed_at: '2026-10-27' };
 describe('edited order correction flags', () => {
@@ -24,5 +24,23 @@ describe('edited order correction flags', () => {
   });
   it('never selects a correction for an agreement the viewer does not belong to', () => {
     expect(primaryCorrection([correction], 'general-contractor')).toBeUndefined();
+  });
+  it('calls new daily entries updated pricing, never a revision', () => {
+    const update = { ...correction, change_kind: 'update' };
+    expect(correctionIsUpdate(update)).toBe(true);
+    expect(correctionSendLabel(update)).toBe('Send updated pricing');
+    expect(correctionLabel(update)).toBe('New entries · Not sent');
+    expect(correctionLabel({ ...update, state: 'pending' })).toBe('Updated pricing · Awaiting review');
+    expect(correctionSummaryLabel([{ ...update, state: 'pending' }])).toBe('Updated pricing awaiting review');
+    expect(pricingVersionLabel(2, 'update')).toBe('Updated pricing');
+  });
+  it('keeps revision wording for deliberate changes and for records with no kind', () => {
+    const revision = { ...correction, change_kind: 'revision' };
+    expect(correctionSendLabel(revision)).toBe('Send revised pricing');
+    expect(correctionSendLabel(correction)).toBe('Send revised pricing');
+    expect(correctionLabel({ ...revision, state: 'pending' })).toBe('Revision · Awaiting review');
+    expect(correctionSummaryLabel([{ ...correction, change_kind: 'update' }, revision])).toBe('2 agreements with changes');
+    expect(pricingVersionLabel(1, 'update')).toBe('Original pricing');
+    expect(pricingVersionLabel(3, null)).toBe('Revised pricing');
   });
 });

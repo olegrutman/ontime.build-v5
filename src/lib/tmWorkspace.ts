@@ -28,6 +28,8 @@ interface ReviewContext {
   orderStatus: string | null | undefined;
   /** Crew agreement only: the crew's entries have been handed to its hiring company. */
   crewSent?: boolean;
+  /** Crew agreement only: when the crew last sent its pricing while newer entries are still unsent. */
+  sentThrough?: string | null;
 }
 
 /**
@@ -36,8 +38,8 @@ interface ReviewContext {
  * agreement follows the order's own submission and approval.
  */
 export function tmEntryReview(
-  entry: { crew_review_status?: string | null },
-  { agreement, orderStatus, crewSent = false }: ReviewContext,
+  entry: { crew_review_status?: string | null; created_at?: string | null },
+  { agreement, orderStatus, crewSent = false, sentThrough = null }: ReviewContext,
 ): TMEntryReview {
   const authorized = orderStatus === 'approved' || orderStatus === 'contracted';
   if (agreement === 'crew') {
@@ -45,6 +47,8 @@ export function tmEntryReview(
     if (entry.crew_review_status === 'rejected') return 'sent_back';
     // Entries from before crew review existed count as accepted only once the order is authorized.
     if (entry.crew_review_status == null && authorized) return 'accepted';
+    // A daily entry added after the last send is an unsent update, not something already waiting for review.
+    if (crewSent && sentThrough && entry.created_at && Date.parse(entry.created_at) > Date.parse(sentThrough)) return 'not_submitted';
     return crewSent ? 'waiting' : 'not_submitted';
   }
   if (authorized) return 'accepted';

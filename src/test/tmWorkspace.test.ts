@@ -12,6 +12,11 @@ describe('running order workspace rules', () => {
     const pending = { crew_review_status: 'pending' };
     expect(tmEntryReview(pending, { agreement: 'crew', orderStatus: 'draft', crewSent: false })).toBe('not_submitted');
     expect(tmEntryReview(pending, { agreement: 'crew', orderStatus: 'draft', crewSent: true })).toBe('waiting');
+    // A daily entry added after the last send is an unsent update; earlier entries keep waiting for review.
+    const sentThrough = '2026-12-14T18:54:07.550636+00:00';
+    expect(tmEntryReview({ ...pending, created_at: '2026-12-14T18:54:46.950811+00:00' }, { agreement: 'crew', orderStatus: 'submitted', crewSent: true, sentThrough })).toBe('not_submitted');
+    expect(tmEntryReview({ ...pending, created_at: '2026-12-14T18:52:40.331812+00:00' }, { agreement: 'crew', orderStatus: 'submitted', crewSent: true, sentThrough })).toBe('waiting');
+    expect(tmEntryReview({ crew_review_status: 'approved', created_at: '2026-12-14T18:54:46.950811+00:00' }, { agreement: 'crew', orderStatus: 'submitted', crewSent: true, sentThrough })).toBe('accepted');
     expect(tmEntryReview({ crew_review_status: 'approved' }, { agreement: 'crew', orderStatus: 'draft', crewSent: true })).toBe('accepted');
     expect(tmEntryReview({ crew_review_status: 'rejected' }, { agreement: 'crew', orderStatus: 'approved', crewSent: true })).toBe('sent_back');
   });
