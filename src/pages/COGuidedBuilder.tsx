@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, Navigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, Check, Loader2, Sparkles } from 'lucide-react';
+import { Check, Loader2, Sparkles } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { generateCONumber } from '@/lib/generateCONumber';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
-import { BrandLockup } from '@/components/brand/BrandLockup';
+import { OrderBuilderFrame } from '@/components/change-orders/OrderBuilderFrame';
 import { toast } from 'sonner';
 import { VisualLocationPicker } from '@/components/change-orders/VisualLocationPicker';
 import { AssignToCard } from '@/components/change-orders/AssignToCard';
@@ -359,54 +357,42 @@ export default function COGuidedBuilder() {
 
 
   return (
-    <div className="min-h-screen bg-muted/30">
-      <header className="bg-background border-b sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3">
-          <BrandLockup className="shrink-0" logoClassName="h-6 w-6" wordmarkClassName="hidden md:inline text-[1rem]" />
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => navigate(`/project/${projectId}/change-orders`)}
-            aria-label="Back"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <div className="flex-1 min-w-0">
-            <div className="text-[0.7rem] uppercase tracking-wider text-muted-foreground font-semibold">
-              {project?.contract_mode === 'tm' ? 'Guided Work Order' : 'Guided Change Order'}
-            </div>
-            <h1 className="font-heading text-xl font-extrabold truncate">
-              {project?.name ?? 'Project'}
-            </h1>
+    <OrderBuilderFrame
+      title={`New ${project?.contract_mode === 'tm' ? 'Work Order' : 'Change Order'}`}
+      projectName={project?.name ?? 'Project'}
+      method="Guided"
+      company={rl[role]}
+      steps={STEP_LABELS.map((label, i) => ({ num: i + 1, key: label, label }))}
+      currentStep={step}
+      onStepClick={(n) => { if (n < step) setStep(n as Step); }}
+      onExit={() => navigate(`/project/${projectId}/change-orders/start`)}
+      onBack={goBack}
+      onNext={goNext}
+      onSubmit={handleSubmit}
+      canNext={canNext[step] && !summaryLoading}
+      canSubmit={!!scenario}
+      isSubmitting={submitting}
+      aside={
+        <div>
+          <div className="border-b bg-muted/30 px-5 py-3.5">
+            <p className="text-xs font-semibold uppercase text-muted-foreground">Draft</p>
+            <h2 className="font-heading text-xl font-extrabold">Scope in this order</h2>
           </div>
-          <Badge variant="secondary" className="hidden sm:flex">
-            Step {step} of 5 · {STEP_LABELS[step - 1]}
-          </Badge>
+          <div className="space-y-5 p-5 text-sm">
+            <div><p className="text-xs text-muted-foreground">Problem</p><p className="mt-1 font-semibold">{scenario?.name ?? 'Not selected'}</p></div>
+            <div><p className="text-xs text-muted-foreground">System</p><p className="mt-1 font-semibold">{scenario?.system_tag ?? 'Not selected'}</p></div>
+            <div><p className="text-xs text-muted-foreground">Location</p><p className="mt-1 break-words font-semibold">{location || 'Not selected'}</p></div>
+            <div>
+              <p className="mb-2 text-xs text-muted-foreground">Scope items · {selectedLines.size}</p>
+              <ul className="space-y-2">{scenarioLines.filter(l => selectedLines.has(l.id)).map(l => <li key={l.id} className="border-l-2 border-state-open pl-3">{l.description}</li>)}</ul>
+            </div>
+          </div>
         </div>
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 pb-3 flex gap-1.5">
-          {STEP_LABELS.map((label, i) => {
-            const n = (i + 1) as Step;
-            const done = n < step;
-            const active = n === step;
-            return (
-              <button
-                key={label}
-                type="button"
-                onClick={() => n < step && setStep(n)}
-                className={`flex-1 h-1.5 rounded-full transition-colors ${
-                  done || active ? 'bg-[hsl(var(--navy))]' : 'bg-muted'
-                }`}
-                aria-label={`Step ${n}: ${label}`}
-              />
-            );
-          })}
-        </div>
-      </header>
-
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-4">
+      }
+    >
         {/* Step 1: Problem */}
         {step === 1 && (
-          <Card className="p-5 rounded-2xl">
+          <section className="space-y-4">
             <div className="text-[0.7rem] uppercase tracking-wider text-muted-foreground font-semibold mb-1">
               Step 1 · Problem
             </div>
@@ -428,13 +414,14 @@ export default function COGuidedBuilder() {
                       {list.map((s) => {
                         const active = scenarioId === s.id;
                         return (
-                          <button
+                          <Button
+                            variant="outline"
                             key={s.id}
                             type="button"
                             onClick={() => setScenarioId(s.id)}
-                            className={`text-left p-3 rounded-xl border transition-all ${
+                            className={`h-auto w-full whitespace-normal items-start text-left p-3 rounded-lg border transition-all flex-col ${
                               active
-                                ? 'border-[hsl(var(--navy))] bg-state-open/40 shadow-sm'
+                                ? 'border-primary bg-state-open/40 shadow-sm'
                                 : 'border-border hover:border-muted-foreground/40 bg-background'
                             }`}
                           >
@@ -451,7 +438,7 @@ export default function COGuidedBuilder() {
                                 ))}
                               </div>
                             )}
-                          </button>
+                          </Button>
                         );
                       })}
                     </div>
@@ -459,12 +446,12 @@ export default function COGuidedBuilder() {
                 ))}
               </div>
             )}
-          </Card>
+          </section>
         )}
 
         {/* Step 2: System (confirm) */}
         {step === 2 && scenario && (
-          <Card className="p-5 rounded-2xl">
+          <section className="space-y-4">
             <div className="text-[0.7rem] uppercase tracking-wider text-muted-foreground font-semibold mb-1">
               Step 2 · System
             </div>
@@ -481,7 +468,7 @@ export default function COGuidedBuilder() {
               This is auto-derived from your scenario. We use it to filter where the work lands
               and how it&apos;s billed.
             </p>
-          </Card>
+          </section>
         )}
 
         {/* Step 3: Where */}
@@ -493,7 +480,7 @@ export default function COGuidedBuilder() {
             setTimeout(() => setLocation(auto), 0);
           }
           return (
-            <Card className="p-5 rounded-2xl">
+            <section className="space-y-4">
               <div className="text-[0.7rem] uppercase tracking-wider text-muted-foreground font-semibold mb-1">
                 Step 3 · Where
               </div>
@@ -530,13 +517,13 @@ export default function COGuidedBuilder() {
                   <span className="font-semibold">{location}</span>
                 </div>
               )}
-            </Card>
+            </section>
           );
         })()}
 
         {/* Step 4: Fix */}
         {step === 4 && scenario && (
-          <Card className="p-5 rounded-2xl">
+          <section className="space-y-4">
             <div className="text-[0.7rem] uppercase tracking-wider text-muted-foreground font-semibold mb-1">
               Step 4 · Fix
             </div>
@@ -550,7 +537,8 @@ export default function COGuidedBuilder() {
                 {scenarioLines.map((l) => {
                   const active = selectedLines.has(l.id);
                   return (
-                    <button
+                    <Button
+                            variant="outline"
                       key={l.id}
                       type="button"
                       onClick={() =>
@@ -561,16 +549,16 @@ export default function COGuidedBuilder() {
                           return next;
                         })
                       }
-                      className={`w-full text-left p-3 rounded-xl border flex items-start gap-3 transition-all ${
+                      className={`h-auto w-full whitespace-normal text-left p-3 rounded-lg border flex items-start justify-start gap-3 transition-all ${
                         active
-                          ? 'border-[hsl(var(--navy))] bg-state-open/40'
+                          ? 'border-primary bg-state-open/40'
                           : 'border-border bg-background hover:border-muted-foreground/40'
                       }`}
                     >
                       <div
                         className={`w-5 h-5 rounded border flex items-center justify-center mt-0.5 shrink-0 ${
                           active
-                            ? 'bg-[hsl(var(--navy))] border-[hsl(var(--navy))] text-white'
+                            ? 'bg-primary border-primary text-primary-foreground'
                             : 'border-muted-foreground/40'
                         }`}
                       >
@@ -583,7 +571,7 @@ export default function COGuidedBuilder() {
                           {l.notes ? ` · ${l.notes}` : ''}
                         </div>
                       </div>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -591,12 +579,12 @@ export default function COGuidedBuilder() {
             <p className="text-xs text-muted-foreground mt-4">
               Pricing (qty, labor, materials, markup) is added on the CO detail page after creation.
             </p>
-          </Card>
+          </section>
         )}
 
         {/* Step 5: Review */}
         {step === 5 && scenario && (
-          <Card className="p-5 rounded-2xl space-y-4">
+          <section className="space-y-4">
             <div>
               <div className="text-[0.7rem] uppercase tracking-wider text-muted-foreground font-semibold mb-1">
                 Step 5 · Review
@@ -689,37 +677,9 @@ export default function COGuidedBuilder() {
                   ))}
               </ul>
             </div>
-          </Card>
+          </section>
         )}
 
-        {/* Spacer so content isn't hidden behind the floating bar */}
-        <div className="h-20" aria-hidden />
-      </main>
-
-      {/* Floating bottom action bar — always visible, no scroll required */}
-      <div className="fixed bottom-0 inset-x-0 z-30 bg-background/95 backdrop-blur border-t shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <Button variant="outline" onClick={goBack} disabled={step === 1 || submitting}>
-            <ArrowLeft className="h-4 w-4 mr-1.5" /> Back
-          </Button>
-          <div className="text-xs text-muted-foreground hidden sm:block">
-            Step {step} of 5 · {STEP_LABELS[step - 1]}
-          </div>
-          {step < 5 ? (
-            <Button onClick={goNext} disabled={!canNext[step]} className="min-w-[120px]">
-              Next <ArrowRight className="h-4 w-4 ml-1.5" />
-            </Button>
-          ) : (
-            <Button onClick={handleSubmit} disabled={submitting} className="min-w-[180px]">
-              {submitting ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <>Create Draft <ArrowRight className="h-4 w-4 ml-1.5" /></>
-              )}
-            </Button>
-          )}
-        </div>
-      </div>
-    </div>
+    </OrderBuilderFrame>
   );
 }

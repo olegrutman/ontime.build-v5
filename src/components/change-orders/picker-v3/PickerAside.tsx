@@ -8,16 +8,11 @@ interface PickerAsideProps {
   state: PickerState;
   onSwitchItem: (index: number) => void;
   onAddItem: () => void;
-  onBack: () => void;
-  onNext: () => void;
-  onSubmit: () => void;
-  canGoBack: boolean;
-  canSubmit: boolean;
-  isSubmitting: boolean;
+
 }
 
 export function PickerAside({
-  state, onSwitchItem, onAddItem, onBack, onNext, onSubmit, canGoBack, canSubmit, isSubmitting,
+  state, onSwitchItem, onAddItem,
 }: PickerAsideProps) {
   const rl = useRoleLabelsContext();
   const isReview = state.step === REVIEW_STEP;
@@ -25,7 +20,7 @@ export function PickerAside({
   const cur = state.items[state.currentItemIndex];
 
   return (
-    <aside className="bg-background border-l flex flex-col sticky top-0 h-screen overflow-hidden">
+    <div className="flex flex-col bg-background">
       {/* Header */}
       <div className="px-[18px] py-3.5 border-b bg-muted/30">
         <p className="text-[0.58rem] font-bold text-muted-foreground uppercase tracking-[1.5px] mb-0.5">
@@ -184,36 +179,7 @@ export function PickerAside({
         )}
       </div>
 
-      {/* Footer nav */}
-      <div className="p-3.5 border-t bg-background flex gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          disabled={!canGoBack}
-          className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-[0.72rem] font-semibold bg-muted border border-border text-muted-foreground hover:bg-state-open-bg hover:border-state-open/30 hover:text-state-open-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-        >
-          ← Back
-        </button>
-        {isReview ? (
-          <button
-            type="button"
-            onClick={onSubmit}
-            disabled={!canSubmit || isSubmitting}
-            className="flex-[2] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-[0.84rem] font-bold bg-state-approved text-white hover:bg-state-approved shadow-sm transition-all disabled:opacity-50"
-          >
-            {isSubmitting ? 'Saving…' : `✓ Create ${cur.docType}`}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onNext}
-            className="flex-[2] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-[0.84rem] font-bold bg-state-open text-white hover:bg-state-open shadow-sm transition-all"
-          >
-            Next →
-          </button>
-        )}
-      </div>
-    </aside>
+    </div>
   );
 }
 

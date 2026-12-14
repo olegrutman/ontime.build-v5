@@ -11,7 +11,7 @@ import { useRoleLabelsContext } from '@/contexts/RoleLabelsContext';
 import { useCORoutingTargets } from '@/hooks/useCORoutingTargets';
 
 import { usePickerState } from './usePickerState';
-import { PickerStepper } from './PickerStepper';
+import { OrderBuilderFrame } from '../OrderBuilderFrame';
 import { PickerAside } from './PickerAside';
 
 import { StepLocation } from './StepLocation';
@@ -266,108 +266,29 @@ export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
   }
 
   return (
-    <div className="grid grid-cols-[1fr_340px] min-h-screen max-lg:grid-cols-1">
-      {/* Main */}
-      <div className="flex flex-col bg-muted/30 min-h-screen overflow-x-hidden">
-        {/* Topbar */}
-        <header className="bg-background border-b px-4 sm:px-6 py-3 flex flex-wrap items-center gap-x-3.5 gap-y-2 sticky top-0 z-10 shadow-xs">
-          <BrandLockup className="shrink-0" logoClassName="h-6 w-6" wordmarkClassName="hidden lg:inline text-[1rem]" />
-          <button
-            type="button"
-            onClick={() => navigate(isAddMode
-              ? `/project/${projectId}/change-orders/${addToCoId}`
-              : `/project/${projectId}/change-orders`
-            )}
-            className="w-9 h-9 rounded-lg bg-muted border border-border flex items-center justify-center text-muted-foreground hover:bg-state-open-bg hover:border-state-open hover:text-state-open-foreground transition-all"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <div className="flex-1 min-w-[160px]">
-            <p className="text-[0.7rem] text-muted-foreground truncate">
-              <span className="font-semibold text-foreground/80">{projectInfo?.name ?? 'Project'}</span> › {cur.docType === 'CO' ? 'Change Orders' : 'Work Orders'} › {isAddMode ? `${existingCO?.co_number ?? 'Order'} › Add Items` : 'New'}
-            </p>
-            <p className="font-heading text-[1.35rem] font-extrabold text-foreground leading-none tracking-tight truncate">
-              {isAddMode ? `Add Items to ${existingCO?.co_number ?? 'Order'}` : `New ${cur.docType === 'CO' ? 'Change Order' : 'Work Order'}`}
-            </p>
-          </div>
-          <div className="flex-shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted border border-border">
-            <span className={`w-2 h-2 rounded-full ${detectedRole === 'GC' ? 'bg-type-sov' : detectedRole === 'FC' ? 'bg-state-open' : 'bg-state-approved'}`} />
-            <span className="text-[0.72rem] font-semibold text-muted-foreground">{isAddMode ? 'Adding as' : 'Creating as'} {(myParticipant?.organization as { name?: string } | null)?.name ?? rl[detectedRole]}</span>
-          </div>
-        </header>
-
-        {/* Stepper */}
-        <PickerStepper currentStep={state.step} onStepClick={handleStepClick} completedSteps={completedSteps} />
-
-        {/* Item context strip */}
-        {state.items.length > 1 && state.step < 4 && (
-          <div className="flex items-center gap-2.5 mx-6 mt-2.5 mb-0 px-3 py-2 bg-gradient-to-r from-amber-50 to-transparent border-l-[3px] border-state-open rounded-lg">
-            <span className="text-[0.6rem] font-bold text-state-open-foreground uppercase tracking-[1px]">
-              Editing Item
-            </span>
-            <span className="font-heading font-extrabold text-[0.95rem] text-foreground">
-              Item {state.currentItemIndex + 1}
-            </span>
-          </div>
-        )}
-
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 pb-24">
-          <div className="animate-fade-in">
-            {stepContent}
-          </div>
+    <OrderBuilderFrame
+      title={isAddMode ? `Add Items to ${existingCO?.co_number ?? 'Order'}` : `New ${cur.docType === 'CO' ? 'Change Order' : 'Work Order'}`}
+      projectName={projectInfo?.name ?? 'Project'}
+      method="Pick items"
+      company={(myParticipant?.organization as { name?: string } | null)?.name ?? rl[detectedRole]}
+      steps={PICKER_STEPS}
+      currentStep={state.step}
+      completedSteps={completedSteps}
+      onStepClick={handleStepClick}
+      onExit={() => navigate(isAddMode ? `/project/${projectId}/change-orders/${addToCoId}` : `/project/${projectId}/change-orders/start`)}
+      onBack={handleBack}
+      onNext={handleNext}
+      onSubmit={handleSubmit}
+      canSubmit={canSubmit}
+      isSubmitting={isSubmitting}
+      aside={<PickerAside state={state} onSwitchItem={handleSwitchItem} onAddItem={handleAddItem} />}
+    >
+      {state.items.length > 1 && state.step < 4 && (
+        <div className="border-l-4 border-state-open bg-state-open-bg px-3 py-2 text-sm font-semibold text-state-open-foreground">
+          Editing Item {state.currentItemIndex + 1}
         </div>
-      </div>
-
-      {/* Aside — hidden on mobile */}
-      <div className="max-lg:hidden">
-        <PickerAside
-          state={state}
-          onSwitchItem={handleSwitchItem}
-          onAddItem={handleAddItem}
-          onBack={handleBack}
-          onNext={handleNext}
-          onSubmit={handleSubmit}
-          canGoBack={state.step > 1}
-          canSubmit={canSubmit}
-          isSubmitting={isSubmitting}
-        />
-      </div>
-
-      {/* Mobile bottom bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-background border-t px-4 py-3 flex items-center justify-between gap-3 z-40 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
-        <span className="text-[0.72rem] text-muted-foreground">
-          Step <span className="font-bold text-foreground">{state.step}</span> of {PICKER_STEPS.length}
-        </span>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={handleBack}
-            disabled={state.step <= 1}
-            className="px-4 py-2.5 rounded-lg text-[0.85rem] font-bold bg-muted border text-muted-foreground disabled:opacity-40"
-          >
-            ← Back
-          </button>
-          {state.step === REVIEW_STEP ? (
-            <button
-              type="button"
-              onClick={handleSubmit}
-              disabled={isSubmitting || !canSubmit}
-              className="px-5 py-2.5 rounded-lg text-[0.85rem] font-bold bg-state-approved text-white disabled:opacity-60"
-            >
-              {isSubmitting ? 'Saving…' : '✓ Create'}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleNext}
-              className="px-5 py-2.5 rounded-lg text-[0.85rem] font-bold bg-state-open text-white"
-            >
-              Next →
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
+      )}
+      <div className="animate-fade-in">{stepContent}</div>
+    </OrderBuilderFrame>
   );
 }
