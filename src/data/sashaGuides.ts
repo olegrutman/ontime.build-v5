@@ -40,17 +40,17 @@ const createOrderSteps: SashaGuideStep[] = [
   {
     id: 'choose-method',
     title: 'Choose how to begin',
-    instruction: 'Choose Guided for step-by-step scope and routing, or another option that fits the information you have. Pricing comes later on the order page.',
-    targetSelector: '[data-sasha-target="change-order-guided"]',
+    instruction: 'Choose Step-by-step builder for location, scope and routing, or another option that fits the information you have. Pricing comes later on the order page.',
+    targetSelector: '[data-sasha-target="change-order-builder"]',
     route: (projectId) => projectId ? `/project/${projectId}/change-orders/start` : '/dashboard',
     advanceOn: 'click',
   },
   {
     id: 'guided-builder',
     title: 'Build the scope and routing',
-    instruction: 'The guided builder walks through the problem, system, location, fix, pricing type and review. Sasha stops here so no draft is created during the demo.',
+    instruction: 'The builder walks through the location, the part of the building, what happened and the work, the cause, pricing and review. Sasha stops here so no draft is created during the demo.',
     targetSelector: '[data-sasha-target="guided-order-builder"]',
-    route: (projectId) => projectId ? `/project/${projectId}/change-orders/guided` : '/dashboard',
+    route: (projectId) => projectId ? `/project/${projectId}/change-orders/builder` : '/dashboard',
     advanceOn: 'manual',
   },
 ];

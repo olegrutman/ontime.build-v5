@@ -29,7 +29,7 @@ export function AddItemsChooser({
   const goDescribe = () =>
     navigate(`/project/${projectId}/change-orders/intake?coId=${coId}`);
   const goGuided = () =>
-    navigate(`/project/${projectId}/change-orders/guided?coId=${coId}`);
+    navigate(`/project/${projectId}/change-orders/${coId}/add-items`);
 
   return (
     <Popover>
@@ -96,9 +96,9 @@ export function AddItemsChooser({
             <Wand2 className="size-4" />
           </span>
           <span className="flex flex-col">
-            <span className="text-sm font-semibold">Guided</span>
+            <span className="text-sm font-semibold">Step by step</span>
             <span className="text-[11px] text-muted-foreground">
-              Step-by-step picker by system & location
+              Location, building part, then the work
             </span>
           </span>
         </button>

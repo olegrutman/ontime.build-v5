@@ -67,6 +67,8 @@ export interface PickerItem {
   // Step 3: Scope — catalog scope ids stored in workTypes for back-compat
   workTypes: Set<string>;
   workNames: Record<string, string>;
+  /** Job-site situation each selected fix came from, keyed like workTypes. Catalog and custom items have none. */
+  workScenario?: Record<string, string>;
 
   // Step 4: Cause
   causeId: string | null;
@@ -123,7 +125,9 @@ export type PickerAction =
   | { type: 'SET_SYSTEM_KEEP_ITEMS'; systemId: string; systemName: string }
   | { type: 'SET_CAUSE'; causeId: string; causeName: string; docType: 'CO' | 'WO'; billable: 'yes' | 'maybe' | 'no'; reason: COReasonCode }
   | { type: 'SET_PRICING'; pricingType: COPricingType; pricingName: string }
-  | { type: 'TOGGLE_WORK_TYPE'; workTypeId: string; workTypeName: string }
+  | { type: 'TOGGLE_WORK_TYPE'; workTypeId: string; workTypeName: string; scenarioName?: string }
+  | { type: 'APPLY_SCENARIO'; scenarioName: string; lines: { id: string; name: string }[] }
+  | { type: 'CLEAR_SCENARIO'; lineIds: string[] }
   | { type: 'SET_NARRATIVE'; narrative: string }
   | { type: 'SET_TONE'; tone: 'plain' }
   | { type: 'SET_MATERIALS_NEEDED'; value: boolean }
@@ -145,10 +149,10 @@ export type PickerAction =
 // users can't pick real-world impossible combos. Cause + Routing follow.
 export const PICKER_STEPS = [
   { key: 'location', label: 'Location', num: 1 },
-  { key: 'system',   label: 'System',   num: 2 },
-  { key: 'scope',    label: 'Scope',    num: 3 },
+  { key: 'system',   label: 'Building part', num: 2 },
+  { key: 'scope',    label: 'Problem & work', num: 3 },
   { key: 'cause',    label: 'Cause',    num: 4 },
-  { key: 'routing',  label: 'Routing',  num: 5 },
+  { key: 'routing',  label: 'Pricing',  num: 5 },
   { key: 'review',   label: 'Review',   num: 6 },
 ] as const;
 
@@ -181,6 +185,7 @@ export function blankItem(): PickerItem {
     pricingConfirmed: false,
     workTypes: new Set(),
     workNames: {},
+    workScenario: {},
     narrative: '',
     tone: 'plain',
     materialsNeeded: false,
@@ -204,6 +209,16 @@ export function initialPickerState(role: COCreatedByRole): PickerState {
     submitted: false,
     linkedRfiId: null,
   };
+}
+
+/** Distinct situations behind the item's selected fixes, in the order they were chosen. */
+export function itemScenarioNames(item: PickerItem): string[] {
+  const names: string[] = [];
+  for (const key of item.workTypes) {
+    const name = item.workScenario?.[key];
+    if (name && !names.includes(name)) names.push(name);
+  }
+  return names;
 }
 
 export function locationDisplay(item: PickerItem): string {

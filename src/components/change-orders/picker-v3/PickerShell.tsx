@@ -79,7 +79,7 @@ export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
     queryFn: async () => {
       const { data } = await supabase
         .from('projects')
-        .select('name, status, contract_mode')
+        .select('name, status, contract_mode, project_type')
         .eq('id', projectId)
         .single();
       return data;
@@ -211,7 +211,7 @@ export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
     switch (state.step) {
       case 1: return <StepLocation state={state} dispatch={dispatch} projectId={projectId} />;
       case 2: return <StepSystem state={state} dispatch={dispatch} />;
-      case 3: return <StepScope state={state} dispatch={dispatch} />;
+      case 3: return <StepScope state={state} dispatch={dispatch} projectType={projectInfo?.project_type} />;
       case 4: return <StepCause state={state} dispatch={dispatch} />;
       case 5: return <StepPricingAndRouting state={state} dispatch={dispatch} projectId={projectId} gcName={gcName} askWorkCompleted={!isAddMode} />;
       case 6: return <StepReview state={state} dispatch={dispatch} onSwitchItem={handleSwitchItem} onAddItem={handleAddItem} tcName={tcName} fcName={fcName} gcName={gcName} />;
@@ -269,7 +269,7 @@ export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
     <OrderBuilderFrame
       title={isAddMode ? `Add Items to ${existingCO?.co_number ?? 'Order'}` : `New ${cur.docType === 'CO' ? 'Change Order' : 'Work Order'}`}
       projectName={projectInfo?.name ?? 'Project'}
-      method="Pick items"
+      method="Step-by-step builder"
       company={(myParticipant?.organization as { name?: string } | null)?.name ?? rl[detectedRole]}
       steps={PICKER_STEPS}
       currentStep={state.step}
@@ -288,7 +288,7 @@ export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
           Editing Item {state.currentItemIndex + 1}
         </div>
       )}
-      <div className="animate-fade-in">{stepContent}</div>
+      <div className="animate-fade-in" data-sasha-target="guided-order-builder">{stepContent}</div>
     </OrderBuilderFrame>
   );
 }

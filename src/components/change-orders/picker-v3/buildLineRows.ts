@@ -60,7 +60,7 @@ export function buildLineRowsFromItem(
 
       // Labor only — materials & equipment live in their own detail-page sections.
       rows.push({
-        item_name: `Labor — ${wtName}${locLabel}`,
+        item_name: `Labor — ${wtName.length > 120 ? `${wtName.substring(0, 117)}…` : wtName}${locLabel}`,
         description: `Labor to ${wtName.toLowerCase()}${locLabel.toLowerCase()}.${extraSuffix}`,
         unit: 'HRS',
         sort_order: sort++,

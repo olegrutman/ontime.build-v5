@@ -30,7 +30,7 @@ export function MobileBottomNav() {
   ]);
   const firstSub = parts[2];
   const isProjectHomeOwned = isProjectRoute && (!firstSub || !projectSubPages.has(firstSub) && firstSub !== 'change-orders' && firstSub !== 'rfis');
-  const coNewPaths = new Set(['new', 'quick', 'guided', 'intake', 'manual']);
+  const coNewPaths = new Set(['new', 'quick', 'guided', 'builder', 'intake', 'manual']);
   const isCoDetailOwned = isProjectRoute && firstSub === 'change-orders' && !!parts[3] && !coNewPaths.has(parts[3]) && !parts[4];
   if (isProjectHomeOwned || isCoDetailOwned) return null;
 

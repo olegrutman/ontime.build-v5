@@ -364,7 +364,7 @@ export default function CONewIntakePage() {
     navigate(
       addToCoId
         ? `/project/${projectId}/change-orders/${addToCoId}/add-items`
-        : `/project/${projectId}/change-orders/new/manual`,
+        : `/project/${projectId}/change-orders/builder`,
     );
   };
 

@@ -76,7 +76,6 @@ const CONewIntakePage = lazy(() => import("./pages/CONewIntake"));
 const CONewStartPage = lazy(() => import("./pages/CONewStart"));
 const ProposalBuilderPage = lazy(() => import("./pages/ProposalBuilder"));
 
-const COGuidedBuilderPage = lazy(() => import("./pages/COGuidedBuilder"));
 const SashaChangeOrderDemoPage = lazy(() => import("./pages/SashaChangeOrderDemo"));
 const SashaInvoiceDemoPage = lazy(() => import("./pages/SashaInvoiceDemo"));
 const SashaContractInvoiceDemoPage = lazy(() => import("./pages/SashaContractInvoiceDemo"));
@@ -252,7 +251,9 @@ function AppRoutes() {
 
             <Route path="/project/:id/change-orders/new" element={<RequireAuth><CONewIntakePage /></RequireAuth>} />
             <Route path="/project/:id/change-orders/new/manual" element={<RequireAuth><COPickerV3Page /></RequireAuth>} />
-            <Route path="/project/:id/change-orders/guided" element={<RequireAuth><COGuidedBuilderPage /></RequireAuth>} />
+            <Route path="/project/:id/change-orders/builder" element={<RequireAuth><COPickerV3Page /></RequireAuth>} />
+            {/* Earlier Guided links open the combined builder. */}
+            <Route path="/project/:id/change-orders/guided" element={<RequireAuth><COPickerV3Page /></RequireAuth>} />
             <Route path="/project/:id/change-orders/test-drive" element={<RequireAuth><SashaChangeOrderDemoPage /></RequireAuth>} />
             <Route path="/project/:id/invoices/test-drive" element={<RequireAuth><SashaInvoiceDemoPage /></RequireAuth>} />
             <Route path="/project/:id/contract-billing/test-drive" element={<RequireAuth><SashaContractInvoiceDemoPage /></RequireAuth>} />

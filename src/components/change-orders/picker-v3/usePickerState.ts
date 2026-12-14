@@ -31,7 +31,7 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
       return updateItem({
         locations: action.locations,
         locationTypes: action.locationTypes,
-        ...(keepSystem ? {} : { system: null, systemName: null, workTypes: new Set<string>(), workNames: {}, narrative: '' }),
+        ...(keepSystem ? {} : { system: null, systemName: null, workTypes: new Set<string>(), workNames: {}, workScenario: {}, narrative: '' }),
       });
     }
 
@@ -49,6 +49,7 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
         systemName: action.systemName,
         workTypes: new Set<string>(),
         workNames: {},
+        workScenario: {},
         narrative: '',
         ...(keepCause ? {} : {
           causeId: null,
@@ -87,14 +88,42 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
     case 'TOGGLE_WORK_TYPE': {
       const wt = new Set(cur.workTypes);
       const wn = { ...cur.workNames };
+      const ws = { ...(cur.workScenario ?? {}) };
       if (wt.has(action.workTypeId)) {
         wt.delete(action.workTypeId);
         delete wn[action.workTypeId];
+        delete ws[action.workTypeId];
       } else {
         wt.add(action.workTypeId);
         wn[action.workTypeId] = action.workTypeName;
+        if (action.scenarioName) ws[action.workTypeId] = action.scenarioName;
       }
-      return updateItem({ workTypes: wt, workNames: wn });
+      return updateItem({ workTypes: wt, workNames: wn, workScenario: ws });
+    }
+
+    case 'APPLY_SCENARIO': {
+      // Choosing a situation ticks every suggested fix; the user unticks what does not apply.
+      const wt = new Set(cur.workTypes);
+      const wn = { ...cur.workNames };
+      const ws = { ...(cur.workScenario ?? {}) };
+      for (const line of action.lines) {
+        wt.add(line.id);
+        wn[line.id] = line.name;
+        ws[line.id] = action.scenarioName;
+      }
+      return updateItem({ workTypes: wt, workNames: wn, workScenario: ws });
+    }
+
+    case 'CLEAR_SCENARIO': {
+      const wt = new Set(cur.workTypes);
+      const wn = { ...cur.workNames };
+      const ws = { ...(cur.workScenario ?? {}) };
+      for (const id of action.lineIds) {
+        wt.delete(id);
+        delete wn[id];
+        delete ws[id];
+      }
+      return updateItem({ workTypes: wt, workNames: wn, workScenario: ws });
     }
 
     case 'SET_NARRATIVE':

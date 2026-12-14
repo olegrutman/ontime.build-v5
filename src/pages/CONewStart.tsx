@@ -1,13 +1,13 @@
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Sparkles, FileText, ListChecks, ArrowRight, ArrowLeft } from 'lucide-react';
+import { FileText, ListChecks, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { coLabel, docTypeFromMode } from '@/lib/coLabel';
 import { BrandLockup } from '@/components/brand/BrandLockup';
 
-type Mode = 'guided' | 'describe' | 'manual';
+type Mode = 'builder' | 'describe';
 
 const cards: Array<{
   mode: Mode;
@@ -32,24 +32,10 @@ const cards: Array<{
     },
   },
   {
-    mode: 'guided',
-    title: 'Guided',
-    desc: 'Answer questions about the work and location.',
-    cta: 'Start guided',
-    Icon: Sparkles,
-    accent: {
-      border: 'hover:border-type-sov/30',
-      iconBg: 'bg-type-sov/10',
-      iconText: 'text-type-sov',
-      hoverIcon: 'group-hover:bg-type-sov group-hover:text-primary-foreground',
-      cta: 'text-type-sov',
-    },
-  },
-  {
-    mode: 'manual',
-    title: 'Pick items',
-    desc: 'Select the work items from the catalog.',
-    cta: 'Open picker',
+    mode: 'builder',
+    title: 'Step-by-step builder',
+    desc: 'Choose where the work is, the part of the building, then what happened and what needs to be done.',
+    cta: 'Start building',
     Icon: ListChecks,
     accent: {
       border: 'hover:border-state-approved/30',
@@ -93,8 +79,7 @@ export default function CONewStartPage() {
 
   const pick = (mode: Mode) => {
     const base = `/project/${projectId}/change-orders`;
-    if (mode === 'guided') navigate(`${base}/guided${suffix}`);
-    else if (mode === 'manual') navigate(`${base}/new/manual${suffix}`);
+    if (mode === 'builder') navigate(`${base}/builder${suffix}`);
     else navigate(`${base}/new${suffix}`);
   };
 
@@ -126,7 +111,7 @@ export default function CONewStartPage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
           {cards.map(({ mode, title, desc, cta, Icon, accent }) => (
             <Button
               variant="outline"

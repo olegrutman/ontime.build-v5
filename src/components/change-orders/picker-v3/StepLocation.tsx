@@ -157,7 +157,7 @@ export function StepLocation({ state, dispatch, projectId }: StepLocationProps) 
     <div>
       <div className="mb-3.5">
         <p className="text-[0.6rem] font-bold text-state-open-foreground uppercase tracking-[1.5px] mb-1">
-          Step 1 of 6 · Location
+          Step 1 of 6 · Where
         </p>
         <h2 className="font-heading text-[1.6rem] font-black text-foreground leading-tight tracking-tight">
           Where is the work?

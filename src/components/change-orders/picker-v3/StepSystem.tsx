@@ -12,7 +12,7 @@ interface StepSystemProps {
 
 // Loose grouping for the picker — purely cosmetic, ordering only.
 const GROUPS: { label: string; ids: string[] }[] = [
-  { label: 'Structural / Shell',   ids: ['excavation','footings','foundation_wall','slab','framing_floor','framing_wall','framing_roof','sheathing'] },
+  { label: 'Structural / Shell',   ids: ['excavation','footings','foundation_wall','slab','framing_floor','framing_wall','framing_roof','stairs','deck','sheathing'] },
   { label: 'Envelope',             ids: ['roofing','siding','windows','exterior_doors','waterproofing','insulation'] },
   { label: 'Interior Finishes',    ids: ['drywall','paint','flooring','tile','interior_doors','trim','cabinets','countertops','appliances'] },
   { label: 'MEP',                  ids: ['plumbing_rough','plumbing_fix','electrical_rough','electrical_dev','lighting','hvac_duct','hvac_equip','low_voltage','fire_protection'] },
@@ -21,7 +21,7 @@ const GROUPS: { label: string; ids: string[] }[] = [
 
 const SYSTEM_ICONS: Record<string, string> = {
   excavation:'⛏', footings:'▭', foundation_wall:'▮', slab:'▬',
-  framing_floor:'▭', framing_wall:'▮', framing_roof:'◭', sheathing:'▦',
+  framing_floor:'▭', framing_wall:'▮', framing_roof:'◭', sheathing:'▦', stairs:'⊿', deck:'▥',
   roofing:'△', siding:'◫', windows:'▢', exterior_doors:'🚪',
   waterproofing:'💧', insulation:'▒',
   drywall:'▱', paint:'🎨', flooring:'▤', tile:'▦', interior_doors:'🚪',
@@ -52,13 +52,13 @@ export function StepSystem({ state, dispatch }: StepSystemProps) {
     <div>
       <div className="mb-3.5">
         <p className="text-[0.6rem] font-bold text-state-open-foreground uppercase tracking-[1.5px] mb-1">
-          Step 2 of 6 · System
+          Step 2 of 6 · Building part
         </p>
         <h2 className="font-heading text-[1.6rem] font-black text-foreground leading-tight tracking-tight">
-          What system are you working on?
+          What part of the building?
         </h2>
         <p className="text-[0.78rem] text-muted-foreground mt-1 max-w-xl leading-relaxed">
-          Only systems that physically exist in your selected location are shown.
+          Listed in building order. Only the parts that exist at your location are shown.
         </p>
       </div>
 
@@ -98,7 +98,7 @@ export function StepSystem({ state, dispatch }: StepSystemProps) {
                     }
                     icon={SYSTEM_ICONS[sys.id] ?? '◇'}
                     label={sys.label}
-                    sub={`${sys.defaultTrade} · ${sys.scopes.length} scopes`}
+                    sub={sys.defaultTrade}
                   />
                 ))}
               </div>

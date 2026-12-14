@@ -239,3 +239,21 @@ describe('pickerReducer', () => {
     });
   });
 });
+
+describe('job-site situations in the builder', () => {
+  it('ticks every suggested fix, lets one be removed, and names the order after the situation', async () => {
+    const { pickerReducer } = await import('@/components/change-orders/picker-v3/usePickerState');
+    const { initialPickerState, itemScenarioNames } = await import('@/components/change-orders/picker-v3/types');
+    let s = initialPickerState('TC');
+    s = pickerReducer(s, { type: 'APPLY_SCENARIO', scenarioName: 'Missing header', lines: [{ id: 'sl:1', name: 'Add double header' }, { id: 'sl:2', name: 'Add jack studs' }] });
+    s = pickerReducer(s, { type: 'TOGGLE_WORK_TYPE', workTypeId: 'fr_blocking', workTypeName: 'Blocking' });
+    s = pickerReducer(s, { type: 'TOGGLE_WORK_TYPE', workTypeId: 'custom:1', workTypeName: 'Cut in access panel' });
+    expect([...s.items[0].workTypes]).toEqual(['sl:1', 'sl:2', 'fr_blocking', 'custom:1']);
+    expect(itemScenarioNames(s.items[0])).toEqual(['Missing header']);
+    s = pickerReducer(s, { type: 'TOGGLE_WORK_TYPE', workTypeId: 'sl:2', workTypeName: 'Add jack studs' });
+    expect(s.items[0].workTypes.has('sl:2')).toBe(false);
+    s = pickerReducer(s, { type: 'CLEAR_SCENARIO', lineIds: ['sl:1', 'sl:2'] });
+    expect([...s.items[0].workTypes]).toEqual(['fr_blocking', 'custom:1']);
+    expect(itemScenarioNames(s.items[0])).toEqual([]);
+  });
+});

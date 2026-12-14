@@ -3,6 +3,7 @@ import type { Json } from '@/integrations/supabase/types';
 import { generateCONumber } from '@/lib/generateCONumber';
 import type { COCreatedByRole } from '@/types/changeOrder';
 import { buildLineRowsFromItem } from './buildLineRows';
+import { itemScenarioNames } from './types';
 import type { PickerItem, PickerState } from './types';
 
 interface SavePickerOrderArgs {
@@ -64,13 +65,14 @@ export async function savePickerOrder({
       });
       orders.push({
         co_number: coNumber,
-        title: item.narrative
+        // A chosen job-site situation names the order; otherwise the earlier naming applies.
+        title: itemScenarioNames(item)[0]?.substring(0, 120) ?? (item.narrative
           ? item.narrative.substring(0, 120)
-          : `${item.systemName ?? ''} · ${item.causeName ?? ''}`.trim() || coNumber,
+          : `${item.systemName ?? ''} · ${item.causeName ?? ''}`.trim() || coNumber),
         pricing_type: item.pricingType,
         document_type: docType,
         reason: item.reason ?? 'owner_request',
-        reason_note: item.causeName ?? null,
+        reason_note: [item.causeName, ...itemScenarioNames(item)].filter(Boolean).join(' · ') || null,
         location_tag: item.locations.length > 0 ? item.locations.join(' + ') : null,
         assigned_to_org_id: assignedToOrgId,
         materials_needed: item.materialsNeeded,

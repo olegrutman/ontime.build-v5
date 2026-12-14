@@ -126,8 +126,8 @@ export function PickerAside({
             <div className="space-y-2">
               <CompletenessRow icon={<MapPin className="h-3 w-3" />} label="Location" done={cur.locations.length > 0} detail={cur.locations.length > 0 ? locationShort(cur) : undefined} />
               <CompletenessRow icon={<FileText className="h-3 w-3" />} label="Cause" done={!!cur.causeId} detail={cur.causeName ?? undefined} />
-              <CompletenessRow icon={<Wrench className="h-3 w-3" />} label="System" done={!!cur.system} detail={cur.systemName ?? undefined} />
-              <CompletenessRow icon={<Wrench className="h-3 w-3" />} label="Work Types" done={cur.workTypes.size > 0} detail={cur.workTypes.size > 0 ? `${cur.workTypes.size} selected` : undefined} />
+              <CompletenessRow icon={<Wrench className="h-3 w-3" />} label="Building part" done={!!cur.system} detail={cur.systemName ?? undefined} />
+              <CompletenessRow icon={<Wrench className="h-3 w-3" />} label="Scope items" done={cur.workTypes.size > 0} detail={cur.workTypes.size > 0 ? `${cur.workTypes.size} selected` : undefined} />
               <CompletenessRow icon={<FileText className="h-3 w-3" />} label="Narrative" done={!!cur.narrative} />
             </div>
             <p className="text-[0.6rem] text-white/40 mt-2.5 pt-2.5 border-t border-white/10">
