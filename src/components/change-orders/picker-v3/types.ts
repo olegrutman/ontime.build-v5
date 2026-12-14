@@ -90,6 +90,9 @@ export interface PickerItem {
   equipmentNeeded: boolean;
   materialResponsible: 'GC' | 'TC';
   equipmentResponsible: 'GC' | 'TC';
+  /** Fixed price only: the creator said the work is already done, with its completion date. */
+  workCompleted?: boolean;
+  workCompletedOn?: string;
 }
 
 // ─── Collaboration State (shared across all items) ───────────────
@@ -125,6 +128,7 @@ export type PickerAction =
   | { type: 'SET_TONE'; tone: 'plain' }
   | { type: 'SET_MATERIALS_NEEDED'; value: boolean }
   | { type: 'SET_EQUIPMENT_NEEDED'; value: boolean }
+  | { type: 'SET_WORK_COMPLETED'; done: boolean; date: string }
   | { type: 'SET_MATERIAL_RESPONSIBLE'; value: 'GC' | 'TC' }
   | { type: 'SET_EQUIPMENT_RESPONSIBLE'; value: 'GC' | 'TC' }
   | { type: 'SET_ASSIGNED_TC'; orgId: string | null }

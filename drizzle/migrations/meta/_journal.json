@@ -1016,6 +1016,34 @@
       "when": 1797277617271,
       "tag": "0144_co_updated_pricing_for_daily_entries",
       "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "7",
+      "when": 1797278238664,
+      "tag": "0145_co_fixed_work_progress",
+      "breakpoints": true
+    },
+    {
+      "idx": 146,
+      "version": "7",
+      "when": 1797278567999,
+      "tag": "0146_co_role_view_work_progress",
+      "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "7",
+      "when": 1797278661073,
+      "tag": "0147_co_work_checkin_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1797278685465,
+      "tag": "0148_co_fixed_work_checkin_reminders",
+      "breakpoints": true
     }
   ]
 }

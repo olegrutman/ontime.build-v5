@@ -115,6 +115,10 @@ export interface ChangeOrder {
   /** Optional schedule for the work itself; never affects pricing or approval. */
   work_start_date?: string | null;
   estimated_finish_date?: string | null;
+  /** Fixed-price work progress, reported by the companies on the order; separate from price approval. */
+  work_started_at?: string | null;
+  work_completed_on?: string | null;
+  work_progress_checked_at?: string | null;
   created_at: string;
   updated_at: string;
 }

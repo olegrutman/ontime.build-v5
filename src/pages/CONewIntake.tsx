@@ -34,6 +34,8 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PricingTypeChoice } from '@/components/change-orders/PricingTypeChoice';
+import { WorkCompletedQuestion, blankWorkCompletedAnswer } from '@/components/change-orders/FixedWorkCard';
+import { creationCompletionDate, isoDay, saveFixedWorkStatus } from '@/lib/fixedWork';
 
 /**
  * Centerpiece "Describe the change" intake — the single front door for
@@ -58,6 +60,7 @@ export default function CONewIntakePage() {
   const [orderTitle, setOrderTitle] = useState('');
   const [docType, setDocType] = useState<'CO' | 'WO' | null>(null);
   const [pricingType, setPricingType] = useState<'fixed' | 'tm' | 'nte'>('fixed');
+  const [workDone, setWorkDone] = useState(blankWorkCompletedAnswer);
   const [materialBy, setMaterialBy] = useState<'GC' | 'TC' | null>(null);
   const [equipmentBy, setEquipmentBy] = useState<'GC' | 'TC' | null>(null);
   const [assignedOrgId, setAssignedOrgId] = useState<string | null>(null);
@@ -281,6 +284,12 @@ export default function CONewIntakePage() {
         .from('co_ai_intakes')
         .update({ status: 'finalized', finalized_co_id: co.id })
         .eq('id', intakeId);
+
+      const doneOn = creationCompletionDate(isWO ? 'tm' : pricingType, workDone, isoDay(new Date()));
+      if (doneOn) {
+        try { await saveFixedWorkStatus(co.id, 'completed', doneOn); }
+        catch { toast({ title: 'Work not marked completed', description: 'The draft was created. Mark the work completed on the order.', variant: 'destructive' }); }
+      }
 
       return co.id;
     },
@@ -641,6 +650,9 @@ export default function CONewIntakePage() {
               <p className="mt-2 text-[11px] text-muted-foreground">
                 Not sure? You can change the pricing type later from the order page.
               </p>
+              {!existingCO && pricingType === 'fixed' && (
+                <div className="mt-4 border-t border-border pt-4"><WorkCompletedQuestion value={workDone} onChange={setWorkDone} /></div>
+              )}
             </Card>
           )}
 

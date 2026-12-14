@@ -109,6 +109,9 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
     case 'SET_EQUIPMENT_NEEDED':
       return updateItem({ equipmentNeeded: action.value });
 
+    case 'SET_WORK_COMPLETED':
+      return updateItem({ workCompleted: action.done, workCompletedOn: action.date });
+
     case 'SET_MATERIAL_RESPONSIBLE':
       return updateItem({ materialResponsible: action.value });
 

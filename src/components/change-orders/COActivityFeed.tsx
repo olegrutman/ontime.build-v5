@@ -26,6 +26,8 @@ const ACTION_LABELS: Record<string, string> = {
   withdrawn: 'withdrew this work order',
   contracted: 'contracted',
   marked_completed: 'marked the work complete',
+  work_in_progress: 'marked the work in progress',
+  work_not_started: 'set the work back to not started',
   acknowledged_completion: 'acknowledged completion',
   backcharge_created: 'raised a backcharge',
   retainage_released: 'released retainage',

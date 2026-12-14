@@ -722,7 +722,8 @@ export function COStatusActions({
     && !isActiveCollaborator && !itemReview;
   /* Flow 2 completion */
   const isApproved = status === 'approved';
-  const canMarkCompleted = isTC && isApproved && !co.completed_at;
+  // Fixed-price orders report work progress in their own Work completion block, at any pricing stage.
+  const canMarkCompleted = isTC && isApproved && !co.completed_at && co.pricing_type !== 'fixed';
   const canAcknowledge = isGC && isApproved && !!co.completed_at && !co.completion_acknowledged_at;
   const isContracted = status === 'contracted';
   const isWithdrawn = status === 'withdrawn';

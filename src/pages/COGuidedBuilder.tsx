@@ -18,6 +18,8 @@ import { useRoleLabelsContext } from '@/contexts/RoleLabelsContext';
 import { getLocationContract, autoFillLocationTag } from '@/lib/scenarioLocationRules';
 import type { COCreatedByRole } from '@/types/changeOrder';
 import { PricingTypeChoice } from '@/components/change-orders/PricingTypeChoice';
+import { WorkCompletedQuestion, blankWorkCompletedAnswer } from '@/components/change-orders/FixedWorkCard';
+import { creationCompletionDate, isoDay, saveFixedWorkStatus } from '@/lib/fixedWork';
 
 type Step = 1 | 2 | 3 | 4 | 5;
 
@@ -67,6 +69,7 @@ export default function COGuidedBuilder() {
   const [summaryLoading, setSummaryLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [pricingType, setPricingType] = useState<'fixed' | 'tm' | 'nte'>('fixed');
+  const [workDone, setWorkDone] = useState(blankWorkCompletedAnswer);
   const [assignedOrgId, setAssignedOrgId] = useState<string | null>(null);
 
   const rl = useRoleLabelsContext();
@@ -334,6 +337,12 @@ export default function COGuidedBuilder() {
         action: 'created',
         detail: `Created via Guided Builder · ${scenario.name}`,
       });
+
+      const doneOn = creationCompletionDate(isTM ? 'tm' : pricingType, workDone, isoDay(new Date()));
+      if (doneOn) {
+        try { await saveFixedWorkStatus(co.id, 'completed', doneOn); }
+        catch { toast.error('The draft was created, but the work could not be marked completed. Mark it on the order.'); }
+      }
 
       queryClient.invalidateQueries({ queryKey: ['change-orders', projectId] });
       toast.success('Draft created — add pricing on the detail page.');
@@ -622,6 +631,7 @@ export default function COGuidedBuilder() {
                   Pricing model
                 </div>
                 <PricingTypeChoice value={pricingType} onChange={setPricingType} />
+                {pricingType === 'fixed' && <div className="mt-4"><WorkCompletedQuestion value={workDone} onChange={setWorkDone} /></div>}
               </div>
             )}
 

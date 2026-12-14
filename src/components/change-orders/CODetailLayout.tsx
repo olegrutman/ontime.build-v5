@@ -88,6 +88,9 @@ import { TMDatesBar, TMItemPanel, TMKpiRow, TMRailTotals, TMScopeCards, TMUnsubm
 import { TM_WORK_STATUS_LABEL, tmDateLabel, tmEntryReview, tmSummary, tmUniformRate, tmWorkStatus } from '@/lib/tmWorkspace';
 import { itemLaborPricingMethod, manualItemPriceBlocksCrew } from '@/lib/coItemLaborPricingMethod';
 import { fmtHours } from '@/lib/crewWorkload';
+import { FixedWorkCard } from './FixedWorkCard';
+import { fixedWorkCompletedOn, fixedWorkStatus } from '@/lib/fixedWork';
+import { sendCONotification } from '@/lib/coNotifications';
 
 interface CODetailLayoutProps {
   coId: string;
@@ -752,6 +755,54 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
   const tmWaiting = tmSum.waiting + (tmProcurementReview === 'waiting' ? tmProcurement : 0);
   const tmOpenProcurement = tmProcurementReview === 'not_submitted' ? tmProcurement : 0;
   const tmOrderWork = tmWorkStatus(co.completed_at, laborEntries.length > 0 || materials.length > 0 || equipment.length > 0);
+  // ====== Fixed-price workspace: work progress is reported, never inferred from pricing ======
+  const isFixed = co.pricing_type === 'fixed';
+  const fixedWork = fixedWorkStatus(co);
+  const orderWork = isFixed ? fixedWork : tmOrderWork;
+  const fixedDoneOn = fixedWorkCompletedOn(co);
+  const fixedPriceNote = isFC
+    ? (crewHandoff === 'accepted' ? `Accepted by ${crewRecipientName}` : crewHandoff === 'sent' ? `Sent to ${crewRecipientName} · in review` : 'Your price · not sent yet')
+    : status === 'approved' || status === 'contracted' ? `Approved${co.approved_at ? ` · ${tmDateLabel(co.approved_at.slice(0, 10), { month: 'short', day: 'numeric' })}` : ''}`
+    : status === 'submitted' ? (isGC ? 'Submitted · waiting for your approval' : `Submitted · waiting for ${rl.GC}`)
+    : status === 'rejected' ? 'Not approved'
+    : pricingReadiness === 'ready' ? 'Priced · not submitted yet'
+    : `${pricedCount} of ${lineItems.length} item${lineItems.length === 1 ? '' : 's'} priced`;
+  const fixedKpis = [
+    {
+      label: 'Fixed price · before tax',
+      value: typedTotal.amount > 0 ? fmtMoney2(typedTotal.amount) : 'Not priced',
+      note: fixedPriceNote,
+    },
+    {
+      label: 'Work status', value: TM_WORK_STATUS_LABEL[fixedWork],
+      note: fixedWork === 'completed' ? (fixedDoneOn ? `Completed ${tmDateLabel(fixedDoneOn)}` : 'Completed')
+        : co.estimated_finish_date ? `Estimated finish ${tmDateLabel(co.estimated_finish_date, { month: 'short', day: 'numeric' })}`
+        : fixedWork === 'in_progress' ? 'No estimated finish set' : 'Work has not been reported as started',
+    },
+    {
+      label: 'Scope items completed', value: `${completedItemCount} of ${activeLineItems.length}`,
+      note: activeLineItems.length === 0 ? 'No scope items yet' : completedItemCount === activeLineItems.length ? 'Every item is completed' : 'Each item is completed on its own',
+    },
+    isGC ? {
+      label: 'Price approval',
+      value: status === 'approved' || status === 'contracted' ? 'Approved' : status === 'submitted' ? 'Your review' : status === 'rejected' ? 'Not approved' : 'Not submitted',
+      note: 'Separate from work completion',
+    } : {
+      label: 'Billed to date', value: billingInfo == null ? '—' : fmtMoney2(billedToDate),
+      note: draftBilling > 0 ? `${fmtMoney2(draftBilling)} more in draft invoices` : billedToDate > 0 ? `of ${fmtMoney2(orderBillingValue)}` : 'Nothing billed yet',
+    },
+  ];
+  async function notifyWorkCompleted(completedOn: string) {
+    // Tell the other company on the agreement; a crew helping on someone else's order alerts nobody directly.
+    const target = co.org_id === myOrgId ? co.assigned_to_org_id : co.assigned_to_org_id === myOrgId ? co.org_id : null;
+    if (!target) return;
+    const authorized = status === 'approved';
+    await sendCONotification({
+      recipient_org_id: target, co_id: co.id, project_id: projectId, type: 'CO_COMPLETED',
+      title: 'Work marked complete',
+      body: `${displayTitle} was marked completed on ${tmDateLabel(completedOn)}. ${authorized ? 'Acknowledgment required.' : 'This does not approve its price.'}`,
+    });
+  }
   const tmEntriesHidden = isGC && markupVisibility === 'summary';
   const tmOpenRange = tmSum.notSubmittedFrom === tmSum.notSubmittedTo
     ? tmDateLabel(tmSum.notSubmittedFrom, { month: 'short', day: 'numeric' })
@@ -969,7 +1020,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
             fromLabel={isGC ? rl.TC : myOrgName}
             toLabel={isFC ? rl.TC : rl.GC}
             documentActions={documentActions}
-            workspace={isRunning ? { projectName: documentNames.projectName, workLabel: TM_WORK_STATUS_LABEL[tmOrderWork] } : undefined}
+            workspace={{ projectName: documentNames.projectName, workLabel: TM_WORK_STATUS_LABEL[orderWork] }}
           />
           <OrderLeadContacts projectId={projectId} orgIds={[co.org_id, co.assigned_to_org_id]} />
           <SheetViewSwitch value={sheetView} onChange={setSheetView} />
@@ -1019,19 +1070,38 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
               )}
             </>
           ) : (
-            <div className="hidden lg:block">
-              <COKPIStrip {...kpiProps} />
-            </div>
+            <>
+              <TMDatesBar
+                coId={co.id}
+                startDate={co.work_start_date ?? null}
+                finishDate={co.estimated_finish_date ?? null}
+                canEdit={status !== 'withdrawn' && (isGC || isTC || isFC)}
+                workStatus={fixedWork}
+                onSaved={refreshDetail}
+              />
+              <TMKpiRow items={fixedKpis} />
+            </>
           )}
           <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_340px] xl:grid-rows-[auto_1fr]">
             <div className="min-w-0 xl:col-start-1 xl:row-start-1">
               <CONextActionBanner co={co} isGC={isGC} isTC={isTC} isFC={isFC} isFCCollaborator={isFC && collaborators.some(c => c.organization_id === myOrgId && c.status === 'active') && co.org_id !== myOrgId} financials={financials} fcCollabName={fcCollabName} upstreamOrgId={coRouting?.defaultId ?? null} onAction={handleAction} lineReview={lineItems.length > 1} pricingReadiness={pricingReadiness} crewForwardPricingError={crewForwardPricingError} />
             </div>
-            <aside className={cn('min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1', isRunning ? 'space-y-5 xl:border-l xl:border-border xl:pl-5' : 'space-y-3')}>
-            <section ref={actionsRef} aria-label="Actions" className={isRunning ? 'space-y-3 border-b border-border pb-5' : 'space-y-3 rounded-2xl border-2 border-primary/30 bg-card p-3 shadow-sm empty:hidden'}>
+            <aside className="min-w-0 space-y-5 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:border-l xl:border-border xl:pl-5">
+            <section ref={actionsRef} aria-label="Actions" className="space-y-3 border-b border-border pb-5">
+              <h3 className="font-heading text-xl font-bold normal-case text-foreground">Actions</h3>
+              {isFixed && (
+                <FixedWorkCard
+                  co={co}
+                  canUpdate={isTC || isFC}
+                  completedItems={completedItemCount}
+                  itemCount={activeLineItems.length}
+                  performerName={isGC ? rl.TC : myOrgName}
+                  onSaved={refreshDetail}
+                  onCompleted={notifyWorkCompleted}
+                />
+              )}
               {isRunning && (
                 <>
-                  <h3 className="font-heading text-xl font-bold normal-case text-foreground">Actions</h3>
                   {!isGC && <TMUnsubmittedNotice summary={tmSum} extra={tmOpenProcurement} />}
                   {canSendOwnCrewPricing && (
                     <Button className="min-h-10 w-full gap-2 whitespace-normal font-bold" disabled={completeFCInput.isPending} onClick={() => setCrewSendOpen(true)}>
@@ -1088,7 +1158,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
               lineItems={lineItems}
               laborEntries={laborEntries}
               pricingReadiness={pricingReadiness}
-              bare={isRunning}
+              bare
             />
               {isRunning && tmCanAddEntry && (
                 <Button variant="outline" className="min-h-10 w-full gap-2 whitespace-normal" onClick={openFirstEntry}>
@@ -1331,17 +1401,10 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
                 </div>
               </div>}
 
-              {isRunning ? (
-                <details className="rounded-xl border border-border bg-card">
-                  <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-foreground">Billing, costs &amp; margin</summary>
-                  <div className="border-t border-border p-3"><COKPIStrip {...kpiProps} compact /></div>
-                </details>
-              ) : (
-                <div className="lg:hidden">
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Order numbers · tap for item breakdown</p>
-                  <COKPIStrip {...kpiProps} compact />
-                </div>
-              )}
+              <details className="rounded-xl border border-border bg-card">
+                <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-foreground">Billing, costs &amp; margin</summary>
+                <div className="border-t border-border p-3"><COKPIStrip {...kpiProps} compact /></div>
+              </details>
 
               {billedCard}
 
