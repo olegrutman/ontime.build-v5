@@ -812,6 +812,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
                           coId={co.id} orgId={myOrgId} coPricingType={pricingType}
                           coNteCap={co.nte_cap} coNteUsed={financials.nteUsedAmount}
                           entryRequestToken={entryRequest?.itemId === item.id ? entryRequest.token : undefined}
+                          onEntryRequestHandled={() => setEntryRequest(null)}
                           canAddLabor={canEdit && (isTC || isFC) && !nteBlocked}
                           canEditExternal={canEditExternal}
                           canEditInternal={canEditInternal}

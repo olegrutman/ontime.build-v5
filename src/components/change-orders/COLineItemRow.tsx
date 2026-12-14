@@ -57,6 +57,8 @@ interface COLineItemRowProps {
   canReview?: boolean;
   /** Opens this item directly in entry mode from the Actions box. */
   entryRequestToken?: number;
+  /** Called once the request has opened the form, so a remount cannot replay it. */
+  onEntryRequestHandled?: () => void;
   /** Uses the same protected edit window as the legacy order-wide pricing switch. */
   canChangeLaborPricingMethod?: boolean;
   /** Which agreement(s) this viewer is party to; tags never show another agreement as the viewer's own. */
@@ -104,6 +106,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
   onRefresh, isEven = true, index, markupVisibility = 'hidden', crewPricingBase, coStatus,
   canReview = false,
   entryRequestToken,
+  onEntryRequestHandled,
   canChangeLaborPricingMethod = false,
   agreementView = 'upstream', crewPricingSent = true, crewName, upstreamName, hirerName,
   onSendCrewPricing, sendingCrewPricing,
@@ -137,6 +140,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
     if (!entryRequestToken) return;
     setExpanded(true);
     setFormOpen(true);
+    onEntryRequestHandled?.();
   }, [entryRequestToken]);
 
   const [openTab, setOpenTab] = useState<'billing' | 'private'>('billing');
