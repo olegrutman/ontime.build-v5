@@ -79,10 +79,19 @@ describe('Field Operations card open/closed rule', () => {
     expect(screen.getByRole('button', { name: 'Collapse Field Operations details' })).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('opens the overview card when today has a released report', () => {
+  it('keeps the overview card closed when today\'s report is already released', () => {
     render(card(modelFor('project-released', { reviewed: true }), 'project-released'));
-    expect(screen.getByText('Latest field update')).toBeInTheDocument();
+    expect(screen.queryByText('Latest field update')).toBeNull();
     expect(screen.getByText('Released')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Expand Field Operations details' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('keeps the dashboard card closed when every report is already released', () => {
+    const projects = [{ id: 'r', name: 'Bravo released', status: 'active' }];
+    portfolio.rows = [{ projectId: 'r', projectName: 'Bravo released', model: modelFor('r', { reviewed: true }) }];
+    render(<DashboardFieldOperations projects={projects} role="TC" />);
+    expect(screen.getByRole('button', { name: 'Expand Field Operations project list' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('list')).toBeNull();
   });
 
   it('keeps the overview card closed when there is no report, and does not remember a hand-made choice', () => {

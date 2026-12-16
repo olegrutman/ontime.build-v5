@@ -8,7 +8,7 @@ import { RequestFieldReportButton } from './RequestFieldReportButton';
 import { FieldOperationsHeader, FieldPulseStrip, FieldStatusPill } from './FieldOperationsParts';
 import {
   fieldOperationsAttention,
-  fieldOperationsHasReport,
+  fieldOperationsNeedsAttention,
   fieldOperationsTodayStatus,
   type FieldOperationsModel,
 } from '@/lib/fieldOperations';
@@ -52,7 +52,7 @@ function CountRow({ model, className }: { model: FieldOperationsModel; className
 export function FieldOperationsCard({ model, isLoading, isError, onRetry, onNavigate, projectId }: Props) {
   // Opens on its own whenever this job has a report (awaiting review or in today);
   // with no report it stays closed. Nothing is remembered between visits.
-  const { collapsed, toggle } = useAutoCollapse(!fieldOperationsHasReport(model), projectId);
+  const { collapsed, toggle } = useAutoCollapse(!fieldOperationsNeedsAttention(model), projectId);
   const shell = 'overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm';
   const subtitle = 'Field Reports · five-day pulse';
 

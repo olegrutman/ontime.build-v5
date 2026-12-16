@@ -9,7 +9,7 @@ import { RequestFieldReportButton } from '@/components/field-reports/RequestFiel
 import { FieldOperationsHeader, FieldPulseLegend, FieldPulseStrip, FieldStatusPill } from '@/components/field-reports/FieldOperationsParts';
 import {
   fieldOperationsGroup,
-  fieldOperationsHasReport,
+  fieldOperationsNeedsAttention,
   fieldOperationsReportedToday,
   fieldOperationsTodayStatus,
   type FieldOperationsRole,
@@ -38,7 +38,7 @@ export function DashboardFieldOperations({ projects, role }: Props) {
   const { rows, isLoading, isError, refetch } = useFieldOperationsPortfolio(active, role);
   // Opens on its own whenever any job has a report (awaiting review or in today);
   // with no report anywhere it stays closed. Nothing is remembered between visits.
-  const hasReport = rows.some((r) => fieldOperationsHasReport(r.model));
+  const hasReport = rows.some((r) => fieldOperationsNeedsAttention(r.model));
   const { collapsed, toggle } = useAutoCollapse(!hasReport, `${currentOrgId || role}`);
   if (active.length === 0) return null;
 

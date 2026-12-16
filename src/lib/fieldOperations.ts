@@ -329,9 +329,9 @@ export function fieldOperationsGroup(model: FieldOperationsModel): FieldOperatio
   return 'none';
 }
 
-/** The card opens on its own only when there is a report to look at. */
-export function fieldOperationsHasReport(model: FieldOperationsModel | null) {
-  return !!model && fieldOperationsGroup(model) !== 'none';
+/** The card opens on its own only when a report needs someone: a review, an unsubmitted draft or a blocker. */
+export function fieldOperationsNeedsAttention(model: FieldOperationsModel | null) {
+  return !!model && fieldOperationsTodayStatus(model).tone === 'attention';
 }
 
 /** Today's report received from the field (drafts do not count). */
