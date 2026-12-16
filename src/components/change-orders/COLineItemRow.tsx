@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ArrowUpRight, ChevronDown, CheckCircle, MapPin, Lock, DollarSign, Trash2, Pencil, Loader2, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { COAgreementTags } from './COAgreementTags';
+import { ItemCompletionControl } from './ItemCompletionControl';
+import { canMarkItemCompleted, itemCompletionNote } from '@/lib/coItemCompletion';
 import { crewItemStatus, crewMayComplete, type AgreementView } from '@/lib/agreementStatus';
 import { fmtHours } from '@/lib/crewWorkload';
 import { supabase } from '@/integrations/supabase/client';
@@ -75,6 +77,8 @@ interface COLineItemRowProps {
   variant?: 'row' | 'workspace';
   /** Opens this item's window without starting a new entry. */
   openRequestToken?: number;
+  /** The whole order's completion was acknowledged, so items can no longer be reopened. */
+  completionLocked?: boolean;
 }
 
 
@@ -110,7 +114,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
   canChangeLaborPricingMethod = false,
   agreementView = 'upstream', crewPricingSent = true, crewName, upstreamName, hirerName,
   onSendCrewPricing, sendingCrewPricing,
-  variant = 'row', openRequestToken,
+  variant = 'row', openRequestToken, completionLocked = false,
 }, ref) {
   const rl = useRoleLabelsContext();
   const crewStatus = crewItemStatus(laborEntries, crewPricingSent);
@@ -152,23 +156,14 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
   const canEditHeader = canEditExternal && isMyOrgItem;
 
   const [deleting, setDeleting] = useState(false);
-  const [completing, setCompleting] = useState(false);
-  const canCompleteItem = (isTC || (isFC && (isMyOrgItem || laborEntries.some(e => e.org_id === orgId && !e.is_actual_cost))))
-    && ['approved', 'contracted'].includes(coStatus ?? '') && item.approval_status === 'approved'
+  // Either company on the order may complete an item at any pricing stage.
+  const completionContext = { orderStatus: coStatus, orderAcknowledged: completionLocked };
+  const canCompleteItem = (isGC || isTC || isFC)
     // A crew on someone else's order completes only work its hiring company accepted.
     && crewMayComplete(agreementView, crewStatus);
-
-  async function completeItem() {
-    setCompleting(true);
-    try {
-      const { error } = await supabase.rpc('complete_co_item', { _item_id: item.id });
-      if (error) throw error;
-      toast.success('Item completed — available for billing');
-      onRefresh();
-    } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Could not mark item completed');
-    } finally { setCompleting(false); }
-  }
+  const completionControl = (cls?: string) => (
+    <ItemCompletionControl item={item} context={completionContext} canAct={canCompleteItem} onChanged={onRefresh} className={cls} />
+  );
 
   async function saveHeader() {
     setSavingHeader(true);
@@ -580,9 +575,9 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
         canChangeLaborPricingMethod={canChangeLaborPricingMethod}
         crewMethodBlockedReason={crewMethodBlockedReason}
         onLaborPricingMethodChange={changeLaborPricingMethod}
-        canCompleteItem={canCompleteItem}
-        completingItem={completing}
-        onCompleteItem={completeItem}
+        canCompleteItem={canCompleteItem && canMarkItemCompleted(item, completionContext)}
+        completionControl={completionControl()}
+        completionNote={itemCompletionNote(item, pricingType)}
       />
   );
 
@@ -601,6 +596,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
         <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={() => { setOpenTab('billing'); setExpanded(true); }} aria-label={`Open ${item.item_name} details`}>
           <ArrowUpRight className="h-4 w-4 shrink-0" />Open item
         </Button>
+        {completionControl()}
         {dialog}
       </div>
     );
@@ -820,6 +816,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
               </button>
             </div>
           </div>
+          <div className="mt-2 flex min-w-0 md:pl-11">{completionControl()}</div>
         </div>
 
       {dialog}

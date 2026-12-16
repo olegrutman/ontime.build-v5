@@ -606,7 +606,11 @@ export function COStatusActions({
   }
 
   async function doMarkCompleted() {
-    if (co.pricing_type !== 'fixed' && !window.confirm('Close out this order? After closing, nobody can add more hours, materials or equipment. Make sure every approved ticket is billed or removed first.')) return;
+    const openItems = (lineItems ?? []).filter(item => item.approval_status !== 'rejected' && !item.completed_at);
+    const openNote = openItems.length > 0
+      ? `\n\n${openItems.length} ${openItems.length === 1 ? 'item is' : 'items are'} not marked completed and will stay that way:\n${openItems.slice(0, 6).map(item => `• ${item.item_name}`).join('\n')}${openItems.length > 6 ? `\n• and ${openItems.length - 6} more` : ''}`
+      : '';
+    if (co.pricing_type !== 'fixed' && !window.confirm(`Close out the entire order? After closing, nobody can add more hours, materials or equipment. Make sure every approved ticket is billed or removed first.${openNote}`)) return;
     setActing(true);
     try {
       await updateCO.mutateAsync({
@@ -941,7 +945,7 @@ export function COStatusActions({
           {canMarkCompleted && (
             <Button size="sm" variant="outline" className="w-full min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs gap-1" onClick={doMarkCompleted} disabled={acting}>
               {acting ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3" />}
-              {co.pricing_type === 'fixed' ? 'Mark Work Completed' : 'Mark work completed'}
+              {co.pricing_type === 'fixed' ? 'Complete entire order' : 'Close out entire order'}
             </Button>
           )}
           {canAcknowledge && (

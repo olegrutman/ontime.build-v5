@@ -888,6 +888,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
                           sendingCrewPricing={completeFCInput.isPending}
                           variant={workspace ? 'workspace' : 'row'}
                           openRequestToken={openItemRequest?.itemId === item.id ? openItemRequest.token : undefined}
+                          completionLocked={!!co.completion_acknowledged_at}
                         />
   );
 

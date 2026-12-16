@@ -12617,6 +12617,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_co_item_completion: {
+        Args: { _completed: boolean; _completed_on?: string; _item_id: string }
+        Returns: string
+      }
       set_co_item_labor_pricing_method: {
         Args: { _item_id: string; _method: string; _org_id: string }
         Returns: undefined

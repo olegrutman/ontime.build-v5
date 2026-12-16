@@ -56,7 +56,7 @@ export function FixedWorkCard({ co, canUpdate, completedItems, itemCount, perfor
   return (
     <section aria-label="Work completion" className="space-y-3 rounded-xl border border-border bg-card p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-sm font-bold text-foreground">Work completion</h4>
+        <h4 className="text-sm font-bold text-foreground">Whole order</h4>
         <TMWorkPill status={status} />
       </div>
 
@@ -87,7 +87,10 @@ export function FixedWorkCard({ co, canUpdate, completedItems, itemCount, perfor
       ) : editable ? (
         confirming ? (
           <div className="space-y-2">
-            <label htmlFor="fixed-work-completed-on" className="block text-xs font-semibold text-foreground">When was the work completed?</label>
+            <label htmlFor="fixed-work-completed-on" className="block text-xs font-semibold text-foreground">When was the entire order completed?</label>
+            {itemCount > completedItems && (
+              <p className="text-xs leading-relaxed text-muted-foreground">{itemCount - completedItems} of {itemCount} {itemCount === 1 ? 'item is' : 'items are'} not marked completed. They stay as they are — complete each one on its own card.</p>
+            )}
             <Input id="fixed-work-completed-on" type="date" value={date} max={isoDay(new Date())} onChange={event => setDate(event.target.value)} className="h-10" />
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" className="min-h-10 whitespace-normal" disabled={!!saving} onClick={() => setConfirming(false)}>Cancel</Button>
@@ -98,14 +101,14 @@ export function FixedWorkCard({ co, canUpdate, completedItems, itemCount, perfor
           </div>
         ) : (
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-foreground">Has this work been completed?</p>
+            <p className="text-sm font-semibold text-foreground">Has the entire order been completed?</p>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" className="min-h-10 gap-1.5 whitespace-normal" disabled={!!saving} onClick={() => void save('in_progress')}>
                 {saving === 'in_progress' && <Loader2 className="h-4 w-4 shrink-0 animate-spin" />}
                 {status === 'in_progress' ? 'Still in progress' : 'In progress'}
               </Button>
-              <Button className="min-h-10 gap-1.5 whitespace-normal font-bold" disabled={!!saving} onClick={() => { setDate(isoDay(new Date())); setConfirming(true); }}>
-                <Check className="h-4 w-4 shrink-0" />Completed
+              <Button className="min-h-10 min-w-0 gap-1.5 whitespace-normal px-2 font-bold" disabled={!!saving} onClick={() => { setDate(isoDay(new Date())); setConfirming(true); }}>
+                <Check className="h-4 w-4 shrink-0" />Order completed
               </Button>
             </div>
           </div>
@@ -121,7 +124,7 @@ export function FixedWorkCard({ co, canUpdate, completedItems, itemCount, perfor
           <span>Scope items completed</span><strong>{completedItems} of {itemCount}</strong>
         </p>
       )}
-      <p className="text-xs leading-relaxed text-muted-foreground">Completing the work does not approve the price, create an invoice or pay it.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">Items are completed one by one on their own cards. Completing work does not approve the price, create an invoice or pay it.</p>
     </section>
   );
 }

@@ -1,3 +1,5 @@
+import { supabase } from '@/integrations/supabase/client';
+
 export interface CompletableItem {
   id: string;
   approval_status: string;
@@ -27,4 +29,38 @@ export function completedItemClaims(
     available -= amount;
     return amount > 0 ? [{ itemId: item.id, amount, entryIds: rows.map(e => e.id) }] : [];
   });
+}
+
+/* ─── Item-by-item completion: either company on the order, at any pricing stage ─── */
+
+export interface ItemCompletionContext {
+  orderStatus?: string | null;
+  /** The whole order's completion was acknowledged (or it is contracted). */
+  orderAcknowledged?: boolean;
+}
+
+/** Price approval is not required: only a rejected item or a withdrawn order blocks completion. */
+export function canMarkItemCompleted(item: CompletableItem, context: ItemCompletionContext): boolean {
+  return !item.completed_at && item.approval_status !== 'rejected' && context.orderStatus !== 'withdrawn';
+}
+
+/** Reopening stops once the whole order's completion was acknowledged; invoiced items are refused by the database. */
+export function canReopenItem(item: CompletableItem, context: ItemCompletionContext): boolean {
+  return Boolean(item.completed_at) && context.orderStatus !== 'withdrawn' && context.orderStatus !== 'contracted' && !context.orderAcknowledged;
+}
+
+export function itemCompletedLabel(completedAt: string): string {
+  return `Completed ${new Date(completedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+}
+
+/** What completion means for billing, without ever implying approval. */
+export function itemCompletionNote(item: CompletableItem, pricingType?: string | null): string {
+  if (!item.completed_at) return 'Completing an item does not approve its price or create an invoice.';
+  if (pricingType && pricingType !== 'fixed') return 'Billing still follows the accepted hours and costs.';
+  return item.approval_status === 'approved' ? 'Price approved — this item can be invoiced.' : 'It can be invoiced once its price is approved.';
+}
+
+export async function saveItemCompletion(itemId: string, completed: boolean, completedOn: string | null): Promise<void> {
+  const { error } = await supabase.rpc('set_co_item_completion', { _item_id: itemId, _completed: completed, _completed_on: completedOn });
+  if (error) throw error;
 }

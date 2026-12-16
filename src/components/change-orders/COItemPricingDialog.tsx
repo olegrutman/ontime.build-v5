@@ -225,8 +225,9 @@ interface COItemPricingDialogProps {
   crewMethodBlockedReason?: string | null;
   onLaborPricingMethodChange?: (method: COLaborPricingMethod) => Promise<void>;
   canCompleteItem?: boolean;
-  completingItem?: boolean;
-  onCompleteItem?: () => void;
+  /** The item's own completed / reopen control. */
+  completionControl?: React.ReactNode;
+  completionNote?: string;
 }
 
 export function COItemPricingDialog({
@@ -264,8 +265,8 @@ export function COItemPricingDialog({
   crewMethodBlockedReason = null,
   onLaborPricingMethodChange,
   canCompleteItem = false,
-  completingItem = false,
-  onCompleteItem,
+  completionControl,
+  completionNote,
 }: COItemPricingDialogProps) {
   const rl = useRoleLabelsContext();
   const [activeTab, setActiveTab] = useState('billing');
@@ -648,15 +649,9 @@ export function COItemPricingDialog({
           <div className="flex shrink-0 flex-col gap-3 border-t border-border bg-muted/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="flex items-start gap-2 text-[11px] leading-relaxed text-muted-foreground">
               <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <p><span className="block text-xs font-semibold text-foreground">{item.completed_at ? 'Item completed' : 'Finish this item separately'}</span>{item.completed_at ? `Completed ${new Date(item.completed_at).toLocaleDateString()}` : hideUpstreamReview ? `Pricing accepted by ${hirerName ?? rl.TC}` : 'Completed items become available for billing.'}</p>
+              <p><span className="block text-xs font-semibold text-foreground">{item.completed_at ? 'Item completed' : 'Finish this item separately'}</span>{completionNote ?? 'Completing an item does not approve its price or create an invoice.'}</p>
             </div>
-            {item.completed_at ? (
-              <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-state-approved-bg px-2.5 py-1 text-[11px] font-semibold text-state-approved-foreground sm:self-auto"><CheckCircle className="h-3.5 w-3.5" />Available for billing</span>
-            ) : (
-              <Button type="button" variant="outline" size="sm" onClick={onCompleteItem} disabled={completingItem} aria-label={`Mark ${item.item_name} completed`} className="w-full gap-2 sm:w-auto">
-                {completingItem ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />} Mark item completed
-              </Button>
-            )}
+            <div className="self-start sm:self-auto">{completionControl}</div>
           </div>
         )}
         <div className="flex shrink-0 justify-end border-t border-border bg-card px-4 py-3 sm:px-5">
