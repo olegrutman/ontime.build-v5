@@ -99,9 +99,9 @@ export function FixedWorkCard({ co, canUpdate, pricingReady, completedItems, ite
                 : 'Every active item is already completed.'}
             </p>
             <Input id="fixed-work-completed-on" type="date" value={date} max={isoDay(new Date())} onChange={event => setDate(event.target.value)} className="h-10" />
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" className="min-h-10 whitespace-normal" disabled={!!saving} onClick={() => setConfirming(false)}>Cancel</Button>
-              <Button className="min-h-10 gap-1.5 whitespace-normal font-bold" disabled={!!saving || !completionAllowed} onClick={() => void save('completed', date)}>
+            <div className="flex flex-col-reverse gap-2">
+              <Button variant="outline" className="h-auto min-h-10 w-full min-w-0 whitespace-normal px-3 py-2" disabled={!!saving} onClick={() => setConfirming(false)}>Cancel</Button>
+              <Button className="h-auto min-h-10 w-full min-w-0 gap-1.5 whitespace-normal px-3 py-2 font-bold" disabled={!!saving || !completionAllowed} onClick={() => void save('completed', date)}>
                 {saving === 'completed' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <Check className="h-4 w-4 shrink-0" />}Confirm entire order
               </Button>
             </div>
@@ -110,11 +110,11 @@ export function FixedWorkCard({ co, canUpdate, pricingReady, completedItems, ite
           <div className="space-y-2">
             <p className="text-xs leading-relaxed text-muted-foreground">Completing the entire order also completes every unfinished active item.</p>
             <div className="space-y-2">
-              <Button variant="outline" className="min-h-10 w-full gap-1.5 whitespace-normal" disabled={!!saving} onClick={() => void save('in_progress')}>
+              <Button variant="outline" className="h-auto min-h-10 w-full min-w-0 gap-1.5 whitespace-normal px-3 py-2" disabled={!!saving} onClick={() => void save('in_progress')}>
                 {saving === 'in_progress' && <Loader2 className="h-4 w-4 shrink-0 animate-spin" />}
                 {status === 'in_progress' ? 'Still in progress' : 'Mark order in progress'}
               </Button>
-              <Button variant="outline" className="min-h-10 w-full min-w-0 whitespace-normal px-3 font-semibold" disabled={!!saving || !completionAllowed} onClick={() => { setDate(isoDay(new Date())); setConfirming(true); }}>
+              <Button variant="outline" className="h-auto min-h-10 w-full min-w-0 whitespace-normal px-3 py-2 font-semibold" disabled={!!saving || !completionAllowed} onClick={() => { setDate(isoDay(new Date())); setConfirming(true); }}>
                 Mark entire order completed
               </Button>
               {!pricingReady && (
