@@ -5405,6 +5405,57 @@ export type Database = {
           },
         ]
       }
+      invoice_payment_events: {
+        Row: {
+          actor_org_id: string | null
+          actor_user_id: string | null
+          created_at: string
+          event_type: string
+          id: string
+          invoice_id: string
+          method: string | null
+          note: string | null
+          payment_date: string | null
+          reason: string | null
+          reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_org_id?: string | null
+          actor_user_id?: string | null
+          created_at?: string
+          event_type: string
+          id?: string
+          invoice_id: string
+          method?: string | null
+          note?: string | null
+          payment_date?: string | null
+          reason?: string | null
+          reference?: string | null
+        }
+        Update: {
+          actor_org_id?: string | null
+          actor_user_id?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          invoice_id?: string
+          method?: string | null
+          note?: string | null
+          payment_date?: string | null
+          reason?: string | null
+          reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_payment_events_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoices: {
         Row: {
           approved_at: string | null
@@ -5425,6 +5476,11 @@ export type Database = {
           payment_method: string | null
           payment_note: string | null
           payment_reference: string | null
+          payment_sent_at: string | null
+          payment_sent_by: string | null
+          payment_sent_method: string | null
+          payment_sent_note: string | null
+          payment_sent_reference: string | null
           po_id: string | null
           project_id: string
           rejected_at: string | null
@@ -5464,6 +5520,11 @@ export type Database = {
           payment_method?: string | null
           payment_note?: string | null
           payment_reference?: string | null
+          payment_sent_at?: string | null
+          payment_sent_by?: string | null
+          payment_sent_method?: string | null
+          payment_sent_note?: string | null
+          payment_sent_reference?: string | null
           po_id?: string | null
           project_id: string
           rejected_at?: string | null
@@ -5502,6 +5563,11 @@ export type Database = {
           payment_method?: string | null
           payment_note?: string | null
           payment_reference?: string | null
+          payment_sent_at?: string | null
+          payment_sent_by?: string | null
+          payment_sent_method?: string | null
+          payment_sent_note?: string | null
+          payment_sent_reference?: string | null
           po_id?: string | null
           project_id?: string
           rejected_at?: string | null
@@ -11527,6 +11593,14 @@ export type Database = {
         Args: { _co_id: string; _org_id: string }
         Returns: Json
       }
+      _invoice_payment_parties: {
+        Args: { _invoice_id: string }
+        Returns: {
+          issuer_org: string
+          payer_org: string
+          payer_org_alt: string
+        }[]
+      }
       _notify_org_users: {
         Args: {
           _body: string
@@ -11874,6 +11948,20 @@ export type Database = {
       confirm_field_material_receipt: {
         Args: { p_item_id: string; p_quantity: number }
         Returns: undefined
+      }
+      confirm_invoice_payment_received: {
+        Args: {
+          _invoice_id: string
+          _method?: string
+          _note?: string
+          _received_on: string
+          _reference?: string
+        }
+        Returns: undefined
+      }
+      correct_invoice_payment: {
+        Args: { _invoice_id: string; _reason: string }
+        Returns: string
       }
       create_field_material_order: {
         Args: { p_item_id: string }
@@ -12328,6 +12416,16 @@ export type Database = {
           p_task_id: string
         }
         Returns: string
+      }
+      record_invoice_payment_sent: {
+        Args: {
+          _invoice_id: string
+          _method?: string
+          _note?: string
+          _reference?: string
+          _sent_on: string
+        }
+        Returns: undefined
       }
       record_sms_consent: {
         Args: {
@@ -12962,6 +13060,8 @@ export type Database = {
         | "FIELD_REPORT_REMINDER"
         | "CO_WORK_CHECKIN"
         | "NTE_WARNING_95"
+        | "INVOICE_PAYMENT_SENT"
+        | "INVOICE_PAYMENT_CORRECTED"
       order_status:
         | "DRAFT"
         | "SUBMITTED"
@@ -13187,6 +13287,8 @@ export const Constants = {
         "FIELD_REPORT_REMINDER",
         "CO_WORK_CHECKIN",
         "NTE_WARNING_95",
+        "INVOICE_PAYMENT_SENT",
+        "INVOICE_PAYMENT_CORRECTED",
       ],
       order_status: [
         "DRAFT",

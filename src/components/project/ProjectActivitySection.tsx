@@ -37,6 +37,8 @@ const activityIcons: Record<string, React.ComponentType<{ className?: string }>>
   INVOICE_APPROVED: CheckCircle,
   INVOICE_REJECTED: ClipboardCheck,
   INVOICE_PAID: CheckCircle,
+  INVOICE_PAYMENT_SENT: ClipboardCheck,
+  INVOICE_PAYMENT_CORRECTED: FileEdit,
 };
 
 const activityColors: Record<string, string> = {
@@ -55,6 +57,8 @@ const activityColors: Record<string, string> = {
   INVOICE_APPROVED: 'text-state-approved',
   INVOICE_REJECTED: 'text-destructive',
   INVOICE_PAID: 'text-state-approved',
+  INVOICE_PAYMENT_SENT: 'text-type-sov',
+  INVOICE_PAYMENT_CORRECTED: 'text-state-open',
 };
 
 // Activity types relevant to each role
@@ -83,6 +87,8 @@ const roleActivityTypes: Record<string, string[]> = {
     'INVOICE_APPROVED',
     'INVOICE_REJECTED',
     'INVOICE_PAID',
+    'INVOICE_PAYMENT_SENT',
+    'INVOICE_PAYMENT_CORRECTED',
   ],
   'General Contractor': [
     'INVITE_SENT',
@@ -98,6 +104,8 @@ const roleActivityTypes: Record<string, string[]> = {
     'INVOICE_APPROVED',
     'INVOICE_REJECTED',
     'INVOICE_PAID',
+    'INVOICE_PAYMENT_SENT',
+    'INVOICE_PAYMENT_CORRECTED',
   ],
 };
 

@@ -1072,6 +1072,13 @@
       "when": 1797394139184,
       "tag": "0152_co_completion_requires_pricing_and_completes_items",
       "breakpoints": true
+    },
+    {
+      "idx": 153,
+      "version": "7",
+      "when": 1797400437586,
+      "tag": "0153_invoice_payment_sent_and_received",
+      "breakpoints": true
     }
   ]
 }

@@ -33,7 +33,9 @@ import { Invoice, InvoiceLineItem, InvoiceStatus } from '@/types/invoice';
 import { useNudge } from '@/hooks/useNudge';
 import { InvoiceExternalInviteDialog } from './InvoiceExternalInviteDialog';
 import { InvoiceTimeline, invoicePaceLabel } from './InvoiceTimeline';
-import { RecordPaymentDialog, PaymentDetails } from './RecordPaymentDialog';
+import { RecordPaymentDialog, PaymentDialogMode } from './RecordPaymentDialog';
+import { CorrectPaymentDialog } from './CorrectPaymentDialog';
+import { paymentActions, recordPaymentSent, confirmPaymentReceived, correctPayment, PaymentEntry } from '@/lib/invoicePayment';
 import {
   attachInvoicePdf,
   clearInvoicePdf,
@@ -87,7 +89,9 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
   const [externalInviteOpen, setExternalInviteOpen] = useState(false);
   const [voidDialogOpen, setVoidDialogOpen] = useState(false);
   const [voidReason, setVoidReason] = useState('');
-  const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
+  const [paymentDialog, setPaymentDialog] = useState<PaymentDialogMode | null>(null);
+  const [correctDialog, setCorrectDialog] = useState<'sent' | 'received' | null>(null);
+  const [paymentVersion, setPaymentVersion] = useState(0);
   const [sheetView, setSheetView] = useState<SheetView>('standard');
   const documentNames = useDocumentNames(projectId, [contract?.from_org_id, contract?.to_org_id, linkedPO?.supplier_org_id, linkedPO?.pricing_owner_org_id]);
 
@@ -370,16 +374,34 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
     onUpdate();
   };
 
-  const handleRecordPayment = (details: PaymentDetails) => {
-    updateInvoiceStatus('PAID', {
-      paid_at: details.paid_at,
-      paid_by: user?.id,
-      payment_method: details.payment_method,
-      payment_reference: details.payment_reference,
-      payment_note: details.payment_note,
-    });
-    setPaymentDialogOpen(false);
+  const runPaymentAction = async (action: () => Promise<void>, done: string) => {
+    setActionLoading(true);
+    try {
+      await action();
+      await supabase.rpc('update_sov_billing_totals', { p_project_id: projectId });
+      toast.success(done);
+      setPaymentDialog(null);
+      setCorrectDialog(null);
+      setPaymentVersion((v) => v + 1);
+      fetchInvoice();
+      onUpdate();
+    } catch (error: any) {
+      toast.error(error.message || 'Could not save the payment');
+    } finally {
+      setActionLoading(false);
+    }
   };
+
+  const handlePaymentEntry = (entry: PaymentEntry) =>
+    paymentDialog === 'sent'
+      ? runPaymentAction(() => recordPaymentSent(invoiceId, entry), 'Payment sent recorded. The invoice stays unpaid until receipt is confirmed.')
+      : runPaymentAction(() => confirmPaymentReceived(invoiceId, entry), 'Payment received confirmed. Invoice marked paid.');
+
+  const handlePaymentCorrection = (reason: string) =>
+    runPaymentAction(
+      () => correctPayment(invoiceId, reason),
+      correctDialog === 'received' ? 'Payment received removed. Invoice is unpaid again.' : 'Payment sent removed.',
+    );
 
   const handleVoid = () => {
     if (voidReason.trim().length < 3) {
@@ -491,6 +513,22 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
   const canApprove = isInvoiceReceiver;
   const canRevise = canSubmit || invoice?.created_by === user?.id;
   const status = invoice.status as InvoiceStatus;
+  const payment = paymentActions({
+    status,
+    paymentSentAt: invoice.payment_sent_at,
+    isIssuer: isInvoiceCreator,
+    isPayer: isInvoiceReceiver,
+  });
+  const issuerName = documentNames.companyName(contract?.from_org_id ?? linkedPO?.supplier_org_id);
+  const payerName = documentNames.companyName(contract?.to_org_id ?? linkedPO?.pricing_owner_org_id);
+  const otherCompanyName = isInvoiceCreator ? payerName : issuerName;
+  const paymentSentDetail = invoice.payment_sent_at
+    ? [
+        format(new Date(invoice.payment_sent_at), 'MMM d, yyyy'),
+        invoice.payment_sent_method,
+        invoice.payment_sent_reference ? `Ref ${invoice.payment_sent_reference}` : null,
+      ].filter(Boolean).join(' · ')
+    : null;
 
   return (
     <div className="space-y-6">
@@ -596,18 +634,41 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
             </>
           )}
 
-          {status === 'APPROVED' && canApprove && (
-            <Button onClick={() => setPaymentDialogOpen(true)} disabled={actionLoading}>
-              {actionLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              ) : (
-                <DollarSign className="h-4 w-4 mr-2" />
-              )}
-              Record Payment
+          {payment.canRecordSent && (
+            <Button onClick={() => setPaymentDialog('sent')} disabled={actionLoading}>
+              <Send className="h-4 w-4 mr-2" />
+              Record payment sent
+            </Button>
+          )}
+          {payment.canCorrectSent && (
+            <Button variant="outline" onClick={() => setCorrectDialog('sent')} disabled={actionLoading}>
+              Remove payment sent
+            </Button>
+          )}
+          {payment.canConfirmReceived && (
+            <Button onClick={() => setPaymentDialog('received')} disabled={actionLoading}>
+              <DollarSign className="h-4 w-4 mr-2" />
+              Confirm payment received
+            </Button>
+          )}
+          {payment.canCorrectReceived && (
+            <Button variant="outline" onClick={() => setCorrectDialog('received')} disabled={actionLoading}>
+              Remove payment received
             </Button>
           )}
         </div>
       </div>
+
+      {status === 'APPROVED' && paymentSentDetail && (
+        <div role="status" className="rounded-2xl border border-state-open/30 bg-state-open-bg px-4 py-3 text-sm text-state-open-foreground">
+          <p className="font-semibold">Payment sent · not confirmed yet</p>
+          <p className="break-words">
+            {isInvoiceReceiver
+              ? `You recorded a payment sent on ${paymentSentDetail}. This invoice stays unpaid until ${issuerName || 'the issuing company'} confirms they received it.`
+              : `${payerName || 'The paying company'} recorded a payment sent on ${paymentSentDetail}.${isInvoiceCreator ? ' Confirm it once the money arrives.' : ''}`}
+          </p>
+        </div>
+      )}
 
       {/* Lifecycle tracking */}
       <SheetViewSwitch value={sheetView} onChange={setSheetView} />
@@ -618,15 +679,33 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
         reference={linkedPO?.po_number ?? [...new Set(lineItems.map(item => item.description.match(/(?:CO|WO)-[\w-]+/)?.[0]).filter(Boolean))].join(', ')}
         showFullNotes={showFullNotes} onShowFullNotes={setShowFullNotes}
       />}
-      <RecordPaymentDialog
-        open={paymentDialogOpen}
-        onOpenChange={setPaymentDialogOpen}
-        amountLabel={`${invoice.invoice_number} (${formatCurrency(invoice.total_amount)})`}
-        loading={actionLoading}
-        onConfirm={handleRecordPayment}
-      />
+      {paymentDialog && (
+        <RecordPaymentDialog
+          open
+          onOpenChange={(open) => { if (!open) setPaymentDialog(null); }}
+          mode={paymentDialog}
+          otherCompany={otherCompanyName}
+          defaults={paymentDialog === 'received'
+            ? { method: invoice.payment_sent_method, reference: invoice.payment_sent_reference }
+            : undefined}
+          amountLabel={`${invoice.invoice_number} (${formatCurrency(invoice.total_amount)})`}
+          loading={actionLoading}
+          onConfirm={handlePaymentEntry}
+        />
+      )}
+      {correctDialog && (
+        <CorrectPaymentDialog
+          open
+          onOpenChange={(open) => { if (!open) setCorrectDialog(null); }}
+          kind={correctDialog}
+          invoiceNumber={invoice.invoice_number}
+          otherCompany={otherCompanyName}
+          loading={actionLoading}
+          onConfirm={handlePaymentCorrection}
+        />
+      )}
       <div className={sheetView === 'typed' ? 'hidden' : 'space-y-6'}>
-      <InvoiceTimeline invoice={invoice} />
+      <InvoiceTimeline invoice={invoice} refreshKey={paymentVersion} companyName={documentNames.companyName} />
 
 
       {/* Source PO Reference */}

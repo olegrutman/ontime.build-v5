@@ -27,6 +27,11 @@ export interface Invoice {
   payment_method?: string | null;
   payment_reference?: string | null;
   payment_note?: string | null;
+  payment_sent_at?: string | null;
+  payment_sent_by?: string | null;
+  payment_sent_method?: string | null;
+  payment_sent_reference?: string | null;
+  payment_sent_note?: string | null;
   voided_at?: string | null;
   voided_by?: string | null;
   void_reason?: string | null;

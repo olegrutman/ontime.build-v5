@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { format, differenceInDays } from 'date-fns';
-import { FileText, Send, CheckCircle2, DollarSign, XCircle, Ban, Circle } from 'lucide-react';
+import { FileText, Send, CheckCircle2, DollarSign, XCircle, Ban, Circle, Undo2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Invoice } from '@/types/invoice';
 import { cn } from '@/lib/utils';
+import { fetchPaymentEvents, InvoicePaymentEvent, PAYMENT_EVENT_LABEL } from '@/lib/invoicePayment';
 
 interface Step {
   key: string;
   label: string;
   at: string | null;
   by?: string | null;
+  company?: string | null;
   icon: typeof FileText;
   tone: string;
   note?: string | null;
@@ -27,6 +29,9 @@ export function invoiceMilestoneSummary(invoice: Invoice): string {
     return `Paid ${f(invoice.paid_at)}${days >= 0 ? ` · ${days}d to pay` : ''}`;
   }
   if (invoice.status === 'REJECTED' && invoice.rejected_at) return `Rejected ${f(invoice.rejected_at)}`;
+  if (invoice.status === 'APPROVED' && invoice.payment_sent_at) {
+    return `Payment sent ${f(invoice.payment_sent_at)} · awaiting confirmation`;
+  }
   if (invoice.approved_at) {
     const days = differenceInDays(new Date(), new Date(invoice.approved_at));
     return `Approved ${f(invoice.approved_at)} · awaiting payment ${days}d`;
@@ -53,8 +58,24 @@ export function invoicePaceLabel(invoice: Invoice): string | null {
   return null;
 }
 
-export function InvoiceTimeline({ invoice }: { invoice: Invoice }) {
+interface InvoiceTimelineProps {
+  invoice: Invoice;
+  refreshKey?: number;
+  /** Resolves a company id to its display name, for payment entries. */
+  companyName?: (orgId: string | null | undefined) => string | null | undefined;
+}
+
+export function InvoiceTimeline({ invoice, refreshKey = 0, companyName }: InvoiceTimelineProps) {
   const [names, setNames] = useState<Record<string, string>>({});
+  const [events, setEvents] = useState<InvoicePaymentEvent[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPaymentEvents(invoice.id)
+      .then((rows) => { if (!cancelled) setEvents(rows); })
+      .catch(() => { if (!cancelled) setEvents([]); });
+    return () => { cancelled = true; };
+  }, [invoice.id, invoice.status, invoice.payment_sent_at, refreshKey]);
 
   const actorIds = [
     invoice.created_by,
@@ -63,6 +84,7 @@ export function InvoiceTimeline({ invoice }: { invoice: Invoice }) {
     invoice.rejected_by,
     invoice.paid_by,
     invoice.voided_by,
+    ...events.map((e) => e.actor_user_id),
   ].filter((v): v is string => !!v);
 
   useEffect(() => {
@@ -134,16 +156,49 @@ export function InvoiceTimeline({ invoice }: { invoice: Invoice }) {
     invoice.payment_note,
   ].filter(Boolean).join(' · ') || null;
 
-  steps.push({
-    key: 'paid',
-    label: 'Paid',
-    at: invoice.paid_at,
-    by: invoice.paid_by,
-    icon: DollarSign,
-    tone: 'text-state-approved-foreground',
-    note: paymentNote,
-    pendingLabel: 'Awaiting payment',
-  });
+  for (const e of events) {
+    const corrected = e.event_type === 'SENT_CORRECTED' || e.event_type === 'RECEIVED_CORRECTED';
+    const details = [
+      e.payment_date ? `${corrected ? 'Was dated' : 'Dated'} ${format(new Date(e.payment_date), 'MMM d, yyyy')}` : null,
+      e.method,
+      e.reference ? `Ref ${e.reference}` : null,
+      e.note,
+      e.reason ? `Reason: ${e.reason}` : null,
+    ].filter(Boolean).join(' · ') || null;
+    steps.push({
+      key: e.id,
+      label: PAYMENT_EVENT_LABEL[e.event_type],
+      at: e.created_at,
+      by: e.actor_user_id,
+      company: (() => { const n = companyName?.(e.actor_org_id); return n && n !== '—' ? n : null; })(),
+      icon: corrected ? Undo2 : e.event_type === 'SENT' ? Send : DollarSign,
+      tone: corrected ? 'text-destructive' : e.event_type === 'SENT' ? 'text-state-open' : 'text-state-approved-foreground',
+      note: details,
+    });
+  }
+
+  const receivedLogged = events.some((e) => e.event_type === 'RECEIVED');
+  if (invoice.status !== 'PAID') {
+    steps.push({
+      key: 'paid',
+      label: 'Payment received',
+      at: null,
+      icon: DollarSign,
+      tone: 'text-state-approved-foreground',
+      pendingLabel: invoice.payment_sent_at ? 'Awaiting confirmation from the issuing company' : 'Awaiting payment',
+    });
+  } else if (!receivedLogged) {
+    // Paid before payment history existed
+    steps.push({
+      key: 'paid',
+      label: 'Paid',
+      at: invoice.paid_at,
+      by: invoice.paid_by,
+      icon: DollarSign,
+      tone: 'text-state-approved-foreground',
+      note: paymentNote,
+    });
+  }
 
   if (invoice.voided_at) {
     steps.push({
@@ -210,9 +265,9 @@ export function InvoiceTimeline({ invoice }: { invoice: Invoice }) {
                       <span className="font-mono text-[11px] text-muted-foreground/80">+{gap}d</span>
                     )}
                   </div>
-                  {step.at && step.by && names[step.by] && (
-                    <p className="text-xs text-muted-foreground truncate">
-                      by {names[step.by]}
+                  {step.at && ((step.by && names[step.by]) || step.company) && (
+                    <p className="text-xs text-muted-foreground break-words">
+                      by {[step.by ? names[step.by] : null, step.company].filter(Boolean).join(' · ')}
                     </p>
                   )}
                   {step.at && step.note && (

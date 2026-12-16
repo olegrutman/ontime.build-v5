@@ -12,53 +12,58 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
 
-export interface PaymentDetails {
-  paid_at: string;
-  payment_method: string | null;
-  payment_reference: string | null;
-  payment_note: string | null;
-}
+import type { PaymentEntry } from '@/lib/invoicePayment';
+
+export type PaymentDialogMode = 'sent' | 'received';
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   amountLabel: string;
   loading?: boolean;
-  onConfirm: (details: PaymentDetails) => void;
+  mode: PaymentDialogMode;
+  /** Name of the other company on the invoice. */
+  otherCompany?: string | null;
+  /** Details the paying company already recorded, offered as a starting point. */
+  defaults?: { method?: string | null; reference?: string | null };
+  onConfirm: (details: PaymentEntry) => void;
 }
 
 const METHODS = ['Check', 'ACH', 'Wire', 'Card', 'Other'];
 
-export function RecordPaymentDialog({ open, onOpenChange, amountLabel, loading, onConfirm }: Props) {
+export function RecordPaymentDialog({ open, onOpenChange, amountLabel, loading, mode, otherCompany, defaults, onConfirm }: Props) {
   const [date, setDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
-  const [method, setMethod] = useState<string>('');
-  const [reference, setReference] = useState('');
+  const [method, setMethod] = useState<string>(defaults?.method && METHODS.includes(defaults.method) ? defaults.method : '');
+  const [reference, setReference] = useState(defaults?.reference ?? '');
   const [note, setNote] = useState('');
 
   const submit = () => {
-    const chosen = new Date(`${date}T12:00:00`);
-    const iso = Number.isNaN(chosen.getTime()) ? new Date().toISOString() : chosen.toISOString();
     onConfirm({
-      paid_at: iso,
-      payment_method: method || null,
-      payment_reference: reference.trim() || null,
-      payment_note: note.trim() || null,
+      date,
+      method: method || null,
+      reference: reference.trim() || null,
+      note: note.trim() || null,
     });
   };
+
+  const other = otherCompany || 'the other company';
+  const title = mode === 'sent' ? 'Record payment sent' : 'Confirm payment received';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Record Payment</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            Marking {amountLabel} as paid. The date and reference are stored on the invoice timeline.
+            {mode === 'sent'
+              ? `Tells ${other} that you sent payment for ${amountLabel}. The invoice stays unpaid until they confirm they received it.`
+              : `Marks ${amountLabel} as paid. ${other} is notified, and the entry is kept in the payment history.`}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <Label htmlFor="payment-date">Payment date</Label>
+            <Label htmlFor="payment-date">{mode === 'sent' ? 'Date sent' : 'Date received'}</Label>
             <Input
               id="payment-date"
               type="date"
@@ -69,9 +74,9 @@ export function RecordPaymentDialog({ open, onOpenChange, amountLabel, loading, 
           </div>
 
           <div className="space-y-1.5">
-            <Label>Method (optional)</Label>
+            <Label htmlFor="payment-method">Method (optional)</Label>
             <Select value={method} onValueChange={setMethod}>
-              <SelectTrigger>
+              <SelectTrigger id="payment-method">
                 <SelectValue placeholder="Select method" />
               </SelectTrigger>
               <SelectContent>
@@ -105,13 +110,13 @@ export function RecordPaymentDialog({ open, onOpenChange, amountLabel, loading, 
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
             Cancel
           </Button>
           <Button onClick={submit} disabled={loading || !date}>
             {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <DollarSign className="h-4 w-4 mr-2" />}
-            Record Payment
+            {title}
           </Button>
         </DialogFooter>
       </DialogContent>
