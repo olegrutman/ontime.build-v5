@@ -5,14 +5,24 @@ import { nextSashaDemoSpeed, sashaDemoRouteDelay, sashaDemoStepDuration } from '
 const roles = ['GC', 'TC', 'FC', 'SUPPLIER'] as const;
 
 describe('Sasha hands-free demos', () => {
-  it('keeps live-record actions out of standard demos and allows only isolated test-drive actions', () => {
+  it('lets only practice-project demos act on a page; standard demos point and navigate', () => {
     for (const role of roles) {
       const demos = demosForRole(role);
       expect(demos.length).toBeGreaterThan(0);
       for (const demo of demos) {
         expect(demo.roles).toContain(role);
-        expect(demo.steps.filter((step) => step.advanceOn === 'action').every((step) => !!demo.demoWorkspace && !!step.demoAction)).toBe(true);
+        expect(demo.steps.every((step) => step.advanceOn !== 'action')).toBe(true);
+        if (!demo.practice) expect(demo.steps.every((step) => !step.demoOps?.length)).toBe(true);
         expect(demo.steps.filter((step) => step.demoAutoNavigate).every((step) => step.advanceOn === 'click' && !!step.targetSelector)).toBe(true);
+      }
+    }
+  });
+
+  it('never sends a demo to a stand-in screen', () => {
+    for (const guide of SASHA_GUIDES) {
+      for (const step of guide.steps) {
+        const route = step.route?.('00000000-0000-0000-0000-000000000000') ?? '';
+        expect(route).not.toMatch(/test-drive|demo-proj/);
       }
     }
   });
@@ -30,19 +40,11 @@ describe('Sasha hands-free demos', () => {
     expect(demosForRole('SUPPLIER').some((demo) => demo.id === 'create-project')).toBe(false);
   });
 
-  it('keeps the standard order demo non-writing and offers a separate complete test drive', () => {
+  it('keeps the standard order demo non-writing', () => {
     const guide = SASHA_GUIDES.find((candidate) => candidate.id === 'create-work-item')!;
     expect(guide.steps.at(-1)?.advanceOn).toBe('manual');
     expect(guide.steps.at(-1)?.targetSelector).toBe('[data-sasha-target="guided-order-builder"]');
-
-    const testDrive = SASHA_GUIDES.find((candidate) => candidate.id === 'complete-change-order-test-drive')!;
-    expect(testDrive.demoWorkspace).toBe('change-order');
-    expect(testDrive.steps.map((step) => step.demoAction).filter(Boolean)).toHaveLength(13);
-    expect(testDrive.steps.at(-1)?.targetSelector).toBe('[data-sasha-target="demo-order-finished"]');
-    expect(demosForRole('TC').some((demo) => demo.id === testDrive.id)).toBe(true);
-    expect(demosForRole('GC').some((demo) => demo.id === testDrive.id)).toBe(true);
-    expect(demosForRole('FC').some((demo) => demo.id === testDrive.id)).toBe(true);
-    expect(demosForRole('SUPPLIER').some((demo) => demo.id === testDrive.id)).toBe(false);
+    expect(guide.steps.every((step) => !step.demoOps?.length)).toBe(true);
   });
 });
 
@@ -62,32 +64,30 @@ describe('Sasha demo playback timing', () => {
   });
 });
 
-describe('Sasha invoice test drive', () => {
-  it('bills 50% of the $3,250 sample order as $1,625 and caps progress at 100%', async () => {
-    const { invoiceDemoAmount } = await import('@/pages/SashaInvoiceDemo');
-    expect(invoiceDemoAmount('50')).toBe(1625);
-    expect(invoiceDemoAmount('150')).toBe(3250);
-  });
-  it('runs only in the isolated invoice workspace', () => {
-    const guide = SASHA_GUIDES.find((g) => g.id === 'complete-invoice-test-drive')!;
-    expect(guide.demoWorkspace).toBe('invoice');
-    expect(guide.steps.filter((s) => s.advanceOn === 'action').every((s) => !!s.demoAction)).toBe(true);
-  });
-});
+describe('Sasha practice-project change order demo', () => {
+  const demo = SASHA_GUIDES.find((guide) => guide.id === 'practice-change-order')!;
 
-describe('Sasha invoice demo library', () => {
-  it('offers the complete invoice test drive instead of the short tour that stops at the invoice button', () => {
-    for (const role of ['TC', 'FC'] as const) {
-      const ids = demosForRole(role).map((d) => d.id);
-      expect(ids).toContain('complete-invoice-test-drive');
-      expect(ids).not.toContain('create-invoice');
+  it('acts only as a practice demo and is offered where the practice project exists', () => {
+    expect(demo.practice).toBe(true);
+    expect(demosForRole('TC').some((candidate) => candidate.id === demo.id)).toBe(true);
+    for (const role of ['GC', 'FC', 'SUPPLIER'] as const) {
+      expect(demosForRole(role).some((candidate) => candidate.id === demo.id)).toBe(false);
     }
   });
-});
 
-describe('Sasha contract invoice test drive', () => {
-  it('bills $30,000 with 10% retainage ($3,000) and $27,000 due', async () => {
-    const { contractInvoiceTotals } = await import('@/pages/SashaContractInvoiceDemo');
-    expect(contractInvoiceTotals([100, 60, 0, 0])).toEqual({ billed: 30000, retainage: 3000, due: 27000 });
+  it('opens inside the project it is given and never on a person\'s own project list', () => {
+    expect(demo.requiresProject).toBeFalsy();
+    expect(demo.steps[0].route?.('practice-id')).toBe('/project/practice-id/change-orders');
+    expect(demo.steps.slice(1).every((step) => !step.route)).toBe(true);
+  });
+
+  it('prices the sample order at $3,250 and leaves approval to the sample General Contractor', () => {
+    const ops = demo.steps.flatMap((step) => step.demoOps ?? []);
+    expect(ops).toContainEqual({ do: 'type', target: '[data-sasha-target="labor-flat-amount"]', text: '3250' });
+    expect(ops.filter((op) => op.do === 'partner-approve-order')).toHaveLength(1);
+    const submitIndex = ops.findIndex((op) => op.do === 'click' && op.target === '[data-sasha-target="order-submit"]');
+    const approveIndex = ops.findIndex((op) => op.do === 'partner-approve-order');
+    expect(submitIndex).toBeGreaterThan(-1);
+    expect(approveIndex).toBeGreaterThan(submitIndex);
   });
 });

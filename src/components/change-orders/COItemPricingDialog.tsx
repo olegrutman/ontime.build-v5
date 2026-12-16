@@ -655,7 +655,7 @@ export function COItemPricingDialog({
           </div>
         )}
         <div className="flex shrink-0 justify-end border-t border-border bg-card px-4 py-3 sm:px-5">
-          <Button type="button" onClick={() => onOpenChange(false)} className="w-full sm:w-auto sm:min-w-28">Done</Button>
+          <Button type="button" onClick={() => onOpenChange(false)} className="w-full sm:w-auto sm:min-w-28" data-sasha-target="item-window-done">Done</Button>
         </div>
       </DialogContent>
     </Dialog>

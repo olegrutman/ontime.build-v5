@@ -222,10 +222,11 @@ export function StepScope({ state, dispatch, projectType }: StepScopeProps) {
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } }}
               placeholder="Write the work in one line, for example: Cut in access panel"
               aria-label="Your own scope item"
+              data-sasha-target="builder-custom-item"
               maxLength={120}
               className="min-w-0 flex-1"
             />
-            <Button type="button" variant="outline" className="shrink-0 gap-1.5" onClick={addCustom} disabled={!customText.trim()}>
+            <Button type="button" variant="outline" className="shrink-0 gap-1.5" onClick={addCustom} disabled={!customText.trim()} data-sasha-target="builder-custom-add">
               <Plus className="size-4" /> Add item
             </Button>
           </div>

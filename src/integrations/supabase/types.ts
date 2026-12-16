@@ -6318,6 +6318,7 @@ export type Database = {
           default_project_scope: string
           id: string
           insurance_expiration_date: string | null
+          is_sample: boolean
           license_number: string | null
           logo_url: string | null
           name: string
@@ -6340,6 +6341,7 @@ export type Database = {
           default_project_scope?: string
           id?: string
           insurance_expiration_date?: string | null
+          is_sample?: boolean
           license_number?: string | null
           logo_url?: string | null
           name: string
@@ -6361,6 +6363,7 @@ export type Database = {
           default_project_scope?: string
           id?: string
           insurance_expiration_date?: string | null
+          is_sample?: boolean
           license_number?: string | null
           logo_url?: string | null
           name?: string
@@ -8595,6 +8598,7 @@ export type Database = {
           created_by_org_id: string | null
           description: string | null
           id: string
+          is_practice: boolean
           labor_taxable: boolean
           mobilization_enabled: boolean | null
           name: string
@@ -8633,6 +8637,7 @@ export type Database = {
           created_by_org_id?: string | null
           description?: string | null
           id?: string
+          is_practice?: boolean
           labor_taxable?: boolean
           mobilization_enabled?: boolean | null
           name: string
@@ -8670,6 +8675,7 @@ export type Database = {
           created_by_org_id?: string | null
           description?: string | null
           id?: string
+          is_practice?: boolean
           labor_taxable?: boolean
           mobilization_enabled?: boolean | null
           name?: string
@@ -12016,6 +12022,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      ensure_practice_project: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       ensure_tm_project_contracts: {
         Args: { _project_id: string }
         Returns: undefined
@@ -12358,6 +12368,10 @@ export type Database = {
       org_shares_project_with_user: {
         Args: { _org_id: string }
         Returns: boolean
+      }
+      practice_partner_approve_order: {
+        Args: { _co_id: string }
+        Returns: Json
       }
       project_buyer_setup_complete: {
         Args: { p_project_id: string }

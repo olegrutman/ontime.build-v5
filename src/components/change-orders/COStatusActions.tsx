@@ -806,7 +806,7 @@ export function COStatusActions({
         <p className="text-xs text-muted-foreground">{co.rejection_note}</p>
         <div className="flex gap-2">
           {canSubmit && (
-            <Button size="sm" className="flex-1 min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs gap-1" onClick={doSubmit} disabled={acting}>
+            <Button size="sm" className="flex-1 min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs gap-1" onClick={doSubmit} disabled={acting} data-sasha-target="order-submit">
               {acting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
               Resubmit
             </Button>
@@ -865,7 +865,7 @@ export function COStatusActions({
             </Button>
           )}
           {canSubmit && (
-            <Button size="sm" className="w-full min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs gap-1" onClick={doSubmit} disabled={acting}>
+            <Button size="sm" className="w-full min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs gap-1" onClick={doSubmit} disabled={acting} data-sasha-target="order-submit">
               {acting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
               {ownInternalApproved ? `Submit to ${rl.GC}` : co.pricing_type === 'fixed' ? 'Submit scope & price' : co.pricing_type === 'tm' ? 'Submit hours & materials' : 'Submit rates & ceiling'}
             </Button>

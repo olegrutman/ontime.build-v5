@@ -706,6 +706,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); setExpanded(true); setFormOpen(true); }}
+                    data-sasha-target="item-set-price"
                     className="inline-flex items-center gap-1 rounded-md border border-dashed border-state-open/70 bg-[hsl(var(--amber)/0.08)] px-2 py-1 text-xs font-semibold"
                     style={{ color: 'hsl(var(--amber-d))' }}
                   >
@@ -766,6 +767,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setExpanded(true); setFormOpen(true); }}
+                data-sasha-target="item-set-price"
                 className="inline-flex items-center gap-1 rounded-md border border-dashed border-state-open/70 bg-[hsl(var(--amber)/0.08)] hover:bg-[hsl(var(--amber)/0.15)] px-2 py-1 text-xs font-semibold transition-colors"
                 style={{ color: 'hsl(var(--amber-d))' }}
               >

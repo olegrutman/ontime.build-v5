@@ -1,4 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
+import { runSashaDemoOp, sashaOpTarget } from '@/lib/sashaDemoOps';
+import { sashaDemoStepDuration } from '@/lib/sashaDemoPlayback';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useDemo } from '@/contexts/DemoContext';
@@ -16,7 +21,7 @@ const ROLES: SashaGuideRole[] = ['GC', 'TC', 'FC', 'SUPPLIER'];
 
 export function SashaGuideProvider({ children }: { children: ReactNode }) {
   const { user, userOrgRoles } = useAuth();
-  const { isDemoMode, demoRole, enterDemo } = useDemo();
+  const { isDemoMode, demoRole } = useDemo();
   const location = useLocation();
   const navigate = useNavigate();
   const candidateRole = isDemoMode ? demoRole : userOrgRoles[0]?.organization?.type;
@@ -35,6 +40,13 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
   const [demoSpeed, setDemoSpeed] = useState(1);
   const [demoRunId, setDemoRunId] = useState(0);
   const [completedGuides, setCompletedGuides] = useState<string[]>(() => readCompletedGuides(ownerId));
+  const queryClient = useQueryClient();
+  /** The company's practice project; practice demos act there and nowhere else. */
+  const [practiceProjectId, setPracticeProjectId] = useState<string | null>(null);
+  const [opTarget, setOpTarget] = useState<string | null>(null);
+  const [stalled, setStalled] = useState(false);
+  const opsProgress = useRef({ key: '', index: 0 });
+  const routedStep = useRef('');
 
   useEffect(() => setCompletedGuides(readCompletedGuides(ownerId)), [ownerId]);
 
@@ -46,6 +58,8 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
     setMode('interactive');
     setIsPlaying(false);
     setDemoSpeed(1);
+    setOpTarget(null);
+    setStalled(false);
   }, []);
 
   useEffect(() => {
@@ -84,38 +98,104 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
     setDemoSpeed(1);
   }, [availableGuides, currentProjectId]);
 
-  const startDemo = useCallback((guideId: string) => {
+  const startDemo = useCallback(async (guideId: string) => {
     const guide = availableDemos.find((candidate) => candidate.id === guideId);
     if (!guide) return;
-    if (guide.demoWorkspace) {
-      enterDemo('TC', 'demo-proj-1');
-      navigate(guide.demoWorkspace === 'invoice'
-        ? '/project/demo-proj-1/invoices/test-drive'
-        : guide.demoWorkspace === 'contract-invoice'
-          ? '/project/demo-proj-1/contract-billing/test-drive'
-          : '/project/demo-proj-1/change-orders/test-drive');
+    let projectId = currentProjectId;
+    if (guide.practice) {
+      const { data, error } = await supabase.rpc('ensure_practice_project');
+      if (error || !data) {
+        toast.error('The practice project could not be opened. Please try again.');
+        return;
+      }
+      projectId = data as string;
+      setPracticeProjectId(projectId);
+      void queryClient.invalidateQueries();
     }
+    opsProgress.current = { key: '', index: 0 };
+    setOpTarget(null);
+    setStalled(false);
     setActiveGuide(guide);
-    setActiveSteps(resolveGuideSteps(guide, guide.demoWorkspace ? 'demo-proj-1' : currentProjectId));
+    setActiveSteps(resolveGuideSteps(guide, projectId));
     setStepIndex(0);
     setIsComplete(false);
     setMode('demo');
     setIsPlaying(true);
     setDemoSpeed(1);
     setDemoRunId((runId) => runId + 1);
-  }, [availableDemos, currentProjectId, enterDemo, navigate]);
+  }, [availableDemos, currentProjectId, queryClient]);
 
   const finishGuide = useCallback(() => stopGuide(), [stopGuide]);
-  const toggleDemoPlayback = useCallback(() => setIsPlaying((playing) => !playing), []);
+  const toggleDemoPlayback = useCallback(() => { setStalled(false); setIsPlaying((playing) => !playing); }, []);
   const currentStep = isComplete ? null : activeSteps[stepIndex] ?? null;
 
   useEffect(() => {
     if (!activeGuide || !currentStep || isComplete) return;
     // A route-advancing step already satisfied by the current page must not be redirected away.
     if (currentStep.advanceOn === 'route' && pathMatches(currentStep.matchPath, location.pathname)) return;
-    const destination = currentStep.route?.(currentProjectId);
+    if (activeGuide.practice) {
+      // Sasha's own actions move between pages; send her to a step's page only once, when it begins.
+      const key = `${demoRunId}:${currentStep.id}`;
+      if (routedStep.current === key) return;
+      routedStep.current = key;
+    }
+    const destination = currentStep.route?.(activeGuide.practice ? practiceProjectId : currentProjectId);
     if (destination && destination !== location.pathname) navigate(destination);
-  }, [activeGuide, currentStep, currentProjectId, isComplete, location.pathname, navigate]);
+  }, [activeGuide, currentStep, currentProjectId, demoRunId, isComplete, location.pathname, navigate, practiceProjectId]);
+
+  // Practice demos: Sasha performs each step's actions on the real page, in order, then moves on.
+  // Progress is kept per step so pausing and resuming never repeats an action.
+  useEffect(() => {
+    if (mode !== 'demo' || !isPlaying || isComplete || !activeGuide?.practice || !currentStep?.demoOps?.length) return;
+    const ops = currentStep.demoOps;
+    const key = `${demoRunId}:${currentStep.id}`;
+    if (opsProgress.current.key !== key) opsProgress.current = { key, index: 0 };
+    let cancelled = false;
+    const started = Date.now();
+    const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, Math.round(ms / Math.max(0.5, demoSpeed))));
+
+    const partnerApproveOrder = async () => {
+      const orderId = window.location.pathname.match(/\/change-orders\/([0-9a-f-]{36})/i)?.[1];
+      if (!orderId) return false;
+      for (let attempt = 0; attempt < 12; attempt += 1) {
+        const { error } = await supabase.rpc('practice_partner_approve_order', { _co_id: orderId });
+        if (!error) {
+          await queryClient.invalidateQueries();
+          return true;
+        }
+        // The order may still be on its way from Draft to Submitted.
+        if (!/submitted/i.test(error.message)) return false;
+        await new Promise((resolve) => window.setTimeout(resolve, 1000));
+      }
+      return false;
+    };
+
+    void (async () => {
+      await pause(1600);
+      while (!cancelled && opsProgress.current.index < ops.length) {
+        const op = ops[opsProgress.current.index];
+        setOpTarget(sashaOpTarget(op));
+        const result = await runSashaDemoOp(op, { isCancelled: () => cancelled, speed: demoSpeed, partnerApproveOrder });
+        if (result === 'done' && opsProgress.current.key === key) opsProgress.current.index += 1;
+        if (cancelled || result === 'cancelled') return;
+        if (result === 'failed') {
+          setStalled(true);
+          setIsPlaying(false);
+          return;
+        }
+        await pause(650);
+      }
+      if (cancelled) return;
+      setOpTarget(null);
+      const remaining = sashaDemoStepDuration(currentStep, demoSpeed) - (Date.now() - started);
+      await new Promise((resolve) => window.setTimeout(resolve, Math.max(1500, remaining)));
+      if (!cancelled) nextStep();
+    })();
+
+    return () => { cancelled = true; };
+  }, [activeGuide, currentStep, demoRunId, demoSpeed, isComplete, isPlaying, mode, nextStep, queryClient]);
+
+  useEffect(() => { setOpTarget(null); }, [currentStep?.id]);
 
   useEffect(() => {
     if (!activeGuide || !currentStep || currentStep.advanceOn !== 'route') return;
@@ -200,7 +280,9 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
           onPrevious={previousStep}
           onStop={stopGuide}
           onFinish={finishGuide}
-          onRestart={() => mode === 'demo' ? startDemo(activeGuide.id) : startGuide(activeGuide.id)}
+          onRestart={() => mode === 'demo' ? void startDemo(activeGuide.id) : startGuide(activeGuide.id)}
+          spotlightSelector={opTarget}
+          stalled={stalled}
         />
       )}
     </SashaGuideContext.Provider>

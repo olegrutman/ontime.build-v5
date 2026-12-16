@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useDemo } from "@/contexts/DemoContext";
 import { DemoBanner } from "@/components/demo";
 import { SashaBubble } from "@/components/sasha";
+import { PracticeProjectBadge } from "@/components/sasha/PracticeProjectBadge";
 import { SmsOptInPrompt } from "@/components/sms/SmsOptInPrompt";
 import { SashaGuideProvider } from "@/hooks/useSashaGuide";
 import { RequirePlatformRole } from "@/components/platform/RequirePlatformRole";
@@ -76,11 +77,7 @@ const CONewIntakePage = lazy(() => import("./pages/CONewIntake"));
 const CONewStartPage = lazy(() => import("./pages/CONewStart"));
 const ProposalBuilderPage = lazy(() => import("./pages/ProposalBuilder"));
 
-const SashaChangeOrderDemoPage = lazy(() => import("./pages/SashaChangeOrderDemo"));
-const SashaInvoiceDemoPage = lazy(() => import("./pages/SashaInvoiceDemo"));
-const SashaContractInvoiceDemoPage = lazy(() => import("./pages/SashaContractInvoiceDemo"));
 const COActionsDesign2Preview = lazy(() => import("./pages/COActionsDesign2Preview"));
-const SashaPopupDesignsPreview = lazy(() => import("./pages/SashaPopupDesignsPreview"));
 const FinishProjectSetup = lazy(() => import("./pages/FinishProjectSetup"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 
@@ -235,7 +232,6 @@ function AppRoutes() {
             <Route path="/external/invoice/:token" element={<InvoiceApprovalPage />} />
             <Route path="/external/po/:token" element={<POSupplierPricingPage />} />
             <Route path="/co-actions-design-2-preview" element={<COActionsDesign2Preview />} />
-            <Route path="/sasha-popup-designs" element={<SashaPopupDesignsPreview />} />
 
             {/* Protected routes */}
             <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
@@ -254,9 +250,6 @@ function AppRoutes() {
             <Route path="/project/:id/change-orders/builder" element={<RequireAuth><COPickerV3Page /></RequireAuth>} />
             {/* Earlier Guided links open the combined builder. */}
             <Route path="/project/:id/change-orders/guided" element={<RequireAuth><COPickerV3Page /></RequireAuth>} />
-            <Route path="/project/:id/change-orders/test-drive" element={<RequireAuth><SashaChangeOrderDemoPage /></RequireAuth>} />
-            <Route path="/project/:id/invoices/test-drive" element={<RequireAuth><SashaInvoiceDemoPage /></RequireAuth>} />
-            <Route path="/project/:id/contract-billing/test-drive" element={<RequireAuth><SashaContractInvoiceDemoPage /></RequireAuth>} />
             <Route path="/project/:id/change-orders/intake" element={<RequireAuth><CONewIntakePage /></RequireAuth>} />
             <Route path="/project/:id/change-orders/:coId/add-items" element={<RequireAuth><COPickerV3Page /></RequireAuth>} />
             <Route path="/project/:id/change-orders/:coId" element={<RequireAuth><CODetailPage /></RequireAuth>} />
@@ -312,6 +305,7 @@ function AppRoutes() {
         </Suspense>
       </ErrorBoundary>
       <AuthenticatedSashaBubble />
+      <PracticeProjectBadge />
       <SmsOptInPrompt />
     </div>
   );

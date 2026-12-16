@@ -72,6 +72,7 @@ export function Tile({ selected, onClick, icon, label, sub, badge }: {
     <button
       type="button"
       onClick={onClick}
+      data-sasha-tile={label}
       className={cn(
         'flex flex-col gap-1.5 p-3 rounded-lg border-[1.5px] text-left min-h-[64px] transition-all relative',
         selected

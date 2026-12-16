@@ -496,6 +496,7 @@ export function LaborEntryForm({
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">$</span>
                 <input
                   type="number" step="0.01" min="0" value={lumpSum} onChange={e => setLumpSum(e.target.value)} placeholder="0.00"
+                  data-sasha-target="labor-flat-amount"
                   className={cn(fieldInput, 'text-right text-base font-semibold pl-7')}
                   style={{ ...mono, color: 'hsl(var(--amber-d))' }}
                 />
@@ -669,6 +670,7 @@ export function LaborEntryForm({
             <Button
               onClick={attemptSave}
               disabled={!canSave || saving}
+              data-sasha-target="labor-save-entry"
               className="h-10 px-6 text-sm font-bold gap-2 rounded-lg shadow-sm"
               style={{ background: 'hsl(var(--amber))', color: 'hsl(var(--navy))' }}
             >

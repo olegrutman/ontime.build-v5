@@ -100,6 +100,7 @@ export function StepPricingAndRouting({ state, dispatch, projectId, gcName, askW
               key={opt.type}
               type="button"
               onClick={() => dispatch({ type: 'SET_PRICING', pricingType: opt.type, pricingName: opt.name })}
+              data-sasha-target={`builder-pricing-${opt.type}`}
               className={cn(
                 'p-3.5 rounded-xl border-[1.5px] text-left transition-all relative',
                 selected

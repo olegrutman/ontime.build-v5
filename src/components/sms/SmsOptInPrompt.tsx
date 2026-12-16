@@ -13,6 +13,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useDemo } from '@/contexts/DemoContext';
+import { useSashaGuide } from '@/hooks/useSashaGuide';
 import { formatPhone } from '@/lib/formatPhone';
 import {
   SMS_PROMPT_SOURCE_PAGE,
@@ -30,6 +31,8 @@ import { SmsConsentForm } from './SmsConsentForm';
 export function SmsOptInPrompt() {
   const { user, profile, loading, refreshUserData } = useAuth();
   const { isDemoMode } = useDemo();
+  // A text-alert pop-up in the middle of a Sasha walkthrough would cover the page she is showing.
+  const { activeGuide } = useSashaGuide();
   const { pathname } = useLocation();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -38,7 +41,7 @@ export function SmsOptInPrompt() {
   const supportSession = typeof sessionStorage !== 'undefined'
     && !!sessionStorage.getItem('impersonation_original_session');
   const eligible = !!user && !!profile && !loading && !isDemoMode
-    && !supportSession && isSmsPromptRoute(pathname);
+    && !supportSession && !activeGuide && isSmsPromptRoute(pathname);
   const queryKey = ['sms-opt-in-prompt', user?.id, profile?.phone ?? ''];
 
   const { data: state } = useQuery({

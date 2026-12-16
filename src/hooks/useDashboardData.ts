@@ -241,7 +241,8 @@ export function useDashboardData(): DashboardData {
         supabase
           .from('projects')
           .select('id, name, description, status, project_type, build_type, updated_at, organization_id, contract_mode')
-          .eq('organization_id', currentOrg.id),
+          .eq('organization_id', currentOrg.id)
+          .eq('is_practice', false),
         supabase
           .from('project_participants')
           .select('project_id, role')
@@ -268,7 +269,8 @@ export function useDashboardData(): DashboardData {
         const { data } = await supabase
           .from('projects')
           .select('id, name, description, status, project_type, build_type, updated_at, organization_id, contract_mode')
-          .in('id', allProjectIds);
+          .in('id', allProjectIds)
+          .eq('is_practice', false);
         assignedProjects = (data || []) as Project[];
       }
 

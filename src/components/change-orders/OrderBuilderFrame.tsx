@@ -34,6 +34,7 @@ export function OrderBuilderFrame({ title, projectName, method, company, steps, 
         <ArrowLeft className="size-4 shrink-0" /> Back
       </Button>
       <Button className="flex-1 gap-1.5" onClick={isReview ? onSubmit : onNext}
+        data-sasha-target={isReview ? 'builder-create-draft' : 'builder-next'}
         disabled={isSubmitting || (isReview ? !canSubmit : !canNext)}>
         {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : isReview ? <Check className="size-4" /> : null}
         {isSubmitting ? 'Saving…' : isReview ? 'Create draft' : 'Next'}
