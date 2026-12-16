@@ -64,4 +64,3 @@
 - Field Report requests use send_field_report_request_rules; delivery requires current enabled company/job setup, with no legacy default, so missing setup cannot send email or SMS.
 - Alert texts require an sms_consents row matching the recipient's normalized profile phone plus notify_sms/category opt-ins; send-notification-email enforces this before notification_sms_log claims and Twilio sending, so saved numbers alone never subscribe anyone and SMS failures never block email.
 - SMS consent surfaces share SmsConsentForm; pop-up visibility: sms_opt_in_prompt_state + shouldShowSmsPrompt, so consent capture cannot drift.
-- Sasha demos act on real pages via data-sasha-target; saving demos use the is_practice project and is_sample partner, excluded from alerts, totals and team search.
