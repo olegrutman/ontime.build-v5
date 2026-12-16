@@ -19,7 +19,7 @@ interface StepPricingAndRoutingProps {
 }
 
 import { PRICING_TYPE_GUIDE } from '@/lib/pricingTypeChoice';
-import { WorkCompletedQuestion, blankWorkCompletedAnswer } from '@/components/change-orders/FixedWorkCard';
+import { WorkCompletedAfterPricingNote } from '@/components/change-orders/FixedWorkCard';
 
 const PRICING_OPTIONS: { type: COPricingType; tag: string; name: string; desc: string; isDefault?: boolean }[] = [
   { type: 'fixed', tag: 'Recommended', name: 'Fixed Price', desc: `${PRICING_TYPE_GUIDE.fixed.what} ${PRICING_TYPE_GUIDE.fixed.bestFor}`, isDefault: true },
@@ -121,10 +121,7 @@ export function StepPricingAndRouting({ state, dispatch, projectId, gcName, askW
       {askWorkCompleted && cur.pricingType === 'fixed' && (
         <>
           <SectionLabel>Work Status</SectionLabel>
-          <WorkCompletedQuestion
-            value={{ done: !!cur.workCompleted, date: cur.workCompletedOn ?? blankWorkCompletedAnswer().date }}
-            onChange={answer => dispatch({ type: 'SET_WORK_COMPLETED', done: answer.done, date: answer.date })}
-          />
+          <WorkCompletedAfterPricingNote />
         </>
       )}
 

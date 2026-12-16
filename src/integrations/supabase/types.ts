@@ -11794,6 +11794,10 @@ export type Database = {
       }
       co_viewer_role: { Args: { _co_id: string }; Returns: string }
       complete_co_item: { Args: { _item_id: string }; Returns: string }
+      complete_co_order: {
+        Args: { _co_id: string; _completed_on?: string }
+        Returns: undefined
+      }
       complete_fc_change_order_input: {
         Args: { _co_id: string }
         Returns: {

@@ -6,7 +6,6 @@ import { useAuth } from '@/hooks/useAuth';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { creationCompletionDate, isoDay, saveFixedWorkStatus } from '@/lib/fixedWork';
 import { useRoleLabelsContext } from '@/contexts/RoleLabelsContext';
 import { useCORoutingTargets } from '@/hooks/useCORoutingTargets';
 
@@ -182,17 +181,6 @@ export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
         assignedToOrgId,
         isTM,
       });
-      if (!isAddMode) {
-        // One order is saved per item, in the same sequence; the answer only records work, never pricing.
-        const today = isoDay(new Date());
-        for (let index = 0; index < state.items.length; index += 1) {
-          const item = state.items[index];
-          const doneOn = creationCompletionDate(item.pricingType, { done: !!item.workCompleted, date: item.workCompletedOn ?? today }, today);
-          if (!doneOn || !coIds[index]) continue;
-          try { await saveFixedWorkStatus(coIds[index], 'completed', doneOn); }
-          catch { toast.error('The order was created, but the work could not be marked completed. Mark it on the order.'); }
-        }
-      }
       queryClient.invalidateQueries({ queryKey: ['co-detail'] });
       queryClient.invalidateQueries({ queryKey: ['change-orders', projectId] });
       const totalItems = state.items.length;

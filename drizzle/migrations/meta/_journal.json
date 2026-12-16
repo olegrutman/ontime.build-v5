@@ -1065,6 +1065,13 @@
       "when": 1797393275508,
       "tag": "0151_co_item_completion_either_company",
       "breakpoints": true
+    },
+    {
+      "idx": 152,
+      "version": "7",
+      "when": 1797394139184,
+      "tag": "0152_co_completion_requires_pricing_and_completes_items",
+      "breakpoints": true
     }
   ]
 }

@@ -11,7 +11,7 @@ import { ArrowUpRight, ChevronDown, CheckCircle, MapPin, Lock, DollarSign, Trash
 import { cn } from '@/lib/utils';
 import { COAgreementTags } from './COAgreementTags';
 import { ItemCompletionControl, type ItemCompletionSummary } from './ItemCompletionControl';
-import { canMarkItemCompleted, itemCompletionNote } from '@/lib/coItemCompletion';
+import { itemCompletionNote } from '@/lib/coItemCompletion';
 import { crewItemStatus, crewMayComplete, type AgreementView } from '@/lib/agreementStatus';
 import { fmtHours } from '@/lib/crewWorkload';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,6 +24,7 @@ import { actualEntryBaseCost } from '@/lib/laborEntryMath';
 import { computeFcPricingBase } from '@/lib/fcPricingBase';
 import { crewPricingEntries } from '@/lib/crewHourReview';
 import { itemLaborPricingMethod, manualItemPriceBlocksCrew } from '@/lib/coItemLaborPricingMethod';
+import { getCOPricingReadiness } from '@/lib/coPricingReadiness';
 
 interface COLineItemRowProps {
   item: COLineItem;
@@ -158,8 +159,12 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
   const canEditHeader = canEditExternal && isMyOrgItem;
 
   const [deleting, setDeleting] = useState(false);
-  // Either company on the order may complete an item at any pricing stage.
-  const completionContext = { orderStatus: coStatus, orderAcknowledged: completionLocked };
+  // Either company may complete a priced item; approval remains a separate step.
+  const completionContext = {
+    orderStatus: coStatus,
+    orderAcknowledged: completionLocked,
+    itemPriced: getCOPricingReadiness([item], laborEntries, role) === 'ready',
+  };
   const canCompleteItem = (isGC || isTC || isFC)
     // A crew on someone else's order completes only work its hiring company accepted.
     && crewMayComplete(agreementView, crewStatus);
@@ -577,9 +582,11 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
         canChangeLaborPricingMethod={canChangeLaborPricingMethod}
         crewMethodBlockedReason={crewMethodBlockedReason}
         onLaborPricingMethodChange={changeLaborPricingMethod}
-        canCompleteItem={canCompleteItem && canMarkItemCompleted(item, completionContext)}
+        canCompleteItem={canCompleteItem}
         completionControl={completionControl()}
-        completionNote={itemCompletionNote(item, pricingType)}
+        completionNote={!item.completed_at && !completionContext.itemPriced
+          ? 'Add a price to this item before marking it completed. Completion still does not approve that price or create an invoice.'
+          : itemCompletionNote(item, pricingType)}
       />
   );
 

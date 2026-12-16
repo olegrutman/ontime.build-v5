@@ -27,13 +27,17 @@ describe('individual scope completion billing', () => {
 describe('item-by-item completion', () => {
   const pending = { id: 'p', approval_status: 'pending', completed_at: null };
   const donePending = { id: 'p', approval_status: 'pending', completed_at: '2026-12-15' };
-  it('lets an item be completed before its price is approved, on a draft or submitted order', () => {
-    expect(canMarkItemCompleted(pending, { orderStatus: 'draft' })).toBe(true);
-    expect(canMarkItemCompleted(pending, { orderStatus: 'submitted' })).toBe(true);
+  it('lets a priced item be completed before its price is approved, on a draft or submitted order', () => {
+    expect(canMarkItemCompleted(pending, { orderStatus: 'draft', itemPriced: true })).toBe(true);
+    expect(canMarkItemCompleted(pending, { orderStatus: 'submitted', itemPriced: true })).toBe(true);
+  });
+  it('does not complete an item without a saved price', () => {
+    expect(canMarkItemCompleted(pending, { orderStatus: 'draft', itemPriced: false })).toBe(false);
+    expect(canMarkItemCompleted(pending, { orderStatus: 'approved', itemPriced: false })).toBe(false);
   });
   it('never completes a rejected item or an item on a withdrawn order', () => {
-    expect(canMarkItemCompleted({ ...pending, approval_status: 'rejected' }, { orderStatus: 'approved' })).toBe(false);
-    expect(canMarkItemCompleted(pending, { orderStatus: 'withdrawn' })).toBe(false);
+    expect(canMarkItemCompleted({ ...pending, approval_status: 'rejected' }, { orderStatus: 'approved', itemPriced: true })).toBe(false);
+    expect(canMarkItemCompleted(pending, { orderStatus: 'withdrawn', itemPriced: true })).toBe(false);
   });
   it('keeps a completed but unapproved item out of billing', () => {
     expect(isCompletedBillableItem(donePending)).toBe(false);

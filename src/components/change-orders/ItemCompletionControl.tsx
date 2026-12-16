@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle, Loader2, RotateCcw } from 'lucide-react';
+import { CheckCircle, Loader2, Lock, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,6 +59,16 @@ export function ItemCompletionControl({ item, context, canAct, completionSummary
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}Reopen
           </Button>
         )}
+      </span>
+    );
+  }
+
+  if (canAct && !context.itemPriced && item.approval_status !== 'rejected' && context.orderStatus !== 'withdrawn') {
+    return (
+      <span className={cn('inline-flex min-w-0', className)} onClick={event => event.stopPropagation()}>
+        <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 whitespace-normal" disabled title="Add a price to this item before marking it completed." aria-label={`Add a price before marking ${item.item_name} completed`}>
+          <Lock className="h-4 w-4 shrink-0" />Price needed to complete
+        </Button>
       </span>
     );
   }

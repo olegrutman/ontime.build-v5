@@ -605,10 +605,11 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
   // Scope & Labor totals
   // "Priced" means the viewer's own billing role has priced the item — a crew
   // entry alone must not mark the item priced for the subcontractor.
-  const pricingReadiness = getCOPricingReadiness(
-    lineItems, laborEntries, role,
-    [...materials, ...equipment].filter(row => row.added_by_role !== 'GC' && (role !== 'FC' || row.added_by_role === 'FC')),
-  );
+  const completionProcurement = [...materials, ...equipment]
+    .filter(row => row.added_by_role !== 'GC' && (role !== 'FC' || row.added_by_role === 'FC'));
+  const pricingReadiness = getCOPricingReadiness(lineItems, laborEntries, role, completionProcurement);
+  const activeLineItems = lineItems.filter(item => item.approval_status !== 'rejected');
+  const completionPricingReady = getCOPricingReadiness(activeLineItems, laborEntries, role, completionProcurement) === 'ready';
   const pricedCount = lineItems.filter(li => getCOPricingReadiness([li], laborEntries, role) === 'ready').length;
   const crewForwardPricingError = isTC && co.created_by_role === 'FC'
     ? crewUpstreamPricingError(lineItems, laborEntries, myOrgId, !!co.use_fc_pricing_base)
@@ -652,7 +653,6 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
   const totalLoggedHours = laborEntries
     .filter(e => !e.is_actual_cost && e.pricing_mode === 'hourly' && (isGC ? e.entered_by_role === 'TC' : e.entered_by_role === viewerEntryRole && e.org_id === myOrgId))
     .reduce((s, e) => s + Number(e.hours ?? 0), 0);
-  const activeLineItems = lineItems.filter(item => item.approval_status !== 'rejected');
   const completedItemCount = activeLineItems.filter(item => !!item.completed_at).length;
 
   // Responsibility-aware billable-to-GC total. Centralized in useChangeOrderDetail
@@ -782,7 +782,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
     },
     {
       label: 'Scope items completed', value: `${completedItemCount} of ${activeLineItems.length}`,
-      note: activeLineItems.length === 0 ? 'No scope items yet' : completedItemCount === activeLineItems.length ? 'Every item is completed' : 'Each item is completed on its own',
+      note: activeLineItems.length === 0 ? 'No scope items yet' : completedItemCount === activeLineItems.length ? 'Every item is completed' : 'Complete items individually or with the entire order',
     },
     isGC ? {
       label: 'Price approval',
@@ -1110,6 +1110,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
                 <FixedWorkCard
                   co={co}
                   canUpdate={isTC || isFC}
+                  pricingReady={completionPricingReady}
                   completedItems={completedItemCount}
                   itemCount={activeLineItems.length}
                   performerName={isGC ? rl.TC : myOrgName}
@@ -1175,6 +1176,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
               lineItems={lineItems}
               laborEntries={laborEntries}
               pricingReadiness={pricingReadiness}
+              completionPricingReady={completionPricingReady}
               bare
             />
               {isRunning && tmCanAddEntry && (

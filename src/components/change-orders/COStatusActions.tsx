@@ -35,6 +35,7 @@ import { usePermission } from '@/components/auth/RequirePermission';
 import { toast } from 'sonner';
 import type { ChangeOrder, COCollaborator, COFinancials, COStatus, COLineItem, COLaborEntry } from '@/types/changeOrder';
 import type { COPricingReadiness } from '@/lib/coPricingReadiness';
+import { canCompleteEntireOrder, saveEntireOrderCompletion } from '@/lib/coOrderCompletion';
 
 interface COStatusActionsProps {
   co: ChangeOrder;
@@ -51,6 +52,8 @@ interface COStatusActionsProps {
   lineItems?: COLineItem[];
   laborEntries?: COLaborEntry[];
   pricingReadiness?: COPricingReadiness;
+  /** Active scope and billable procurement are fully priced for this viewer. */
+  completionPricingReady: boolean;
   /** The running-order workspace supplies its own Actions heading and frame. */
   bare?: boolean;
 }
@@ -70,6 +73,7 @@ export function COStatusActions({
   lineItems = [],
   laborEntries = [],
   pricingReadiness,
+  completionPricingReady,
   bare = false,
 }: COStatusActionsProps) {
   const { submitCO, approveCO, rejectCO } = useChangeOrderDetail(co.id);
@@ -606,19 +610,16 @@ export function COStatusActions({
   }
 
   async function doMarkCompleted() {
+    if (!completionPricingReady) { toast.error('Complete the order pricing before closing it out.'); return; }
     const openItems = (lineItems ?? []).filter(item => item.approval_status !== 'rejected' && !item.completed_at);
     const openNote = openItems.length > 0
-      ? `\n\n${openItems.length} ${openItems.length === 1 ? 'item is' : 'items are'} not marked completed and will stay that way:\n${openItems.slice(0, 6).map(item => `• ${item.item_name}`).join('\n')}${openItems.length > 6 ? `\n• and ${openItems.length - 6} more` : ''}`
-      : '';
+      ? `\n\nThese unfinished items will also be marked completed:\n${openItems.slice(0, 6).map(item => `• ${item.item_name}`).join('\n')}${openItems.length > 6 ? `\n• and ${openItems.length - 6} more` : ''}`
+      : '\n\nEvery active item is already completed.';
     if (co.pricing_type !== 'fixed' && !window.confirm(`Close out the entire order? After closing, nobody can add more hours, materials or equipment. Make sure every approved ticket is billed or removed first.${openNote}`)) return;
     setActing(true);
     try {
-      await updateCO.mutateAsync({
-        id: co.id,
-        updates: { completed_at: new Date().toISOString() },
-      });
-      toast.success(co.pricing_type === 'fixed' ? 'Work marked as completed' : 'Order closed out');
-      await logActivity('marked_completed');
+      await saveEntireOrderCompletion(co.id);
+      toast.success(co.pricing_type === 'fixed' ? 'Entire order and all items marked completed' : 'Order closed out — every item is completed');
       await notifyOrg(co.org_id, 'CO_COMPLETED');
       onRefresh();
     } catch (err: any) {
@@ -727,7 +728,8 @@ export function COStatusActions({
   /* Flow 2 completion */
   const isApproved = status === 'approved';
   // Fixed-price orders report work progress in their own Work completion block, at any pricing stage.
-  const canMarkCompleted = isTC && isApproved && !co.completed_at && co.pricing_type !== 'fixed';
+  const canAttemptCompletion = isTC && isApproved && !co.completed_at && co.pricing_type !== 'fixed';
+  const canMarkCompleted = canAttemptCompletion && canCompleteEntireOrder(co, completionPricingReady);
   const canAcknowledge = isGC && isApproved && !!co.completed_at && !co.completion_acknowledged_at;
   const isContracted = status === 'contracted';
   const isWithdrawn = status === 'withdrawn';
@@ -942,11 +944,16 @@ export function COStatusActions({
               {crewPending ? `Send back to ${rl.FC} to fix` : 'Reject'}
             </Button>
           )}
-          {canMarkCompleted && (
-            <Button size="sm" variant="outline" className="w-full min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs gap-1" onClick={doMarkCompleted} disabled={acting}>
-              {acting ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3" />}
-              {co.pricing_type === 'fixed' ? 'Complete entire order' : 'Close out entire order'}
-            </Button>
+          {canAttemptCompletion && (
+            <>
+              <Button size="sm" variant="outline" className="w-full min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs gap-1" onClick={doMarkCompleted} disabled={acting || !canMarkCompleted}>
+                {acting ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3" />}
+                {co.pricing_type === 'fixed' ? 'Complete entire order' : 'Close out entire order'}
+              </Button>
+              {!completionPricingReady && (
+                <p className="text-[0.7rem] leading-snug text-state-open-foreground">Add a price to every active item and billable material or equipment row before closing out the entire order.</p>
+              )}
+            </>
           )}
           {canAcknowledge && (
             <Button size="sm" className="w-full min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs gap-1" onClick={doAcknowledgeCompletion} disabled={acting}>

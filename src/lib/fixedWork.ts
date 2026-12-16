@@ -37,16 +37,6 @@ export function fixedCompletionDateError(date: string | null | undefined, today:
   return date > today ? 'The completion date cannot be in the future.' : null;
 }
 
-/** Answer given while creating an order: only a fixed-price order that is already done is marked completed. */
-export function creationCompletionDate(
-  pricingType: string | null | undefined,
-  answer: { done: boolean; date: string } | null | undefined,
-  today: string,
-): string | null {
-  if (pricingType !== 'fixed' || !answer?.done) return null;
-  return fixedCompletionDateError(answer.date, today) ? today : answer.date;
-}
-
 export async function saveFixedWorkStatus(coId: string, status: TMWorkStatus, completedOn: string | null = null): Promise<void> {
   const { error } = await supabase.rpc('set_co_work_progress', { _co_id: coId, _status: status, _completed_on: completedOn });
   if (error) throw error;

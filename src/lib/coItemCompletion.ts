@@ -31,17 +31,19 @@ export function completedItemClaims(
   });
 }
 
-/* ─── Item-by-item completion: either company on the order, at any pricing stage ─── */
+/* ─── Item-by-item completion: either company on the order, after the item is priced ─── */
 
 export interface ItemCompletionContext {
   orderStatus?: string | null;
   /** The whole order's completion was acknowledged (or it is contracted). */
   orderAcknowledged?: boolean;
+  /** The viewer's billing role has saved a non-zero price for this item. */
+  itemPriced?: boolean;
 }
 
-/** Price approval is not required: only a rejected item or a withdrawn order blocks completion. */
+/** A saved price is required, but price approval is not. */
 export function canMarkItemCompleted(item: CompletableItem, context: ItemCompletionContext): boolean {
-  return !item.completed_at && item.approval_status !== 'rejected' && context.orderStatus !== 'withdrawn';
+  return !item.completed_at && item.approval_status !== 'rejected' && context.orderStatus !== 'withdrawn' && context.itemPriced === true;
 }
 
 /** Reopening stops once the whole order's completion was acknowledged; invoiced items are refused by the database. */

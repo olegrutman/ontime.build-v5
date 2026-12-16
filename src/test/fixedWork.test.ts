@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: vi.fn() } }));
 
-import { creationCompletionDate, fixedCompletionDateError, fixedWorkCanChange, fixedWorkCompletedOn, fixedWorkStatus } from '@/lib/fixedWork';
+import { fixedCompletionDateError, fixedWorkCanChange, fixedWorkCompletedOn, fixedWorkStatus } from '@/lib/fixedWork';
 
 describe('fixed-price work progress', () => {
   it('moves Not started → In progress → Completed', () => {
@@ -34,10 +34,4 @@ describe('fixed-price work progress', () => {
     expect(fixedWorkCanChange({ status: 'withdrawn' })).toBe(false);
   });
 
-  it('marks work completed at creation only for a fixed-price order answered Yes', () => {
-    expect(creationCompletionDate('fixed', { done: true, date: '2026-12-10' }, '2026-12-14')).toBe('2026-12-10');
-    expect(creationCompletionDate('fixed', { done: false, date: '2026-12-10' }, '2026-12-14')).toBeNull();
-    expect(creationCompletionDate('tm', { done: true, date: '2026-12-10' }, '2026-12-14')).toBeNull();
-    expect(creationCompletionDate('nte', { done: true, date: '2026-12-10' }, '2026-12-14')).toBeNull();
-  });
 });
