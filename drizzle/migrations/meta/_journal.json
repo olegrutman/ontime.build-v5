@@ -1086,6 +1086,13 @@
       "when": 1797441850853,
       "tag": "0154_sasha_practice_project_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "7",
+      "when": 1797443412108,
+      "tag": "0155_hide_sample_company_from_team_search",
+      "breakpoints": true
     }
   ]
 }

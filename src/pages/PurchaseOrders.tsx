@@ -113,7 +113,7 @@ export default function PurchaseOrders() {
   };
 
   const fetchProjects = async () => {
-    const { data } = await supabase.from('projects').select('id, name').order('name');
+    const { data } = await supabase.from('projects').select('id, name').eq('is_practice', false).order('name');
     setProjects(data || []);
   };
 

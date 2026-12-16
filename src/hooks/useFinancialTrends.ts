@@ -52,12 +52,15 @@ export function useFinancialTrends() {
         .eq('organization_id', currentOrg.id)
         .eq('invite_status', 'ACCEPTED');
 
+      // Practice projects hold sample data only, so they stay out of company trends.
+      const { data: practiceProjects } = await supabase.from('projects').select('id').eq('is_practice', true);
+      const practiceIds = new Set((practiceProjects || []).map(p => p.id));
       const projectIds = [
         ...new Set([
           ...(ownedProjects || []).map(p => p.id),
           ...(participantProjects || []).map(p => p.project_id).filter(Boolean) as string[],
         ]),
-      ];
+      ].filter(id => !practiceIds.has(id));
 
       if (projectIds.length === 0) {
         setLoading(false);

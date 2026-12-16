@@ -239,7 +239,7 @@ export function SashaGuideOverlay({
                   Sasha could not finish this step and stopped instead of guessing. Replay the demo to start over; nothing outside the practice project was changed.
                 </p>
               )}
-              {!stalled && step.targetSelector && !rect && (
+              {!stalled && !step.demoOps?.length && step.targetSelector && !rect && (
                 <p className="rounded-lg bg-state-open-bg px-3 py-2 text-xs leading-relaxed text-state-open-foreground">
                   {isDemo ? 'Sasha is waiting for this control to finish loading. Playback will continue when it is visible.' : 'This control is not visible yet. Wait for the page to load, or use Back or Next to continue safely.'}
                 </p>

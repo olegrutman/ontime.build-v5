@@ -22,6 +22,7 @@ export default function RFIs() {
     supabase
       .from('projects')
       .select('id, name')
+      .eq('is_practice', false)
       .order('name')
       .then(({ data }) => {
         if (data && data.length > 0) {
