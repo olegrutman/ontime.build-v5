@@ -56,7 +56,7 @@ export function FixedWorkCard({ co, canUpdate, completedItems, itemCount, perfor
   return (
     <section aria-label="Work completion" className="space-y-3 rounded-xl border border-border bg-card p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-sm font-bold text-foreground">Whole order</h4>
+        <h4 className="text-sm font-bold text-foreground">Entire order status</h4>
         <TMWorkPill status={status} />
       </div>
 
@@ -76,7 +76,7 @@ export function FixedWorkCard({ co, canUpdate, completedItems, itemCount, perfor
         <div className="space-y-2">
           <p className="flex items-center gap-1.5 text-sm text-foreground">
             <Check className="h-4 w-4 shrink-0" />
-            <span>Completed{completedOn ? ` on ${tmDateLabel(completedOn)}` : ''}</span>
+            <span>Entire order completed{completedOn ? ` on ${tmDateLabel(completedOn)}` : ''}</span>
           </p>
           {editable && (
             <Button variant="ghost" size="sm" className="h-auto min-h-8 px-2 text-xs whitespace-normal" disabled={!!saving} onClick={() => void save('in_progress')}>
@@ -95,20 +95,20 @@ export function FixedWorkCard({ co, canUpdate, completedItems, itemCount, perfor
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" className="min-h-10 whitespace-normal" disabled={!!saving} onClick={() => setConfirming(false)}>Cancel</Button>
               <Button className="min-h-10 gap-1.5 whitespace-normal font-bold" disabled={!!saving} onClick={() => void save('completed', date)}>
-                {saving === 'completed' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <Check className="h-4 w-4 shrink-0" />}Confirm
+                {saving === 'completed' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <Check className="h-4 w-4 shrink-0" />}Confirm entire order
               </Button>
             </div>
           </div>
         ) : (
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-foreground">Has the entire order been completed?</p>
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" className="min-h-10 gap-1.5 whitespace-normal" disabled={!!saving} onClick={() => void save('in_progress')}>
+            <p className="text-xs leading-relaxed text-muted-foreground">Whole-order actions only. They do not change individual items.</p>
+            <div className="space-y-2">
+              <Button variant="outline" className="min-h-10 w-full gap-1.5 whitespace-normal" disabled={!!saving} onClick={() => void save('in_progress')}>
                 {saving === 'in_progress' && <Loader2 className="h-4 w-4 shrink-0 animate-spin" />}
-                {status === 'in_progress' ? 'Still in progress' : 'In progress'}
+                {status === 'in_progress' ? 'Still in progress' : 'Mark order in progress'}
               </Button>
-              <Button className="min-h-10 min-w-0 gap-1.5 whitespace-normal px-2 font-bold" disabled={!!saving} onClick={() => { setDate(isoDay(new Date())); setConfirming(true); }}>
-                <Check className="h-4 w-4 shrink-0" />Order completed
+              <Button variant="outline" className="min-h-10 w-full min-w-0 whitespace-normal px-3 font-semibold" disabled={!!saving} onClick={() => { setDate(isoDay(new Date())); setConfirming(true); }}>
+                Mark entire order completed
               </Button>
             </div>
           </div>
@@ -121,10 +121,10 @@ export function FixedWorkCard({ co, canUpdate, completedItems, itemCount, perfor
 
       {itemCount > 0 && (
         <p className="flex items-baseline justify-between gap-3 border-t border-border pt-2.5 text-xs">
-          <span>Scope items completed</span><strong>{completedItems} of {itemCount}</strong>
+          <span>Items completed</span><strong>{completedItems} of {itemCount}</strong>
         </p>
       )}
-      <p className="text-xs leading-relaxed text-muted-foreground">Items are completed one by one on their own cards. Completing work does not approve the price, create an invoice or pay it.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">Item completion and entire-order completion are separate. Neither approves the price, creates an invoice or pays it.</p>
     </section>
   );
 }

@@ -10,12 +10,19 @@ import {
   canMarkItemCompleted, canReopenItem, itemCompletedLabel, saveItemCompletion, type ItemCompletionContext,
 } from '@/lib/coItemCompletion';
 
+export interface ItemCompletionSummary {
+  completedItems: number;
+  itemCount: number;
+  orderStatusLabel: string;
+}
+
 /** One scope item's own "completed" control. It never approves a price, bills or closes the order. */
-export function ItemCompletionControl({ item, context, canAct, onChanged, className }: {
+export function ItemCompletionControl({ item, context, canAct, completionSummary, onChanged, className }: {
   item: { id: string; item_name: string; approval_status: string; completed_at?: string | null };
   context: ItemCompletionContext;
   /** The viewer's company is one of the two companies on this order. */
   canAct: boolean;
+  completionSummary: ItemCompletionSummary;
   onChanged: () => void | Promise<unknown>;
   className?: string;
 }) {
@@ -31,7 +38,10 @@ export function ItemCompletionControl({ item, context, canAct, onChanged, classN
     try {
       await saveItemCompletion(item.id, completed, completed ? date : null);
       setOpen(false);
-      toast.success(completed ? 'Item marked completed' : 'Item reopened');
+      const nextCompletedItems = Math.max(0, completionSummary.completedItems + (completed ? 1 : -1));
+      toast.success(completed
+        ? `Item completed — ${nextCompletedItems} of ${completionSummary.itemCount}. Whole order: ${completionSummary.orderStatusLabel}.`
+        : `Item reopened — ${nextCompletedItems} of ${completionSummary.itemCount} completed. Whole order: ${completionSummary.orderStatusLabel}.`);
       await onChanged();
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Could not update this item');

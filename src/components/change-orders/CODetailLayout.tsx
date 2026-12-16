@@ -889,6 +889,11 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
                           variant={workspace ? 'workspace' : 'row'}
                           openRequestToken={openItemRequest?.itemId === item.id ? openItemRequest.token : undefined}
                           completionLocked={!!co.completion_acknowledged_at}
+                          completionSummary={{
+                            completedItems: completedItemCount,
+                            itemCount: activeLineItems.length,
+                            orderStatusLabel: TM_WORK_STATUS_LABEL[orderWork],
+                          }}
                         />
   );
 

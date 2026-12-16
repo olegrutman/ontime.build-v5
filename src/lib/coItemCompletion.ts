@@ -50,7 +50,7 @@ export function canReopenItem(item: CompletableItem, context: ItemCompletionCont
 }
 
 export function itemCompletedLabel(completedAt: string): string {
-  return `Completed ${new Date(completedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+  return `Item completed ${new Date(completedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
 }
 
 /** What completion means for billing, without ever implying approval. */

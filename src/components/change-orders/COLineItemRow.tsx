@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ArrowUpRight, ChevronDown, CheckCircle, MapPin, Lock, DollarSign, Trash2, Pencil, Loader2, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { COAgreementTags } from './COAgreementTags';
-import { ItemCompletionControl } from './ItemCompletionControl';
+import { ItemCompletionControl, type ItemCompletionSummary } from './ItemCompletionControl';
 import { canMarkItemCompleted, itemCompletionNote } from '@/lib/coItemCompletion';
 import { crewItemStatus, crewMayComplete, type AgreementView } from '@/lib/agreementStatus';
 import { fmtHours } from '@/lib/crewWorkload';
@@ -79,6 +79,8 @@ interface COLineItemRowProps {
   openRequestToken?: number;
   /** The whole order's completion was acknowledged, so items can no longer be reopened. */
   completionLocked?: boolean;
+  /** Current counts and whole-order work status, repeated after an item changes so the two are not confused. */
+  completionSummary: ItemCompletionSummary;
 }
 
 
@@ -114,7 +116,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
   canChangeLaborPricingMethod = false,
   agreementView = 'upstream', crewPricingSent = true, crewName, upstreamName, hirerName,
   onSendCrewPricing, sendingCrewPricing,
-  variant = 'row', openRequestToken, completionLocked = false,
+  variant = 'row', openRequestToken, completionLocked = false, completionSummary,
 }, ref) {
   const rl = useRoleLabelsContext();
   const crewStatus = crewItemStatus(laborEntries, crewPricingSent);
@@ -162,7 +164,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
     // A crew on someone else's order completes only work its hiring company accepted.
     && crewMayComplete(agreementView, crewStatus);
   const completionControl = (cls?: string) => (
-    <ItemCompletionControl item={item} context={completionContext} canAct={canCompleteItem} onChanged={onRefresh} className={cls} />
+    <ItemCompletionControl item={item} context={completionContext} canAct={canCompleteItem} completionSummary={completionSummary} onChanged={onRefresh} className={cls} />
   );
 
   async function saveHeader() {
