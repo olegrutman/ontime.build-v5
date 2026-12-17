@@ -11,7 +11,7 @@ import type { ChangeOrder, COPricingType } from '@/types/changeOrder';
 import { PRICING_TYPE_GUIDE, pricingTypeChangeMode } from '@/lib/pricingTypeChoice';
 import { PricingTypeChoice } from './PricingTypeChoice';
 
-interface Props { co: ChangeOrder; myOrgId?: string; part: 'button' | 'pending' }
+interface Props { co: ChangeOrder; myOrgId?: string; part: 'button' | 'pending'; isSubcontractor?: boolean }
 
 function refresh(qc: ReturnType<typeof useQueryClient>, co: ChangeOrder) {
   qc.invalidateQueries({ queryKey: ['co-detail', co.id] });
@@ -19,8 +19,8 @@ function refresh(qc: ReturnType<typeof useQueryClient>, co: ChangeOrder) {
   qc.invalidateQueries({ queryKey: ['co-pricing-type-request', co.id] });
 }
 
-/** Header control: creator changes the order's pricing type; after submission the other company approves. */
-export function COPricingTypeChange({ co, myOrgId, part }: Props) {
+/** Header control: the creator, or the subcontractor still pricing a crew order, changes the pricing type; once sent on, the other company approves. */
+export function COPricingTypeChange({ co, myOrgId, part, isSubcontractor = false }: Props) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState<COPricingType>(co.pricing_type);
@@ -39,14 +39,15 @@ export function COPricingTypeChange({ co, myOrgId, part }: Props) {
   });
   const { data: invoiced = false } = useQuery({
     queryKey: ['co-invoiced', co.id],
-    enabled: isCreator,
+    enabled: !!myOrgId,
     queryFn: async () => {
       const { data: invs } = await supabase.from('invoices').select('status').contains('co_ids', [co.id]);
       return (invs ?? []).some(i => String(i.status).toUpperCase() !== 'REJECTED');
     },
   });
 
-  const mode = pricingTypeChangeMode(co, invoiced);
+  const mode = pricingTypeChangeMode(co, invoiced, myOrgId ?? null, isSubcontractor);
+  const pricingForUpstream = mode === 'direct' && !isCreator;
   const isApprover = !!pending && pending.to_org_id === myOrgId;
 
   async function submit() {
@@ -97,7 +98,7 @@ export function COPricingTypeChange({ co, myOrgId, part }: Props) {
     );
   }
 
-  if (pending || !isCreator) return null;
+  if (pending || !mode) return null;
 
   return (
     <>
@@ -113,7 +114,9 @@ export function COPricingTypeChange({ co, myOrgId, part }: Props) {
           <DialogHeader>
             <DialogTitle>Change pricing type</DialogTitle>
             <DialogDescription>
-              {mode === 'direct' && 'This order has not been submitted yet, so the change applies right away. Hours, materials and equipment you entered are kept.'}
+              {mode === 'direct' && (pricingForUpstream
+                ? 'You have not sent this order on yet, so the change applies right away with no approval. Crew hours, prices, materials and equipment already entered are kept, and the crew is told about the change.'
+                : 'This order has not been submitted yet, so the change applies right away. Hours, materials and equipment you entered are kept.')}
               {mode === 'approval' && 'This order was already submitted. The other company must approve the change; until then the current type and approval stay in place.'}
               {mode === 'blocked' && (invoiced ? 'This order has already been invoiced, so its pricing type can no longer change.' : 'This order is closed, withdrawn or rejected, so its pricing type can no longer change.')}
             </DialogDescription>

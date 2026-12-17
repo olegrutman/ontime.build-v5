@@ -27,8 +27,30 @@ export const PRICING_TYPE_GUIDE: Record<COPricingType, { name: string; what: str
 
 export type PricingTypeChangeMode = 'direct' | 'approval' | 'blocked';
 
-/** Not yet submitted → the creator switches directly. Submitted or later → the other company must approve. */
-export function pricingTypeChangeMode(co: { status?: string | null; completed_at?: string | null }, invoiced: boolean): PricingTypeChangeMode {
+export interface PricingTypeOrderFields {
+  status?: string | null;
+  completed_at?: string | null;
+  org_id?: string | null;
+  assigned_to_org_id?: string | null;
+  created_by_role?: string | null;
+  originating_org_id?: string | null;
+}
+
+/** A crew-started order its hirer is still pricing: it has not gone to the next company up yet. */
+export function isCrewOrderOnReviewDesk(co: PricingTypeOrderFields, orgId?: string | null): boolean {
+  return !!orgId && co.created_by_role === 'FC' && co.status === 'submitted' && co.assigned_to_org_id === orgId &&
+    co.org_id !== orgId && (!co.originating_org_id || co.originating_org_id === co.org_id);
+}
+
+/**
+ * Not yet submitted → the creator switches directly. Submitted or later → the other company must approve.
+ * The subcontractor pricing a crew-started order switches directly until it sends the order on.
+ * Returns null when this company may not change the type at all.
+ */
+export function pricingTypeChangeMode(co: PricingTypeOrderFields, invoiced: boolean, orgId?: string | null, orgIsSubcontractor = false): PricingTypeChangeMode | null {
+  const onDesk = orgIsSubcontractor && isCrewOrderOnReviewDesk(co, orgId);
+  if (orgId !== undefined && co.org_id !== orgId && !onDesk) return null;
   if (invoiced || co.completed_at || co.status === 'withdrawn' || co.status === 'rejected') return 'blocked';
+  if (onDesk) return 'direct';
   return ['submitted', 'approved', 'contracted'].includes(co.status ?? '') ? 'approval' : 'direct';
 }

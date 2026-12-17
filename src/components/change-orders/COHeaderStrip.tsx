@@ -29,6 +29,7 @@ interface COHeaderStripProps {
 
 export function COHeaderStrip({
   co,
+  role,
   myOrgName,
   pricingReadiness,
   crewHandoff,
@@ -142,7 +143,7 @@ export function COHeaderStrip({
               <span className="inline-flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1.5 text-xs font-semibold text-command sm:text-[11px]">
                 <PricingIcon className="h-3.5 w-3.5 shrink-0" />{pricingPresentation.label}
               </span>
-              {!isWithdrawn && <COPricingTypeChange co={co} myOrgId={myOrgId} part="button" />}
+              {!isWithdrawn && <COPricingTypeChange co={co} myOrgId={myOrgId} part="button" isSubcontractor={role === 'TC'} />}
             </div>
             <p className="text-xs text-command-muted">{pricingStatus}</p>
             {co.pricing_type === 'nte' && (
@@ -171,7 +172,7 @@ export function COHeaderStrip({
           )}>
             <PricingIcon className="h-3.5 w-3.5 shrink-0" />{pricingPresentation.label}
           </span>
-          {!isWithdrawn && <COPricingTypeChange co={co} myOrgId={myOrgId} part="button" />}
+          {!isWithdrawn && <COPricingTypeChange co={co} myOrgId={myOrgId} part="button" isSubcontractor={role === 'TC'} />}
           <span className={cn(
             'inline-flex max-w-full items-center rounded-md border px-2.5 py-1 text-center text-[0.68rem] font-bold uppercase tracking-wider',
             crewHandoff ? (crewHandoff === 'accepted' ? 'border-state-approved/30 bg-state-approved/15 text-state-approved' : 'border-white/15 bg-white/10 text-white/80')
