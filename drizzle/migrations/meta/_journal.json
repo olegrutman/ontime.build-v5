@@ -1093,6 +1093,13 @@
       "when": 1797443412108,
       "tag": "0155_hide_sample_company_from_team_search",
       "breakpoints": true
+    },
+    {
+      "idx": 156,
+      "version": "7",
+      "when": 1797523521041,
+      "tag": "0156_co_pricing_type_change_on_reviewer_desk",
+      "breakpoints": true
     }
   ]
 }

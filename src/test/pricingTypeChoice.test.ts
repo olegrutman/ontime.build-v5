@@ -14,4 +14,16 @@ describe('pricing type change rules', () => {
     expect(pricingTypeChangeMode({ status: 'approved' }, true)).toBe('blocked');
     expect(pricingTypeChangeMode({ status: 'approved', completed_at: '2026-11-25' }, false)).toBe('blocked');
   });
+  it('the subcontractor changes a crew-started order without approval until it is sent on', () => {
+    const onDesk = { status: 'submitted', org_id: 'crew', assigned_to_org_id: 'sub', created_by_role: 'FC' };
+    expect(pricingTypeChangeMode(onDesk, false, 'sub', true)).toBe('direct');
+    expect(pricingTypeChangeMode(onDesk, false, 'crew')).toBe('approval');
+    expect(pricingTypeChangeMode(onDesk, true, 'sub', true)).toBe('blocked');
+  });
+  it('a company that only approves the order cannot change its type', () => {
+    const sentOn = { status: 'submitted', org_id: 'sub', assigned_to_org_id: 'gc', created_by_role: 'FC', originating_org_id: 'crew' };
+    expect(pricingTypeChangeMode(sentOn, false, 'gc')).toBeNull();
+    expect(pricingTypeChangeMode(sentOn, false, 'sub', true)).toBe('approval');
+    expect(pricingTypeChangeMode({ status: 'submitted', org_id: 'crew', assigned_to_org_id: 'gc', created_by_role: 'FC' }, false, 'gc', false)).toBeNull();
+  });
 });
