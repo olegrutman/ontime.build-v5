@@ -1100,6 +1100,13 @@
       "when": 1797523521041,
       "tag": "0156_co_pricing_type_change_on_reviewer_desk",
       "breakpoints": true
+    },
+    {
+      "idx": 157,
+      "version": "7",
+      "when": 1797542885358,
+      "tag": "0157_project_equipment_costs",
+      "breakpoints": true
     }
   ]
 }

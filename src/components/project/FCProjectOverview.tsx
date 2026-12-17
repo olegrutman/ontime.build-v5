@@ -4,6 +4,8 @@ import { useAuth } from '@/hooks/useAuth';
 import type { ProjectFinancials } from '@/hooks/useProjectFinancials';
 import { C, fontLabel, fmt, WarnItem, type PillType } from '@/components/shared/KpiCard';
 import { CanonicalKpiGrid } from '@/components/project/kpi/CanonicalKpiGrid';
+import { EquipmentCostCard } from '@/components/project/EquipmentCostCard';
+import { useEquipmentCosts } from '@/hooks/useEquipmentCosts';
 
 import { QuickActionsBar } from '@/components/project/QuickActionsBar';
 import { FieldOperationsCard, fieldOperationsWarnings } from '@/components/field-reports/FieldOperationsCard';
@@ -37,6 +39,8 @@ export function FCProjectOverview({ projectId, projectName = 'Project', financia
   const currentOrgId = userOrgRoles[0]?.organization?.id;
   const fieldOperations = useFieldOperations(projectId, 'FC');
   const tracker = useCrewTracker(projectId);
+  // Equipment is already part of Crew Tracker spending, so the card only reports it; the ledger is not changed again.
+  const equipment = useEquipmentCosts(projectId);
   const spending = crewBudgetComparison(tracker.entries, tracker.budget);
   const crewLedger = withCrewSpending(financials.ledger, spending.totalActual, spending.forecast);
 
@@ -279,7 +283,9 @@ export function FCProjectOverview({ projectId, projectName = 'Project', financia
           pendingCOCount: pendingCOs.length,
           coWord: isTM ? 'WO' : 'CO',
         }}
-      />
+      >
+        <EquipmentCostCard equipment={equipment} />
+      </CanonicalKpiGrid>
 
       {/* Legacy financial detail cards and progress bars removed: overview money now renders only from CanonicalKpiGrid. */}
 

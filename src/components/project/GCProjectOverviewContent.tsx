@@ -10,6 +10,10 @@ import type { ProjectFinancials } from '@/hooks/useProjectFinancials';
 import type { OrgType } from '@/types/organization';
 import { C, fontLabel, fmt, type PillType } from '@/components/shared/KpiCard';
 import { CanonicalKpiGrid } from '@/components/project/kpi/CanonicalKpiGrid';
+import { EquipmentCostCard } from '@/components/project/EquipmentCostCard';
+import { useEquipmentCosts } from '@/hooks/useEquipmentCosts';
+import { equipmentSummary, withEquipmentSpending } from '@/lib/equipmentCost';
+import { format } from 'date-fns';
 import { OwnerPriceCard } from '@/components/project/gc/OwnerPriceCard';
 
 import { useBuyerMaterialsAnalytics } from '@/hooks/useBuyerMaterialsAnalytics';
@@ -92,6 +96,11 @@ export function GCProjectOverviewContent({ projectId, projectName = 'Project', f
   const myOrgName = userOrgRoles[0]?.organization?.name || 'Your Company';
   const currentOrgId = userOrgRoles[0]?.organization?.id;
   const fieldOperations = useFieldOperations(projectId, 'GC');
+  // Equipment this company logged on the project: counted once in cost and margin, never for a crew
+  // (a crew's equipment is already inside its Crew Tracker spending).
+  const equipment = useEquipmentCosts(projectId);
+  const equipmentSpend = equipment.isCrew ? 0 : equipmentSummary(equipment.entries, format(new Date(), 'yyyy-MM-dd')).total;
+  const overviewLedger = withEquipmentSpending(financials.ledger, equipmentSpend);
 
   const ownerBudgetReal = financials.ownerContractValue || 0;
   const upContract = financials.upstreamContract;
@@ -343,7 +352,7 @@ export function GCProjectOverviewContent({ projectId, projectName = 'Project', f
 
       {/* ─── Project Health Hero — sourced only from the canonical ledger ─── */}
       {(() => {
-        const ledger = financials.ledger;
+        const ledger = overviewLedger;
         const approvedNet = ledger.coNetMargin.value;
         const pendingNetAtRisk = ledger.pendingCONetAtRisk.value;
         const cashPosition = ledger.cashPosition.value;
@@ -393,15 +402,18 @@ export function GCProjectOverviewContent({ projectId, projectName = 'Project', f
         Financials
       </div>
       <CanonicalKpiGrid
-        ledger={financials.ledger}
+        ledger={overviewLedger}
         extras={{
+          equipmentSpend,
           billsTo: 'owner',
           paidParties: `${tcName} + suppliers`,
           approvedCOCount: approvedCOs.length,
           pendingCOCount: pendingCOs.length,
           coWord,
         }}
-      />
+      >
+        <EquipmentCostCard equipment={equipment} />
+      </CanonicalKpiGrid>
 
       {/* Legacy financial detail cards removed: overview money now renders only from CanonicalKpiGrid. */}
 

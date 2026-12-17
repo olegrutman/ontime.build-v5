@@ -11,6 +11,10 @@ import type { OrgType } from '@/types/organization';
 import { baseContractSum } from '@/lib/contractSums';
 import { C, fontLabel, fmt, type PillType } from '@/components/shared/KpiCard';
 import { CanonicalKpiGrid } from '@/components/project/kpi/CanonicalKpiGrid';
+import { EquipmentCostCard } from '@/components/project/EquipmentCostCard';
+import { useEquipmentCosts } from '@/hooks/useEquipmentCosts';
+import { equipmentSummary, withEquipmentSpending } from '@/lib/equipmentCost';
+import { format } from 'date-fns';
 
 import { useBuyerMaterialsAnalytics } from '@/hooks/useBuyerMaterialsAnalytics';
 import { BuyerMaterialsAnalyticsSection } from '@/components/project/BuyerMaterialsAnalyticsSection';
@@ -83,6 +87,11 @@ export function TCProjectOverview({ projectId, projectName = 'Project', financia
   const currentOrgId = userOrgRoles[0]?.organization?.id;
   const viewerOrgType = (userOrgRoles[0]?.organization?.type as OrgType) ?? null;
   const fieldOperations = useFieldOperations(projectId, 'TC');
+  // Equipment this company logged on the project: counted once in cost and margin, never for a crew
+  // (a crew's equipment is already inside its Crew Tracker spending).
+  const equipment = useEquipmentCosts(projectId);
+  const equipmentSpend = equipment.isCrew ? 0 : equipmentSummary(equipment.entries, format(new Date(), 'yyyy-MM-dd')).total;
+  const overviewLedger = withEquipmentSpending(financials.ledger, equipmentSpend);
 
   // ─── Buyer materials analytics (only when TC is materials-responsible) ───
   const matEstimateForAnalytics = financials.materialEstimate || financials.approvedEstimateSum || 0;
@@ -492,7 +501,7 @@ export function TCProjectOverview({ projectId, projectName = 'Project', financia
 
       {/* ─── Project Health Hero — sourced only from the canonical ledger ─── */}
       {(() => {
-        const ledger = financials.ledger;
+        const ledger = overviewLedger;
         const approvedNet = ledger.coNetMargin.value;
         const pendingNetAtRisk = ledger.pendingCONetAtRisk.value;
         const cashPosition = ledger.cashPosition.value;
@@ -533,15 +542,18 @@ export function TCProjectOverview({ projectId, projectName = 'Project', financia
         Financials
       </div>
       <CanonicalKpiGrid
-        ledger={financials.ledger}
+        ledger={overviewLedger}
         extras={{
+          equipmentSpend,
           billsTo: gcName,
           paidParties: `${fcName || 'Crew'} + suppliers`,
           approvedCOCount: approvedCOs.length,
           pendingCOCount: pendingCOs.length,
           coWord: isTM ? 'WO' : 'CO',
         }}
-      />
+      >
+        <EquipmentCostCard equipment={equipment} />
+      </CanonicalKpiGrid>
 
       {/* Legacy financial detail cards and cash-flow ladder removed: overview money now renders only from CanonicalKpiGrid. */}
 

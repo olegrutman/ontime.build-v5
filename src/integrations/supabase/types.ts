@@ -212,11 +212,16 @@ export type Database = {
       }
       actual_cost_entries: {
         Row: {
+          cost_category: string | null
           cost_type: string
           created_at: string
           description: string
           entered_by: string | null
           entry_date: string
+          equipment_document_name: string | null
+          equipment_document_path: string | null
+          equipment_invoice_number: string | null
+          equipment_vendor: string | null
           hourly_rate: number | null
           hours_per_man: number | null
           id: string
@@ -224,6 +229,8 @@ export type Database = {
           men_count: number | null
           organization_id: string
           project_id: string | null
+          rental_end: string | null
+          rental_start: string | null
           total_amount: number
           tracker_category: string | null
           tracker_draw_request_id: string | null
@@ -236,11 +243,16 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cost_category?: string | null
           cost_type?: string
           created_at?: string
           description?: string
           entered_by?: string | null
           entry_date?: string
+          equipment_document_name?: string | null
+          equipment_document_path?: string | null
+          equipment_invoice_number?: string | null
+          equipment_vendor?: string | null
           hourly_rate?: number | null
           hours_per_man?: number | null
           id?: string
@@ -248,6 +260,8 @@ export type Database = {
           men_count?: number | null
           organization_id: string
           project_id?: string | null
+          rental_end?: string | null
+          rental_start?: string | null
           total_amount?: number
           tracker_category?: string | null
           tracker_draw_request_id?: string | null
@@ -259,11 +273,16 @@ export type Database = {
           tracker_worker_id?: string | null
         }
         Update: {
+          cost_category?: string | null
           cost_type?: string
           created_at?: string
           description?: string
           entered_by?: string | null
           entry_date?: string
+          equipment_document_name?: string | null
+          equipment_document_path?: string | null
+          equipment_invoice_number?: string | null
+          equipment_vendor?: string | null
           hourly_rate?: number | null
           hours_per_man?: number | null
           id?: string
@@ -271,6 +290,8 @@ export type Database = {
           men_count?: number | null
           organization_id?: string
           project_id?: string | null
+          rental_end?: string | null
+          rental_start?: string | null
           total_amount?: number
           tracker_category?: string | null
           tracker_draw_request_id?: string | null

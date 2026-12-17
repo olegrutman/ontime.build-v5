@@ -54,7 +54,7 @@ export function useCrewTracker(projectId: string) {
   }});
   const refresh = () => {
     client.invalidateQueries({queryKey:['crew-job-tasks']});
-    client.invalidateQueries({queryKey:['crew-spending']});
+    client.invalidateQueries({queryKey:['crew-spending']});client.invalidateQueries({queryKey:['equipment-costs']});
     client.invalidateQueries({queryKey:['actual-costs']});
     client.invalidateQueries({queryKey:['actual-costs-project-total']});
   };
@@ -103,6 +103,7 @@ export function useCrewTracker(projectId: string) {
     const {error}=await supabase.from('actual_cost_entries').delete().eq('id',entry.id).eq('organization_id',orgId).select('id');
     if(error) throw error;
     if(entry.tracker_receipt_path) await supabase.storage.from('crew-receipts').remove([entry.tracker_receipt_path]);
+    if(entry.equipment_document_path) await supabase.storage.from('equipment-invoices').remove([entry.equipment_document_path]);
   },onSuccess:refresh,onError:e=>toast.error(e.message)});
   const editCost=useMutation({mutationFn:async({id,quantity,amount}: {id:string;quantity?:number;amount?:number})=>{
     if(!orgId) throw new Error('Crew project access required');

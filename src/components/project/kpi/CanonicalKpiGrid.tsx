@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { C } from '@/components/shared/KpiCard';
 import { FinancialKpiCard, type DrilldownRow } from './FinancialKpiCard';
 import { money, type ProjectLedger } from '@/lib/kpiLedger';
@@ -13,6 +14,8 @@ export interface CanonicalKpiExtras {
   coWord?: 'CO' | 'WO';
   crewForecastCost?: number;
   crewActualSpending?: number;
+  /** Equipment a General Contractor or Subcontractor logged; already inside the ledger's cost terms. */
+  equipmentSpend?: number;
 }
 
 const pct = (n: number) => `${n.toFixed(n % 1 === 0 ? 0 : 1)}%`;
@@ -21,7 +24,7 @@ const pct = (n: number) => `${n.toFixed(n % 1 === 0 ? 0 : 1)}%`;
  * The six canonical financial cards, identical math for every role. Role-specific
  * cards live in the role overview and use the same `ProjectLedger` terms.
  */
-export function CanonicalKpiGrid({ ledger, extras = {} }: { ledger: ProjectLedger; extras?: CanonicalKpiExtras }) {
+export function CanonicalKpiGrid({ ledger, extras = {}, children }: { ledger: ProjectLedger; extras?: CanonicalKpiExtras; /** Extra role cards appended to the same grid. */ children?: ReactNode }) {
   const co = extras.coWord ?? 'CO';
   const coPlural = `${co}s`;
   const billsTo = extras.billsTo || 'your client';
@@ -62,6 +65,7 @@ export function CanonicalKpiGrid({ ledger, extras = {} }: { ledger: ProjectLedge
       note: ledger.materialCommitment.formula, excluded: !ledger.materialCommitment.known,
     },
     ...(extras.crewForecastCost !== undefined ? [{ label: 'Your crew spending forecast', value: money(extras.crewForecastCost), note: 'Labor, materials, tools & other expenses: budget or actual, whichever is higher in each category' }] : []),
+    ...(extras.equipmentSpend ? [{ label: 'Equipment logged', value: money(extras.equipmentSpend), note: 'Rental invoices you logged on this project' }] : []),
     { label: 'Revised cost', value: money(ledger.revisedCost.value), emphasis: true },
     ...(ledger.pendingAwardCost.value > 0
       ? [{
@@ -98,6 +102,7 @@ export function CanonicalKpiGrid({ ledger, extras = {} }: { ledger: ProjectLedge
 
   const m2dRows: DrilldownRow[] = [
     ...(extras.crewActualSpending !== undefined ? [{ label: 'Crew Tracker spending', value: money(extras.crewActualSpending), note: 'Included once in cost incurred below; budget is not an expense' }] : []),
+    ...(extras.equipmentSpend ? [{ label: 'Equipment logged', value: money(extras.equipmentSpend), note: 'Included once in cost incurred below' }] : []),
     { label: '% complete (billed ÷ revised)', value: pct(ledger.percentComplete) },
     { label: 'Billed to date', value: money(ledger.earnedRevenue.value), note: ledger.earnedRevenue.formula },
     {
@@ -165,6 +170,7 @@ export function CanonicalKpiGrid({ ledger, extras = {} }: { ledger: ProjectLedge
         rows={coRows}
         footnote={`Only approved ${coPlural} count in the headline; pending are shown as exposure.`}
       />
+      {children}
     </div>
   );
 }
