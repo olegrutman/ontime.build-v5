@@ -106,7 +106,7 @@ export function useChangeOrderDetail(coId: string | null) {
 
   const allCoIds = coId ? [coId] : [];
 
-  const { data: lineItems = [] } = useQuery({
+  const { data: lineItems = [], isLoading: isLoadingItems } = useQuery({
     queryKey: ['co-detail', coId, 'line-items'],
     enabled: !!coId,
     queryFn: async () => {
@@ -120,7 +120,7 @@ export function useChangeOrderDetail(coId: string | null) {
     },
   });
 
-  const { data: laborEntries = [] } = useQuery({
+  const { data: laborEntries = [], isLoading: isLoadingLabor } = useQuery({
     queryKey: ['co-detail', coId, 'labor'],
     enabled: !!coId,
     queryFn: async () => {
@@ -134,7 +134,7 @@ export function useChangeOrderDetail(coId: string | null) {
     },
   });
 
-  const { data: materials = [] } = useQuery({
+  const { data: materials = [], isLoading: isLoadingMaterials } = useQuery({
     queryKey: ['co-detail', coId, 'materials'],
     enabled: !!coId,
     queryFn: async () => {
@@ -148,7 +148,7 @@ export function useChangeOrderDetail(coId: string | null) {
     },
   });
 
-  const { data: equipment = [] } = useQuery({
+  const { data: equipment = [], isLoading: isLoadingEquipment } = useQuery({
     queryKey: ['co-detail', coId, 'equipment'],
     enabled: !!coId,
     queryFn: async () => {
@@ -778,6 +778,8 @@ export function useChangeOrderDetail(coId: string | null) {
     activity,
     financials,
     isLoading: isLoadingCO,
+    /** True until scope, labor, materials and equipment have loaded; totals read 0 before that. */
+    isPricingLoading: isLoadingItems || isLoadingLabor || isLoadingMaterials || isLoadingEquipment,
     addLineItem,
     deleteLineItem,
     addLaborEntry,

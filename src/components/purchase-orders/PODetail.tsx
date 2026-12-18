@@ -1,3 +1,4 @@
+import type { Json } from '@/integrations/supabase/types';
 import { needsSupplierChoice } from '@/lib/fieldItemConversion';
 import { LinkedFieldReportPhotos } from '@/components/field-reports/FieldReportPhotoGallery';
 import { useState, useEffect } from 'react';
@@ -561,8 +562,8 @@ export function PODetail({ poId, projectId, onBack, onUpdate, hidePricingOverrid
       let estSubtotal = 0;
       let addSubtotal = 0;
 
-      // Build all line item updates in parallel
-      const updatePromises: Promise<void>[] = [];
+      // One save for every line: a request per line timed out on larger orders.
+      const lines: Array<Record<string, unknown>> = [];
 
       for (const [itemId, edit] of Object.entries(priceEdits)) {
         const item = lineItems.find((li) => li.id === itemId);
@@ -577,26 +578,26 @@ export function PODetail({ poId, projectId, onBack, onUpdate, hidePricingOverrid
             addSubtotal += lineTotal;
           }
 
-          const promise = supabase
-              .from('po_line_items')
-              .update({
-                unit_price: edit.unit_price,
-                line_total: lineTotal,
-                lead_time_days: edit.lead_time_days,
-                supplier_notes: edit.supplier_notes || null,
-                original_unit_price: isNewPrice ? edit.unit_price : item.original_unit_price,
-                price_adjusted_by_supplier: wasAdjusted,
-                adjustment_reason: wasAdjusted ? (edit.adjustment_reason || null) : null,
-                price_source: isNewPrice ? 'SUPPLIER_MANUAL' : (item.price_source || null),
-              })
-              .eq('id', itemId)
-              .then(({ error }) => { if (error) throw error; });
-          updatePromises.push(promise as unknown as Promise<void>);
+          lines.push({
+            id: itemId,
+            unit_price: edit.unit_price,
+            lead_time_days: edit.lead_time_days,
+            supplier_notes: edit.supplier_notes || null,
+            original_unit_price: isNewPrice ? edit.unit_price : item.original_unit_price,
+            price_adjusted_by_supplier: wasAdjusted,
+            adjustment_reason: wasAdjusted ? (edit.adjustment_reason || null) : null,
+            price_source: isNewPrice ? 'SUPPLIER_MANUAL' : (item.price_source || null),
+          });
         }
       }
 
-      // Fire all line item updates in parallel
-      await Promise.all(updatePromises);
+      if (lines.length > 0) {
+        const { error: linesError } = await supabase.rpc('save_po_line_pricing', {
+          _po_id: poId,
+          _lines: lines as unknown as Json,
+        });
+        if (linesError) throw linesError;
+      }
 
       const poSubtotalTotal = estSubtotal + addSubtotal;
       const taxAmount = poSubtotalTotal * (salesTaxPercent / 100);

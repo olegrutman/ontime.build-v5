@@ -12600,6 +12600,10 @@ export type Database = {
         Args: { _existing_co_id: string; _orders: Json; _project_id: string }
         Returns: Json
       }
+      save_po_line_pricing: {
+        Args: { _lines: Json; _po_id: string }
+        Returns: number
+      }
       search_catalog: {
         Args: {
           category_filter?: string

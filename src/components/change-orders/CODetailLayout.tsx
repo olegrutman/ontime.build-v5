@@ -200,7 +200,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
   const { data: auditEntries = [] } = useCOAuditLog(coId);
   const {
     co, collaborators, lineItems, laborEntries, materials, equipment,
-    nteLog, activity, financials, isLoading,
+    nteLog, activity, financials, isLoading, isPricingLoading,
     requestFCInput, completeFCInput, closeForPricing,
     requestNTEIncrease, approveNTEIncrease, rejectNTEIncrease,
     submitCO, rejectCO,
@@ -450,6 +450,10 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
           if (photosBlocked) {
             toast.error('At least 1 photo is required before submitting. This project has photo requirements enabled.');
             openPhotos('during');
+            break;
+          }
+          if (isPricingLoading) {
+            toast.error('The order is still loading. Try again in a moment.');
             break;
           }
           const ceilingError = nteCeilingError(co.pricing_type, co.nte_cap, financials.nteUsedAmount);
