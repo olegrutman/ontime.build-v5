@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Download, Search, ExternalLink } from 'lucide-react';
+import { Download, Search, ExternalLink, Upload } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -9,6 +9,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { formatCurrencyPrecise } from '@/lib/utils';
 import { useAccountingRegister } from '@/hooks/useAccountingRegister';
 import { summarizeTotals, filterRows, presetRange, toCsv, dateKey, type DatePreset, type RegisterDateField, type RegisterKind } from '@/lib/accountingRegister';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { EquipmentInvoiceUploadPanel } from '@/components/project/EquipmentInvoiceUploadPanel';
+import { equipmentUploadOrgType } from '@/lib/equipmentInvoice';
 
 const PRESETS: { value: DatePreset; label: string }[] = [
   { value: 'this-month', label: 'This month' },
@@ -47,6 +50,8 @@ function fmtDate(iso?: string | null) {
 
 export function AccountingRegister({ kind, orgId, orgType }: { kind: RegisterKind; orgId?: string; orgType: string | null }) {
   const [params, setParams] = useSearchParams();
+  const [equipmentUploadOpen, setEquipmentUploadOpen] = useState(false);
+  const equipmentOrgType = equipmentUploadOrgType(orgType);
   const set = (k: string, v: string | null) => setParams(prev => { const n = new URLSearchParams(prev); if (v) n.set(k, v); else n.delete(k); return n; }, { replace: true });
 
   const preset = (params.get('range') as DatePreset | 'custom') || 'this-month';
@@ -87,9 +92,16 @@ export function AccountingRegister({ kind, orgId, orgType }: { kind: RegisterKin
           <h2 className="text-xl font-bold">{TITLES[kind]}</h2>
           <p className="text-xs text-muted-foreground">Across all your projects · pick dates, then export for QuickBooks or your accounting software.</p>
         </div>
-        <Button size="sm" onClick={exportCsv} disabled={!filtered.length} className="shrink-0">
-          <Download className="h-4 w-4 mr-1.5" /> Export CSV ({filtered.length})
-        </Button>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {kind === 'invoices' && orgId && equipmentOrgType && (
+            <Button size="sm" variant="outline" onClick={() => setEquipmentUploadOpen(true)} className="shrink-0">
+              <Upload className="h-4 w-4 mr-1.5" /> Upload equipment invoice
+            </Button>
+          )}
+          <Button size="sm" onClick={exportCsv} disabled={!filtered.length} className="shrink-0">
+            <Download className="h-4 w-4 mr-1.5" /> Export CSV ({filtered.length})
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-2">
@@ -239,6 +251,18 @@ export function AccountingRegister({ kind, orgId, orgType }: { kind: RegisterKin
             </table>
           </div>
         </>
+      )}
+
+      {orgId && equipmentOrgType && (
+        <Dialog open={equipmentUploadOpen} onOpenChange={setEquipmentUploadOpen}>
+          <DialogContent className="max-h-[90dvh] w-[calc(100vw-1rem)] max-w-2xl overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Upload equipment invoice</DialogTitle>
+              <DialogDescription>AI reads the PDF and suggests the project. Review the details before saving a private equipment cost.</DialogDescription>
+            </DialogHeader>
+            <EquipmentInvoiceUploadPanel orgId={orgId} orgType={equipmentOrgType} onSaved={() => setEquipmentUploadOpen(false)} />
+          </DialogContent>
+        </Dialog>
       )}
     </section>
   );

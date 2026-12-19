@@ -19,6 +19,40 @@ export interface NewEquipmentCost {
   file: File | null;
 }
 
+/** One save path for manual project entries and reviewed AI invoice uploads. */
+export async function saveEquipmentCost(v: NewEquipmentCost & { orgId: string; projectId: string; userId: string; isCrew: boolean }) {
+  let path: string | null = null;
+  if (v.file) {
+    const ext = (v.file.name.split('.').pop() || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, '') || 'pdf';
+    path = `${v.orgId}/${v.projectId}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from(BUCKET).upload(path, v.file, { contentType: v.file.type || undefined });
+    if (error) throw new Error(`The invoice file could not be uploaded: ${error.message}`);
+  }
+  const { error } = await supabase.from('actual_cost_entries').insert({
+    organization_id: v.orgId,
+    project_id: v.projectId,
+    entered_by: v.userId,
+    entry_date: v.entryDate,
+    cost_type: 'lump_sum',
+    description: v.description.trim(),
+    lump_amount: v.amount,
+    total_amount: v.amount,
+    cost_category: 'equipment',
+    equipment_vendor: v.vendor.trim(),
+    equipment_invoice_number: v.invoiceNumber.trim() || null,
+    rental_start: v.rentalStart || null,
+    rental_end: v.rentalEnd || null,
+    equipment_document_path: path,
+    equipment_document_name: v.file?.name ?? null,
+    // Crew companies keep one spending ledger: the same row is their Crew Tracker equipment expense.
+    ...(v.isCrew ? { tracker_category: CREW_EQUIPMENT_CATEGORY } : {}),
+  });
+  if (error) {
+    if (path) await supabase.storage.from(BUCKET).remove([path]);
+    throw error;
+  }
+}
+
 /** Where an entry's attached invoice or receipt lives, if it has one. */
 export function equipmentDocument(entry: EquipmentCost): { bucket: string; path: string } | null {
   if (entry.equipment_document_path) return { bucket: BUCKET, path: entry.equipment_document_path };
@@ -47,7 +81,9 @@ export function useEquipmentCosts(projectId: string) {
     },
   });
   const orgId = access.data ?? null;
-  const isCrew = orgs.find(o => o.id === orgId)?.type === 'FC';
+  const viewerOrgType = orgs.find(o => o.id === orgId)?.type;
+  const isCrew = viewerOrgType === 'FC';
+  const orgType: 'GC' | 'TC' | 'FC' = viewerOrgType === 'TC' ? 'TC' : isCrew ? 'FC' : 'GC';
 
   const costs = useQuery({
     queryKey: ['equipment-costs', orgId, projectId],
@@ -73,36 +109,7 @@ export function useEquipmentCosts(projectId: string) {
   const add = useMutation({
     mutationFn: async (v: NewEquipmentCost) => {
       if (!orgId || !user) throw new Error('Your company is not on this project');
-      let path: string | null = null;
-      if (v.file) {
-        const ext = (v.file.name.split('.').pop() || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, '') || 'pdf';
-        path = `${orgId}/${projectId}/${crypto.randomUUID()}.${ext}`;
-        const { error } = await supabase.storage.from(BUCKET).upload(path, v.file, { contentType: v.file.type || undefined });
-        if (error) throw new Error(`The invoice file could not be uploaded: ${error.message}`);
-      }
-      const { error } = await supabase.from('actual_cost_entries').insert({
-        organization_id: orgId,
-        project_id: projectId,
-        entered_by: user.id,
-        entry_date: v.entryDate,
-        cost_type: 'lump_sum',
-        description: v.description.trim(),
-        lump_amount: v.amount,
-        total_amount: v.amount,
-        cost_category: 'equipment',
-        equipment_vendor: v.vendor.trim(),
-        equipment_invoice_number: v.invoiceNumber.trim() || null,
-        rental_start: v.rentalStart || null,
-        rental_end: v.rentalEnd || null,
-        equipment_document_path: path,
-        equipment_document_name: v.file?.name ?? null,
-        // Crew companies keep one spending ledger: the same row is their Crew Tracker equipment expense.
-        ...(isCrew ? { tracker_category: CREW_EQUIPMENT_CATEGORY } : {}),
-      });
-      if (error) {
-        if (path) await supabase.storage.from(BUCKET).remove([path]);
-        throw error;
-      }
+      await saveEquipmentCost({ ...v, orgId, projectId, userId: user.id, isCrew });
     },
     onSuccess: () => { refresh(); toast.success('Equipment cost saved'); },
     onError: (e: Error) => toast.error(e.message),
@@ -131,7 +138,7 @@ export function useEquipmentCosts(projectId: string) {
   };
 
   return {
-    orgId, isCrew,
+    orgId, projectId, isCrew, orgType,
     entries: costs.data ?? [],
     isLoading: access.isLoading || costs.isLoading,
     isError: access.isError || costs.isError,

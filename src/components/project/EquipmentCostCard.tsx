@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { format, parseISO } from 'date-fns';
-import { FileText, Plus, Trash2 } from 'lucide-react';
+import { FileText, Plus, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,6 +9,7 @@ import { money } from '@/lib/kpiLedger';
 import { parseMoney } from '@/lib/money';
 import { equipmentFormError, equipmentSummary, isOnRent } from '@/lib/equipmentCost';
 import { equipmentDocument, type EquipmentCost, type useEquipmentCosts } from '@/hooks/useEquipmentCosts';
+import { EquipmentInvoiceUploadPanel } from '@/components/project/EquipmentInvoiceUploadPanel';
 
 const exact = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 const day = (d: string | null | undefined) => (d ? format(parseISO(d), 'MMM d, yyyy') : '');
@@ -30,6 +31,7 @@ export function EquipmentCostCard({ equipment, idx = 6 }: { equipment: ReturnTyp
   const today = todayIso();
   const summary = equipmentSummary(equipment.entries, today);
   const [adding, setAdding] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(false);
   const [form, setForm] = useState(blank);
   const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -67,7 +69,12 @@ export function EquipmentCostCard({ equipment, idx = 6 }: { equipment: ReturnTyp
           <div className="mt-1">Leave out equipment already priced on a change order or work order, so it is not counted twice.</div>
         </div>
 
-        {adding ? (
+        {uploadOpen && equipment.orgId ? (
+          <div className="rounded-xl border border-border p-3 sm:p-4">
+            <EquipmentInvoiceUploadPanel orgId={equipment.orgId} orgType={equipment.orgType} fixedProjectId={equipment.projectId}
+              onCancel={() => setUploadOpen(false)} onSaved={() => setUploadOpen(false)} />
+          </div>
+        ) : adding ? (
           <form onSubmit={submit} className="space-y-3 rounded-xl border border-border p-3 sm:p-4" noValidate>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1"><Label htmlFor="eq-vendor">Rental company</Label>
@@ -97,13 +104,18 @@ export function EquipmentCostCard({ equipment, idx = 6 }: { equipment: ReturnTyp
             </div>
           </form>
         ) : (
-          <Button variant="outline" className="w-full sm:w-auto" disabled={!equipment.orgId} onClick={() => setAdding(true)}>
-            <Plus className="mr-1 h-4 w-4" /> Add equipment cost
-          </Button>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button className="w-full sm:w-auto" disabled={!equipment.orgId} onClick={() => setUploadOpen(true)}>
+              <Upload className="mr-1 h-4 w-4" /> Upload invoice PDF
+            </Button>
+            <Button variant="outline" className="w-full sm:w-auto" disabled={!equipment.orgId} onClick={() => setAdding(true)}>
+              <Plus className="mr-1 h-4 w-4" /> Add manually
+            </Button>
+          </div>
         )}
 
         {equipment.isError && <p className="text-sm text-destructive">Equipment costs could not be loaded. Reload the page to try again.</p>}
-        {!equipment.isLoading && !equipment.isError && summary.count === 0 && !adding && (
+        {!equipment.isLoading && !equipment.isError && summary.count === 0 && !adding && !uploadOpen && (
           <p className="py-4 text-center text-sm text-muted-foreground">No equipment costs logged on this project yet.</p>
         )}
 
