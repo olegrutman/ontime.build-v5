@@ -1114,6 +1114,20 @@
       "when": 1797612029540,
       "tag": "0158_save_po_line_pricing",
       "breakpoints": true
+    },
+    {
+      "idx": 159,
+      "version": "7",
+      "when": 1797701039495,
+      "tag": "0159_equipment_contract_sov_lines",
+      "breakpoints": true
+    },
+    {
+      "idx": 160,
+      "version": "7",
+      "when": 1797701890255,
+      "tag": "0160_clarify_equipment_responsibility_comment",
+      "breakpoints": true
     }
   ]
 }

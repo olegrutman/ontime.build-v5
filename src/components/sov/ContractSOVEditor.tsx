@@ -332,9 +332,10 @@ export function ContractSOVEditor({ projectId }: ContractSOVEditorProps) {
                   onClick={() => !isLocked && !isFC && handleStartEdit(sov.id, item)}
                   title={!isLocked && !isFC ? 'Click to edit name' : undefined}
                 >{item.item_name}</span>
+                {item.line_category === 'equipment' && <Badge variant="outline" className="mt-1 text-[10px]">Equipment</Badge>}
               </div>
 
-              {item.source === 'user' && (
+              {item.source === 'user' && item.line_category !== 'equipment' && (
                 <Badge variant="outline" className="text-xs flex-shrink-0">Custom</Badge>
               )}
 

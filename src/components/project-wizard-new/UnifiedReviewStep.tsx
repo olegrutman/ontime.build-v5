@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Check, MapPin, Users, FileText, Shield, Building2, DollarSign, Hammer } from 'lucide-react';
 import { WizardSummary } from '@/components/setup-wizard-v2/WizardSummary';
 import { SOVLivePreview } from '@/components/setup-wizard-v2/SOVLivePreview';
-import { generateSOVLines } from '@/hooks/useSetupWizardV2';
+import { generateContractSOVLines } from '@/hooks/useSetupWizardV2';
 import type { BuildingType, Answers, WizardQuestion, SOVLine } from '@/hooks/useSetupWizardV2';
 import type { TeamMember } from '@/types/projectWizard';
 import type { OrgType } from '@/types/organization';
@@ -53,15 +53,22 @@ export function UnifiedReviewStep({
   const contractValue = typeof answers.contract_value === 'number' ? answers.contract_value : 0;
   const fcContractValue = typeof answers.fc_contract_value === 'number' ? answers.fc_contract_value : 0;
   const gcTcContractValue = typeof answers.gc_tc_contract_value === 'number' ? answers.gc_tc_contract_value : 0;
+  const primaryFromRole = isGC ? 'Owner' : isTC ? 'Subcontractor' : 'Crew';
+  const primaryToRole = isGC ? 'General Contractor' : isTC ? 'General Contractor' : 'Subcontractor';
+
+  const primarySovLines = useMemo(() => {
+    if (!buildingType) return [];
+    return generateContractSOVLines(buildingType, answers, primaryFromRole, primaryToRole);
+  }, [buildingType, answers, primaryFromRole, primaryToRole]);
 
   const fcSovLines = useMemo(() => {
     if (!isTC || !buildingType || fcContractValue <= 0) return [];
-    return generateSOVLines(buildingType, { ...answers, contract_value: fcContractValue });
+    return generateContractSOVLines(buildingType, { ...answers, contract_value: fcContractValue }, 'Crew', 'Subcontractor');
   }, [isTC, buildingType, answers, fcContractValue]);
 
   const gcTcSovLines = useMemo(() => {
     if (!isGC || !buildingType || gcTcContractValue <= 0) return [];
-    return generateSOVLines(buildingType, { ...answers, contract_value: gcTcContractValue });
+    return generateContractSOVLines(buildingType, { ...answers, contract_value: gcTcContractValue }, 'Subcontractor', 'General Contractor');
   }, [isGC, buildingType, answers, gcTcContractValue]);
 
   return (
@@ -193,7 +200,7 @@ export function UnifiedReviewStep({
               buildingType={buildingType}
               answers={answers}
               visibleQuestions={visibleQuestions}
-              sovLines={sovLines}
+              sovLines={primarySovLines}
             />
           </CardContent>
         </Card>
@@ -234,7 +241,7 @@ export function UnifiedReviewStep({
               </div>
               {sovLines.length > 0 && (
                 <div className="border rounded-lg overflow-hidden max-h-[300px]">
-                  <SOVLivePreview lines={sovLines} buildingType={buildingType} />
+                  <SOVLivePreview lines={primarySovLines} buildingType={buildingType} />
                 </div>
               )}
             </div>

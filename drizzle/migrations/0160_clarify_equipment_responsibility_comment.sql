@@ -1,0 +1,2 @@
+COMMENT ON COLUMN public.project_contracts.equipment_responsibility IS
+  'Company role responsible for equipment: GC, TC or FC. New SOVs include equipment when this matches the billing company role (to_role for Owner-to-GC, otherwise from_role).';

@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { normalizeEquipmentResponsibility, withEquipmentSOVLine } from '@/lib/equipmentSOV';
 
 /* ══════════════════════════════════════════════════════════════════════
    TYPES
@@ -80,6 +81,7 @@ export interface SOVLine {
   byOthers?: boolean;
   /** Short reason shown in the SOV preview when byOthers is true. */
   byOthersReason?: string;
+  line_category?: 'work' | 'equipment';
 }
 
 export interface SOVValidationWarning {
@@ -1335,6 +1337,22 @@ export function generateSOVLines(bt: BuildingType, answers: Answers): SOVLine[] 
   return lines;
 }
 
+export function generateContractSOVLines(
+  bt: BuildingType,
+  answers: Answers,
+  fromRole: string,
+  toRole: string,
+): SOVLine[] {
+  const contractValue = typeof answers.contract_value === 'number' ? answers.contract_value : 0;
+  return withEquipmentSOVLine(generateSOVLines(bt, answers), {
+    fromRole,
+    toRole,
+    responsibility: answers.equipment_responsibility,
+    contractValue,
+    equipmentBudget: answers.equipment_budget,
+  });
+}
+
 /** Validate SOV and return warnings.
  *  `isNonStandard` = true for "Other" project types (barn, shed, TI, ADU, etc.)
  *  where the standard weighting thresholds routinely produce false positives
@@ -1433,6 +1451,8 @@ export function useSetupWizardV2(
       fc_contract_value: prev.fc_contract_value,
       gc_tc_contract_value: prev.gc_tc_contract_value,
       material_responsibility: prev.material_responsibility,
+      equipment_responsibility: prev.equipment_responsibility,
+      equipment_budget: prev.equipment_budget,
     }));
   }, []);
 
@@ -1469,6 +1489,7 @@ export function useSetupWizardV2(
       to_role: toRole,
       trade: null,
       material_responsibility: normalizeMaterialResponsibility(sovLineAnswers.material_responsibility) || null,
+      equipment_responsibility: normalizeEquipmentResponsibility(sovLineAnswers.equipment_responsibility),
       status: 'Active',
       created_by_user_id: createdByUserId || null,
     }).select('id').single();
@@ -1486,12 +1507,13 @@ export function useSetupWizardV2(
     const sovId = newSov.id;
 
     // Generate and insert SOV items
-    const currentSovLines = generateSOVLines(buildingType!, { ...sovLineAnswers, contract_value: contractValue }).filter(l => !l.byOthers);
+    const currentSovLines = generateContractSOVLines(buildingType!, { ...sovLineAnswers, contract_value: contractValue }, fromRole, toRole || '').filter(l => !l.byOthers);
     const sovItems = currentSovLines.map((line) => ({
       project_id: pid,
       sov_id: sovId,
       item_name: line.description,
-      item_group: SOV_PHASE_LABELS[line.phase],
+      item_group: line.line_category === 'equipment' ? 'Equipment' : SOV_PHASE_LABELS[line.phase],
+      line_category: line.line_category ?? 'work',
       sort_order: line.lineNumber,
       percent_of_contract: line.suggested_pct,
       value_amount: line.amount,
@@ -1522,7 +1544,7 @@ export function useSetupWizardV2(
 
     // Suppliers don't have a setup-time contract value — strip those fields so no
     // phantom number gets persisted and picked up by downstream KPI / contract logic.
-    const SUPPLIER_STRIP_KEYS = new Set(['contract_value', 'fc_contract_value', 'gc_tc_contract_value', 'material_responsibility']);
+    const SUPPLIER_STRIP_KEYS = new Set(['contract_value', 'fc_contract_value', 'gc_tc_contract_value', 'material_responsibility', 'equipment_responsibility', 'equipment_budget']);
 
     // Save answers
     const answerRows = Object.entries(answers)
@@ -1616,7 +1638,10 @@ export function useSetupWizardV2(
         // Attach SOV to the existing owner leg + persist contract_value as owner_contract_value
         await supabase
           .from('project_contracts')
-          .update({ owner_contract_value: contractValue })
+          .update({
+            owner_contract_value: contractValue,
+            equipment_responsibility: normalizeEquipmentResponsibility(answers.equipment_responsibility),
+          })
           .eq('id', ownerLeg.id);
 
         const { data: newSov, error: sErr } = await supabase.from('project_sov').insert({
@@ -1632,12 +1657,13 @@ export function useSetupWizardV2(
         }).select('id').single();
         if (sErr) throw sErr;
 
-        const currentSovLines = generateSOVLines(buildingType!, { ...answers, contract_value: contractValue }).filter(l => !l.byOthers);
+        const currentSovLines = generateContractSOVLines(buildingType!, { ...answers, contract_value: contractValue }, 'Owner', 'General Contractor').filter(l => !l.byOthers);
         const sovItems = currentSovLines.map((line) => ({
           project_id: pid,
           sov_id: newSov.id,
           item_name: line.description,
-          item_group: SOV_PHASE_LABELS[line.phase],
+          item_group: line.line_category === 'equipment' ? 'Equipment' : SOV_PHASE_LABELS[line.phase],
+      line_category: line.line_category ?? 'work',
           sort_order: line.lineNumber,
           percent_of_contract: line.suggested_pct,
           value_amount: line.amount,

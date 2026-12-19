@@ -64,6 +64,12 @@ const MATERIAL_RESP_OPTIONS = [
   { value: 'split', label: 'Split' },
 ];
 
+const EQUIPMENT_RESP_OPTIONS = [
+  { value: 'GC', label: 'General Contractor' },
+  { value: 'TC', label: 'Subcontractor' },
+  { value: 'FC', label: 'Crew' },
+];
+
 function prettifyKey(key: string): string {
   return key
     .replace(/_/g, ' ')
@@ -141,7 +147,7 @@ export function ProjectInfoSummary({ projectId }: ProjectInfoSummaryProps) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('project_contracts')
-        .select('id, from_org_id, to_org_id, created_by_user_id, from_role, to_role, contract_sum, material_responsibility, retainage_percent, status')
+        .select('id, from_org_id, to_org_id, created_by_user_id, from_role, to_role, contract_sum, material_responsibility, equipment_responsibility, retainage_percent, status')
         .eq('project_id', projectId);
       if (error) throw error;
       return data ?? [];
@@ -252,7 +258,7 @@ export function ProjectInfoSummary({ projectId }: ProjectInfoSummaryProps) {
 
   // Group setup answers by section
   const grouped = new Map<string, { key: string; value: unknown }[]>();
-  const skipKeys = new Set(['contract_value', 'fc_contract_value', 'gc_tc_contract_value', 'material_responsibility', 'building_type']);
+  const skipKeys = new Set(['contract_value', 'fc_contract_value', 'gc_tc_contract_value', 'material_responsibility', 'equipment_responsibility', 'equipment_budget', 'building_type']);
   for (const a of answers) {
     if (skipKeys.has(a.field_key)) continue;
     const phase = a.field_key.split('_').slice(0, 2).join('_');
@@ -326,6 +332,11 @@ export function ProjectInfoSummary({ projectId }: ProjectInfoSummaryProps) {
                     <BaseEditableInfoRow
                       label="Material Responsibility" value={c.material_responsibility} type="select" options={MATERIAL_RESP_OPTIONS}
                       onSave={saveContract(c.id, 'material_responsibility')}
+                      locked={locked} lockReason="Only the contract creator can edit an unlocked agreement"
+                    />
+                    <BaseEditableInfoRow
+                      label="Equipment Responsibility" value={c.equipment_responsibility} type="select" options={EQUIPMENT_RESP_OPTIONS}
+                      onSave={saveContract(c.id, 'equipment_responsibility')}
                       locked={locked} lockReason="Only the contract creator can edit an unlocked agreement"
                     />
                     <BaseEditableInfoRow

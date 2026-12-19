@@ -96,6 +96,7 @@ export function SOVLivePreview({ lines, buildingType, isNonStandard = false }: P
                           {line.lineNumber}
                         </span>
                         <span className="truncate text-foreground">{line.description}</span>
+                        {line.line_category === 'equipment' && <span className="rounded-full border border-border px-1.5 py-0.5 text-[9px] font-semibold uppercase text-muted-foreground">Equipment</span>}
                       </div>
                       <div className="flex items-center gap-2 shrink-0 ml-2">
                         <span className="text-muted-foreground font-mono text-[10px]">

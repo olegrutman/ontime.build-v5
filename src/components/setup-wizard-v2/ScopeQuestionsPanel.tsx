@@ -3,7 +3,8 @@ import { WizardQuestion as WizardQuestionComponent } from './WizardQuestion';
 import { SOVLivePreview } from './SOVLivePreview';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import type { WizardQuestion, SOVPhase, BuildingType, Answers, SOVLine } from '@/hooks/useSetupWizardV2';
-import { generateSOVLines } from '@/hooks/useSetupWizardV2';
+import { generateContractSOVLines } from '@/hooks/useSetupWizardV2';
+import { withEquipmentSOVLine } from '@/lib/equipmentSOV';
 import { OrgType } from '@/types/organization';
 
 const STEP_PHASES: Record<string, SOVPhase[]> = {
@@ -22,7 +23,7 @@ const SCOPE_STEPS = [
   { key: 'exterior', label: 'Exterior' },
 ] as const;
 
-const CONTRACT_FIELD_KEYS = ['contract_value', 'fc_contract_value', 'gc_tc_contract_value', 'material_responsibility'];
+const CONTRACT_FIELD_KEYS = ['contract_value', 'fc_contract_value', 'gc_tc_contract_value', 'material_responsibility', 'equipment_responsibility', 'equipment_budget'];
 
 interface ScopeQuestionsPanelProps {
   buildingType: BuildingType;
@@ -48,6 +49,15 @@ export function ScopeQuestionsPanel({
   isNonStandard = false,
 }: ScopeQuestionsPanelProps) {
   const isTC = creatorOrgType === 'TC';
+  const primaryFromRole = creatorOrgType === 'GC' ? 'Owner' : isTC ? 'Subcontractor' : 'Crew';
+  const primaryToRole = creatorOrgType === 'FC' ? 'Subcontractor' : 'General Contractor';
+  const primarySovLines = useMemo(() => withEquipmentSOVLine(sovLines, {
+    fromRole: primaryFromRole,
+    toRole: primaryToRole,
+    responsibility: answers.equipment_responsibility,
+    contractValue,
+    equipmentBudget: answers.equipment_budget,
+  }), [sovLines, primaryFromRole, primaryToRole, answers.equipment_responsibility, answers.equipment_budget, contractValue]);
 
   const scopeQuestions = useMemo(
     () => visibleQuestions.filter(q => !CONTRACT_FIELD_KEYS.includes(q.fieldKey)),
@@ -67,7 +77,7 @@ export function ScopeQuestionsPanel({
   const fcSovLines = useMemo(() => {
     if (!isTC || fcContractValue <= 0) return [];
     const fcAnswers = { ...answers, contract_value: fcContractValue };
-    return generateSOVLines(buildingType, fcAnswers);
+    return generateContractSOVLines(buildingType, fcAnswers, 'Crew', 'Subcontractor');
   }, [isTC, buildingType, answers, fcContractValue]);
 
   const showDualSov = isTC && fcContractValue > 0;
@@ -173,7 +183,7 @@ export function ScopeQuestionsPanel({
           </p>
         </div>
         <div className="flex-1 overflow-y-auto">
-          <SOVLivePreview lines={sovLines} buildingType={buildingType} isNonStandard={isNonStandard} />
+          <SOVLivePreview lines={primarySovLines} buildingType={buildingType} isNonStandard={isNonStandard} />
         </div>
       </div>
 

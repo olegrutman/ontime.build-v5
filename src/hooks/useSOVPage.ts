@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import type { SOVLine, SOVVersion, ScopeCoverage, SOVPrerequisites } from '@/types/sov';
+import { contractCarriesEquipment, newEquipmentSOVItem } from '@/lib/equipmentSOV';
 
 export function useSOVPage(projectId: string, contractId?: string | null, userOrgId?: string | null) {
   const { toast } = useToast();
@@ -15,7 +16,7 @@ export function useSOVPage(projectId: string, contractId?: string | null, userOr
     queryFn: async () => {
       let query = supabase
         .from('project_contracts')
-        .select('id, contract_sum, retainage_percent, from_role, to_role, trade, from_org_id, to_org_id')
+        .select('id, contract_sum, retainage_percent, from_role, to_role, trade, from_org_id, to_org_id, equipment_responsibility')
         .eq('project_id', projectId)
         .or('trade.is.null,and(trade.neq.Work Order,trade.neq.Work Order Labor)');
       if (userOrgId) {
@@ -172,6 +173,37 @@ export function useSOVPage(projectId: string, contractId?: string | null, userOr
         const err = await res.text();
         throw new Error(err || 'Failed to generate SOV');
       }
+
+      if (activeContract && contractCarriesEquipment(activeContract.from_role, activeContract.to_role, activeContract.equipment_responsibility)) {
+        const { data: generatedSov, error: generatedSovError } = await supabase
+          .from('project_sov')
+          .select('id')
+          .eq('project_id', projectId)
+          .eq('contract_id', activeContract.id)
+          .eq('sov_kind', 'base')
+          .order('version', { ascending: false })
+          .limit(1)
+          .single();
+        if (generatedSovError) throw generatedSovError;
+
+        const { data: existingEquipment } = await supabase
+          .from('project_sov_items')
+          .select('id')
+          .eq('sov_id', generatedSov.id)
+          .eq('line_category', 'equipment')
+          .maybeSingle();
+        if (!existingEquipment) {
+          const { count } = await supabase
+            .from('project_sov_items')
+            .select('id', { count: 'exact', head: true })
+            .eq('sov_id', generatedSov.id);
+          const { error: equipmentError } = await supabase
+            .from('project_sov_items')
+            .insert(newEquipmentSOVItem(projectId, generatedSov.id, count || 0));
+          if (equipmentError) throw equipmentError;
+        }
+      }
+
       await qc.invalidateQueries({ queryKey: ['sov-current', projectId, activeContractId] });
       await qc.invalidateQueries({ queryKey: ['sov-items'] });
       await qc.invalidateQueries({ queryKey: ['sov-versions', projectId] });
@@ -181,7 +213,7 @@ export function useSOVPage(projectId: string, contractId?: string | null, userOr
     } finally {
       setGenerating(false);
     }
-  }, [prereqs, projectId, activeContractId, qc, toast]);
+  }, [prereqs, projectId, activeContractId, activeContract, qc, toast]);
 
   // Update a line's percentage and redistribute
   const updateLinePct = useCallback(async (lineId: string, newPct: number) => {

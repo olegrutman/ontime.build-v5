@@ -4,6 +4,7 @@ export interface SOVLine {
   project_id: string;
   item_name: string;
   item_group: string | null;
+  line_category: 'work' | 'equipment';
   percent_of_contract: number | null;
   value_amount: number | null;
   scheduled_value: number | null;

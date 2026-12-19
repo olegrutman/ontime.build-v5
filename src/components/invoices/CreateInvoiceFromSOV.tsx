@@ -32,6 +32,7 @@ import { getContractDisplayName } from '@/hooks/useContractSOV';
 import { buildInvoiceNumber, invoiceOrderReference } from '@/lib/invoiceNumber';
 import { BulkCOInvoicePanel } from './BulkCOInvoicePanel';
 import { coLumpInvoiceSource } from '@/lib/coInvoiceRows';
+import { clampEquipmentBillingAmount, equipmentBillingPercent, remainingEquipmentBillingAmount } from '@/lib/equipmentSOV';
 
 
 interface Contract {
@@ -66,6 +67,7 @@ interface SOVItem {
   total_completion_percent: number;
   total_billed_amount: number;
   sort_order: number;
+  line_category?: 'work' | 'equipment';
 }
 
 interface BillingItem extends SOVItem {
@@ -141,7 +143,7 @@ function formatCurrency(amount: number): string {
     style: 'currency',
     currency: 'USD',
     minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(amount);
 }
 
@@ -422,7 +424,9 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
 
           // Max percent is simply what's remaining — the rejection trigger already
           // subtracted the old billing from total_completion_percent
-          const adjustedMaxPercent = Math.max(0, 100 - (item.total_completion_percent || 0));
+          const adjustedMaxPercent = item.line_category === 'equipment'
+            ? equipmentBillingPercent(remainingEquipmentBillingAmount(item.value_amount, item.total_billed_amount || 0), item.value_amount)
+            : Math.max(0, 100 - (item.total_completion_percent || 0));
 
           return {
             ...item,
@@ -456,7 +460,10 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
 
   const hasErrors = coLumpMode
     ? coOverbilling || coBillAmount <= 0
-    : billingItems.some(item => item.enabled && item.thisBillPercent > item.maxAllowedPercent);
+    : billingItems.some(item => item.enabled && (
+      item.thisBillPercent > item.maxAllowedPercent + 0.000001
+      || (item.line_category === 'equipment' && item.thisBillAmount > remainingEquipmentBillingAmount(item.value_amount, item.total_billed_amount || 0) + 0.005)
+    ));
 
   const hasSelectedItems = coLumpMode
     ? coBillAmount > 0
@@ -493,6 +500,19 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
         ...item,
         thisBillPercent: clampedPercent,
         thisBillAmount: billAmount,
+      };
+    }));
+  };
+
+  const handleEquipmentAmountChange = (itemId: string, amount: number) => {
+    setBillingItems(prev => prev.map(item => {
+      if (item.id !== itemId) return item;
+      const remaining = remainingEquipmentBillingAmount(item.value_amount, item.total_billed_amount || 0);
+      const billAmount = clampEquipmentBillingAmount(amount, remaining);
+      return {
+        ...item,
+        thisBillAmount: billAmount,
+        thisBillPercent: equipmentBillingPercent(billAmount, item.value_amount),
       };
     }));
   };
@@ -743,7 +763,7 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
           <DialogDescription>
             {isRevisionMode
               ? `Adjust SOV item percentages for ${revisionData?.invoiceNumber} and resubmit.`
-              : billMode === 'bulk' ? 'Pick the approved change orders to bill, then choose one combined invoice or separate invoices.' : 'Select SOV items and set completion percentage to generate an invoice.'}
+              : billMode === 'bulk' ? 'Pick the approved change orders to bill, then choose one combined invoice or separate invoices.' : 'Select SOV items, then enter work percentages or exact equipment amounts for this invoice.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -1141,12 +1161,14 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
                             <ElongatedSwitch
                               checked={item.enabled}
                               onCheckedChange={(checked) => handleToggleItem(item.id, checked)}
+                              disabled={item.line_category === 'equipment' && item.value_amount <= 0}
                               className="mt-1"
                             />
 
                             <div className="flex-1 min-w-0 space-y-3">
                               <div className="flex items-center justify-between">
                                 <span className="font-medium truncate">{item.item_name}</span>
+                                {item.line_category === 'equipment' && <Badge variant="outline" className="shrink-0 text-[10px]">Equipment</Badge>}
                                 <span className="text-sm text-muted-foreground flex-shrink-0 ml-2">
                                   {formatCurrency(item.value_amount)}
                                 </span>
@@ -1161,20 +1183,24 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
                                 </span>
                                 <span className={cn(
                                   "font-medium",
-                                  item.maxAllowedPercent === 0 
-                                    ? "text-state-approved" 
+                                  item.maxAllowedPercent === 0 && item.value_amount > 0
+                                    ? "text-state-approved"
                                     : "text-muted-foreground"
                                 )}>
-                                  {item.maxAllowedPercent === 0 
-                                    ? "Fully billed" 
-                                    : `${formatCurrency(item.value_amount - previousBilledAmount)} remaining`
+                                  {item.line_category === 'equipment' && item.value_amount <= 0
+                                    ? "No value assigned"
+                                    : item.maxAllowedPercent === 0
+                                      ? "Fully billed"
+                                      : `${formatCurrency(item.value_amount - previousBilledAmount)} remaining`
                                   }
                                 </span>
                               </div>
 
                               {item.enabled && (
                                 <>
-                                  {item.maxAllowedPercent === 0 ? (
+                                  {item.line_category === 'equipment' && item.value_amount <= 0 ? (
+                                    <div className="text-sm text-muted-foreground">Set an equipment value in the SOV before billing.</div>
+                                  ) : item.maxAllowedPercent === 0 ? (
                                     <div className="flex items-center gap-2 text-sm text-state-approved">
                                       <CheckCircle className="h-4 w-4" />
                                       <span>Fully billed (100%)</span>
@@ -1228,33 +1254,55 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
                                         </div>
                                       </div>
 
-                                      <div className="flex items-center gap-4">
-                                        <div className="flex-1">
-                                          <Slider
-                                            value={[item.thisBillPercent]}
-                                            onValueChange={([value]) => handlePercentChange(item.id, value)}
-                                            max={item.maxAllowedPercent}
-                                            step={1}
-                                            disabled={!item.enabled}
-                                          />
+                                      {item.line_category === 'equipment' ? (
+                                        <div className="max-w-xs space-y-1.5">
+                                          <Label htmlFor={`equipment-bill-${item.id}`}>Amount to bill</Label>
+                                          <div className="relative">
+                                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
+                                            <Input
+                                              id={`equipment-bill-${item.id}`}
+                                              type="number"
+                                              min={0}
+                                              max={remainingEquipmentBillingAmount(item.value_amount, item.total_billed_amount || 0)}
+                                              step="0.01"
+                                              inputMode="decimal"
+                                              value={item.thisBillAmount || ''}
+                                              onChange={(e) => handleEquipmentAmountChange(item.id, parseFloat(e.target.value) || 0)}
+                                              className="h-9 pl-7 text-right font-mono"
+                                            />
+                                          </div>
                                         </div>
-                                        <div className="flex items-center gap-1 w-24">
-                                          <Input
-                                            type="number"
-                                            min="0"
-                                            max={item.maxAllowedPercent}
-                                            step="0.5"
-                                            value={item.thisBillPercent}
-                                            onChange={(e) => handlePercentChange(item.id, parseFloat(e.target.value) || 0)}
-                                            disabled={!item.enabled}
-                                            className="h-8 w-16 text-right"
-                                          />
-                                          <span className="text-sm">%</span>
+                                      ) : (
+                                        <div className="flex items-center gap-4">
+                                          <div className="flex-1">
+                                            <Slider
+                                              value={[item.thisBillPercent]}
+                                              onValueChange={([value]) => handlePercentChange(item.id, value)}
+                                              max={item.maxAllowedPercent}
+                                              step={1}
+                                              disabled={!item.enabled}
+                                            />
+                                          </div>
+                                          <div className="flex items-center gap-1 w-24">
+                                            <Input
+                                              type="number"
+                                              min="0"
+                                              max={item.maxAllowedPercent}
+                                              step="0.5"
+                                              value={item.thisBillPercent}
+                                              onChange={(e) => handlePercentChange(item.id, parseFloat(e.target.value) || 0)}
+                                              disabled={!item.enabled}
+                                              className="h-8 w-16 text-right"
+                                            />
+                                            <span className="text-sm">%</span>
+                                          </div>
                                         </div>
-                                      </div>
+                                      )}
 
                                       <div className="text-xs text-muted-foreground">
-                                        Max available: {item.maxAllowedPercent.toFixed(1)}%
+                                        {item.line_category === 'equipment'
+                                          ? `Up to ${formatCurrency(remainingEquipmentBillingAmount(item.value_amount, item.total_billed_amount || 0))} remaining`
+                                          : `Max available: ${item.maxAllowedPercent.toFixed(1)}%`}
                                       </div>
                                     </>
                                   )}

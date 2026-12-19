@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { ProjectContract, getContractDisplayName, createScheduleItemsFromSOVItems, getExistingSOVItems } from '@/hooks/useContractSOV';
+import { contractCarriesEquipment, newEquipmentSOVItem } from '@/lib/equipmentSOV';
 
 interface UploadSOVDialogProps {
   open: boolean;
@@ -159,8 +160,13 @@ export function UploadSOVDialog({ open, onOpenChange, contracts, projectId, onCr
         item_name: item.name,
         percent_of_contract: item.percent,
         value_amount: Math.round((selectedContract.contract_sum * item.percent / 100) * 100) / 100,
+        line_category: 'work' as 'work' | 'equipment',
         source: 'user' as const,
       }));
+
+      if (contractCarriesEquipment(selectedContract.from_role, selectedContract.to_role, selectedContract.equipment_responsibility)) {
+        itemsToInsert.push(newEquipmentSOVItem(projectId, newSov.id, itemsToInsert.length));
+      }
 
       const { data: insertedItems, error: itemsError } = await supabase
         .from('project_sov_items')

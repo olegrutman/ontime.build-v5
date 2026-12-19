@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { BuildingType, Answers, SOVLine, WizardQuestion } from '@/hooks/useSetupWizardV2';
 import { OrgType } from '@/types/organization';
-import { DollarSign, ArrowUp, ArrowDown, ShieldCheck, Lock, Building2, Info } from 'lucide-react';
+import { DollarSign, ArrowUp, ArrowDown, ShieldCheck, Lock, Building2, Info, Truck } from 'lucide-react';
 
 export interface DownstreamContractRow {
   id: string;                    // project_contracts.id
@@ -43,6 +43,58 @@ const MATERIAL_OPTIONS = [
   { value: 'TC', label: 'Subcontractor supplies materials' },
   { value: 'SPLIT', label: 'Split responsibility' },
 ] as const;
+
+const EQUIPMENT_OPTIONS = [
+  { value: 'GC', label: 'General Contractor' },
+  { value: 'TC', label: 'Subcontractor' },
+  { value: 'FC', label: 'Crew' },
+] as const;
+
+function EquipmentResponsibilityCard({ answers, setAnswer }: Pick<ContractsStepProps, 'answers' | 'setAnswer'>) {
+  const responsibility = answers.equipment_responsibility ? String(answers.equipment_responsibility) : '';
+  const budget = typeof answers.equipment_budget === 'number' ? answers.equipment_budget : 0;
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base flex items-center gap-2"><Truck className="h-4 w-4 text-muted-foreground" />Equipment Responsibility</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <p className="text-sm text-muted-foreground mb-3">Who is responsible for equipment on this project?</p>
+          <RadioGroup value={responsibility} onValueChange={(val) => setAnswer('equipment_responsibility', val)} className="space-y-2">
+            {EQUIPMENT_OPTIONS.map((opt) => (
+              <div key={opt.value} className="flex items-center space-x-2">
+                <RadioGroupItem value={opt.value} id={`equipment-${opt.value}`} />
+                <Label htmlFor={`equipment-${opt.value}`} className="font-normal cursor-pointer">{opt.label}</Label>
+              </div>
+            ))}
+          </RadioGroup>
+          <p className="text-xs text-muted-foreground mt-3">Only that company's SOV will include an equipment line.</p>
+        </div>
+        {responsibility && (
+          <div className="max-w-sm">
+            <Label htmlFor="equipment_budget">Equipment value included in the contract</Label>
+            <div className="relative mt-1.5">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">$</span>
+              <Input
+                id="equipment_budget"
+                type="number"
+                min={0}
+                step="0.01"
+                className="pl-7"
+                placeholder="0.00"
+                value={budget || ''}
+                onChange={(e) => setAnswer('equipment_budget', e.target.value ? Number(e.target.value) : 0)}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground mt-1.5">The other SOV lines adjust automatically so the total stays at 100%.</p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
 
 export function ContractsStep({
   answers,
@@ -106,6 +158,8 @@ export function ContractsStep({
             </RadioGroup>
           </CardContent>
         </Card>
+
+        <EquipmentResponsibilityCard answers={answers} setAnswer={setAnswer} />
 
         {/* Supplier → You (locked) */}
         {buyerIsMaterialResp && supplierContract && (
@@ -271,6 +325,8 @@ export function ContractsStep({
           </RadioGroup>
         </CardContent>
       </Card>
+
+      <EquipmentResponsibilityCard answers={answers} setAnswer={setAnswer} />
 
       <div className={isTC || isGC ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : ''}>
         <Card>

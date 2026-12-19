@@ -337,7 +337,10 @@ function SOVContractSection({
                                         }}
                                       >
                                         {item.item_name}
-                                        {item.source === 'user' && (
+                                        {item.line_category === 'equipment' && (
+                                          <span className="ml-2 inline-flex rounded-full border border-border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground align-middle">Equipment</span>
+                                        )}
+                                        {item.source === 'user' && item.line_category !== 'equipment' && (
                                           <span className="ml-2 inline-flex rounded-full border border-primary/40 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary align-middle">Extra scope</span>
                                         )}
                                       </span>

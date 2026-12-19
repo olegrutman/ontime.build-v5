@@ -30,6 +30,7 @@ export async function createScheduleItemsFromSOVItems(
 }
 
 import { baseContractSum } from '@/lib/contractSums';
+import { contractCarriesEquipment, newEquipmentSOVItem } from '@/lib/equipmentSOV';
 export { baseContractSum };
 
 // Contract types
@@ -51,6 +52,7 @@ export interface ProjectContract {
   to_org_id?: string | null;
   from_org_name?: string | null;
   to_org_name?: string | null;
+  equipment_responsibility?: 'GC' | 'TC' | 'FC' | null;
 }
 
 // SOV types
@@ -80,6 +82,7 @@ export interface ContractSOVItem {
   total_billed_amount: number;
   total_completion_percent: number;
   source: 'template' | 'user';
+  line_category: 'work' | 'equipment';
   created_at: string;
 }
 
@@ -344,6 +347,7 @@ export async function getExistingSOVItems(projectId: string): Promise<{item_name
     .from('project_sov_items')
     .select('item_name, percent_of_contract, sort_order')
     .eq('sov_id', existingSov.id)
+    .eq('line_category', 'work')
     .order('sort_order');
   
   return items?.length ? items : null;
@@ -443,6 +447,7 @@ export function useContractSOV(projectId: string | undefined) {
           to_org_id: c.to_org_id,
           from_org_name: c.from_org?.name || null,
           to_org_name: c.to_org?.name || null,
+          equipment_responsibility: c.equipment_responsibility ?? null,
         }))
         // Filter to only contracts where current user's org is a party
         // Project creators see ALL project contracts
@@ -681,10 +686,15 @@ export function useContractSOV(projectId: string | undefined) {
             percent_of_contract: percent,
             value_amount: value,
             floor_label: null,
+            line_category: 'work' as 'work' | 'equipment',
             source: 'template' as const
           };
         });
         
+        if (contractCarriesEquipment(contract.from_role, contract.to_role, contract.equipment_responsibility)) {
+          itemsToInsert.push({ ...newEquipmentSOVItem(projectId, newSov.id, itemsToInsert.length), source: 'template' as const });
+        }
+
         const { data: insertedItems, error: itemsError } = await supabase
           .from('project_sov_items')
           .insert(itemsToInsert)

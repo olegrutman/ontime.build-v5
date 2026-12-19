@@ -6901,6 +6901,7 @@ export type Database = {
           contract_sum: number | null
           created_at: string
           created_by_user_id: string | null
+          equipment_responsibility: string | null
           from_org_id: string | null
           from_role: string
           id: string
@@ -6933,6 +6934,7 @@ export type Database = {
           contract_sum?: number | null
           created_at?: string
           created_by_user_id?: string | null
+          equipment_responsibility?: string | null
           from_org_id?: string | null
           from_role: string
           id?: string
@@ -6964,6 +6966,7 @@ export type Database = {
           contract_sum?: number | null
           created_at?: string
           created_by_user_id?: string | null
+          equipment_responsibility?: string | null
           from_org_id?: string | null
           from_role?: string
           id?: string
@@ -8390,6 +8393,7 @@ export type Database = {
           is_locked: boolean
           item_group: string | null
           item_name: string
+          line_category: string
           percent_of_contract: number | null
           project_id: string
           remaining_amount: number
@@ -8415,6 +8419,7 @@ export type Database = {
           is_locked?: boolean
           item_group?: string | null
           item_name: string
+          line_category?: string
           percent_of_contract?: number | null
           project_id: string
           remaining_amount?: number
@@ -8439,6 +8444,7 @@ export type Database = {
           is_locked?: boolean
           item_group?: string | null
           item_name?: string
+          line_category?: string
           percent_of_contract?: number | null
           project_id?: string
           remaining_amount?: number
