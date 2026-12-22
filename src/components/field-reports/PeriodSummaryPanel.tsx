@@ -23,6 +23,7 @@ import { SheetSection, TypedSheet, sheetMoney } from '@/components/documents/Typ
 import { useSignedUrl } from '@/hooks/useSignedUrl';
 import { invoiceDetailHref } from '@/lib/invoiceNavigation';
 import { cn } from '@/lib/utils';
+import { PeriodNarrative } from './PeriodNarrative';
 import {
   PERIOD_PRESETS,
   type PeriodDateRange,
@@ -322,6 +323,12 @@ export function PeriodSummaryPanel({
               <ReportMetric label="Invoices sent" value={money(data.invoices.sent_total)} note={`${quantity(data.invoices.sent_count)} submitted in this period`} />
             </div>
           </SheetSection>
+
+          <PeriodNarrative
+            key={`${user?.id}:${projectId}:${data.viewer.org_id}:${range.start}:${range.end}`}
+            projectId={projectId} orgId={data.viewer.org_id} start={range.start} end={range.end}
+            recordsUpdatedAt={summaryQuery.dataUpdatedAt}
+          />
 
           <SheetSection title="Financial activity">
             <div className="grid gap-3 sm:grid-cols-2">

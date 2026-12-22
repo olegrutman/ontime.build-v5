@@ -8475,6 +8475,63 @@ export type Database = {
           },
         ]
       }
+      project_summary_paragraphs: {
+        Row: {
+          end_date: string
+          organization_id: string
+          paragraph: string
+          project_id: string
+          start_date: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          end_date: string
+          organization_id: string
+          paragraph: string
+          project_id: string
+          start_date: string
+          updated_at?: string
+        }
+        Update: {
+          end_date?: string
+          organization_id?: string
+          paragraph?: string
+          project_id?: string
+          start_date?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_summary_paragraphs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "connected_team_target_directory"
+            referencedColumns: ["org_id"]
+          },
+          {
+            foreignKeyName: "project_summary_paragraphs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organization_join_directory"
+            referencedColumns: ["org_id"]
+          },
+          {
+            foreignKeyName: "project_summary_paragraphs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_summary_paragraphs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_team: {
         Row: {
           accepted_at: string | null

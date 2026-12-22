@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Add an editable AI executive paragraph to the period report, generated from the caller's authorized report records; company-private saving by project/date range, regenerate and print current edits. Real Big Sky Barn generation, edit/save/reload, five-page PDF, 320/394px editor fit, date isolation, streaming-error preservation and rejected unauthorized writes pass; 11 focused tests pass. Test paragraphs removed. Live generation checked as a Subcontractor only.
 - [x] Sasha plays only on real pages: removed the three stand-in demo screens and the pop-up samples page; added a labelled practice project per Subcontractor company with a sample General Contractor, and rebuilt the full change order demo there (create, price, send, sample approval). Checked at 1280, 394 and 320px.
 - [ ] Rebuild Sasha's invoice-from-order demo (payment sent / received) and contract billing demo on the practice project.
 - [ ] Give General Contractor, Crew and Supplier companies their own practice project seat for full Sasha demos.
