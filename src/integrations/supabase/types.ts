@@ -12188,6 +12188,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_project_period_summary: {
+        Args: { _end_date: string; _project_id: string; _start_date: string }
+        Returns: Json
+      }
       get_project_relationships: {
         Args: { _project_id: string }
         Returns: {
