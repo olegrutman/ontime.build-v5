@@ -597,7 +597,13 @@ export function useChangeOrderDetail(coId: string | null) {
       if (error) throw error;
       return assertUpdatedChangeOrder(data as ChangeOrder | null, 'submit');
     },
-    onSuccess: invalidate,
+    onSuccess: (saved) => {
+      queryClient.setQueryData(['co-detail', saved.id, 'co'], (old: ChangeOrder | undefined) => old ? {
+        ...old, status: saved.status, submitted_at: saved.submitted_at,
+        kept_internal: saved.kept_internal, rejected_at: saved.rejected_at, rejection_note: saved.rejection_note,
+      } : old);
+      invalidate();
+    },
   });
 
   const approveCO = useMutation({
@@ -648,7 +654,12 @@ export function useChangeOrderDetail(coId: string | null) {
       if (error) throw error;
       return assertUpdatedChangeOrder(data as ChangeOrder | null, 'reject');
     },
-    onSuccess: invalidate,
+    onSuccess: (saved) => {
+      queryClient.setQueryData(['co-detail', saved.id, 'co'], (old: ChangeOrder | undefined) => old ? {
+        ...old, status: saved.status, rejected_at: saved.rejected_at, rejection_note: saved.rejection_note,
+      } : old);
+      invalidate();
+    },
   });
 
   const requestNTEIncrease = useMutation({

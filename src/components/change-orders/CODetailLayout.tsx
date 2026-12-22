@@ -323,7 +323,14 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
     queryClient.invalidateQueries({ queryKey: ['co-review-events', coId] });
     queryClient.invalidateQueries({ queryKey: ['co-crew-submissions', coId] });
     queryClient.invalidateQueries({ queryKey: ['co-responsibility', coId] });
-    await queryClient.refetchQueries({ queryKey: ['co-detail', coId] });
+    // Refresh actionable state first; ledgers/history must not hold buttons open.
+    const primary = Promise.all([
+      queryClient.refetchQueries({ queryKey: ['co-detail', coId, 'co'], exact: true }),
+      queryClient.refetchQueries({ queryKey: ['co-detail', coId, 'line-items'], exact: true }),
+    ]);
+    void queryClient.refetchQueries({ queryKey: ['co-detail', coId], predicate: query =>
+      !['co', 'line-items'].includes(String(query.queryKey[2])) });
+    await primary;
   }
 
   function handleBack() { navigate(`/project/${projectId}/change-orders`); }

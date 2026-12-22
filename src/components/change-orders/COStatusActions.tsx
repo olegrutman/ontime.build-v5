@@ -301,10 +301,10 @@ export function COStatusActions({
     setActing(true);
     try {
       await shareCO.mutateAsync(co.id);
+      await onRefresh();
       toast.success('CO shared');
       await logActivity('shared');
       await notifyOrg(co.assigned_to_org_id, 'CO_SHARED');
-      onRefresh();
     } catch (err: any) {
       toast.error(err?.message ?? 'Failed to share');
     } finally {
@@ -333,10 +333,10 @@ export function COStatusActions({
           draft_shared_with_next: true,
         },
       });
+      await onRefresh();
       toast.success(`Sent to ${rl.TC} as work in progress`);
       await logActivity('sent_to_wip');
       await notifyOrg(assignee, 'CO_SHARED');
-      onRefresh();
     } catch (err: any) {
       toast.error(err?.message ?? 'Failed');
     } finally {
@@ -354,10 +354,10 @@ export function COStatusActions({
           closed_for_pricing_at: new Date().toISOString(),
         },
       });
+      await onRefresh();
       toast.success('CO closed for final pricing');
       await logActivity('closed_for_pricing');
       await notifyAllCOParties('CO_CLOSED_FOR_PRICING');
-      onRefresh();
     } catch (err: any) {
       toast.error(err?.message ?? 'Failed');
     } finally {
@@ -405,10 +405,10 @@ export function COStatusActions({
       });
 
       await submitCO.mutateAsync(co.id);
+      await onRefresh();
       toast.success('CO submitted for approval');
       await logActivity('submitted', undefined, submitAmount || undefined);
       await notifyOrg(assignee, 'CHANGE_SUBMITTED', submitAmount || undefined);
-      onRefresh();
     } catch (err: any) {
       toast.error(err?.message ?? 'Failed to submit');
     } finally {
@@ -466,6 +466,8 @@ export function COStatusActions({
         if (forwardedError) throw forwardedError;
         const nextOrgId = forwarded.assigned_to_org_id ?? null;
 
+        setApproveOpen(false);
+        await onRefresh();
         successMessage = `Sent to ${rl.GC} for approval`;
         await logActivity('forwarded_to_gc', undefined, financials?.grandTotal || undefined);
         await notifyOrg(nextOrgId, 'CHANGE_SUBMITTED', financials?.grandTotal || undefined);
@@ -482,6 +484,8 @@ export function COStatusActions({
           backchargeAmount: isDamagedByOthers && backchargeAmount ? Number(backchargeAmount) : null,
           backchargeResponsibleName: isDamagedByOthers ? selectedOrg?.org_name ?? null : null,
         });
+        setApproveOpen(false);
+        await onRefresh();
         const finalStatus = result.status;
         const approvedAmount = Number(result.approved_amount ?? 0);
 
@@ -508,7 +512,6 @@ export function COStatusActions({
 
       setApproveOpen(false);
       try {
-        await onRefresh();
         if (successMessage) toast.success(successMessage);
         if (repeatMessage) toast.info(repeatMessage);
       } catch {
@@ -529,10 +532,10 @@ export function COStatusActions({
     try {
       const { error } = await supabase.rpc('set_own_change_order_internal', { _co_id: co.id, _internal: true });
       if (error) throw error;
+      await onRefresh();
       toast.success(wasSubmitted ? `Recalled from ${rl.GC} and approved internally` : 'Approved internally — nothing sent upstream');
       await logActivity('approved_internal', wasSubmitted ? `Recalled from ${rl.GC}; approved internally` : 'Approved without upstream submission', submitAmount || undefined);
       if (wasSubmitted) await notifyOrg(co.assigned_to_org_id, 'CO_RECALLED');
-      onRefresh();
     } catch (err: any) {
       toast.error(err?.message ?? 'Failed to approve internally');
     } finally {
@@ -545,9 +548,9 @@ export function COStatusActions({
     try {
       const { error } = await supabase.rpc('approve_crew_change_order', { _co_id: co.id, _keep_internal: keepInternal });
       if (error) throw error;
+      await onRefresh();
       toast.success(keepInternal ? `${rl.FC} work approved and kept as internal cost` : `${rl.FC} work approved — ready to send to ${rl.GC}`);
       await logActivity('approved_fc', keepInternal ? 'Kept as internal cost' : undefined, financials?.fcLaborTotal || undefined);
-      onRefresh();
     } catch (err: any) {
       toast.error(err?.message ?? 'Failed to approve');
     } finally {
@@ -560,9 +563,9 @@ export function COStatusActions({
     try {
       const { error } = await supabase.rpc('set_crew_change_order_internal', { _co_id: co.id, _internal: internal });
       if (error) throw error;
+      await onRefresh();
       toast.success(internal ? 'Kept as internal cost — not billed upstream' : `Moved back to ready to send to ${rl.GC}`);
       await logActivity(internal ? 'kept_internal' : 'unmarked_internal');
-      onRefresh();
     } catch (err: any) {
       toast.error(err?.message ?? 'Failed to update');
     } finally {
@@ -581,13 +584,13 @@ export function COStatusActions({
       } else {
         await rejectCO.mutateAsync({ coId: co.id, note: rejectNote.trim() });
       }
+      await onRefresh();
       toast.success(crewPending ? `Returned to ${rl.FC} for correction` : 'CO rejected');
       await logActivity('rejected', rejectNote.trim());
       // Creator is notified by the notify_co_status_change DB trigger.
       await notifyAllCOParties('CHANGE_REJECTED', undefined, [co.created_by_user_id]);
       setRejectOpen(false);
       setRejectNote('');
-      onRefresh();
     } catch (err: any) {
       toast.error(err?.message ?? 'Failed to reject');
     } finally {
@@ -607,10 +610,10 @@ export function COStatusActions({
           draft_shared_with_next: false,
         },
       });
+      await onRefresh();
       toast.success('CO recalled');
       await logActivity('recalled');
       await notifyOrg(co.assigned_to_org_id, 'CO_RECALLED');
-      onRefresh();
     } catch (err: any) {
       toast.error(err?.message ?? 'Failed to recall');
     } finally {
@@ -628,9 +631,9 @@ export function COStatusActions({
     setActing(true);
     try {
       await saveEntireOrderCompletion(co.id);
+      await onRefresh();
       toast.success(co.pricing_type === 'fixed' ? 'Entire order and all items marked completed' : 'Order closed out — every item is completed');
       await notifyOrg(co.org_id, 'CO_COMPLETED');
-      onRefresh();
     } catch (err: any) {
       toast.error(err?.message ?? 'Failed');
     } finally {
@@ -649,10 +652,10 @@ export function COStatusActions({
           contracted_at: new Date().toISOString(),
         },
       });
+      await onRefresh();
       toast.success(co.pricing_type === 'fixed' ? `Completion acknowledged — ${rl.TC} can now invoice` : 'Closeout approved');
       await logActivity('acknowledged_completion');
       await notifyOrg(co.assigned_to_org_id, 'CO_ACKNOWLEDGED');
-      onRefresh();
     } catch (err: any) {
       toast.error(err?.message ?? 'Failed');
     } finally {
@@ -672,12 +675,12 @@ export function COStatusActions({
           withdrawn_reason: withdrawReason.trim(),
         },
       });
+      await onRefresh();
       toast.success('CO withdrawn permanently');
       await logActivity('withdrawn', withdrawReason.trim());
       await notifyAllCOParties('CO_WITHDRAWN');
       setWithdrawOpen(false);
       setWithdrawReason('');
-      onRefresh();
     } catch (err: any) {
       toast.error(err?.message ?? 'Failed to withdraw');
     } finally {
@@ -855,6 +858,7 @@ export function COStatusActions({
           <h3 className="text-sm font-semibold text-foreground">Actions</h3>
         </div>}
         <div className={bare ? 'space-y-2' : 'px-4 py-3 space-y-2'}>
+          {acting && <p role="status" className="text-xs text-muted-foreground">Saving action…</p>}
           {canShare && (
             <Button variant="outline" size="sm" className="w-full min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs gap-1" onClick={doShare} disabled={acting}>
               {acting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Share2 className="h-3 w-3" />}

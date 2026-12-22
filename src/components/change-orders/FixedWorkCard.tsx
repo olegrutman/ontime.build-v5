@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { publishWorkProgress, workProgressPatch } from '@/lib/coActionRefresh';
 import { Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -27,8 +29,10 @@ export function FixedWorkCard({ co, canUpdate, pricingReady, completedItems, ite
   onSaved: () => void | Promise<unknown>;
   onCompleted?: (completedOn: string) => void | Promise<unknown>;
 }) {
-  const status = fixedWorkStatus(co);
-  const completedOn = fixedWorkCompletedOn(co);
+  const queryClient = useQueryClient();
+  const [preview, setPreview] = useState<FixedWorkOrder | null>(null);
+  const status = fixedWorkStatus(preview ?? co);
+  const completedOn = fixedWorkCompletedOn(preview ?? co);
   const editable = canUpdate && fixedWorkCanChange(co);
   const completionAllowed = canCompleteEntireOrder(co, pricingReady);
   const [saving, setSaving] = useState<TMWorkStatus | null>(null);
@@ -43,23 +47,27 @@ export function FixedWorkCard({ co, canUpdate, pricingReady, completedItems, ite
       if (problem) { toast.error(problem); return; }
     }
     setSaving(next);
+    const patch = workProgressPatch(co, next, on, new Date().toISOString());
+    setPreview({ ...co, ...patch });
     try {
       await saveFixedWorkStatus(co.id, next, on);
+      await publishWorkProgress(queryClient, co.id, patch);
       setConfirming(false);
       toast.success(
         next === 'completed' ? 'Entire order and all items marked completed'
           : next === 'in_progress' ? (status === 'in_progress' ? 'Noted — still in progress' : 'Work marked in progress')
           : 'Work set back to not started',
       );
-      if (next === 'completed' && on) await onCompleted?.(on);
       await onSaved();
+      if (next === 'completed' && on) void Promise.resolve(onCompleted?.(on)).catch(() => toast.warning('Work saved, but the completion alert could not be sent.'));
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Could not update the work status');
-    } finally { setSaving(null); }
+      toast.error((error as { message?: string })?.message || 'Could not update the work status');
+    } finally { setPreview(null); setSaving(null); }
   }
 
   return (
     <section aria-label="Work completion" className="space-y-3 rounded-xl border border-border bg-card p-3.5">
+      {saving && <p role="status" className="text-xs text-muted-foreground">Saving…</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-sm font-bold text-foreground">Entire order status</h4>
         <TMWorkPill status={status} />
@@ -131,7 +139,7 @@ export function FixedWorkCard({ co, canUpdate, pricingReady, completedItems, ite
 
       {itemCount > 0 && (
         <p className="flex items-baseline justify-between gap-3 border-t border-border pt-2.5 text-xs">
-          <span>Items completed</span><strong>{completedItems} of {itemCount}</strong>
+          <span>Items completed</span><strong>{saving === 'completed' ? itemCount : completedItems} of {itemCount}</strong>
         </p>
       )}
       <p className="text-xs leading-relaxed text-muted-foreground">You can complete items individually or with the entire order. Neither approves the price, creates an invoice or pays it.</p>

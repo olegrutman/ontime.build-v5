@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { CheckCircle, Loader2, Lock, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,7 @@ export function ItemCompletionControl({ item, context, canAct, completionSummary
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const queryClient = useQueryClient();
   const [date, setDate] = useState(() => isoDay(new Date()));
   const [saving, setSaving] = useState(false);
   const today = isoDay(new Date());
@@ -37,6 +39,12 @@ export function ItemCompletionControl({ item, context, canAct, completionSummary
     setSaving(true);
     try {
       await saveItemCompletion(item.id, completed, completed ? date : null);
+      // Update every mounted copy (scope row, item window and Actions count).
+      const itemQueries = { queryKey: ['co-detail'], predicate: (query: any) =>
+        query.queryKey[2] === 'line-items' && Array.isArray(query.state.data) && query.state.data.some((row: any) => row.id === item.id) };
+      await queryClient.cancelQueries(itemQueries);
+      queryClient.setQueriesData(itemQueries, (old: any[] | undefined) => old?.map(row =>
+        row.id === item.id ? { ...row, completed_at: completed ? `${date}T12:00:00.000Z` : null } : row));
       setOpen(false);
       const nextCompletedItems = Math.max(0, completionSummary.completedItems + (completed ? 1 : -1));
       toast.success(completed
@@ -44,7 +52,7 @@ export function ItemCompletionControl({ item, context, canAct, completionSummary
         : `Item reopened — ${nextCompletedItems} of ${completionSummary.itemCount} completed. Whole order: ${completionSummary.orderStatusLabel}.`);
       await onChanged();
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Could not update this item');
+      toast.error((error as { message?: string })?.message || 'Could not update this item');
     } finally { setSaving(false); }
   }
 
