@@ -1,9 +1,9 @@
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { RefreshCw, BarChart3 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useYearlyReport } from '@/hooks/useYearlyReport';
-import { reportTotals, reportForecast, reportMonths, validReportRange } from '@/lib/yearlyReporting';
+import { reportTotals, reportMonths, validReportRange } from '@/lib/yearlyReporting';
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,6 +13,7 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ProjectReportBreakdown } from './ProjectReportBreakdown';
 
 export function YearlyReportPanel({ projectId }: {projectId?:string}) {
  const { userOrgRoles,permissions,loading }=useAuth();
@@ -60,9 +61,8 @@ export function YearlyReportPanel({ projectId }: {projectId?:string}) {
    <Card><CardContent className="p-4 grid gap-4 sm:grid-cols-3"><div><p className="text-xs text-muted-foreground">Collected in period</p><p className="font-mono text-lg" data-testid="report-collected">{money(totals.collected)}</p></div><div><p className="text-xs text-muted-foreground">Billed but uncollected through end date</p><p className="font-mono text-lg">{money(totals.unpaid)}</p></div><div><p className="text-xs text-muted-foreground">Pending proposals · not approved</p><p className="font-mono text-lg" data-testid="report-pending">{money(totals.pending)}</p></div></CardContent></Card>
    {query.data.projects.length===0 ? <Card><CardContent className="p-6 text-sm text-muted-foreground">No accessible company projects to report. Practice projects are excluded.</CardContent></Card> : <>
     <Card><CardHeader><CardTitle className="flex gap-2 items-center"><BarChart3 className="h-5 w-5" />{cash?'Monthly confirmed cash':'Monthly billing & recorded costs'}</CardTitle></CardHeader><CardContent><div className="h-64 w-full min-w-0" role="img" aria-label="Monthly income and costs chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={months} margin={{left:0,right:8}}><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /><XAxis dataKey="month" tickFormatter={v=>v.slice(5)} fontSize={12} /><YAxis width={58} fontSize={12} tickFormatter={v=>`$${Math.round(v/1000)}k`} /><Tooltip formatter={(v:number)=>formatCurrency(v)} /><Legend /><Bar isAnimationActive={false} dataKey="income" name={cash?'Collected':'Billed'} fill="hsl(var(--type-sov))" radius={[4,4,0,0]} /><Bar isAnimationActive={false} dataKey="costs" name={cash?'Paid out':'Recorded costs'} fill="hsl(var(--primary))" radius={[4,4,0,0]} /></BarChart></ResponsiveContainer></div></CardContent></Card>
-    <Card><CardHeader><CardTitle>Project breakdown</CardTitle><p className="text-sm text-muted-foreground">Open a project name for its report. Amounts belong only to your company.</p></CardHeader><CardContent>
-     <div className="hidden md:block overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b text-muted-foreground"><th className="text-left py-3">Project</th>{[cash?'Collected':'Billed',cash?'Paid out':'Recorded costs',cash?'Cash balance':'Recorded profit','Remaining to bill'].map(s=><th key={s} className="text-right px-2 py-3">{s}</th>)}</tr></thead><tbody>{query.data.projects.map(r=><tr key={r.id} className="border-b last:border-0"><td className="py-3 max-w-[240px] break-words"><Link className="text-primary underline underline-offset-4" to={`/project/${r.id}/reports?${params}`}>{r.name}</Link></td>{[cash?r.collected:r.billed,cash?r.paid:r.costs,(cash?r.collected:r.billed)-(cash?r.paid:r.costs),reportForecast(r,pending)].map((v,i)=><td key={i} className="text-right p-2 font-mono whitespace-nowrap">{money(v)}</td>)}</tr>)}</tbody></table></div>
-     <div className="md:hidden space-y-3">{query.data.projects.map(r=><div key={r.id} className="border rounded-xl p-3"><Link className="text-primary underline font-semibold break-words" to={`/project/${r.id}/reports?${params}`}>{r.name}</Link><dl className="mt-3 grid grid-cols-2 gap-3 text-xs">{[[cash?'Collected':'Billed',cash?r.collected:r.billed],[cash?'Paid out':'Recorded costs',cash?r.paid:r.costs],[cash?'Cash balance':'Recorded profit',(cash?r.collected:r.billed)-(cash?r.paid:r.costs)],['Remaining to bill',reportForecast(r,pending)]].map(([k,v])=><div key={String(k)}><dt className="text-muted-foreground">{k}</dt><dd className="font-mono mt-1 break-words">{money(v as number|null)}</dd></div>)}</dl></div>)}</div>
+    <Card><CardHeader><CardTitle>Project breakdown</CardTitle><p className="text-sm text-muted-foreground">Compare each whole-project original plan with actual results in your selected dates. Variance = actual minus original; these are not prorated targets.</p><p className="text-xs text-muted-foreground">Original cost is the base value of your downstream contracts, before approved changes. It excludes uncontracted materials, equipment and private expenses; potential profit is therefore contract-based, not a complete profit forecast. Missing baselines show “Not recorded.”</p></CardHeader><CardContent className="space-y-4">
+     {query.data.projects.map(r=><ProjectReportBreakdown key={r.id} row={r} cash={cash} pending={pending} search={params.toString()} />)}
     </CardContent></Card>
    </>}
    <Card><CardHeader><CardTitle>How to read this report</CardTitle></CardHeader><CardContent className="text-sm text-muted-foreground space-y-2">

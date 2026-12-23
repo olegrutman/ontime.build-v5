@@ -1,5 +1,5 @@
 export interface ReportProject {
-  id: string; name: string; approved_value: number | null; pending_value: number;
+  id: string; name: string; original_value?: number | null; original_cost?: number | null; approved_value: number | null; pending_value: number;
   billed: number; costs: number; collected: number; paid: number; equipment: number;
   private_cost: number; billed_to_date: number; unpaid: number; remaining: number | null;
 }
@@ -29,4 +29,19 @@ export function reportMonths(start: string, end: string, rows: ReportMonth[], ca
     result.push({month:key,income,costs,profit:income-costs});
   }
   return result;
+}
+
+/** Whole-project original plan versus the selected-period actuals, not a prorated budget. */
+export function projectReportComparison(row: ReportProject, cash: boolean) {
+  const originalValue = row.original_value ?? null;
+  const originalCost = row.original_cost ?? null;
+  const potentialProfit = originalValue === null || originalCost === null ? null : originalValue - originalCost;
+  const actualIncome = cash ? row.collected : row.billed;
+  const actualCost = cash ? row.paid : row.costs;
+  const actualProfit = actualIncome - actualCost;
+  return [
+    { key: 'income', originalLabel: 'Original contract value', actualLabel: cash ? 'Collected' : 'Billed', original: originalValue, actual: actualIncome, variance: originalValue === null ? null : actualIncome - originalValue },
+    { key: 'cost', originalLabel: 'Original cost', actualLabel: cash ? 'Paid out' : 'Recorded costs', original: originalCost, actual: actualCost, variance: originalCost === null ? null : actualCost - originalCost },
+    { key: 'profit', originalLabel: 'Potential profit', actualLabel: cash ? 'Cash balance' : 'Recorded profit', original: potentialProfit, actual: actualProfit, variance: potentialProfit === null ? null : actualProfit - potentialProfit },
+  ];
 }
