@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
+  BarChart3,
   FolderKanban,
   Settings,
   Users,
@@ -34,6 +35,7 @@ const NAV_SECTIONS: NavSection[] = [
     label: 'Work',
     items: [
       { label: 'Home', icon: LayoutDashboard, path: '/dashboard' },
+      { label: 'Reports', icon: BarChart3, path: '/reports' },
       { label: 'Reminders', icon: Bell, path: '/reminders' },
     ],
   },

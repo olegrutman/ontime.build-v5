@@ -12200,6 +12200,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Record<string, unknown>
       }
+      get_company_yearly_report: {
+        Args: {
+          _end_date: string
+          _org_id: string
+          _project_id?: string
+          _start_date: string
+        }
+        Returns: Json
+      }
       get_invite_by_token_v2: { Args: { _token: string }; Returns: Json }
       get_my_hourly_rate: { Args: Record<PropertyKey, never>; Returns: number }
       get_my_notifications: {

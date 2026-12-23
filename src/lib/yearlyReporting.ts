@@ -1,0 +1,32 @@
+export interface ReportProject {
+  id: string; name: string; approved_value: number | null; pending_value: number;
+  billed: number; costs: number; collected: number; paid: number; equipment: number;
+  private_cost: number; billed_to_date: number; unpaid: number; remaining: number | null;
+}
+export interface ReportMonth { month: string; billed: number; costs: number; collected: number; paid: number }
+export interface YearlyReport { projects: ReportProject[]; monthly: ReportMonth[]; organization_type: string }
+export function validReportRange(start: string, end: string): boolean {
+  const parse = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0,10) === s;
+  try { return !!parse(start) && !!parse(end) && end >= start && (Date.parse(end)-Date.parse(start))/86400000 <= 3660; } catch { return false; }
+}
+export function reportForecast(row: Pick<ReportProject,'remaining'|'pending_value'>, includePending: boolean) {
+  return row.remaining == null ? null : row.remaining + (includePending ? row.pending_value : 0);
+}
+export function reportTotals(rows: ReportProject[], cash: boolean, includePending: boolean) {
+  const sum = (key: keyof ReportProject) => rows.reduce((n,r) => n + Number(r[key] || 0),0);
+  const income = sum(cash ? 'collected' : 'billed');
+  const costs = sum(cash ? 'paid' : 'costs');
+  return { income, costs, profit: income-costs, margin: income ? (income-costs)/income*100 : null,
+    collected: sum('collected'), billed: sum('billed'), unpaid: sum('unpaid'), equipment: sum('equipment'),
+    pending: sum('pending_value'), remaining: sum('remaining'), unknown: rows.filter(r=>r.remaining==null).length,
+    forecast: rows.reduce((n,r)=>n+(reportForecast(r,includePending) || 0),0) };
+}
+export function reportMonths(start: string, end: string, rows: ReportMonth[], cash: boolean) {
+  const result: Array<{month:string; income:number; costs:number; profit:number}> = [];
+  for (let d = new Date(`${start.slice(0,7)}-01T00:00:00Z`); d.toISOString().slice(0,7)<=end.slice(0,7); d.setUTCMonth(d.getUTCMonth()+1)) {
+    const key=d.toISOString().slice(0,7); const r=rows.find(r=>r.month===key);
+    const income=Number(r?.[cash?'collected':'billed'] || 0), costs=Number(r?.[cash?'paid':'costs'] || 0);
+    result.push({month:key,income,costs,profit:income-costs});
+  }
+  return result;
+}

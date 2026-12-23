@@ -1,3 +1,4 @@
+import { YearlyReportPanel } from '@/components/reporting/YearlyReportPanel';
 import { useEffect, useState, useMemo } from 'react';
 
 import { ChevronDown, ClipboardList } from 'lucide-react';
@@ -501,6 +502,7 @@ export default function ProjectHome() {
                 )}
               </FeatureGate>
             )}
+            {activeTab === 'reports' && <YearlyReportPanel projectId={id!} />}
             {activeTab === 'invoices' && (
               <FeatureGate feature="invoicing">
                 {isInDemoMode

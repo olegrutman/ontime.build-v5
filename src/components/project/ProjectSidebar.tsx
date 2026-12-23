@@ -4,6 +4,7 @@ import { NotificationSheet } from '@/components/notifications';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   LayoutDashboard,
+  BarChart3,
   Settings2,
   DollarSign,
   AlertTriangle,
@@ -47,6 +48,7 @@ interface NavGroup {
 }
 
 const ITEMS = {
+  reports: { key: 'reports', label: 'Reports', icon: BarChart3, route: 'reports' },
   overview: { key: 'overview', label: 'Overview', icon: LayoutDashboard, route: 'overview' },
   changeOrders: (isTM: boolean): NavItem => ({
     key: 'change-orders',
@@ -86,7 +88,7 @@ export function getNavGroups(isTM: boolean, isSupplier: boolean, isFC = false): 
         { key: 'primary', items: [ITEMS.overview, ITEMS.estimates, ITEMS.purchaseOrders] },
         { key: 'financials', label: 'Financials', items: [ITEMS.invoices, ITEMS.returns] },
       ],
-      more: [ITEMS.team, ITEMS.projectInfo, ITEMS.settings],
+      more: [ITEMS.reports, ITEMS.team, ITEMS.projectInfo, ITEMS.settings],
     };
   }
 
@@ -100,7 +102,7 @@ export function getNavGroups(isTM: boolean, isSupplier: boolean, isFC = false): 
         ...(!isTM ? [{ key: 'financials', label: 'Financials', items: [ITEMS.sov] }] : []),
         { key: 'field', label: 'Field', items: [ITEMS.crewTracker, ITEMS.schedule] },
       ],
-      more: [ITEMS.rfis, ITEMS.team, ITEMS.projectInfo, ITEMS.settings],
+      more: [ITEMS.reports, ITEMS.rfis, ITEMS.team, ITEMS.projectInfo, ITEMS.settings],
     };
   }
 
@@ -115,6 +117,7 @@ export function getNavGroups(isTM: boolean, isSupplier: boolean, isFC = false): 
       { key: 'field', label: 'Field', items: [ITEMS.schedule] },
     ],
     more: [
+      ITEMS.reports,
       ITEMS.rfis,
       ITEMS.returns,
       ITEMS.backcharges,

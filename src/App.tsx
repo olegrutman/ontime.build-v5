@@ -34,6 +34,7 @@ const queryClient = new QueryClient({
 const Landing = lazy(() => import("./pages/Landing"));
 const RolePage = lazy(() => import("./pages/RolePage"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Reports = lazy(() => import("./pages/Reports"));
 
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
@@ -273,6 +274,7 @@ function AppRoutes() {
             <Route path="/estimates" element={<RequireAuth><SupplierEstimates /></RequireAuth>} />
             <Route path="/orders" element={<Navigate to="/purchase-orders" replace />} />
             <Route path="/purchase-orders" element={<RequireAuth><PurchaseOrders /></RequireAuth>} />
+            <Route path="/reports" element={<RequireAuth><Reports /></RequireAuth>} />
             <Route path="/reminders" element={<RequireAuth><Reminders /></RequireAuth>} />
             <Route path="/field-report-requests" element={<RequireAuth><FieldReportRequests /></RequireAuth>} />
             

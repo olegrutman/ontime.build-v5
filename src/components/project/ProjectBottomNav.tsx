@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   LayoutDashboard,
+  BarChart3,
   AlertTriangle,
   Receipt,
   Package,
@@ -82,6 +83,7 @@ function getMoreGroups(isTM: boolean): MoreGroup[] {
       key: 'money',
       label: 'Money',
       items: [
+        { label: 'Reports', icon: BarChart3, route: 'reports' },
         { label: 'Returns', icon: RotateCcw, route: 'returns', featureKey: 'returns_tracking', hideForFC: true },
         { label: 'Backcharges', icon: AlertTriangle, route: 'backcharges', hideForFC: true },
         { label: 'Payment Apps', icon: FileText, route: 'payment-apps', hideForSupplier: true, hideForFC: true },
