@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { projectReportComparison,reportForecast,reportTotals,reportMonths,validReportRange,type ReportProject } from '@/lib/yearlyReporting';
+import { projectReportComparison,reportForecast,reportTotals,reportMonths,validReportRange,workOrderBaselineParts,type ReportProject } from '@/lib/yearlyReporting';
 const row:ReportProject={id:'a',name:'Job',approved_value:100000,pending_value:12000,billed:30000,costs:18000,collected:20000,paid:11000,equipment:2000,private_cost:3000,billed_to_date:70000,unpaid:10000,remaining:30000};
 describe('yearly reporting rules',()=>{
  it('pending toggle changes only forecast, never income or profit',()=>{
@@ -45,5 +45,13 @@ describe('original plan comparisons', () => {
   const original=projectReportComparison(planned,false);
   reportForecast(planned,true);
   expect(projectReportComparison(planned,false)).toEqual(original);
+ });
+ it('uses approved work orders as the plan on remodel projects and keeps fixed contract amounts apart',()=>{
+  const wo={...planned,baseline_kind:'work_orders' as const,work_order_count:3,work_order_value:90000,work_order_cost:55000};
+  const r=projectReportComparison(wo,false);
+  expect(r.map(x=>x.originalLabel)).toEqual(['Approved work order value','Approved work order cost','Potential profit']);
+  expect(r[2].original).toBe(40000);
+  expect(workOrderBaselineParts(wo)).toEqual({count:3,value:90000,cost:55000,contractValue:10000,contractCost:5000});
+  expect(projectReportComparison(planned,false)[0].originalLabel).toBe('Original contract value');
  });
 });

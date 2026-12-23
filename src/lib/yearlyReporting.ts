@@ -1,5 +1,7 @@
 export interface ReportProject {
-  id: string; name: string; original_value?: number | null; original_cost?: number | null; approved_value: number | null; pending_value: number;
+  id: string; name: string; original_value?: number | null; original_cost?: number | null;
+  /** 'work_orders' for remodel / T&M projects: the plan is any fixed contract plus approved work orders. */
+  baseline_kind?: 'contract' | 'work_orders'; work_order_count?: number; work_order_value?: number; work_order_cost?: number; approved_value: number | null; pending_value: number;
   billed: number; costs: number; collected: number; paid: number; equipment: number;
   private_cost: number; billed_to_date: number; unpaid: number; remaining: number | null;
 }
@@ -36,12 +38,22 @@ export function projectReportComparison(row: ReportProject, cash: boolean) {
   const originalValue = row.original_value ?? null;
   const originalCost = row.original_cost ?? null;
   const potentialProfit = originalValue === null || originalCost === null ? null : originalValue - originalCost;
+  const workOrders = isWorkOrderBaseline(row);
   const actualIncome = cash ? row.collected : row.billed;
   const actualCost = cash ? row.paid : row.costs;
   const actualProfit = actualIncome - actualCost;
   return [
-    { key: 'income', originalLabel: 'Original contract value', actualLabel: cash ? 'Collected' : 'Billed', original: originalValue, actual: actualIncome, variance: originalValue === null ? null : actualIncome - originalValue },
-    { key: 'cost', originalLabel: 'Original cost', actualLabel: cash ? 'Paid out' : 'Recorded costs', original: originalCost, actual: actualCost, variance: originalCost === null ? null : actualCost - originalCost },
+    { key: 'income', originalLabel: workOrders ? 'Approved work order value' : 'Original contract value', actualLabel: cash ? 'Collected' : 'Billed', original: originalValue, actual: actualIncome, variance: originalValue === null ? null : actualIncome - originalValue },
+    { key: 'cost', originalLabel: workOrders ? 'Approved work order cost' : 'Original cost', actualLabel: cash ? 'Paid out' : 'Recorded costs', original: originalCost, actual: actualCost, variance: originalCost === null ? null : actualCost - originalCost },
     { key: 'profit', originalLabel: 'Potential profit', actualLabel: cash ? 'Cash balance' : 'Recorded profit', original: potentialProfit, actual: actualProfit, variance: potentialProfit === null ? null : actualProfit - potentialProfit },
   ];
+}
+
+/** Remodel / T&M projects have no fixed plan, so approved work orders are the baseline. */
+export function isWorkOrderBaseline(row: Pick<ReportProject,'baseline_kind'>) { return row.baseline_kind === 'work_orders'; }
+/** The fixed-contract part of a work-order baseline, shown so the two sources are never mistaken for one. */
+export function workOrderBaselineParts(row: ReportProject) {
+  const value = Number(row.work_order_value || 0), cost = Number(row.work_order_cost || 0);
+  return { count: Number(row.work_order_count || 0), value, cost,
+    contractValue: Number(row.original_value || 0) - value, contractCost: Number(row.original_cost || 0) - cost };
 }
