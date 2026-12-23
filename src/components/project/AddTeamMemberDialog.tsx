@@ -76,6 +76,7 @@ export function AddTeamMemberDialog({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState(false);
   const [selectedResult, setSelectedResult] = useState<SearchResult | null>(null);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [showResults, setShowResults] = useState(false);
@@ -199,7 +200,8 @@ export function AddTeamMemberDialog({
       setSearchLoading(true);
       const { data, error } = await supabase.rpc('search_existing_team_targets', {
         _query: searchQuery,
-        _project_id: projectId || '00000000-0000-0000-0000-000000000000',
+        // No project yet (still being created): search the connected companies only.
+        ...(projectId ? { _project_id: projectId } : {}),
         _limit: 10,
       });
 
@@ -208,7 +210,10 @@ export function AddTeamMemberDialog({
       if (error) {
         console.error('Search error:', error);
         setSearchResults([]);
+        setSearchError(true);
+        setShowResults(true);
       } else {
+        setSearchError(false);
         setSearchResults((data || []) as SearchResult[]);
         setShowResults(true);
       }
@@ -649,7 +654,12 @@ export function AddTeamMemberDialog({
 
                 {showResults && (
                   <div className="absolute z-50 w-full mt-1 bg-popover border rounded-md shadow-lg max-h-64 overflow-auto">
-                    {searchResults.length === 0 && searchQuery.length >= 2 && !searchLoading && (
+                    {searchError && !searchLoading && (
+                      <div role="alert" className="p-3 text-sm text-destructive">
+                        The company search could not be completed. Check your connection and try again, or use the "Invite by Email" tab.
+                      </div>
+                    )}
+                    {!searchError && searchResults.length === 0 && searchQuery.length >= 2 && !searchLoading && (
                       <div className="p-3 text-sm text-muted-foreground">
                         No matching organizations found. Try the "Invite by Email" tab.
                       </div>

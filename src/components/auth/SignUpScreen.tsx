@@ -80,6 +80,7 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
   const [joinResults, setJoinResults] = useState<JoinOrg[]>([]);
   const [joinSearching, setJoinSearching] = useState(false);
   const [joinSearched, setJoinSearched] = useState(false);
+  const [joinSearchFailed, setJoinSearchFailed] = useState(false);
   const [pendingOrgName, setPendingOrgName] = useState<string | null>(null);
 
   const formatPhoneInput = (val: string) => {
@@ -350,6 +351,7 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
       _limit: 25,
     });
     setJoinResults(!error && data ? (data as unknown as JoinOrg[]) : []);
+    setJoinSearchFailed(!!error);
     setJoinSearching(false);
   };
 
@@ -703,7 +705,13 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
                   </div>
                 </div>
 
-                {joinSearched && !joinSearching && joinResults.length === 0 && (
+                {joinSearched && !joinSearching && joinSearchFailed && (
+                  <div className="auth-alert err" role="alert" style={{ marginBottom: 12 }}>
+                    <span style={{ fontSize: '1rem', flexShrink: 0 }}>⚠</span>
+                    <span>The company search could not be completed. Check your connection and try again.</span>
+                  </div>
+                )}
+                {joinSearched && !joinSearchFailed && !joinSearching && joinResults.length === 0 && (
                   <div className="auth-alert info" style={{ marginBottom: 12 }}>
                     <span style={{ fontSize: '1rem', flexShrink: 0 }}>ℹ</span>
                     <span>No companies matched. Check the spelling, or register your company instead.</span>

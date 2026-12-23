@@ -33,6 +33,7 @@ export function JoinSearchStep({ onSelectOrg, onBack }: JoinSearchStepProps) {
   const [results, setResults] = useState<OrgResult[]>([]);
   const [searching, setSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
 
   const handleSearch = async () => {
     setSearching(true);
@@ -45,6 +46,7 @@ export function JoinSearchStep({ onSelectOrg, onBack }: JoinSearchStepProps) {
       _limit: 100,
     });
 
+    setSearchFailed(!!error);
     if (!error && data) {
       setResults(data as unknown as OrgResult[]);
     } else {
@@ -120,7 +122,12 @@ export function JoinSearchStep({ onSelectOrg, onBack }: JoinSearchStepProps) {
         {/* Results */}
         {hasSearched && (
           <div className="space-y-2 mt-4">
-            {results.length === 0 && !searching && (
+            {searchFailed && !searching && (
+              <p role="alert" className="text-center py-8 text-sm text-destructive">
+                The company search could not be completed. Check your connection and try again.
+              </p>
+            )}
+            {!searchFailed && results.length === 0 && !searching && (
               <div className="text-center py-8 text-muted-foreground">
                 <Building2 className="h-8 w-8 mx-auto mb-2 opacity-50" />
                 <p className="text-sm">No organizations found. Try adjusting your search.</p>

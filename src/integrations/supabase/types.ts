@@ -12746,7 +12746,7 @@ export type Database = {
         }[]
       }
       search_existing_team_targets: {
-        Args: { _limit?: number; _project_id: string; _query: string }
+        Args: { _limit?: number; _project_id?: string; _query: string }
         Returns: {
           city_state: string
           contact_email: string
