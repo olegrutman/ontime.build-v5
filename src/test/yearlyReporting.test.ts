@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { projectReportComparison,reportForecast,reportTotals,reportMonths,validReportRange,workOrderBaselineParts,type ReportProject } from '@/lib/yearlyReporting';
+import { projectReportComparison,reportForecast,reportTotals,reportMonths,validReportRange,workOrderBaselineParts,workOrderAgreementDifference,type ReportProject } from '@/lib/yearlyReporting';
 const row:ReportProject={id:'a',name:'Job',approved_value:100000,pending_value:12000,billed:30000,costs:18000,collected:20000,paid:11000,equipment:2000,private_cost:3000,billed_to_date:70000,unpaid:10000,remaining:30000};
 describe('yearly reporting rules',()=>{
  it('pending toggle changes only forecast, never income or profit',()=>{
@@ -53,5 +53,36 @@ describe('original plan comparisons', () => {
   expect(r[2].original).toBe(40000);
   expect(workOrderBaselineParts(wo)).toEqual({count:3,value:90000,cost:55000,contractValue:10000,contractCost:5000});
   expect(projectReportComparison(planned,false)[0].originalLabel).toBe('Original contract value');
+ });
+});
+
+describe('work order agreement reconciliation', () => {
+ const wo:ReportProject={...row,baseline_kind:'work_orders',original_value:111701,work_order_value:111701,work_order_count:8,approved_value:116701};
+ it('breaks down an agreement that is higher than its approved work orders',()=>{
+  expect(workOrderAgreementDifference(wo)).toEqual({agreement:116701,orders:111701,fixed:0,expected:111701,difference:5000,direction:'higher'});
+ });
+ it('reports lower agreements including a zero-dollar agreement',()=>{
+  expect(workOrderAgreementDifference({...wo,approved_value:106701})?.difference).toBe(-5000);
+  expect(workOrderAgreementDifference({...wo,approved_value:0})?.direction).toBe('lower');
+ });
+ it('does not flag a reconciled agreement or a legitimate fixed starting amount',()=>{
+  expect(workOrderAgreementDifference({...wo,approved_value:111701})).toBeNull();
+  expect(workOrderAgreementDifference({...wo,original_value:116701})).toBeNull();
+  expect(workOrderAgreementDifference({...wo,original_value:121701})?.fixed).toBe(10000);
+ });
+ it('compares exact cents while ignoring fractional-cent calculation noise',()=>{
+  expect(workOrderAgreementDifference({...wo,approved_value:111701.0000001})).toBeNull();
+  expect(workOrderAgreementDifference({...wo,approved_value:111701.01})?.difference).toBe(0.01);
+ });
+ it('never compares fixed-price projects or invents missing totals',()=>{
+  expect(workOrderAgreementDifference({...wo,baseline_kind:'contract'})).toBeNull();
+  for(const key of ['approved_value','original_value','work_order_value'] as const){
+   expect(workOrderAgreementDifference({...wo,[key]:null})).toBeNull();
+   expect(workOrderAgreementDifference({...wo,[key]:undefined})).toBeNull();
+   expect(workOrderAgreementDifference({...wo,[key]:NaN})).toBeNull();
+  }
+ });
+ it('does not use pending orders, selected-period results, or cash in reconciliation',()=>{
+  expect(workOrderAgreementDifference({...wo,pending_value:5000,billed:116701,collected:116701,costs:1,remaining:0})).toEqual(workOrderAgreementDifference(wo));
  });
 });

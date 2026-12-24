@@ -57,3 +57,18 @@ export function workOrderBaselineParts(row: ReportProject) {
   return { count: Number(row.work_order_count || 0), value, cost,
     contractValue: Number(row.original_value || 0) - value, contractCost: Number(row.original_cost || 0) - cost };
 }
+
+/** Compare current, company-scoped agreement and approved plan at currency precision.
+ * A fixed starting amount is legitimate and must not be mistaken for a discrepancy.
+ * Period billing, costs and pending forecasts never enter this reconciliation.
+ */
+export function workOrderAgreementDifference(row: ReportProject) {
+  if (!isWorkOrderBaseline(row) || row.approved_value == null || row.original_value == null || row.work_order_value == null) return null;
+  const values = [row.approved_value, row.original_value, row.work_order_value];
+  if (!values.every(Number.isFinite)) return null;
+  const [agreement, expected, orders] = values.map(value => Math.round(value * 100));
+  const delta = agreement - expected;
+  if (delta === 0) return null;
+  return { agreement: agreement / 100, orders: orders / 100, fixed: (expected - orders) / 100,
+    expected: expected / 100, difference: delta / 100, direction: delta > 0 ? 'higher' as const : 'lower' as const };
+}
