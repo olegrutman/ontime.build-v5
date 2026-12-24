@@ -1184,6 +1184,13 @@
       "when": 1798055925441,
       "tag": "0168_yearly_report_work_order_baselines",
       "breakpoints": true
+    },
+    {
+      "idx": 169,
+      "version": "7",
+      "when": 1798125755495,
+      "tag": "0169_legacy_price_revision_contract_delta",
+      "breakpoints": true
     }
   ]
 }
