@@ -1,5 +1,11 @@
+/** Finishing costs worked out from saved records; a Crew's come from its private job budget. */
+export interface AutoCostParts { labor: number; materials: number; other: number; basis: 'agreements' | 'crew_budget' }
 export interface ReportProject {
   remaining_cost?: number | null; pending_cost?: number | null;
+  /** Calculated by the report; null when the records cannot support a figure (a Crew without a job budget, a Supplier). */
+  auto_remaining_cost?: number | null; auto_cost_parts?: AutoCostParts | null; auto_pending_cost?: number | null;
+  /** Where remaining_cost came from: the company's own saved number, or the calculation. */
+  remaining_cost_source?: 'saved' | 'calculated' | null;
   /** Report end date the applied finishing-cost estimate was saved for. */
   remaining_cost_as_of?: string | null;
   id: string; name: string; original_value?: number | null; original_cost?: number | null;
@@ -46,6 +52,23 @@ export function pickRemainingEstimate<T extends { as_of_date: string }>(estimate
   const sorted = [...estimates].sort((a, b) => a.as_of_date.localeCompare(b.as_of_date));
   const earlier = sorted.filter(e => e.as_of_date <= end);
   return earlier.length ? earlier[earlier.length - 1] : sorted[0] ?? null;
+}
+/** The company's own saved number wins; otherwise the calculated finishing cost is used. Pending costs fall back the same way. */
+export function applyFinishingCosts<T extends ReportProject>(row: T, saved: { remaining_cost: number; pending_cost: number | null; as_of_date: string } | null): T {
+  const auto = row.auto_remaining_cost ?? null;
+  return { ...row,
+    remaining_cost: saved ? saved.remaining_cost : auto,
+    remaining_cost_source: saved ? 'saved' : auto === null ? null : 'calculated',
+    pending_cost: saved?.pending_cost ?? row.auto_pending_cost ?? null,
+    remaining_cost_as_of: saved?.as_of_date ?? null };
+}
+export function finishingCostLines(parts: AutoCostParts) {
+  const crew = parts.basis === 'crew_budget';
+  return [
+    { key: 'labor', label: crew ? 'Labor budget not yet spent' : 'Crews and subcontractors · owed, not yet billed to you', value: parts.labor },
+    { key: 'materials', label: crew ? 'Materials budget not yet spent' : 'Materials · estimates and orders not yet billed to you', value: parts.materials },
+    { key: 'other', label: crew ? 'Tools, equipment and other budget not yet spent' : 'Materials and equipment on unfinished orders', value: parts.other },
+  ];
 }
 export function remainingProfitTotal(rows: ReportProject[], pending: boolean) {
   const values = rows.map(row => remainingPotentialProfit(row, pending));

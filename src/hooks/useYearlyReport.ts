@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { pickRemainingEstimate, validReportRange, type YearlyReport } from '@/lib/yearlyReporting';
+import { applyFinishingCosts, pickRemainingEstimate, validReportRange, type YearlyReport } from '@/lib/yearlyReporting';
 export function useYearlyReport(orgId: string | undefined, start: string, end: string, projectId?: string, allowed = true) {
   return useQuery({
-    queryKey: ['yearly-report','with-baselines',orgId,start,end,projectId],
+    queryKey: ['yearly-report','with-forecast',orgId,start,end,projectId],
     enabled: !!orgId && allowed && validReportRange(start,end),
     staleTime: 30_000,
     queryFn: async () => {
-      const { data,error }=await supabase.rpc('get_company_yearly_report_with_baselines',{
+      const { data,error }=await supabase.rpc('get_company_yearly_report_with_forecast',{
         _org_id:orgId!, _start_date:start, _end_date:end, _project_id:projectId || null,
       });
       if(error) throw error;
@@ -20,10 +20,7 @@ export function useYearlyReport(orgId: string | undefined, start: string, end: s
         if (!result.data.length) break;
         offset += result.data.length;
       }
-      return {...report, projects: report.projects.map(row => {
-        const estimate = pickRemainingEstimate(estimates.filter(e => e.project_id === row.id), end);
-        return {...row, remaining_cost: estimate?.remaining_cost ?? null, pending_cost: estimate?.pending_cost ?? null, remaining_cost_as_of: estimate?.as_of_date ?? null};
-      })};
+      return {...report, projects: report.projects.map(row => applyFinishingCosts(row, pickRemainingEstimate(estimates.filter(e => e.project_id === row.id), end)))};
     },
   });
 }
