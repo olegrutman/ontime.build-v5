@@ -1212,6 +1212,13 @@
       "when": 1798212365037,
       "tag": "0172_report_finishing_costs_own_material_commitments",
       "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1798212472830,
+      "tag": "0173_report_finishing_costs_not_for_suppliers",
+      "breakpoints": true
     }
   ]
 }
