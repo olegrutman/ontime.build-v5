@@ -4,12 +4,13 @@ import { AlertTriangle, ChevronDown } from 'lucide-react';
 import { isWorkOrderBaseline, projectReportComparison, reportForecast, reportKpiProjectValue, workOrderBaselineParts, workOrderAgreementDifference, type ReportProject } from '@/lib/yearlyReporting';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { RemainingCostEditor } from './RemainingCostEditor';
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const money = (value: number | null) => value === null ? 'Not recorded' : currency.format(value);
 const difference = (value: number | null) => value === null ? 'Not recorded' : `${value > 0 ? '+' : ''}${money(value)}`;
 
-export function ProjectReportBreakdown({ row, cash, pending, search }: { row: ReportProject; cash: boolean; pending: boolean; search: string }) {
+export function ProjectReportBreakdown({ row, cash, pending, search, orgId, end }: { row: ReportProject; cash: boolean; pending: boolean; search: string; orgId?: string; end?: string }) {
   const [expanded, setExpanded] = useState(false);
   const comparisons = projectReportComparison(row, cash);
   const workOrders = isWorkOrderBaseline(row);
@@ -25,6 +26,7 @@ export function ProjectReportBreakdown({ row, cash, pending, search }: { row: Re
     { label: cash ? 'Paid out · selected period' : 'Recorded costs · selected period', value: reportKpiProjectValue(row, 'costs', cash, pending) },
     { label: cash ? 'Cash balance · selected period' : 'Recorded profit · selected period', value: reportKpiProjectValue(row, 'profit', cash, pending) },
     { label: `Unbilled${pending ? ' · including pending' : ''}`, value: reportForecast(row, pending), emphasize: true },
+    { label: 'Remaining potential profit', value: reportKpiProjectValue(row, 'remaining-profit', cash, pending), emphasize: true },
   ];
 
   return <section aria-label={`${row.name} financial comparison`} className="min-w-0 overflow-hidden rounded-2xl border bg-card">
@@ -36,9 +38,9 @@ export function ProjectReportBreakdown({ row, cash, pending, search }: { row: Re
             {expanded ? 'Hide details' : 'View details'}<ChevronDown className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
           </Button></CollapsibleTrigger>
         </div>
-        <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4 lg:grid-cols-4">{summary.map(item => <div key={item.label} className="min-w-0">
+        <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4 xl:grid-cols-5">{summary.map(item => <div key={item.label} className="min-w-0">
           <dt className="text-[0.7rem] font-semibold uppercase leading-snug tracking-wide text-muted-foreground">{item.label}</dt>
-          <dd className={`mt-1 break-words font-mono text-sm font-semibold ${item.emphasize ? 'text-primary' : 'text-foreground'}`}>{money(item.value)}</dd>
+          <dd className={`mt-1 break-words font-mono text-sm font-semibold ${item.emphasize ? 'text-primary' : 'text-foreground'}`}>{item.label === 'Remaining potential profit' && item.value === null ? 'Not enough information' : money(item.value)}</dd>
         </div>)}</dl>
       </div>
 
@@ -58,6 +60,7 @@ export function ProjectReportBreakdown({ row, cash, pending, search }: { row: Re
       </div>}
 
       <CollapsibleContent id={contentId}>
+        {orgId && end && <RemainingCostEditor key={`${row.id}-${end}-${row.remaining_cost}-${row.pending_cost}`} row={row} orgId={orgId} end={end} />}
         {workOrders && <p className="border-t px-4 py-3 text-xs text-muted-foreground" data-testid="work-order-baseline-note">Remodel / time and material project: the plan is {parts.count} approved work order{parts.count === 1 ? '' : 's'} ({money(parts.value)} value, {money(parts.cost)} cost){parts.contractValue !== 0 || parts.contractCost !== 0 ? `, plus fixed contract amounts of ${money(parts.contractValue)} value and ${money(parts.contractCost)} cost` : ''}. Work orders still waiting for approval are not included.</p>}
         <div className="hidden border-t p-4 md:block">
           <table className="w-full table-fixed text-sm" aria-label={`${row.name} planned versus actual`}>

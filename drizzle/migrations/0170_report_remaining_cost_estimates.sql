@@ -1,0 +1,9 @@
+CREATE FUNCTION public.can_manage_report_forecast(_org_id uuid, _project_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT auth.uid() IS NOT NULL AND public.can_see_project(_project_id) AND EXISTS(SELECT 1 FROM public.user_org_roles u LEFT JOIN public.member_permissions m ON m.user_org_role_id=u.id WHERE u.user_id=auth.uid() AND u.organization_id=_org_id AND (u.is_admin OR coalesce(m.can_view_financials,u.role::text IN ('GC_PM','TC_PM')))) AND EXISTS(SELECT 1 FROM public.projects p WHERE p.id=_project_id AND (p.organization_id=_org_id OR EXISTS(SELECT 1 FROM public.project_participants pp WHERE pp.project_id=p.id AND pp.organization_id=_org_id AND pp.invite_status='ACCEPTED'))) $$;
+REVOKE ALL ON FUNCTION public.can_manage_report_forecast(uuid,uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.can_manage_report_forecast(uuid,uuid) TO authenticated;
+CREATE TABLE public.report_remaining_cost_estimates (organization_id uuid NOT NULL REFERENCES public.organizations(id), project_id uuid NOT NULL REFERENCES public.projects(id), as_of_date date NOT NULL, remaining_cost numeric(14,2) NOT NULL CHECK(remaining_cost>=0 AND remaining_cost<1000000000000), pending_cost numeric(14,2) CHECK(pending_cost>=0 AND pending_cost<1000000000000), PRIMARY KEY(organization_id,project_id,as_of_date));
+CREATE INDEX report_remaining_cost_project_idx ON public.report_remaining_cost_estimates(project_id);
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.report_remaining_cost_estimates TO authenticated;
+GRANT ALL ON public.report_remaining_cost_estimates TO service_role;
+ALTER TABLE public.report_remaining_cost_estimates ENABLE ROW LEVEL SECURITY;
+CREATE POLICY report_forecast_company_access ON public.report_remaining_cost_estimates FOR ALL TO authenticated USING(public.can_manage_report_forecast(organization_id,project_id)) WITH CHECK(public.can_manage_report_forecast(organization_id,project_id));

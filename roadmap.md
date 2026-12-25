@@ -227,3 +227,4 @@
 - [ ] A Subcontractor's draft invoice opens for the General Contractor by direct link before it is sent; order item names squeeze to one word per line at 1280px; purchase order totals keep unrounded cents — found in the run, not fixed.
 
 - [x] Compact Reports project cards: collapsed summaries show period income, costs, profit and unbilled work; full original-plan comparisons expand on demand. All four headline KPIs open per-project values on the same Billed/Cash and pending-forecast basis, with missing agreements explicitly excluded. Presentation only; financial calculations unchanged.
+- [x] Remaining potential profit: company-private finishing-cost estimates by report end date, pending costs separately, expandable headline and compact project values. 33 focused tests pass; live save/reload/remove, other-company write refusal and 320/394px checks pass. Missing estimates stay unknown; no automatic finishing-cost assumptions.

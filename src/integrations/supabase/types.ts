@@ -9186,6 +9186,60 @@ export type Database = {
           },
         ]
       }
+      report_remaining_cost_estimates: {
+        Row: {
+          as_of_date: string
+          organization_id: string
+          pending_cost: number | null
+          project_id: string
+          remaining_cost: number
+        }
+        ComputedFields: never
+        Insert: {
+          as_of_date: string
+          organization_id: string
+          pending_cost?: number | null
+          project_id: string
+          remaining_cost: number
+        }
+        Update: {
+          as_of_date?: string
+          organization_id?: string
+          pending_cost?: number | null
+          project_id?: string
+          remaining_cost?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_remaining_cost_estimates_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "connected_team_target_directory"
+            referencedColumns: ["org_id"]
+          },
+          {
+            foreignKeyName: "report_remaining_cost_estimates_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organization_join_directory"
+            referencedColumns: ["org_id"]
+          },
+          {
+            foreignKeyName: "report_remaining_cost_estimates_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_remaining_cost_estimates_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       return_items: {
         Row: {
           accepted_qty: number | null
@@ -11897,6 +11951,10 @@ export type Database = {
       }
       can_manage_project_access: {
         Args: { _org_id: string; _user_id?: string }
+        Returns: boolean
+      }
+      can_manage_report_forecast: {
+        Args: { _org_id: string; _project_id: string }
         Returns: boolean
       }
       can_notify_user: {

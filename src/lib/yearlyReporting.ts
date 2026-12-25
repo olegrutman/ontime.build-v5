@@ -1,4 +1,5 @@
 export interface ReportProject {
+  remaining_cost?: number | null; pending_cost?: number | null;
   id: string; name: string; original_value?: number | null; original_cost?: number | null;
   /** 'work_orders' for remodel / T&M projects: the plan is any fixed contract plus approved work orders. */
   baseline_kind?: 'contract' | 'work_orders'; work_order_count?: number; work_order_value?: number; work_order_cost?: number; approved_value: number | null; pending_value: number;
@@ -23,10 +24,22 @@ export function reportTotals(rows: ReportProject[], cash: boolean, includePendin
     pending: sum('pending_value'), remaining: sum('remaining'), unknown: rows.filter(r=>r.remaining==null).length,
     forecast: rows.reduce((n,r)=>n+(reportForecast(r,includePending) || 0),0) };
 }
-export type ReportKpiMetric = 'income' | 'costs' | 'profit' | 'unbilled';
+export function remainingPotentialProfit(row: ReportProject, pending: boolean): number | null {
+  if (row.remaining == null || row.remaining_cost == null || (pending && row.pending_value !== 0 && row.pending_cost == null)) return null;
+  return Math.round((row.remaining - row.remaining_cost + (pending ? row.pending_value - (row.pending_cost ?? 0) : 0)) * 100) / 100;
+}
+export function remainingProfitTotal(rows: ReportProject[], pending: boolean) {
+  const values = rows.map(row => remainingPotentialProfit(row, pending));
+  return { value: values.reduce<number>((sum, value) => sum + (value ?? 0), 0), unknown: values.filter(value => value === null).length };
+}
+export function validRemainingCost(value: string) {
+  return /^\d+(\.\d{1,2})?$/.test(value) && Number(value) < 1000000000000;
+}
+export type ReportKpiMetric = 'income' | 'costs' | 'profit' | 'unbilled' | 'remaining-profit';
 
 /** The project rows inside a report KPI must use the same basis and forecast rules as its headline. */
 export function reportKpiProjectValue(row: ReportProject, metric: ReportKpiMetric, cash: boolean, includePending: boolean): number | null {
+  if (metric === 'remaining-profit') return remainingPotentialProfit(row, includePending);
   if (metric === 'unbilled') return reportForecast(row, includePending);
   const income = cash ? row.collected : row.billed;
   const costs = cash ? row.paid : row.costs;

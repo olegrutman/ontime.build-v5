@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { RefreshCw, BarChart3 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useYearlyReport } from '@/hooks/useYearlyReport';
-import { reportTotals, reportMonths, validReportRange, type ReportKpiMetric } from '@/lib/yearlyReporting';
+import { reportTotals, reportMonths, validReportRange, remainingProfitTotal, type ReportKpiMetric } from '@/lib/yearlyReporting';
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,6 +31,7 @@ export function YearlyReportPanel({ projectId }: {projectId?:string}) {
  const selectedYear=start===`${year}-01-01` && end===`${year}-12-31` && params.get('period')!=='custom' ? year : 'custom';
  const years=[...new Set([now+1,...Array.from({length:10},(_,i)=>now-i),Number(year)])].filter(n=>n>=1900 && n<=2200).sort((a,b)=>b-a);
  const totals=reportTotals(query.data?.projects || [],cash,pending);
+ const remainingProfit=remainingProfitTotal(query.data?.projects || [],pending);
  const months=valid?reportMonths(start,end,query.data?.monthly || [],cash):[];
  const money=(n:number|null)=>n===null?'Not recorded':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
  if(loading) return <Skeleton className="h-64 w-full" />;
@@ -53,13 +54,14 @@ export function YearlyReportPanel({ projectId }: {projectId?:string}) {
   {query.isError && <Card><CardContent className="p-4"><p role="alert" className="text-sm text-destructive">The report could not be loaded. {query.error.message}</p><Button variant="outline" className="mt-3" onClick={()=>query.refetch()}>Try again</Button></CardContent></Card>}
   {query.isLoading && valid && <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">{[1,2,3,4].map(i=><Skeleton key={i} className="h-40" />)}</div>}
   {query.data && valid && !query.isError && <>
-   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+   <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-5">
     {([
      {metric:'income' as ReportKpiMetric,label:cash?'Collected in period':'Billed in period',value:totals.income,subtitle:cash?'Confirmed receipts, using payment dates':'Approved invoices, using approval dates'},
      {metric:'costs' as ReportKpiMetric,label:cash?'Paid out in period':'Recorded costs in period',value:totals.costs,subtitle:cash?'Confirmed invoice payments only':'Approved received invoices + private expense entries'},
      {metric:'profit' as ReportKpiMetric,label:cash?'Cash balance in period':'Recorded profit in period',value:totals.profit,subtitle:cash?'Collected minus confirmed payments':'Billed minus recorded costs; not a tax statement'},
      {metric:'unbilled' as ReportKpiMetric,label:'Remaining to bill',value:totals.forecast,subtitle:pending?'Known remaining work + pending proposals':'Known approved value minus billed through end date',suffix:totals.unknown?`${totals.unknown} project${totals.unknown===1?'':'s'} missing agreement value`:undefined},
-    ]).map(card=><KPICard key={card.metric} label={card.label} value={card.value} isText textValue={money(card.value)} subtitle={card.subtitle} suffix={card.suffix}>
+     {metric:'remaining-profit' as ReportKpiMetric,label:'Remaining potential profit',value:remainingProfit.value,subtitle:pending?'Unbilled + pending revenue minus their finishing costs':'Unbilled approved revenue minus expected finishing costs',suffix:remainingProfit.unknown?`${remainingProfit.unknown} projects need cost or revenue information`:undefined},
+    ]).map(card=><KPICard key={card.metric} label={card.label} value={card.value} isText textValue={card.metric==='remaining-profit' && remainingProfit.unknown ? (remainingProfit.unknown===query.data.projects.length ? 'Not enough information' : `${money(card.value)} · known`) : money(card.value)} subtitle={card.subtitle} suffix={card.suffix}>
      <ReportKpiBreakdown projects={query.data.projects} metric={card.metric} cash={cash} pending={pending} search={params.toString()} />
     </KPICard>)}
    </div>
@@ -67,7 +69,7 @@ export function YearlyReportPanel({ projectId }: {projectId?:string}) {
    {query.data.projects.length===0 ? <Card><CardContent className="p-6 text-sm text-muted-foreground">No accessible company projects to report. Practice projects are excluded.</CardContent></Card> : <>
     <Card><CardHeader><CardTitle className="flex gap-2 items-center"><BarChart3 className="h-5 w-5" />{cash?'Monthly confirmed cash':'Monthly billing & recorded costs'}</CardTitle></CardHeader><CardContent><div className="h-64 w-full min-w-0" role="img" aria-label="Monthly income and costs chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={months} margin={{left:0,right:8}}><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /><XAxis dataKey="month" tickFormatter={v=>v.slice(5)} fontSize={12} /><YAxis width={58} fontSize={12} tickFormatter={v=>`$${Math.round(v/1000)}k`} /><Tooltip formatter={(v:number)=>formatCurrency(v)} /><Legend /><Bar isAnimationActive={false} dataKey="income" name={cash?'Collected':'Billed'} fill="hsl(var(--type-sov))" radius={[4,4,0,0]} /><Bar isAnimationActive={false} dataKey="costs" name={cash?'Paid out':'Recorded costs'} fill="hsl(var(--primary))" radius={[4,4,0,0]} /></BarChart></ResponsiveContainer></div></CardContent></Card>
     <Card><CardHeader><CardTitle>Project breakdown</CardTitle><p className="text-sm text-muted-foreground">Period results and unbilled work are shown up front. Open View details for the original-plan comparison and variances.</p></CardHeader><CardContent className="space-y-4">
-     {query.data.projects.map(r=><ProjectReportBreakdown key={r.id} row={r} cash={cash} pending={pending} search={params.toString()} />)}
+     {query.data.projects.map(r=><ProjectReportBreakdown key={`${r.id}-${end}`} row={r} cash={cash} pending={pending} search={params.toString()} orgId={org?.id} end={end} />)}
     </CardContent></Card>
    </>}
    <Card><CardHeader><CardTitle>How to read this report</CardTitle></CardHeader><CardContent className="text-sm text-muted-foreground space-y-2">
@@ -75,6 +77,7 @@ export function YearlyReportPanel({ projectId }: {projectId?:string}) {
     <p>Cash uses confirmed received payments and owner collections dated within your range. Private costs, including equipment invoices, have no payment confirmation date and are excluded from Cash; they are included in recorded costs on Billed. Do not log an approved received invoice again as a private expense.</p>
     <p>Remaining to bill is unbilled work, not unpaid invoices, profit or guaranteed work scheduled for next year. It uses current agreement values and current pending proposals, less billing through your end date. Older periods are not historical contract snapshots. Missing agreement values stay “Not recorded” and are excluded from the known total.</p>
     <p>Recorded costs are not a complete forecast of future spending. This report is an operational view, not a certified financial or tax statement.</p>
+    <p>Remaining potential profit is a forecast, not earned income or cash. Open a project's details to save expected finishing costs for your company and report end date. Missing estimates are excluded, never assumed zero. Pending costs must be estimated separately when including pending proposals. Billed/Cash does not change this forecast.</p>
    </CardContent></Card>
   </>}
  </div>;

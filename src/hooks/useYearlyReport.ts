@@ -11,7 +11,19 @@ export function useYearlyReport(orgId: string | undefined, start: string, end: s
         _org_id:orgId!, _start_date:start, _end_date:end, _project_id:projectId || null,
       });
       if(error) throw error;
-      return data as unknown as YearlyReport;
+      const report = data as unknown as YearlyReport;
+      const estimates = [];
+      for (let offset = 0; ; ) {
+        const result = await supabase.from('report_remaining_cost_estimates').select('project_id,remaining_cost,pending_cost').eq('organization_id',orgId!).eq('as_of_date',end).order('project_id').range(offset,offset+499);
+        if (result.error) throw result.error;
+        estimates.push(...result.data);
+        if (!result.data.length) break;
+        offset += result.data.length;
+      }
+      return {...report, projects: report.projects.map(row => {
+        const estimate = estimates.find(e => e.project_id === row.id);
+        return {...row, remaining_cost: estimate?.remaining_cost ?? null, pending_cost: estimate?.pending_cost ?? null};
+      })};
     },
   });
 }
