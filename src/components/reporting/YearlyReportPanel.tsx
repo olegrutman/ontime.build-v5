@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { RefreshCw, BarChart3 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useYearlyReport } from '@/hooks/useYearlyReport';
-import { reportTotals, reportMonths, validReportRange } from '@/lib/yearlyReporting';
+import { reportTotals, reportMonths, validReportRange, type ReportKpiMetric } from '@/lib/yearlyReporting';
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ProjectReportBreakdown } from './ProjectReportBreakdown';
+import { ReportKpiBreakdown } from './ReportKpiBreakdown';
 
 export function YearlyReportPanel({ projectId }: {projectId?:string}) {
  const { userOrgRoles,permissions,loading }=useAuth();
@@ -53,15 +54,19 @@ export function YearlyReportPanel({ projectId }: {projectId?:string}) {
   {query.isLoading && valid && <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">{[1,2,3,4].map(i=><Skeleton key={i} className="h-40" />)}</div>}
   {query.data && valid && !query.isError && <>
    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-    <KPICard label={cash?'Collected in period':'Billed in period'} value={totals.income} isText textValue={money(totals.income)} subtitle={cash?'Confirmed receipts, using payment dates':'Approved invoices, using approval dates'} />
-    <KPICard label={cash?'Paid out in period':'Recorded costs in period'} value={totals.costs} isText textValue={money(totals.costs)} subtitle={cash?'Confirmed invoice payments only':'Approved received invoices + private expense entries'} />
-    <KPICard label={cash?'Cash balance in period':'Recorded profit in period'} value={totals.profit} isText textValue={money(totals.profit)} subtitle={cash?'Collected minus confirmed payments':'Billed minus recorded costs; not a tax statement'} />
-    <KPICard label="Remaining to bill" value={totals.forecast} isText textValue={money(totals.forecast)} subtitle={pending?'Known remaining work + pending proposals':'Known approved value minus billed through end date'} suffix={totals.unknown?`${totals.unknown} project(s) missing agreement value`:undefined} />
+    {([
+     {metric:'income' as ReportKpiMetric,label:cash?'Collected in period':'Billed in period',value:totals.income,subtitle:cash?'Confirmed receipts, using payment dates':'Approved invoices, using approval dates'},
+     {metric:'costs' as ReportKpiMetric,label:cash?'Paid out in period':'Recorded costs in period',value:totals.costs,subtitle:cash?'Confirmed invoice payments only':'Approved received invoices + private expense entries'},
+     {metric:'profit' as ReportKpiMetric,label:cash?'Cash balance in period':'Recorded profit in period',value:totals.profit,subtitle:cash?'Collected minus confirmed payments':'Billed minus recorded costs; not a tax statement'},
+     {metric:'unbilled' as ReportKpiMetric,label:'Remaining to bill',value:totals.forecast,subtitle:pending?'Known remaining work + pending proposals':'Known approved value minus billed through end date',suffix:totals.unknown?`${totals.unknown} project${totals.unknown===1?'':'s'} missing agreement value`:undefined},
+    ]).map(card=><KPICard key={card.metric} label={card.label} value={card.value} isText textValue={money(card.value)} subtitle={card.subtitle} suffix={card.suffix}>
+     <ReportKpiBreakdown projects={query.data.projects} metric={card.metric} cash={cash} pending={pending} search={params.toString()} />
+    </KPICard>)}
    </div>
    <Card><CardContent className="p-4 grid gap-4 sm:grid-cols-3"><div><p className="text-xs text-muted-foreground">Collected in period</p><p className="font-mono text-lg" data-testid="report-collected">{money(totals.collected)}</p></div><div><p className="text-xs text-muted-foreground">Billed but uncollected through end date</p><p className="font-mono text-lg">{money(totals.unpaid)}</p></div><div><p className="text-xs text-muted-foreground">Pending proposals · not approved</p><p className="font-mono text-lg" data-testid="report-pending">{money(totals.pending)}</p></div></CardContent></Card>
    {query.data.projects.length===0 ? <Card><CardContent className="p-6 text-sm text-muted-foreground">No accessible company projects to report. Practice projects are excluded.</CardContent></Card> : <>
     <Card><CardHeader><CardTitle className="flex gap-2 items-center"><BarChart3 className="h-5 w-5" />{cash?'Monthly confirmed cash':'Monthly billing & recorded costs'}</CardTitle></CardHeader><CardContent><div className="h-64 w-full min-w-0" role="img" aria-label="Monthly income and costs chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={months} margin={{left:0,right:8}}><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /><XAxis dataKey="month" tickFormatter={v=>v.slice(5)} fontSize={12} /><YAxis width={58} fontSize={12} tickFormatter={v=>`$${Math.round(v/1000)}k`} /><Tooltip formatter={(v:number)=>formatCurrency(v)} /><Legend /><Bar isAnimationActive={false} dataKey="income" name={cash?'Collected':'Billed'} fill="hsl(var(--type-sov))" radius={[4,4,0,0]} /><Bar isAnimationActive={false} dataKey="costs" name={cash?'Paid out':'Recorded costs'} fill="hsl(var(--primary))" radius={[4,4,0,0]} /></BarChart></ResponsiveContainer></div></CardContent></Card>
-    <Card><CardHeader><CardTitle>Project breakdown</CardTitle><p className="text-sm text-muted-foreground">Compare each whole-project original plan with actual results in your selected dates. Variance = actual minus original; these are not prorated targets.</p><p className="text-xs text-muted-foreground">Original cost is the base value of your downstream contracts, before approved changes. It excludes uncontracted materials, equipment and private expenses; potential profit is therefore contract-based, not a complete profit forecast. Missing baselines show “Not recorded.”</p><p className="text-xs text-muted-foreground">Remodel and time and material projects have no fixed plan, so their plan is the total of approved work orders and what those orders cost you. Work orders awaiting approval stay out until approved.</p></CardHeader><CardContent className="space-y-4">
+    <Card><CardHeader><CardTitle>Project breakdown</CardTitle><p className="text-sm text-muted-foreground">Period results and unbilled work are shown up front. Open View details for the original-plan comparison and variances.</p></CardHeader><CardContent className="space-y-4">
      {query.data.projects.map(r=><ProjectReportBreakdown key={r.id} row={r} cash={cash} pending={pending} search={params.toString()} />)}
     </CardContent></Card>
    </>}

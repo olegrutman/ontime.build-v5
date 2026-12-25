@@ -225,3 +225,5 @@
 - [ ] New supplier companies get no supplier record at sign-up, so buyers cannot pick them for a purchase order (added by hand for Peak Building Supply) — waits on the owner's go-ahead.
 - [ ] Intermittent backend timeouts on signed-in reads and saves (invoice approval, invoice lines) seen during the run; access rules are slow under load — waits on the owner's go-ahead for a speed pass.
 - [ ] A Subcontractor's draft invoice opens for the General Contractor by direct link before it is sent; order item names squeeze to one word per line at 1280px; purchase order totals keep unrounded cents — found in the run, not fixed.
+
+- [x] Compact Reports project cards: collapsed summaries show period income, costs, profit and unbilled work; full original-plan comparisons expand on demand. All four headline KPIs open per-project values on the same Billed/Cash and pending-forecast basis, with missing agreements explicitly excluded. Presentation only; financial calculations unchanged.

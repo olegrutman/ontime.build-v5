@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { projectReportComparison,reportForecast,reportTotals,reportMonths,validReportRange,workOrderBaselineParts,workOrderAgreementDifference,type ReportProject } from '@/lib/yearlyReporting';
+import { projectReportComparison,reportForecast,reportTotals,reportMonths,validReportRange,workOrderBaselineParts,workOrderAgreementDifference,reportKpiProjectValue,type ReportProject } from '@/lib/yearlyReporting';
 const row:ReportProject={id:'a',name:'Job',approved_value:100000,pending_value:12000,billed:30000,costs:18000,collected:20000,paid:11000,equipment:2000,private_cost:3000,billed_to_date:70000,unpaid:10000,remaining:30000};
 describe('yearly reporting rules',()=>{
  it('pending toggle changes only forecast, never income or profit',()=>{
@@ -23,6 +23,29 @@ describe('yearly reporting rules',()=>{
  it('rejects reversed, impossible and excessive date ranges',()=>{
   expect(validReportRange('2026-02-30','2026-03-01')).toBe(false);expect(validReportRange('2026-12-31','2026-01-01')).toBe(false);
   expect(validReportRange('2000-01-01','2026-01-01')).toBe(false);expect(validReportRange('2026-01-01','2026-12-31')).toBe(true);
+ });
+});
+
+describe('KPI project breakdown values', () => {
+ it('uses the same billed and cash basis as each headline', () => {
+  expect(reportKpiProjectValue(row,'income',false,false)).toBe(30000);
+  expect(reportKpiProjectValue(row,'costs',false,false)).toBe(18000);
+  expect(reportKpiProjectValue(row,'profit',false,false)).toBe(12000);
+  expect(reportKpiProjectValue(row,'income',true,false)).toBe(20000);
+  expect(reportKpiProjectValue(row,'costs',true,false)).toBe(11000);
+  expect(reportKpiProjectValue(row,'profit',true,false)).toBe(9000);
+ });
+ it('shows per-project unbilled work with the same pending and unknown rules as the headline', () => {
+  expect(reportKpiProjectValue(row,'unbilled',false,false)).toBe(30000);
+  expect(reportKpiProjectValue(row,'unbilled',false,true)).toBe(42000);
+  expect(reportKpiProjectValue({...row,remaining:null},'unbilled',false,true)).toBeNull();
+  const rows=[row,{...row,id:'b',billed:10000,costs:4000,collected:7000,paid:3000,remaining:5000,pending_value:2000}];
+  for(const metric of ['income','costs','profit','unbilled'] as const){
+   const displayed=rows.reduce((sum,r)=>sum+(reportKpiProjectValue(r,metric,false,true)??0),0);
+   const totals=reportTotals(rows,false,true);
+   const expected=metric==='income'?totals.income:metric==='costs'?totals.costs:metric==='profit'?totals.profit:totals.forecast;
+   expect(displayed).toBe(expected);
+  }
  });
 });
 

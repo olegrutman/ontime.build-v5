@@ -23,6 +23,18 @@ export function reportTotals(rows: ReportProject[], cash: boolean, includePendin
     pending: sum('pending_value'), remaining: sum('remaining'), unknown: rows.filter(r=>r.remaining==null).length,
     forecast: rows.reduce((n,r)=>n+(reportForecast(r,includePending) || 0),0) };
 }
+export type ReportKpiMetric = 'income' | 'costs' | 'profit' | 'unbilled';
+
+/** The project rows inside a report KPI must use the same basis and forecast rules as its headline. */
+export function reportKpiProjectValue(row: ReportProject, metric: ReportKpiMetric, cash: boolean, includePending: boolean): number | null {
+  if (metric === 'unbilled') return reportForecast(row, includePending);
+  const income = cash ? row.collected : row.billed;
+  const costs = cash ? row.paid : row.costs;
+  if (metric === 'income') return income;
+  if (metric === 'costs') return costs;
+  return income - costs;
+}
+
 export function reportMonths(start: string, end: string, rows: ReportMonth[], cash: boolean) {
   const result: Array<{month:string; income:number; costs:number; profit:number}> = [];
   for (let d = new Date(`${start.slice(0,7)}-01T00:00:00Z`); d.toISOString().slice(0,7)<=end.slice(0,7); d.setUTCMonth(d.getUTCMonth()+1)) {

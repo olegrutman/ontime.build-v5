@@ -118,7 +118,7 @@ export function KpiCard({ accent, icon, iconBg, label, value, sub, pills = [], c
               <div className="min-w-0 flex-1">
                 <DialogTitle className="text-[0.7rem] uppercase text-muted-foreground [overflow-wrap:anywhere]">{label}</DialogTitle>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-3xl leading-tight text-foreground [overflow-wrap:anywhere]" style={fontMono}>{value}</span>
+                  <span className="text-2xl sm:text-3xl leading-tight text-foreground [overflow-wrap:anywhere]" style={fontMono}>{value}</span>
                   {pills.map((p, i) => <Pill key={i} type={p.type}>{p.text}</Pill>)}
                 </div>
               </div>
