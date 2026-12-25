@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { validReportRange, type YearlyReport } from '@/lib/yearlyReporting';
+import { pickRemainingEstimate, validReportRange, type YearlyReport } from '@/lib/yearlyReporting';
 export function useYearlyReport(orgId: string | undefined, start: string, end: string, projectId?: string, allowed = true) {
   return useQuery({
     queryKey: ['yearly-report','with-baselines',orgId,start,end,projectId],
@@ -14,15 +14,15 @@ export function useYearlyReport(orgId: string | undefined, start: string, end: s
       const report = data as unknown as YearlyReport;
       const estimates = [];
       for (let offset = 0; ; ) {
-        const result = await supabase.from('report_remaining_cost_estimates').select('project_id,remaining_cost,pending_cost').eq('organization_id',orgId!).eq('as_of_date',end).order('project_id').range(offset,offset+499);
+        const result = await supabase.from('report_remaining_cost_estimates').select('project_id,as_of_date,remaining_cost,pending_cost').eq('organization_id',orgId!).order('project_id').order('as_of_date').range(offset,offset+499);
         if (result.error) throw result.error;
         estimates.push(...result.data);
         if (!result.data.length) break;
         offset += result.data.length;
       }
       return {...report, projects: report.projects.map(row => {
-        const estimate = estimates.find(e => e.project_id === row.id);
-        return {...row, remaining_cost: estimate?.remaining_cost ?? null, pending_cost: estimate?.pending_cost ?? null};
+        const estimate = pickRemainingEstimate(estimates.filter(e => e.project_id === row.id), end);
+        return {...row, remaining_cost: estimate?.remaining_cost ?? null, pending_cost: estimate?.pending_cost ?? null, remaining_cost_as_of: estimate?.as_of_date ?? null};
       })};
     },
   });

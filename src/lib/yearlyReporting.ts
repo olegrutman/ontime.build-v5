@@ -1,5 +1,7 @@
 export interface ReportProject {
   remaining_cost?: number | null; pending_cost?: number | null;
+  /** Report end date the applied finishing-cost estimate was saved for. */
+  remaining_cost_as_of?: string | null;
   id: string; name: string; original_value?: number | null; original_cost?: number | null;
   /** 'work_orders' for remodel / T&M projects: the plan is any fixed contract plus approved work orders. */
   baseline_kind?: 'contract' | 'work_orders'; work_order_count?: number; work_order_value?: number; work_order_cost?: number; approved_value: number | null; pending_value: number;
@@ -24,9 +26,26 @@ export function reportTotals(rows: ReportProject[], cash: boolean, includePendin
     pending: sum('pending_value'), remaining: sum('remaining'), unknown: rows.filter(r=>r.remaining==null).length,
     forecast: rows.reduce((n,r)=>n+(reportForecast(r,includePending) || 0),0) };
 }
+export type RemainingProfitGap = 'revenue' | 'cost' | 'pending-cost';
+export const remainingProfitGapLabel: Record<RemainingProfitGap, string> = {
+  revenue: 'Needs contract value', cost: 'Needs finishing costs', 'pending-cost': 'Needs pending-order costs',
+};
+/** What is missing before remaining profit can be shown. With nothing left to bill, no finishing estimate is needed. */
+export function remainingProfitGap(row: ReportProject, pending: boolean): RemainingProfitGap | null {
+  if (row.remaining == null) return 'revenue';
+  if (row.remaining_cost == null && row.remaining !== 0) return 'cost';
+  if (pending && row.pending_value !== 0 && row.pending_cost == null) return 'pending-cost';
+  return null;
+}
 export function remainingPotentialProfit(row: ReportProject, pending: boolean): number | null {
-  if (row.remaining == null || row.remaining_cost == null || (pending && row.pending_value !== 0 && row.pending_cost == null)) return null;
-  return Math.round((row.remaining - row.remaining_cost + (pending ? row.pending_value - (row.pending_cost ?? 0) : 0)) * 100) / 100;
+  if (remainingProfitGap(row, pending)) return null;
+  return Math.round((row.remaining! - (row.remaining_cost ?? 0) + (pending ? row.pending_value - (row.pending_cost ?? 0) : 0)) * 100) / 100;
+}
+/** A saved estimate carries across date ranges: the latest one at or before the report end, else the earliest later one. */
+export function pickRemainingEstimate<T extends { as_of_date: string }>(estimates: T[], end: string): T | null {
+  const sorted = [...estimates].sort((a, b) => a.as_of_date.localeCompare(b.as_of_date));
+  const earlier = sorted.filter(e => e.as_of_date <= end);
+  return earlier.length ? earlier[earlier.length - 1] : sorted[0] ?? null;
 }
 export function remainingProfitTotal(rows: ReportProject[], pending: boolean) {
   const values = rows.map(row => remainingPotentialProfit(row, pending));

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ChevronDown } from 'lucide-react';
-import { isWorkOrderBaseline, projectReportComparison, reportForecast, reportKpiProjectValue, workOrderBaselineParts, workOrderAgreementDifference, type ReportProject } from '@/lib/yearlyReporting';
+import { isWorkOrderBaseline, projectReportComparison, reportForecast, reportKpiProjectValue, remainingProfitGap, remainingProfitGapLabel, workOrderBaselineParts, workOrderAgreementDifference, type ReportProject } from '@/lib/yearlyReporting';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { RemainingCostEditor } from './RemainingCostEditor';
@@ -12,6 +12,9 @@ const difference = (value: number | null) => value === null ? 'Not recorded' : `
 
 export function ProjectReportBreakdown({ row, cash, pending, search, orgId, end }: { row: ReportProject; cash: boolean; pending: boolean; search: string; orgId?: string; end?: string }) {
   const [expanded, setExpanded] = useState(false);
+  const [focus, setFocus] = useState<'cost' | 'pending' | undefined>();
+  const gap = remainingProfitGap(row, pending);
+  const canAdd = !!orgId && !!end && (gap === 'cost' || gap === 'pending-cost');
   const comparisons = projectReportComparison(row, cash);
   const workOrders = isWorkOrderBaseline(row);
   const parts = workOrderBaselineParts(row);
@@ -30,7 +33,7 @@ export function ProjectReportBreakdown({ row, cash, pending, search, orgId, end 
   ];
 
   return <section aria-label={`${row.name} financial comparison`} className="min-w-0 overflow-hidden rounded-2xl border bg-card">
-    <Collapsible open={expanded} onOpenChange={setExpanded}>
+    <Collapsible open={expanded} onOpenChange={open => { setExpanded(open); if (!open) setFocus(undefined); }}>
       <div className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Link to={`/project/${row.id}/reports?${search}`} className="min-w-0 break-words font-semibold text-primary underline underline-offset-4">{row.name}</Link>
@@ -40,7 +43,8 @@ export function ProjectReportBreakdown({ row, cash, pending, search, orgId, end 
         </div>
         <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4 xl:grid-cols-5">{summary.map(item => <div key={item.label} className="min-w-0">
           <dt className="text-[0.7rem] font-semibold uppercase leading-snug tracking-wide text-muted-foreground">{item.label}</dt>
-          <dd className={`mt-1 break-words font-mono text-sm font-semibold ${item.emphasize ? 'text-primary' : 'text-foreground'}`}>{item.label === 'Remaining potential profit' && item.value === null ? 'Not enough information' : money(item.value)}</dd>
+          <dd className={`mt-1 break-words font-mono text-sm font-semibold ${item.emphasize ? 'text-primary' : 'text-foreground'}`}>{item.label === 'Remaining potential profit' && gap ? remainingProfitGapLabel[gap] : money(item.value)}</dd>
+          {item.label === 'Remaining potential profit' && canAdd && <Button type="button" variant="outline" size="sm" className="mt-2 h-auto min-h-8 whitespace-normal text-left" onClick={() => { setFocus(gap === 'pending-cost' ? 'pending' : 'cost'); setExpanded(true); }}>{gap === 'pending-cost' ? 'Add pending-order costs' : 'Add finishing costs'}</Button>}
         </div>)}</dl>
       </div>
 
@@ -60,7 +64,7 @@ export function ProjectReportBreakdown({ row, cash, pending, search, orgId, end 
       </div>}
 
       <CollapsibleContent id={contentId}>
-        {orgId && end && <RemainingCostEditor key={`${row.id}-${end}-${row.remaining_cost}-${row.pending_cost}`} row={row} orgId={orgId} end={end} />}
+        {orgId && end && <RemainingCostEditor key={`${row.id}-${end}-${row.remaining_cost}-${row.pending_cost}`} row={row} orgId={orgId} end={end} focus={focus} />}
         {workOrders && <p className="border-t px-4 py-3 text-xs text-muted-foreground" data-testid="work-order-baseline-note">Remodel / time and material project: the plan is {parts.count} approved work order{parts.count === 1 ? '' : 's'} ({money(parts.value)} value, {money(parts.cost)} cost){parts.contractValue !== 0 || parts.contractCost !== 0 ? `, plus fixed contract amounts of ${money(parts.contractValue)} value and ${money(parts.contractCost)} cost` : ''}. Work orders still waiting for approval are not included.</p>}
         <div className="hidden border-t p-4 md:block">
           <table className="w-full table-fixed text-sm" aria-label={`${row.name} planned versus actual`}>

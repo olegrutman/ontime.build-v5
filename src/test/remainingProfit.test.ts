@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {remainingPotentialProfit,remainingProfitTotal,validRemainingCost,type ReportProject} from '@/lib/yearlyReporting';
+import {remainingPotentialProfit,remainingProfitTotal,remainingProfitGap,pickRemainingEstimate,validRemainingCost,type ReportProject} from '@/lib/yearlyReporting';
 const row = {remaining:100000,remaining_cost:70000,pending_value:20000,pending_cost:12000} as ReportProject;
 describe('remaining potential profit',()=>{
  it('subtracts finishing costs from unbilled revenue',()=>expect(remainingPotentialProfit(row,false)).toBe(30000));
@@ -12,4 +12,10 @@ describe('remaining potential profit',()=>{
  it('excludes unknowns explicitly from the known total',()=>expect(remainingProfitTotal([row,{...row,remaining:null}],false)).toEqual({value:30000,unknown:1}));
  it('uses exact cents',()=>expect(remainingPotentialProfit({...row,remaining:1234.56,remaining_cost:234.55},false)).toBe(1000.01));
  it('validates nonnegative currency without treating empty as zero',()=>{expect(validRemainingCost('')).toBe(false);expect(validRemainingCost('-1')).toBe(false);expect(validRemainingCost('0')).toBe(true);expect(validRemainingCost('12.345')).toBe(false);});
+ it('names what is missing',()=>{expect(remainingProfitGap({...row,remaining:null},false)).toBe('revenue');expect(remainingProfitGap({...row,remaining_cost:null},false)).toBe('cost');expect(remainingProfitGap({...row,pending_cost:null},true)).toBe('pending-cost');expect(remainingProfitGap(row,true)).toBeNull();});
+ it('shows zero when nothing is left to bill and no estimate exists',()=>expect(remainingPotentialProfit({...row,remaining:0,remaining_cost:null},false)).toBe(0));
+ it('still uses a saved estimate when nothing is left to bill',()=>expect(remainingPotentialProfit({...row,remaining:0,remaining_cost:500},false)).toBe(-500));
+ it('keeps the latest estimate at or before the report end date',()=>expect(pickRemainingEstimate([{as_of_date:'2026-06-30'},{as_of_date:'2026-12-31'},{as_of_date:'2027-03-31'}],'2027-01-15')?.as_of_date).toBe('2026-12-31'));
+ it('falls back to the earliest later estimate',()=>expect(pickRemainingEstimate([{as_of_date:'2026-12-31'},{as_of_date:'2027-03-31'}],'2026-06-30')?.as_of_date).toBe('2026-12-31'));
+ it('has no estimate when none was saved',()=>expect(pickRemainingEstimate([],'2026-12-31')).toBeNull());
 });
