@@ -20,6 +20,7 @@ import { emitSashaGuideAction } from '@/lib/sashaGuideActions';
 import { FieldMaterialMatch } from './FieldMaterialMatch';
 import { fieldMaterialOrderStatusLabel, isStructuredMaterialItem } from '@/lib/fieldMaterialRequests';
 import { cn } from '@/lib/utils';
+import { decideFieldItem, refreshFieldReportViews } from '@/lib/fieldReportRefresh';
 
 const db = supabase as any;
 type Kind = 'progress' | 'material' | 'extra_work' | 'blocker' | 'hours';
@@ -67,7 +68,7 @@ export function FieldReportsCard({ projectId, date }: Props) {
       return { reports: reports || [], items, photos: photos || [] };
     },
   });
-  const refresh = () => qc.invalidateQueries({ queryKey: key });
+  const refresh = () => refreshFieldReportViews(qc, projectId);
   const reports: any[] = data?.reports || [];
   const items: any[] = data?.items || [];
   const photos: FieldReportPhoto[] = data?.photos || [];
@@ -278,7 +279,7 @@ function MaterialReceipt({ item, orderStatus }: { item: any; orderStatus?: strin
     setSaved({ q: Number(qty), at: new Date().toISOString() });
     setOpen(false);
     toast({ title: 'Delivery recorded' });
-    qc.invalidateQueries({ queryKey: ['field-reports'] });
+    void refreshFieldReportViews(qc, item.project_id);
   };
   if (open) return (
     <div className="flex flex-wrap items-center gap-2">
@@ -298,15 +299,22 @@ function MaterialReceipt({ item, orderStatus }: { item: any; orderStatus?: strin
 
 function ReviewActions({ item, onChange }: { item: any; onChange: () => void }) {
   const { toast } = useToast();
+  const { user } = useAuth();
+  const qc = useQueryClient();
   const [holding, setHolding] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const decide = async (decision: 'release' | 'hold') => {
     setBusy(true);
-    const { error } = await db.rpc('decide_field_item', { p_item_id: item.id, p_decision: decision, p_reason: decision === 'hold' ? reason : null });
-    // Stay locked after success until the refreshed list replaces these buttons, so a second tap can't re-decide the item.
-    if (error) { setBusy(false); toast({ title: 'Could not save decision', description: error.message, variant: 'destructive' }); }
-    else onChange();
+    try {
+      // The item moves to Released or Held at once; a failed save puts it back.
+      await decideFieldItem(qc, item, decision, { reason, userId: user?.id });
+      // Screens that keep their own copy of the item still need their refresh.
+      onChange();
+    } catch (error: any) {
+      setBusy(false);
+      toast({ title: decision === 'release' ? 'Could not release this item' : 'Could not hold this item', description: `${error.message || 'Please try again.'} It is back in Awaiting review.`, variant: 'destructive' });
+    }
   };
   if (holding) return (
     <div className="flex flex-col sm:flex-row gap-2">
@@ -319,7 +327,7 @@ function ReviewActions({ item, onChange }: { item: any; onChange: () => void }) 
   );
   return (
     <div className="flex gap-2 flex-wrap">
-      <Button size="sm" disabled={busy} onClick={() => decide('release')}><Check className="h-4 w-4 mr-1" />Release to project</Button>
+      <Button size="sm" disabled={busy} onClick={() => decide('release')}>{busy ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Check className="h-4 w-4 mr-1" />}{busy ? 'Saving…' : 'Release to project'}</Button>
       <Button size="sm" variant="outline" disabled={busy} onClick={() => setHolding(true)}><Pause className="h-4 w-4 mr-1" />Hold</Button>
     </div>
   );
