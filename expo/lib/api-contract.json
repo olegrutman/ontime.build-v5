@@ -163,7 +163,7 @@
     "src/lib/api-schemas/today.ts": "sha256:e800971163f002ec2c71527e13163d3f61b53222ed78d7d1f3a570a93eba90ff",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/me.ts": "sha256:1d32fed5ff104d0a52db6809c8b48141452f4d841139921b93ebd84d961b36ba",
-    "src/routes/api/public/today.ts": "sha256:62ecf74d16c4e5d5cad0b6ebaa160eb2c1ee41d0cc41afcda96edee85630948d",
+    "src/routes/api/public/today.ts": "sha256:94b746ecc92edadcb8eada89be8d0d6287411807c632b1504d2fd98be877d494",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }
