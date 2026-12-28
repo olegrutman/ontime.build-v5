@@ -228,3 +228,7 @@
 
 - [x] Compact Reports project cards: collapsed summaries show period income, costs, profit and unbilled work; full original-plan comparisons expand on demand. All four headline KPIs open per-project values on the same Billed/Cash and pending-forecast basis, with missing agreements explicitly excluded. Presentation only; financial calculations unchanged.
 - [x] Remaining potential profit: company-private finishing-cost estimates by report end date, pending costs separately, expandable headline and compact project values. 33 focused tests pass; live save/reload/remove, other-company write refusal and 320/394px checks pass. Missing estimates stay unknown; no automatic finishing-cost assumptions.
+
+- [x] Phone app added (iPhone and Android) with Ontime's colors, fonts, icon and opening screen; sign-in building blocks installed. Checked in Quick view only, light and dark.
+- [ ] Phone app sign-in with the existing Ontime account (email and password, Google; Apple needs the owner's Apple setup) and sign-out — next step.
+- [ ] Phone app first screens on real data: what needs attention today, projects, alerts, account (with account deletion) — after sign-in.

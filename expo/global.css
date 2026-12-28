@@ -2,41 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
-/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. iOS system colors, with the
-   accents from Apple's increased-contrast set and a darker light muted text so every pairing clears 4.5:1. */
+/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. Ontime's navy and amber,
+   taken from the website: navy ink on a cool near-white ground in light, amber on navy in dark. `brand` is the navy
+   panel that stays navy in both appearances; `accent` is the amber of the main action. */
 @layer base {
   :root {
-    --background: 242 242 247;
-    --foreground: 0 0 0;
+    --background: 246 247 249;
+    --foreground: 16 31 51;
     --card: 255 255 255;
-    --card-foreground: 0 0 0;
-    --primary: 0 64 221;
+    --card-foreground: 16 31 51;
+    --primary: 16 32 56;
     --primary-foreground: 255 255 255;
-    --secondary: 229 229 234;
-    --secondary-foreground: 0 0 0;
-    --muted: 229 229 234;
-    --muted-foreground: 92 92 97;
-    --destructive: 215 0 21;
+    --secondary: 234 236 241;
+    --secondary-foreground: 16 31 51;
+    --muted: 234 236 241;
+    --muted-foreground: 74 90 112;
+    --destructive: 201 42 58;
     --destructive-foreground: 255 255 255;
-    --border: 231 231 232;
-    --input: 229 229 234;
+    --border: 220 225 234;
+    --input: 234 236 241;
+    --brand: 16 32 56;
+    --brand-foreground: 242 244 248;
+    --accent: 245 168 36;
+    --accent-foreground: 16 32 56;
   }
 
   .dark:root {
-    --background: 0 0 0;
-    --foreground: 255 255 255;
-    --card: 28 28 30;
-    --card-foreground: 255 255 255;
-    --primary: 64 156 255;
-    --primary-foreground: 0 0 0;
-    --secondary: 44 44 46;
-    --secondary-foreground: 255 255 255;
-    --muted: 44 44 46;
-    --muted-foreground: 152 152 157;
-    --destructive: 255 69 58;
-    --destructive-foreground: 0 0 0;
-    --border: 56 56 58;
-    --input: 44 44 46;
+    --background: 16 32 56;
+    --foreground: 242 244 248;
+    --card: 26 40 60;
+    --card-foreground: 242 244 248;
+    --primary: 246 178 60;
+    --primary-foreground: 16 32 56;
+    --secondary: 36 52 76;
+    --secondary-foreground: 242 244 248;
+    --muted: 36 52 76;
+    --muted-foreground: 169 180 196;
+    --destructive: 255 107 107;
+    --destructive-foreground: 16 32 56;
+    --border: 51 67 91;
+    --input: 36 52 76;
+    --brand: 16 32 56;
+    --brand-foreground: 242 244 248;
+    --accent: 246 178 60;
+    --accent-foreground: 16 32 56;
   }
 }
 
