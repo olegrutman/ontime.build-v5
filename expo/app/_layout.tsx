@@ -111,7 +111,19 @@ export default function RootLayout() {
                           headerShown: false,
                           ...platformStackOptions,
                         }}
-                      />
+                      >
+                        {/* The project menu is a sheet over the Overview; its header is declared here, never inside it. */}
+                        <Stack.Screen
+                          name="project-menu/[id]"
+                          options={{
+                            presentation: "formSheet",
+                            sheetGrabberVisible: true,
+                            sheetAllowedDetents: [0.75, 1],
+                            headerShown: true,
+                            title: "Project menu",
+                          }}
+                        />
+                      </Stack>
                     </ExpandHost>
                   </AuthGate>
                 </LovableApiGate>

@@ -119,7 +119,7 @@ async function equipmentSpend(db: Db, projectId: string, orgs: Org[], today: str
 }
 
 /** A Crew's private spending against its own budget: the forecast and what was actually spent. */
-async function crewSpending(db: Db, projectId: string, orgs: Org[]) {
+export async function crewSpending(db: Db, projectId: string, orgs: Org[]) {
   const crewIds = orgs.filter((org) => org.type === "FC").map((org) => org.id);
   if (crewIds.length === 0) return crewBudgetComparison([], EMPTY_CREW_BUDGET);
   const access = await db
@@ -141,7 +141,7 @@ async function crewSpending(db: Db, projectId: string, orgs: Org[]) {
 }
 
 /** A Crew's own contract, invoices and orders: scope and status, never another company's prices. */
-async function crewOwn(db: Db, projectId: string, orgId: string) {
+export async function crewOwn(db: Db, projectId: string, orgId: string) {
   const contracts = await db
     .from("project_contracts")
     .select("id, contract_sum, from_org_id, to_org_id, from_role, to_role, trade, from_org:organizations!project_contracts_from_org_id_fkey(name), to_org:organizations!project_contracts_to_org_id_fkey(name)")

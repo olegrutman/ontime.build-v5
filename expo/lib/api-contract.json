@@ -6446,7 +6446,7 @@
     "src/lib/phone-home.server.ts": "sha256:d4d21f3ad37942aed15a5c66a42826f8a399ce38e2757c218e9ce6dc30226182",
     "src/lib/phone-invoices.server.ts": "sha256:7dd05dad540755272249dbed23b676ec213b65f73172e2a4513b39c4e6958403",
     "src/lib/phone-orders.server.ts": "sha256:aaa5f74a0d87b526e9d9f6e7cf1943b97eabc083913ec6c7c59b267daba2ea34",
-    "src/lib/phone-project.server.ts": "sha256:dd31a8c04aa07a8abfff2b29edca06840debbbbc9637b8223f1ab8a38a4c4aba",
+    "src/lib/phone-project.server.ts": "sha256:3b34d6ce4606f982d80b2295cc47395bf1a86bdfa8879b3d13a7acc03da6efc7",
     "src/lib/projectFinancialsData.ts": "sha256:79a82f1b2a5ac97d56375a6f41b6b669923c1dcfafd8afb69d83507aa8142eac",
     "src/lib/projectHealth.ts": "sha256:1856a9cc2c61e068da5a1131717270f0c0b96f8b8eff2c3e9ccc3f8faceac924",
     "src/lib/projectNav.ts": "sha256:0fd977cb99dd89c6fb7e4b6290d10c0e3d3c6de6175e8a31152643b375098a95",
