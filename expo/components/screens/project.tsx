@@ -138,7 +138,7 @@ export function ProjectScreen({ id }: { id: string }) {
               Open full project on the website
             </Button>
             <Text variant="caption" className="mt-stack">
-              Budgets, orders, invoices and Field Reports for this project are on the website for now.
+              Budgets, invoices and Field Reports for this project are on the website for now.
             </Text>
           </View>
         ) : null}

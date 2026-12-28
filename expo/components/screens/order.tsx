@@ -1,0 +1,369 @@
+import { Stack } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
+import { useCallback, useState } from "react";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { LoadFailed, RowSeparator, SectionTitle } from "@/components/screen-parts";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Text } from "@/components/ui/Text";
+import { useToast } from "@/components/ui/Toast";
+import { approveOrder, getOrder, sendBackOrder, type GetOrderOutput } from "@/lib/api.gen";
+import { success } from "@/lib/haptics";
+import { readable } from "@/lib/layout";
+import { decisionFailure } from "@/lib/order-failure";
+import { formatMoney, parseMarkup, priceWithMarkup } from "@/lib/order-review";
+import { space, useThemeColors } from "@/lib/theme";
+import { useLoad } from "@/lib/use-load";
+import { cn } from "@/lib/utils";
+
+type Order = GetOrderOutput;
+type Step = "idle" | "approving" | "sendingBack";
+
+const STATUS: Record<string, string> = {
+  draft: "Draft",
+  shared: "Shared",
+  work_in_progress: "Work in progress",
+  closed_for_pricing: "Closed for pricing",
+  submitted: "Waiting for review",
+  approved: "Approved",
+  rejected: "Sent back",
+  contracted: "Contracted",
+  completed: "Completed",
+  withdrawn: "Withdrawn",
+};
+
+/** One of two answers to a yes-or-no question; the chosen one is the stronger of the pair. */
+function Choice({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      className={cn(
+        "min-h-[44px] flex-1 items-center justify-center rounded-control px-3 py-2",
+        selected ? "bg-primary active:bg-primary/90" : "bg-secondary active:bg-muted",
+      )}
+    >
+      <Text className={cn("text-center font-body-semibold text-[15px] leading-[20px]", selected ? "text-primary-foreground" : "text-foreground")}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** An order waiting on the person's company: what it is, its price, and the buttons to approve it or send it back. */
+export function OrderScreen({ id }: { id: string }) {
+  const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const toast = useToast();
+  const fetcher = useCallback(() => getOrder({ id }), [id]);
+  const { load, refreshing, refresh, setData } = useLoad(
+    fetcher,
+    "Couldn't load this order. Check your connection.",
+    "This order isn't available to your account.",
+  );
+  const order: Order | null = load.state === "ready" ? load.data : null;
+
+  const [step, setStep] = useState<Step>("idle");
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [billOwner, setBillOwner] = useState(true);
+  const [markup, setMarkup] = useState("");
+  const [notBilledReason, setNotBilledReason] = useState("");
+  const [note, setNote] = useState("");
+
+  const show = (next: Step) => {
+    setProblem(null);
+    setStep(next);
+  };
+
+  const markupValue = parseMarkup(markup);
+  const sender = order?.fromCompany ?? "the sender";
+
+  const approve = async () => {
+    if (!order || saving) return;
+    if (order.review.asksOwnerBilling && billOwner && markupValue === null) {
+      setProblem("Enter your markup as a percent, such as 15. Enter 0 to bill the owner at cost.");
+      return;
+    }
+    setSaving(true);
+    setProblem(null);
+    try {
+      const reason = notBilledReason.trim();
+      const saved = await approveOrder({
+        id: order.id,
+        ...(order.review.asksOwnerBilling ? { billOwner } : {}),
+        ...(order.review.asksOwnerBilling && billOwner && markupValue !== null ? { ownerMarkupPercent: markupValue } : {}),
+        ...(order.review.asksOwnerBilling && !billOwner && reason ? { notBilledReason: reason } : {}),
+      });
+      setData(() => saved);
+      setStep("idle");
+      success();
+      toast.show({ message: saved.status === "approved" ? "Order approved" : "Crew work approved", symbol: "checkmark" });
+    } catch (error) {
+      setProblem(decisionFailure(error, "The approval didn't save. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const sendBack = async () => {
+    if (!order || saving) return;
+    if (!note.trim()) {
+      setProblem(`Write what ${sender} needs to fix.`);
+      return;
+    }
+    setSaving(true);
+    setProblem(null);
+    try {
+      const saved = await sendBackOrder({ id: order.id, note: note.trim() });
+      setData(() => saved);
+      setStep("idle");
+      setNote("");
+      toast.show({ message: `Sent back to ${sender}`, symbol: "arrow.uturn.backward" });
+    } catch (error) {
+      setProblem(decisionFailure(error, "The order wasn't sent back. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const facts = order
+    ? [
+        { label: "Status", value: STATUS[order.status] ?? "Other" },
+        ...(order.pricing ? [{ label: "Pricing", value: order.pricing }] : []),
+        ...(order.reason ? [{ label: "Reason", value: order.reasonNote ? `${order.reason}: ${order.reasonNote}` : order.reason }] : []),
+        ...(order.location ? [{ label: "Where", value: order.location }] : []),
+      ]
+    : [];
+  const hasActions = !!order && (order.review.canApprove || order.review.canSendBack);
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: "",
+          headerBackTitle: "Back",
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.primary,
+        }}
+      />
+      <ScrollView
+        className="flex-1 bg-background"
+        keyboardShouldPersistTaps="handled"
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh("pull")} tintColor={colors.mutedForeground} />}
+        contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: (hasActions ? 0 : insets.bottom) + space.group }]}
+      >
+        <View className="px-margin">
+          {load.state === "loading" ? (
+            <View accessibilityLabel="Loading this order" className="gap-item">
+              <View className="h-[18px] w-1/2 rounded-control bg-muted" />
+              <View className="h-[40px] w-3/4 rounded-control bg-muted" />
+              <View className="mt-group h-[44px] w-1/2 rounded-control bg-muted" />
+              <View className="mt-group h-[56px] rounded-control bg-muted" />
+              <View className="h-[56px] rounded-control bg-muted" />
+            </View>
+          ) : null}
+          {load.state === "failed" ? (
+            <LoadFailed message={load.message} onRetry={load.canRetry ? () => void refresh("first") : undefined} />
+          ) : null}
+          {order ? (
+            <View>
+              <Text variant="caption" className="font-body-medium">
+                {order.number ?? order.kind}
+              </Text>
+              <Text accessibilityRole="header" className="mt-inline font-heading-heavy text-[34px] uppercase leading-[40px]">
+                {order.title}
+              </Text>
+              <Text className="mt-inline text-muted-foreground">{order.projectName}</Text>
+              {order.fromCompany ? <Text className="text-muted-foreground">From {order.fromCompany}</Text> : null}
+              {order.amount != null && order.amountLabel ? (
+                <View className="mt-group">
+                  <Text variant="caption">{order.amountLabel}</Text>
+                  <Text
+                    className="mt-inline font-mono text-[34px] leading-[42px]"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {formatMoney(order.amount)}
+                  </Text>
+                </View>
+              ) : null}
+              {order.review.note ? <Text className="mt-inset">{order.review.note}</Text> : null}
+            </View>
+          ) : null}
+        </View>
+
+        {order?.sentBackNote ? (
+          <View>
+            <SectionTitle>Why it was sent back</SectionTitle>
+            <Text className="px-margin">{order.sentBackNote}</Text>
+          </View>
+        ) : null}
+
+        {order ? (
+          <View>
+            <SectionTitle>About</SectionTitle>
+            {facts.map((fact, index) => (
+              <View key={fact.label}>
+                {index > 0 ? <RowSeparator /> : null}
+                <View className="min-h-[44px] flex-row items-start gap-item px-margin py-item">
+                  <Text className="w-[88px] text-muted-foreground">{fact.label}</Text>
+                  <Text className="flex-1 text-right font-body-semibold">{fact.value}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        {order && order.items.length > 0 ? (
+          <View>
+            <SectionTitle>{order.items.length === 1 ? "Work" : `Work (${order.items.length} items)`}</SectionTitle>
+            {order.items.map((item, index) => (
+              <View key={item.id}>
+                {index > 0 ? <RowSeparator /> : null}
+                <View className="px-margin py-item">
+                  <Text className="font-body-semibold">{item.name}</Text>
+                  {item.description && item.description !== item.name ? (
+                    <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">{item.description}</Text>
+                  ) : null}
+                  {item.location ? <Text variant="caption" className="mt-inline">{item.location}</Text> : null}
+                  {item.decision ? (
+                    <Text variant="caption" className="mt-inline font-body-semibold text-foreground">
+                      {item.rejectionReason ? `${item.decision}: ${item.rejectionReason}` : item.decision}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        {order ? (
+          <View className="px-margin pt-pause">
+            <Button variant="ghost" onPress={() => void WebBrowser.openBrowserAsync(order.url)}>
+              Open this order on the website
+            </Button>
+            <Text variant="caption" className="mt-stack text-center">
+              Hours, materials, equipment and the full history are on the website for now.
+            </Text>
+          </View>
+        ) : null}
+      </ScrollView>
+
+      {order && hasActions ? (
+        <View className="bg-background" style={{ paddingBottom: insets.bottom + space.item }}>
+          <View style={readable} className="gap-item px-margin pt-item">
+            {step === "approving" ? (
+              <View className="gap-item">
+                <Text className="font-body-semibold">
+                  {order.review.asksOwnerBilling
+                    ? order.items.length > 1
+                      ? `Approve every item still waiting, from ${sender}?`
+                      : `Approve this order from ${sender}?`
+                    : `Approve ${sender}'s work on this order?`}
+                </Text>
+                {order.review.asksOwnerBilling ? (
+                  <View className="gap-item">
+                    <View accessibilityRole="radiogroup" className="flex-row gap-stack">
+                      <Choice label="Bill the owner" selected={billOwner} onPress={() => setBillOwner(true)} />
+                      <Choice label="Don't bill the owner" selected={!billOwner} onPress={() => setBillOwner(false)} />
+                    </View>
+                    {billOwner ? (
+                      <View className="gap-stack">
+                        <Input
+                          accessibilityLabel="Your markup percent"
+                          placeholder="Your markup %, such as 15"
+                          keyboardType="decimal-pad"
+                          value={markup}
+                          onChangeText={(text) => {
+                            setMarkup(text);
+                            setProblem(null);
+                          }}
+                          editable={!saving}
+                        />
+                        {markupValue !== null && order.amount != null ? (
+                          <Text variant="caption">Owner price {formatMoney(priceWithMarkup(order.amount, markupValue))}</Text>
+                        ) : null}
+                      </View>
+                    ) : (
+                      <Input
+                        accessibilityLabel="Reason the owner isn't billed"
+                        placeholder="Reason (optional)"
+                        value={notBilledReason}
+                        onChangeText={setNotBilledReason}
+                        editable={!saving}
+                      />
+                    )}
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
+            {step === "sendingBack" ? (
+              <View className="gap-stack">
+                <Text className="font-body-semibold">What does {sender} need to fix?</Text>
+                <Input
+                  accessibilityLabel="Reason"
+                  placeholder="They will see this reason"
+                  value={note}
+                  onChangeText={(text) => {
+                    setNote(text);
+                    setProblem(null);
+                  }}
+                  multiline
+                  autoFocus
+                  editable={!saving}
+                  className="min-h-[88px]"
+                  style={{ textAlignVertical: "top" }}
+                />
+              </View>
+            ) : null}
+            {problem ? (
+              <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-destructive">
+                {problem}
+              </Text>
+            ) : null}
+            {step === "idle" ? (
+              <View className="flex-row gap-stack">
+                {order.review.canSendBack ? (
+                  <Button variant="tinted" className="flex-1" onPress={() => show("sendingBack")}>
+                    {order.review.sendBackLabel}
+                  </Button>
+                ) : null}
+                {order.review.canApprove ? (
+                  <Button variant="accent" className="flex-1" onPress={() => show("approving")}>
+                    {order.review.approveLabel}
+                  </Button>
+                ) : null}
+              </View>
+            ) : (
+              <View className="flex-row items-center gap-stack">
+                <Button variant="ghost" className="min-w-[96px]" disabled={saving} onPress={() => show("idle")}>
+                  Cancel
+                </Button>
+                {saving ? (
+                  <View accessibilityLabel="Saving" className="min-h-[44px] flex-1 items-center justify-center">
+                    <ActivityIndicator color={colors.mutedForeground} />
+                  </View>
+                ) : step === "approving" ? (
+                  <Button variant="accent" className="flex-1" onPress={() => void approve()}>
+                    Confirm approval
+                  </Button>
+                ) : (
+                  <Button variant="default" className="flex-1" onPress={() => void sendBack()}>
+                    {order.review.sendBackLabel}
+                  </Button>
+                )}
+              </View>
+            )}
+          </View>
+        </View>
+      ) : null}
+    </KeyboardAvoidingView>
+  );
+}

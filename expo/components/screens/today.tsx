@@ -11,7 +11,7 @@ import { waitingHeadline, waitingSections } from "@/lib/waiting";
 
 const dayName = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" });
 
-/** What is waiting on the person's company across their projects; each row opens the website page where they act. */
+/** What is waiting on the person's company across their projects; an order opens in the app, the rest on the website. */
 export function TodayScreen() {
   const padding = useTabScreenPadding();
   const colors = useThemeColors();

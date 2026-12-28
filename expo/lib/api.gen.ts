@@ -35,6 +35,53 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface ApproveOrderInput {
+  id: string;
+  billOwner?: boolean;
+  ownerMarkupPercent?: number;
+  notBilledReason?: string;
+}
+export interface ApproveOrderOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  url: string;
+}
+/** Approves an order waiting on the signed-in person's company, through the website's own approval rules. */
+export function approveOrder(input: ApproveOrderInput): Promise<ApproveOrderOutput> {
+  const { id, ...rest } = input;
+  return api.post<ApproveOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/approve`, rest);
+}
+
 export interface GetMeOutput {
   fullName: string | null;
   email: string;
@@ -47,6 +94,50 @@ export interface GetMeOutput {
 }
 export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`);
+}
+
+export interface GetOrderInput {
+  id: string;
+}
+export interface GetOrderOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  url: string;
+}
+/** One change order or work order the signed-in person may see, with what they may do with it. */
+export function getOrder(input: GetOrderInput): Promise<GetOrderOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetProjectInput {
@@ -134,4 +225,49 @@ export interface MarkAlertReadOutput {
 export function markAlertRead(input: MarkAlertReadInput): Promise<MarkAlertReadOutput> {
   const { id, ...rest } = input;
   return api.post<MarkAlertReadOutput>(`/api/public/alerts/${encodeURIComponent(String(id))}/read`, rest);
+}
+
+export interface SendBackOrderInput {
+  id: string;
+  note: string;
+}
+export interface SendBackOrderOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  url: string;
+}
+/** Rejects an order waiting on the signed-in person's company, or returns a crew's order for correction, with a reason. */
+export function sendBackOrder(input: SendBackOrderInput): Promise<SendBackOrderOutput> {
+  const { id, ...rest } = input;
+  return api.post<SendBackOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/send-back`, rest);
 }

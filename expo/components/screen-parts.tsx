@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
 import type { ReactNode } from "react";
@@ -116,17 +117,19 @@ export function ListRow({
   );
 }
 
-/** One thing waiting on the person's company; it opens the website page where they act on it. */
+/** One thing waiting on the person's company. An order opens in the app; the rest open the website page where they act. */
 export function WaitingRow({ item, showProject = true }: { item: GetTodayOutput["items"][number]; showProject?: boolean }) {
+  const router = useRouter();
   const amount = item.amount == null ? null : money.format(item.amount);
   const detail = showProject ? item.projectName : item.fromCompany;
+  const inApp = item.kind === "order";
   return (
     <ListRow
       title={item.title}
       detail={detail}
-      opens="website"
+      opens={inApp ? "screen" : "website"}
       label={[item.title, detail, amount].filter(Boolean).join(", ")}
-      onPress={() => void WebBrowser.openBrowserAsync(item.url)}
+      onPress={() => (inApp ? router.push({ pathname: "/order/[id]", params: { id: item.id } }) : void WebBrowser.openBrowserAsync(item.url))}
       trailing={
         amount ? (
           <Text className="font-mono text-[15px] leading-[20px]" style={{ fontVariant: ["tabular-nums"] }}>

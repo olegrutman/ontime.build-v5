@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+
+import { contractorBlocker, crewBlocker, decisionLabel, ownerBillingError, ownerPrice, reviewMode, statusLabel } from "@/lib/api-schemas/orders";
+
+const GC = "gc-org";
+const SUB = "sub-org";
+const CREW = "crew-org";
+const order = (over: Partial<Parameters<typeof reviewMode>[0]> = {}) => ({
+  status: "submitted",
+  created_by_role: "TC",
+  org_id: SUB,
+  assigned_to_org_id: GC,
+  originating_org_id: null,
+  ...over,
+});
+
+describe("phone order review: whose desk an order is on", () => {
+  it("lets the General Contractor approve an order another company sent it", () => {
+    expect(reviewMode(order(), "GC", [GC])).toBe("contractor");
+  });
+  it("lets the Subcontractor approve the work of a Crew it hired", () => {
+    expect(reviewMode(order({ created_by_role: "FC", org_id: CREW, assigned_to_org_id: SUB }), "TC", [SUB])).toBe("crew");
+  });
+  it("offers nothing to the company that sent the order, or once it is decided", () => {
+    expect(reviewMode(order(), "GC", [SUB])).toBe("none");
+    expect(reviewMode(order({ status: "approved" }), "GC", [GC])).toBe("none");
+    expect(reviewMode(order({ status: "rejected" }), "GC", [GC])).toBe("none");
+  });
+  it("offers nothing on an order the reviewing company wrote itself", () => {
+    expect(reviewMode(order({ org_id: GC }), "GC", [GC])).toBe("none");
+  });
+});
+
+describe("phone order review: what must be done on the website", () => {
+  const base = { pricingType: "fixed", nteCap: null, reason: "addition", pendingItems: 0, itemCount: 1, mayDecideItems: true };
+  it("approves a plain order from the phone", () => {
+    expect(contractorBlocker(base)).toBeNull();
+  });
+  it("needs a maximum before a not-to-exceed order is approved", () => {
+    expect(contractorBlocker({ ...base, pricingType: "nte" })).toMatch(/maximum/);
+    expect(contractorBlocker({ ...base, pricingType: "nte", nteCap: 5000 })).toBeNull();
+  });
+  it("sends damage by others to the website, where the charged company is chosen", () => {
+    expect(contractorBlocker({ ...base, reason: "damaged_by_others" })).toMatch(/website/);
+  });
+  it("needs approval permission to decide several items", () => {
+    expect(contractorBlocker({ ...base, itemCount: 3, pendingItems: 2, mayDecideItems: false })).toMatch(/permission/);
+  });
+  it("holds crew approval until the crew's hours are reviewed", () => {
+    const crew = { crewApproved: false, mayApprove: true, crewBillableEntries: 2, hoursReviewed: false };
+    expect(crewBlocker(crew)).toMatch(/hours/);
+    expect(crewBlocker({ ...crew, hoursReviewed: true })).toBeNull();
+    expect(crewBlocker({ ...crew, crewBillableEntries: 0 })).toBeNull();
+    expect(crewBlocker({ ...crew, hoursReviewed: true, mayApprove: false })).toMatch(/permission/);
+    expect(crewBlocker({ ...crew, crewApproved: true })).toMatch(/General Contractor/);
+  });
+});
+
+describe("phone order review: billing the owner", () => {
+  it("needs an answer, and a markup when the owner is billed", () => {
+    expect(ownerBillingError({})).toMatch(/owner/);
+    expect(ownerBillingError({ billOwner: true })).toMatch(/markup/);
+    expect(ownerBillingError({ billOwner: true, ownerMarkupPercent: 0 })).toBeNull();
+    expect(ownerBillingError({ billOwner: false })).toBeNull();
+  });
+  it("adds the markup to the approved price to the cent", () => {
+    expect(ownerPrice(4850, 15)).toBe(5577.5);
+  });
+  it("never shows a status or decision code", () => {
+    expect(statusLabel("work_in_progress")).toBe("Work in progress");
+    expect(statusLabel("something_new")).toBe("Other");
+    expect(decisionLabel("approved")).toBe("Accepted");
+    expect(decisionLabel("pending")).toBeNull();
+  });
+});
