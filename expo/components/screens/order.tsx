@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Choice } from "@/components/choice";
 import { CrewHoursReview } from "@/components/crew-hours-review";
+import { OrderTrail } from "@/components/order-trail";
 import { LoadFailed, RowSeparator, SectionTitle } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -14,8 +15,10 @@ import { useToast } from "@/components/ui/Toast";
 import { approveOrder, forwardOrder, getOrder, sendBackOrder, type GetOrderOutput } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { dayLabel } from "@/lib/invoice-review";
 import { decisionFailure } from "@/lib/order-failure";
 import { formatMoney, parseMarkup, priceWithMarkup } from "@/lib/order-review";
+import { historyWhen, hoursLabel } from "@/lib/orders-view";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 
@@ -34,6 +37,22 @@ const STATUS: Record<string, string> = {
   completed: "Completed",
   withdrawn: "Withdrawn",
 };
+
+function Facts({ rows }: { rows: { label: string; value: string }[] }) {
+  return (
+    <View>
+      {rows.map((fact, index) => (
+        <View key={fact.label}>
+          {index > 0 ? <RowSeparator /> : null}
+          <View className="min-h-[44px] flex-row items-start gap-item px-margin py-item">
+            <Text className="w-[120px] text-muted-foreground">{fact.label}</Text>
+            <Text className="flex-1 text-right font-body-semibold">{fact.value}</Text>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
 
 /** An order waiting on the person's company: what it is, its price, and the buttons to approve it or send it back. */
 export function OrderScreen({ id }: { id: string }) {
@@ -134,10 +153,33 @@ export function OrderScreen({ id }: { id: string }) {
     ? [
         { label: "Status", value: STATUS[order.status] ?? "Other" },
         ...(order.pricing ? [{ label: "Pricing", value: order.pricing }] : []),
-        ...(order.reason ? [{ label: "Reason", value: order.reasonNote ? `${order.reason}: ${order.reasonNote}` : order.reason }] : []),
+        ...(order.reason ? [{ label: "Reason", value: order.reason }] : []),
         ...(order.location ? [{ label: "Where", value: order.location }] : []),
+        ...(order.toCompany ? [{ label: "Sent to", value: order.toCompany }] : []),
+        ...(order.sheet?.maximum != null ? [{ label: "Maximum", value: formatMoney(order.sheet.maximum) }] : []),
+        ...(order.createdAt ? [{ label: "Created", value: dayLabel(order.createdAt) ?? "" }] : []),
       ]
     : [];
+  const sheet = order?.sheet ?? null;
+  const work = sheet
+    ? [
+        { label: "Work", value: sheet.work.label },
+        ...(order && order.items.length > 1 ? [{ label: "Items completed", value: `${sheet.itemsCompleted} of ${order.items.length}` }] : []),
+        ...(sheet.work.startedOn ? [{ label: "Started", value: dayLabel(sheet.work.startedOn) ?? "" }] : []),
+        ...(sheet.work.completedOn
+          ? [{ label: "Completed", value: dayLabel(sheet.work.completedOn) ?? "" }]
+          : sheet.work.finishBy
+            ? [{ label: "Expected finish", value: dayLabel(sheet.work.finishBy) ?? "" }]
+            : []),
+      ]
+    : [];
+  // The price shown at the top: the one in front of a reviewer, otherwise this company's own figure for the order.
+  const price =
+    order?.amount != null && order.amountLabel
+      ? { label: order.amountLabel, amount: order.amount }
+      : sheet?.total != null
+        ? { label: sheet.totalLabel, amount: sheet.total }
+        : null;
   const canForward = order?.forward?.canSend === true;
   const hasActions = !!order && (order.review.canApprove || order.review.canSendBack || canForward);
 
@@ -182,17 +224,24 @@ export function OrderScreen({ id }: { id: string }) {
               </Text>
               <Text className="mt-inline text-muted-foreground">{order.projectName}</Text>
               {order.fromCompany ? <Text className="text-muted-foreground">From {order.fromCompany}</Text> : null}
-              {order.amount != null && order.amountLabel ? (
+              {order.trail ? <OrderTrail trail={order.trail} className="mt-item" /> : null}
+              {price ? (
                 <View className="mt-group">
-                  <Text variant="caption">{order.amountLabel}</Text>
+                  <Text variant="caption">{price.label}</Text>
                   <Text
                     className="mt-inline font-mono text-[34px] leading-[42px]"
                     style={{ fontVariant: ["tabular-nums"] }}
                     numberOfLines={1}
                     adjustsFontSizeToFit
                   >
-                    {formatMoney(order.amount)}
+                    {formatMoney(price.amount)}
                   </Text>
+                  {sheet?.cost != null ? (
+                    <Text className="font-mono text-[15px] leading-[20px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+                      Your cost {formatMoney(sheet.cost)}
+                    </Text>
+                  ) : null}
+                  {sheet?.billing ? <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">{sheet.billing}</Text> : null}
                 </View>
               ) : null}
               {order.review.note ? <Text className="mt-inset">{order.review.note}</Text> : null}
@@ -215,15 +264,21 @@ export function OrderScreen({ id }: { id: string }) {
         {order ? (
           <View>
             <SectionTitle>About</SectionTitle>
-            {facts.map((fact, index) => (
-              <View key={fact.label}>
-                {index > 0 ? <RowSeparator /> : null}
-                <View className="min-h-[44px] flex-row items-start gap-item px-margin py-item">
-                  <Text className="w-[88px] text-muted-foreground">{fact.label}</Text>
-                  <Text className="flex-1 text-right font-body-semibold">{fact.value}</Text>
-                </View>
-              </View>
-            ))}
+            <Facts rows={facts} />
+          </View>
+        ) : null}
+
+        {order?.reasonNote ? (
+          <View>
+            <SectionTitle>Clarifications</SectionTitle>
+            <Text className="px-margin">{order.reasonNote}</Text>
+          </View>
+        ) : null}
+
+        {work.length > 0 ? (
+          <View>
+            <SectionTitle>Work progress</SectionTitle>
+            <Facts rows={work} />
           </View>
         ) : null}
 
@@ -239,11 +294,87 @@ export function OrderScreen({ id }: { id: string }) {
                     <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">{item.description}</Text>
                   ) : null}
                   {item.location ? <Text variant="caption" className="mt-inline">{item.location}</Text> : null}
-                  {item.decision ? (
+                  {item.decision || item.review ? (
                     <Text variant="caption" className="mt-inline font-body-semibold text-foreground">
-                      {item.rejectionReason ? `${item.decision}: ${item.rejectionReason}` : item.decision}
+                      {item.decision ? (item.rejectionReason ? `${item.decision}: ${item.rejectionReason}` : item.decision) : item.review}
                     </Text>
                   ) : null}
+                  {item.amount != null ? (
+                    <View className="mt-stack flex-row items-baseline gap-item">
+                      <Text className="flex-1 text-[15px] leading-[20px] text-muted-foreground">
+                        {item.hours != null ? `Labor · ${hoursLabel(item.hours)}` : "Labor"}
+                      </Text>
+                      <Text className="font-mono text-[15px] leading-[20px]" style={{ fontVariant: ["tabular-nums"] }}>
+                        {formatMoney(item.amount)}
+                      </Text>
+                    </View>
+                  ) : null}
+                  {item.completedOn ? (
+                    <Text variant="caption" className="mt-inline text-emerald-700 dark:text-emerald-300">
+                      Completed {dayLabel(item.completedOn)}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        {sheet ? (
+          <View>
+            <SectionTitle>{`Materials · ${sheet.materialsBy}`}</SectionTitle>
+            {sheet.materials.length === 0 ? <Text className="px-margin text-muted-foreground">No materials recorded.</Text> : null}
+            {sheet.materials.map((item, index) => (
+              <View key={item.id}>
+                {index > 0 ? <RowSeparator /> : null}
+                <View className="min-h-[44px] flex-row items-start gap-item px-margin py-item">
+                  <Text className="flex-1">{item.description}</Text>
+                  <Text className="font-mono text-[15px] leading-[20px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+                    {item.quantity}
+                  </Text>
+                </View>
+              </View>
+            ))}
+            <SectionTitle>{`Equipment · ${sheet.equipmentBy}`}</SectionTitle>
+            {sheet.equipment.length === 0 ? <Text className="px-margin text-muted-foreground">No equipment recorded.</Text> : null}
+            {sheet.equipment.map((item, index) => (
+              <View key={item.id}>
+                {index > 0 ? <RowSeparator /> : null}
+                <View className="min-h-[44px] justify-center px-margin py-item">
+                  <Text>{item.description}</Text>
+                  {item.note ? <Text variant="caption">{item.note}</Text> : null}
+                </View>
+              </View>
+            ))}
+            {sheet.team.length > 0 ? <SectionTitle>Team</SectionTitle> : null}
+            {sheet.team.map((member, index) => (
+              <View key={member.id}>
+                {index > 0 ? <RowSeparator /> : null}
+                <View className="min-h-[56px] flex-row items-center gap-item px-margin py-item">
+                  <View className="flex-1">
+                    <Text className="font-body-semibold">{member.name}</Text>
+                    <Text variant="caption">{member.role}</Text>
+                  </View>
+                  <Text variant="caption">{member.status}</Text>
+                </View>
+              </View>
+            ))}
+            {sheet.history.length > 0 ? <SectionTitle>{`Activity (${sheet.history.length})`}</SectionTitle> : null}
+            {sheet.history.map((entry, index) => (
+              <View key={entry.id}>
+                {index > 0 ? <RowSeparator /> : null}
+                <View className="px-margin py-item">
+                  <Text className="text-[15px] leading-[20px]">
+                    <Text className="font-body-semibold text-[15px] leading-[20px]">{entry.by}</Text>
+                    {` ${entry.text}`}
+                    {entry.amount != null ? ` — ${formatMoney(entry.amount)}` : ""}
+                  </Text>
+                  {entry.detail ? (
+                    <Text variant="caption" numberOfLines={2}>
+                      {entry.detail}
+                    </Text>
+                  ) : null}
+                  <Text variant="caption">{historyWhen(entry.at)}</Text>
                 </View>
               </View>
             ))}
@@ -256,7 +387,7 @@ export function OrderScreen({ id }: { id: string }) {
               Open this order on the website
             </Button>
             <Text variant="caption" className="mt-stack text-center">
-              Materials, equipment, pricing and the full history are on the website for now.
+              Entering prices, hours, materials and equipment, and marking work completed, are on the website for now.
             </Text>
           </View>
         ) : null}

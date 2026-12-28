@@ -158,6 +158,10 @@ export interface ApproveOrderOutput {
     location: string | null;
     decision: string | null;
     rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
   }[];
   review: {
     canApprove: boolean;
@@ -185,6 +189,55 @@ export interface ApproveOrderOutput {
     label: string;
     toCompany: string | null;
     note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
   } | null;
   url: string;
 }
@@ -318,6 +371,10 @@ export interface ForwardOrderOutput {
     location: string | null;
     decision: string | null;
     rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
   }[];
   review: {
     canApprove: boolean;
@@ -345,6 +402,55 @@ export interface ForwardOrderOutput {
     label: string;
     toCompany: string | null;
     note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
   } | null;
   url: string;
 }
@@ -557,6 +663,10 @@ export interface GetOrderOutput {
     location: string | null;
     decision: string | null;
     rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
   }[];
   review: {
     canApprove: boolean;
@@ -584,6 +694,55 @@ export interface GetOrderOutput {
     label: string;
     toCompany: string | null;
     note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
   } | null;
   url: string;
 }
@@ -678,6 +837,7 @@ export interface GetProjectOverviewOutput {
     value: string;
     pill: string;
     opens: "invoices" | "website" | "__unknown__";
+    screen?: string | null;
     url: string;
   }[];
   field: {
@@ -727,6 +887,7 @@ export interface GetProjectOverviewOutput {
       label: string;
       badge: number;
       opens: "overview" | "invoices" | "website" | "__unknown__";
+      screen?: string | null;
       url: string;
     }[];
   }[];
@@ -794,6 +955,68 @@ export interface ListInvoicesOutput {
 /** The invoices of one project that the signed-in person's companies sent or received. */
 export function listInvoices(input: ListInvoicesInput): Promise<ListInvoicesOutput> {
   return api.get<ListInvoicesOutput>(`/api/public/invoices` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListProjectOrdersInput {
+  id: string;
+}
+export interface ListProjectOrdersOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  title: string;
+  abbrev: string;
+  hero: {
+    label: string;
+    approved: number;
+    requested: number;
+    approvedPercent: number;
+    caption: string;
+    averageAge: string;
+    open: number;
+  } | null;
+  tiles: {
+    label: string;
+    value: number;
+    sub: string;
+    tone: string;
+  }[];
+  filters: {
+    key: string;
+    label: string;
+    count: number;
+  }[];
+  orders: {
+    id: string;
+    number: string | null;
+    title: string;
+    summary: string | null;
+    scope: string | null;
+    pricing: string | null;
+    trail: {
+      reached: number;
+      pending: boolean;
+      closed: boolean;
+      label: string;
+      tone: string;
+    };
+    amount: number;
+    cost: number | null;
+    billing: string | null;
+    age: string;
+    stale: boolean;
+    yourMove: boolean;
+    closed: boolean;
+    correction: string | null;
+    filters: string[];
+  }[];
+  url: string;
+}
+/** A project's change orders or work orders as the signed-in person's company sees them on the website's list. */
+export function listProjectOrders(input: ListProjectOrdersInput): Promise<ListProjectOrdersOutput> {
+  const { id, ...rest } = input;
+  return api.get<ListProjectOrdersOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/orders` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface ListProjectsOutput {
@@ -1102,6 +1325,10 @@ export interface ReviewCrewHoursOutput {
     location: string | null;
     decision: string | null;
     rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
   }[];
   review: {
     canApprove: boolean;
@@ -1129,6 +1356,55 @@ export interface ReviewCrewHoursOutput {
     label: string;
     toCompany: string | null;
     note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
   } | null;
   url: string;
 }
@@ -1246,6 +1522,10 @@ export interface SendBackOrderOutput {
     location: string | null;
     decision: string | null;
     rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
   }[];
   review: {
     canApprove: boolean;
@@ -1273,6 +1553,55 @@ export interface SendBackOrderOutput {
     label: string;
     toCompany: string | null;
     note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
   } | null;
   url: string;
 }

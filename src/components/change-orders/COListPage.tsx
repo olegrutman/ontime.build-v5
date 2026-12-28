@@ -17,7 +17,8 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { usePermission } from '@/components/auth/RequirePermission';
 import { useCOsInProposals } from '@/hooks/useCOProposals';
 import { useCOCorrections } from '@/hooks/useCOCorrections';
-import { correctionLabel, correctionNeedsAction, primaryCorrection } from '@/lib/coCorrection';
+import { correctionLabel, primaryCorrection } from '@/lib/coCorrection';
+import { coListRules, coSortForViewer, type COFilterKey } from '@/lib/coListView';
 import { isCOApprovedForViewer } from '@/lib/coApprovalDisplay';
 
 
@@ -29,7 +30,7 @@ interface COListPageProps {
   isTM?: boolean | undefined;
 }
 
-type FilterKey = 'all' | 'my_action' | 'in_progress' | 'approved_filter' | 'withdrawn_filter' | 'crew_approved' | 'corrections';
+type FilterKey = COFilterKey;
 
 export function COListPage({ projectId, isTM = false }: COListPageProps) {
   const dt = docTypeFromMode(isTM);
@@ -40,16 +41,8 @@ export function COListPage({ projectId, isTM = false }: COListPageProps) {
   const { changeOrders: orders, isLoading } = useChangeOrders(projectId);
   const { data: corrections = [] } = useCOCorrections(projectId);
   const orgType = String(userOrgRoles?.[0]?.organization?.type ?? '').toUpperCase();
-  // A submitted order waits on its reviewer, never on the company that sent it.
-  const isSubmittedReviewer = (co: { org_id: string; assigned_to_org_id: string | null; created_by_role?: string | null | undefined; crew_approved_at?: string | null | undefined }) =>
-    orgType === 'GC'
-      ? co.org_id === orgId || co.assigned_to_org_id === orgId
-      : orgType === 'TC' && co.created_by_role === 'FC' && co.assigned_to_org_id === orgId && !co.crew_approved_at;
-  const awaitsMyAction = (co: any) =>
-    correctionNeedsAction(co.correction, orgId) ||
-    (co.status === 'submitted' && isSubmittedReviewer(co)) ||
-    (co.status === 'closed_for_pricing' && (co.org_id === orgId || co.assigned_to_org_id === orgId)) ||
-    (co.status === 'work_in_progress' && co.assigned_to_org_id === orgId);
+  const rules = useMemo(() => coListRules(orgId, orgType), [orgId, orgType]);
+  const { isSubmittedReviewer, awaitsMyAction, isCrewApproved } = rules;
   const changeOrders = useMemo(() => orders.map(co => ({ ...co, correction: primaryCorrection(corrections.filter(c => c.co_id === co.id), orgId) })), [orders, corrections, orgId]);
 
 
@@ -113,35 +106,13 @@ export function COListPage({ projectId, isTM = false }: COListPageProps) {
     return { totalValue, pendingApproval, awaitingPricing, approvedBillableValue, approvedCount, myActionCount, inProgressCount, withdrawnCount };
   }, [changeOrders, orgId]);
 
-  // Crew work the subcontractor approved but hasn't sent upstream yet.
-  const isCrewApproved = (co: any) =>
-    co.status === 'submitted' && co.created_by_role === 'FC' && !!co.crew_approved_at && co.assigned_to_org_id === orgId;
   const crewApprovedCount = changeOrders.filter(isCrewApproved).length;
 
-  // Filter
-  const filteredCOs = useMemo(() => {
-    if (filter === 'all') return changeOrders;
-    if (filter === 'corrections') return changeOrders.filter(co => correctionLabel(co.correction));
-    if (filter === 'my_action') return changeOrders.filter(co =>
-      awaitsMyAction(co)
-    );
-    if (filter === 'in_progress') return changeOrders.filter(co =>
-      !isCOApprovedForViewer(co.status, co.crew_handoff) && ['draft', 'shared', 'work_in_progress', 'closed_for_pricing', 'submitted'].includes(co.status)
-    );
-    if (filter === 'approved_filter') return changeOrders.filter(co =>
-      isCOApprovedForViewer(co.status, co.crew_handoff)
-    );
-    if (filter === 'crew_approved') return changeOrders.filter(isCrewApproved);
-    if (filter === 'withdrawn_filter') return changeOrders.filter(co => co.status === 'withdrawn');
-    return changeOrders;
-  }, [changeOrders, filter, orgId]);
-
-  // Float COs needing this org's action to the top
-  const sortedCOs = useMemo(() => {
-    const isAction = (co: typeof filteredCOs[number]) =>
-      awaitsMyAction(co);
-    return [...filteredCOs].sort((a, b) => Number(isAction(b)) - Number(isAction(a)));
-  }, [filteredCOs, orgId]);
+  // Filter, then float orders needing this org's action to the top
+  const sortedCOs = useMemo(
+    () => coSortForViewer(changeOrders.filter(co => rules.matches(co, filter)), rules),
+    [changeOrders, filter, rules],
+  );
 
   if (isLoading) {
     return (

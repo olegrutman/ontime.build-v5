@@ -1,5 +1,6 @@
 import { z } from "zod/v4";
 
+import { canSeeActivityAmount, coActionText } from "../coActivity";
 import { orderNeedsReview, type OrderParties } from "./today";
 
 /** One scope item of an order, with the reviewing company's decision when there is one. */
@@ -11,6 +12,45 @@ export const OrderItem = z.object({
   // "Accepted" or "Rejected" once decided; null while it waits.
   decision: z.string().nullable(),
   rejectionReason: z.string().nullable(),
+  // Where the item's pricing stands for this company: "Not submitted", "Waiting for review", "Accepted"…
+  review: z.string().nullable().optional(),
+  // This company's labor price and logged hours for the item; null when its view has no breakdown.
+  amount: z.number().nullable().optional(),
+  hours: z.number().nullable().optional(),
+  // The day the item was marked completed, "2026-06-18"; null while it is open.
+  completedOn: z.string().nullable().optional(),
+});
+
+/** The four-step approval trail: Drafted, Submitted, Priced, Approved. */
+export const OrderTrail = z.object({
+  // The step reached, 0 to 3; -1 for an order that was rejected or withdrawn.
+  reached: z.number(),
+  // The reached step is waiting on someone.
+  pending: z.boolean(),
+  closed: z.boolean(),
+  label: z.string(),
+  // "approved", "rejected", "pending" or "muted".
+  tone: z.string(),
+});
+
+/** The rest of the order's page: its price for this company, work progress, materials, equipment, team and history. */
+export const OrderSheet = z.object({
+  totalLabel: z.string(),
+  total: z.number().nullable(),
+  // What the order costs this company, when it has recorded any.
+  cost: z.number().nullable(),
+  // "Invoiced · $1,200.00", "Paid"; null until the order is approved.
+  billing: z.string().nullable(),
+  // The approved not-to-exceed maximum; null for other pricing, or a company that is not shown it.
+  maximum: z.number().nullable(),
+  work: z.object({ label: z.string(), startedOn: z.string().nullable(), finishBy: z.string().nullable(), completedOn: z.string().nullable() }),
+  itemsCompleted: z.number(),
+  materialsBy: z.string(),
+  materials: z.array(z.object({ id: z.uuid(), description: z.string(), quantity: z.string() })),
+  equipmentBy: z.string(),
+  equipment: z.array(z.object({ id: z.uuid(), description: z.string(), note: z.string().nullable() })),
+  team: z.array(z.object({ id: z.uuid(), name: z.string(), role: z.string(), status: z.string() })),
+  history: z.array(z.object({ id: z.uuid(), at: z.iso.datetime({ offset: true }), by: z.string(), text: z.string(), detail: z.string().nullable(), amount: z.number().nullable() })),
 });
 
 /** What the signed-in person may do with the order from the phone, in the words the buttons use. */
@@ -81,6 +121,56 @@ export const OrderDetail = z.object({
   crewReview: CrewReview.nullable().optional(),
   // Approved crew work the person's company can send on; null when there is nothing to send.
   forward: OrderForward.nullable().optional(),
+  trail: OrderTrail.nullable().optional(),
+  toCompany: z.string().nullable().optional(),
+  createdAt: z.iso.datetime({ offset: true }).nullable().optional(),
+  sheet: OrderSheet.nullable().optional(),
+  url: z.string(),
+});
+
+/** One order on a project's list, as this company sees it. */
+export const OrderRow = z.object({
+  id: z.uuid(),
+  number: z.string().nullable(),
+  title: z.string(),
+  summary: z.string().nullable(),
+  scope: z.string().nullable(),
+  pricing: z.string().nullable(),
+  trail: OrderTrail,
+  amount: z.number(),
+  cost: z.number().nullable(),
+  billing: z.string().nullable(),
+  // "12d open" or "Closed".
+  age: z.string(),
+  stale: z.boolean(),
+  yourMove: z.boolean(),
+  closed: z.boolean(),
+  // "Revision · Awaiting review" and the like; null when the agreement has no open change.
+  correction: z.string().nullable(),
+  // The filter keys this order falls under.
+  filters: z.array(z.string()),
+});
+
+export const ProjectOrders = z.object({
+  project: z.object({ id: z.uuid(), name: z.string() }),
+  // "Work Orders" or "Change Orders", and the short form "WO" or "CO".
+  title: z.string(),
+  abbrev: z.string(),
+  // The money summary; null while the project has no orders.
+  hero: z
+    .object({
+      label: z.string(),
+      approved: z.number(),
+      requested: z.number(),
+      approvedPercent: z.number(),
+      caption: z.string(),
+      averageAge: z.string(),
+      open: z.number(),
+    })
+    .nullable(),
+  tiles: z.array(z.object({ label: z.string(), value: z.number(), sub: z.string(), tone: z.string() })),
+  filters: z.array(z.object({ key: z.string(), label: z.string(), count: z.number() })),
+  orders: z.array(OrderRow),
   url: z.string(),
 });
 
@@ -278,4 +368,46 @@ export function decisionAlert(decision: "approved" | "rejected", title: string |
   return decision === "approved"
     ? { title: "Change order approved", body: `${label} has been approved` }
     : { title: "Change order rejected", body: `${label} was rejected — check the detail page for the reason` };
+}
+
+
+/** A saved date or timestamp as its day, "2026-06-18"; null when there is none. */
+export function workDay(value: string | null | undefined): string | null {
+  const day = value?.slice(0, 10) ?? "";
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;
+}
+
+/** "12 EA", "2.5 LF": a material's quantity with its unit. */
+export function materialQuantity(quantity: number | null | undefined, unit: string | null | undefined): string {
+  const amount = Number(quantity ?? 0);
+  return [Number.isFinite(amount) ? amount.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "0", unit?.trim()].filter(Boolean).join(" ");
+}
+
+/** A company's standing on the order's team, in the website's words. */
+export function teamStatus(member: { isCreator: boolean; isAssigned: boolean; collaboratorStatus: string | null; keptInternalDraft: boolean }): string {
+  if (member.isCreator) return "Owner";
+  if (member.isAssigned && member.keptInternalDraft) return "Not submitted";
+  if (member.collaboratorStatus === "active") return "Active";
+  if (member.collaboratorStatus === "invited") return "Pending accept";
+  if (member.collaboratorStatus === "completed") return "Completed";
+  return member.isAssigned ? "Notified" : "Active";
+}
+
+/**
+ * One line of the order's history. The amount travels only when this company may see it: money it logged
+ * itself or that the company billing it logged, never a figure from further up or down the chain.
+ */
+export function historyLine(
+  entry: { id: string; actor_role: string; action: string; detail: string | null; amount: number | null; created_at: string | null },
+  viewerRole: "GC" | "TC" | "FC",
+  names: Record<"GC" | "TC" | "FC", string>,
+) {
+  return {
+    id: entry.id,
+    at: new Date(entry.created_at ?? 0).toISOString(),
+    by: names[entry.actor_role as "GC" | "TC" | "FC"] ?? "Company",
+    text: coActionText(entry.action),
+    detail: entry.detail?.trim() || null,
+    amount: entry.amount != null && canSeeActivityAmount(entry, viewerRole) ? Number(entry.amount) : null,
+  };
 }

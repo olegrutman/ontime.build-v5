@@ -37,7 +37,7 @@ interface Org {
 }
 
 /** The person's companies, oldest membership first, as the website orders them. */
-async function myCompanies(db: Db, userId: string): Promise<{ orgs: Org[]; orgIds: string[] }> {
+export async function myCompanies(db: Db, userId: string): Promise<{ orgs: Org[]; orgIds: string[] }> {
   const roles = await db
     .from("user_org_roles")
     .select("organization_id, organization:organizations(id, name, type)")

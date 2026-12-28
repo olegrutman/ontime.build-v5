@@ -1,9 +1,7 @@
 import { useMemo } from 'react';
-import { differenceInDays } from 'date-fns';
 import type { ChangeOrderWithMembers } from '@/hooks/useChangeOrders';
-import type { COStatus } from '@/types/changeOrder';
 import { cn } from '@/lib/utils';
-import { isCOApprovedForViewer } from '@/lib/coApprovalDisplay';
+import { coMoney, coMoneyTiles } from '@/lib/coListView';
 
 interface COMoneyBarProps {
   changeOrders: ChangeOrderWithMembers[];
@@ -12,49 +10,8 @@ interface COMoneyBarProps {
   className?: string | undefined;
 }
 
-const AWAITING_APPROVAL: COStatus[] = ['submitted'];
-const AWAITING_PRICING: COStatus[] = ['closed_for_pricing', 'work_in_progress', 'shared', 'draft'];
-const EXCLUDED: COStatus[] = ['withdrawn', 'rejected'];
-
-// Viewer-scoped amount only — never fall back to the upstream submitted price.
-const amountOf = (co: ChangeOrderWithMembers) =>
-  (co as { display_total?: number | undefined }).display_total ?? 0;
-
 export function useCOMoney(changeOrders: ChangeOrderWithMembers[]) {
-  return useMemo(() => {
-    const live = changeOrders.filter(co => !EXCLUDED.includes(co.status as COStatus));
-
-    const approved = live.filter(co => isCOApprovedForViewer(co.status as COStatus, co.crew_handoff));
-    const approvedTotal = approved.reduce((s, co) => s + amountOf(co), 0);
-
-    const requestedTotal = live.reduce((s, co) => s + amountOf(co), 0);
-
-    const awaitingApproval = live.filter(co => !isCOApprovedForViewer(co.status as COStatus, co.crew_handoff) && AWAITING_APPROVAL.includes(co.status as COStatus));
-    const awaitingApprovalTotal = awaitingApproval.reduce((s, co) => s + amountOf(co), 0);
-
-    // Not yet submitted = still on our side of the desk (drafts, pricing, in progress)
-    const notSubmitted = live.filter(co => !isCOApprovedForViewer(co.status as COStatus, co.crew_handoff) && AWAITING_PRICING.includes(co.status as COStatus));
-    const notSubmittedTotal = notSubmitted.reduce((s, co) => s + amountOf(co), 0);
-    // Genuinely unpriced — no amount on the document yet
-    const unpricedCount = notSubmitted.filter(co => amountOf(co) <= 0).length;
-
-    const outstanding = requestedTotal - approvedTotal;
-
-    const openCOs = live.filter(co => !isCOApprovedForViewer(co.status as COStatus, co.crew_handoff));
-    const ages = openCOs.map(co => differenceInDays(new Date(), new Date(co.created_at)));
-    const avgAge = ages.length ? Math.round(ages.reduce((a, b) => a + b, 0) / ages.length) : null;
-
-    const approvedPct = requestedTotal > 0 ? Math.min(100, (approvedTotal / requestedTotal) * 100) : 0;
-
-    return {
-      approvedTotal, approvedCount: approved.length,
-      requestedTotal, liveCount: live.length,
-      awaitingApprovalTotal, awaitingApprovalCount: awaitingApproval.length,
-      notSubmittedTotal, notSubmittedCount: notSubmitted.length, unpricedCount,
-      outstanding, openCount: openCOs.length,
-      avgAge, approvedPct,
-    };
-  }, [changeOrders]);
+  return useMemo(() => coMoney(changeOrders), [changeOrders]);
 }
 
 const money = (v: number) =>
@@ -156,33 +113,9 @@ export function COMoneyBar({ changeOrders, abbrev, className }: COMoneyBarProps)
 
       {/* Metric tiles */}
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 sm:gap-4">
-        <Tile
-          label="Approved"
-          value={money(m.approvedTotal)}
-          sub={`${m.approvedCount} ${abbrev}${m.approvedCount === 1 ? '' : 's'} signed off`}
-          tone="approved"
-        />
-        <Tile
-          label="Total requested"
-          value={money(m.requestedTotal)}
-          sub={`${m.liveCount} live ${abbrev}${m.liveCount === 1 ? '' : 's'}`}
-        />
-        <Tile
-          label="Not yet submitted"
-          value={money(m.notSubmittedTotal)}
-          sub={
-            m.unpricedCount > 0
-              ? `${m.notSubmittedCount} open · ${m.unpricedCount} awaiting price`
-              : `${m.notSubmittedCount} priced, ready to send`
-          }
-          tone="dark"
-        />
-        <Tile
-          label="Awaiting approval"
-          value={money(m.awaitingApprovalTotal)}
-          sub={`${m.awaitingApprovalCount} submitted for sign-off`}
-          tone="alert"
-        />
+        {coMoneyTiles(m, abbrev).map(tile => (
+          <Tile key={tile.label} label={tile.label} value={money(tile.value)} sub={tile.sub} tone={tile.tone} />
+        ))}
       </div>
     </section>
   );

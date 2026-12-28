@@ -25,6 +25,7 @@ import { buildCONotification } from "./coNotificationText";
 import { coBillableTotals, coOrderTotals, contractMaterialResponsibility } from "./coSubmissionTotals";
 import { snapshotCOSubmission } from "./coSubmitSnapshot";
 import { siteUrl } from "./api-site";
+import { orderSheet, orderViewer } from "./phone-order-list.server";
 
 type Db = SupabaseClient<Database>;
 type Detail = z.input<typeof OrderDetail>;
@@ -52,7 +53,7 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
     supabase
       .from("change_orders")
       .select(
-        "id, co_number, title, document_type, status, pricing_type, nte_cap, reason, reason_note, location_tag, project_id, org_id, assigned_to_org_id, originating_org_id, created_by_role, submitted_at, rejection_note, crew_approved_at, approved_amount, kept_internal, use_fc_pricing_base",
+        "id, co_number, title, document_type, status, pricing_type, nte_cap, reason, reason_note, location_tag, project_id, org_id, assigned_to_org_id, originating_org_id, created_by_role, submitted_at, rejection_note, crew_approved_at, approved_amount, kept_internal, use_fc_pricing_base, created_at",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -219,6 +220,28 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
     amountLabel = "Approved price";
   }
 
+  // The rest of the order's page. A failure here must not take the review buttons away.
+  let page: Awaited<ReturnType<typeof orderSheet>> | null = null;
+  try {
+    const viewer = await orderViewer(supabase, userId, row.project_id, [row.assigned_to_org_id, row.org_id]);
+    const saved = await readOrderRows(supabase, row.id, row.project_id, viewer.coV4);
+    page = await orderSheet({
+      db: supabase,
+      viewer,
+      header: saved.header,
+      lineItems: saved.lineItems,
+      labor: saved.labor,
+      materials: saved.materials,
+      equipment: saved.equipment,
+      collaborators: allCollaborators.data,
+      current: saved.billable.billableGrandTotal,
+      materialsBy: saved.billable.matResp,
+      equipmentBy: saved.billable.eqResp,
+    });
+  } catch (error) {
+    console.warn("Order page details were not loaded:", error instanceof Error ? error.message : error);
+  }
+
   const kind = row.document_type === "WO" ? "Work order" : "Change order";
   const detail: Detail = {
     id: row.id,
@@ -244,6 +267,7 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
       location: notEmpty(item.location_tag),
       decision: decisionLabel(item.approval_status),
       rejectionReason: notEmpty(item.approval_rejection_reason),
+      ...(page?.items.get(item.id) ?? {}),
     })),
     review: {
       canApprove: mode !== "none" && blocker === null,
@@ -256,6 +280,10 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
     },
     crewReview,
     forward,
+    trail: page?.trail ?? null,
+    toCompany: row.assigned_to_org_id ? (company.get(row.assigned_to_org_id)?.name ?? null) : null,
+    createdAt: toIso(row.created_at),
+    sheet: page?.sheet ?? null,
     url: `${siteUrl(request)}/project/${row.project_id}/change-orders/${row.id}`,
   };
 
@@ -320,17 +348,10 @@ export async function recordDecision(
 }
 
 /**
- * Sends approved crew work on to the General Contractor: the website's own price and tax freeze, run from the
- * order's saved rows, then the same protected forward step, history line and alert.
+ * An order's saved rows as the order screen reads them (through the masked views for a company that uses
+ * them), with the shared totals worked out from them.
  */
-export async function forwardCrewOrder(supabase: Db, userId: string, order: LoadedOrder): Promise<void> {
-  const orgId = order.reviewerOrgId;
-  if (!orgId) throw apiError(409, "This order isn't waiting on your company.");
-  const coId = order.detail.id;
-
-  // Read what the order screen reads, so both freeze the same totals.
-  const flag = await supabase.from("co_v4_feature_flags").select("enabled").eq("org_id", orgId).eq("flag", "co_v4").maybeSingle();
-  const masked = !flag.error && flag.data?.enabled === true;
+export async function readOrderRows(supabase: Db, coId: string, projectId: string, masked: boolean) {
   const [co, lineItems, labor, materials, equipment, responsibility] = await Promise.all([
     masked
       ? supabase.from("change_orders_role_view").select("*").eq("id", coId).maybeSingle()
@@ -350,7 +371,7 @@ export async function forwardCrewOrder(supabase: Db, userId: string, order: Load
     supabase
       .from("project_contracts")
       .select("from_role, material_responsibility")
-      .eq("project_id", order.projectId)
+      .eq("project_id", projectId)
       .not("material_responsibility", "is", null),
   ]);
   if (co.error) throw co.error;
@@ -361,13 +382,13 @@ export async function forwardCrewOrder(supabase: Db, userId: string, order: Load
   if (!co.data) throw apiError(404, "Order not found");
 
   const header = co.data as unknown as ChangeOrder;
-  const totals = coOrderTotals({
-    co: header,
+  const rows = {
     lineItems: lineItems.data as unknown as COLineItem[],
-    laborEntries: labor.data as unknown as COLaborEntry[],
+    labor: labor.data as unknown as COLaborEntry[],
     materials: materials.data as unknown as COMaterialItem[],
     equipment: equipment.data as unknown as COEquipmentItem[],
-  });
+  };
+  const totals = coOrderTotals({ co: header, lineItems: rows.lineItems, laborEntries: rows.labor, materials: rows.materials, equipment: rows.equipment });
   const billable = coBillableTotals({
     co: header,
     contractMaterialResponsibility: contractMaterialResponsibility(responsibility.data ?? []),
@@ -376,6 +397,21 @@ export async function forwardCrewOrder(supabase: Db, userId: string, order: Load
     finalizedApprovalAmount: totals.finalizedApprovalAmount,
     approvedTcBillableToGC: totals.approvedTcBillableToGC,
   });
+  return { header, ...rows, totals, billable };
+}
+
+/**
+ * Sends approved crew work on to the General Contractor: the website's own price and tax freeze, run from the
+ * order's saved rows, then the same protected forward step, history line and alert.
+ */
+export async function forwardCrewOrder(supabase: Db, userId: string, order: LoadedOrder): Promise<void> {
+  const orgId = order.reviewerOrgId;
+  if (!orgId) throw apiError(409, "This order isn't waiting on your company.");
+  const coId = order.detail.id;
+
+  // Read what the order screen reads, so both freeze the same totals.
+  const flag = await supabase.from("co_v4_feature_flags").select("enabled").eq("org_id", orgId).eq("flag", "co_v4").maybeSingle();
+  const { totals, billable } = await readOrderRows(supabase, coId, order.projectId, !flag.error && flag.data?.enabled === true);
 
   try {
     await snapshotCOSubmission(supabase, {

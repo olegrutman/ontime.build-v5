@@ -44,6 +44,8 @@ export const OverviewAttention = z.object({
   pill: z.string(),
   // What a tap opens: the app's invoice list, or the website page for a section the app does not have yet.
   opens: z.enum(["invoices", "website"]),
+  // A screen added after the first version: "orders". A version that has it opens it instead of the website.
+  screen: z.string().nullable().optional(),
   url: z.string(),
 });
 
@@ -53,6 +55,8 @@ export const OverviewMenuItem = z.object({
   // Things waiting in that section; 0 shows no badge.
   badge: z.number(),
   opens: z.enum(["overview", "invoices", "website"]),
+  // A screen added after the first version: "orders". A version that has it opens it instead of the website.
+  screen: z.string().nullable().optional(),
   url: z.string(),
 });
 
@@ -179,6 +183,7 @@ export function overviewAttention(
     value: warning.value,
     pill: warning.pill,
     opens: warning.tab.split("?")[0] === "invoices" ? ("invoices" as const) : ("website" as const),
+    screen: warning.tab.split("?")[0] === "change-orders" ? "orders" : null,
     url: `${projectUrl}/${warning.tab}`,
   }));
 }
@@ -205,6 +210,7 @@ export function overviewMenu(
     label: entry.label,
     badge: badges[entry.route] ?? 0,
     opens: IN_APP[entry.key] ?? ("website" as const),
+    screen: entry.key === "change-orders" ? "orders" : null,
     url: `${projectUrl}/${entry.route}`,
   });
   const permitted = (items: ProjectNavEntry[]) => items.filter((entry) => featureOn(features, entry.featureKey)).map(item);

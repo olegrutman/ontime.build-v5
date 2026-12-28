@@ -1,4 +1,4 @@
-import { differenceInDays } from 'date-fns';
+import { CO_BILL_LABEL, coRowAge, coRowText } from '@/lib/coListView';
 import { cn } from '@/lib/utils';
 import type { ChangeOrderWithMembers } from '@/hooks/useChangeOrders';
 import type { COStatus } from '@/types/changeOrder';
@@ -22,12 +22,12 @@ interface CORowProps {
   bundledLabel?: string | null | undefined;
 }
 
-const BILL_TAG: Record<string, { label: string; cls: string }> = {
-  not_billed: { label: 'Not invoiced', cls: 'border-border bg-muted text-muted-foreground' },
-  draft: { label: 'Invoice draft', cls: 'border-border bg-muted text-foreground' },
-  invoiced: { label: 'Invoiced', cls: 'border-secondary/30 bg-secondary/10 text-secondary' },
-  partly_paid: { label: 'Partly paid', cls: 'border-secondary/30 bg-secondary/10 text-secondary' },
-  paid: { label: 'Paid', cls: 'border-state-approved/30 bg-state-approved/10 text-state-approved' },
+const BILL_CLS: Record<string, string> = {
+  not_billed: 'border-border bg-muted text-muted-foreground',
+  draft: 'border-border bg-muted text-foreground',
+  invoiced: 'border-secondary/30 bg-secondary/10 text-secondary',
+  partly_paid: 'border-secondary/30 bg-secondary/10 text-secondary',
+  paid: 'border-state-approved/30 bg-state-approved/10 text-state-approved',
 };
 
 const money = (v: number) => `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -39,13 +39,10 @@ export function CORow({ co, onClick, needsAction = false, selectable = false, is
   const amount = (co as { display_total?: number | undefined }).display_total ?? 0;
   const isApproved = isCOApprovedForViewer(status, co.crew_handoff);
   const isClosed = status === 'withdrawn' || status === 'rejected';
-  const days = differenceInDays(new Date(), new Date(co.created_at));
-  const stale = !isApproved && !isClosed && days > 14;
-  const summary = (co as { problem_summary?: string | null | undefined }).problem_summary;
-  const scopeNames = (co as { scope_item_names?: string[] | undefined }).scope_item_names ?? [];
-  const normalize = (text?: string | null) => text?.trim().toLocaleLowerCase().replace(/[.]+$/, '') ?? '';
-  const showSummary = !!summary && normalize(summary) !== normalize(co.title);
-  const distinctScopeNames = scopeNames.filter(name => normalize(name) !== normalize(co.title) && normalize(name) !== normalize(summary));
+  const { label: ageLabel, stale } = coRowAge(co);
+  const { summary: shownSummary, scopeNames: distinctScopeNames } = coRowText(co);
+  const summary = shownSummary;
+  const showSummary = !!shownSummary;
 
   return (
     <article
@@ -126,8 +123,8 @@ export function CORow({ co, onClick, needsAction = false, selectable = false, is
           </p>
         )}
         {isApproved && co.billing_state && (
-          <span className={cn('mt-1 inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider', BILL_TAG[co.billing_state]!.cls)}>
-            {BILL_TAG[co.billing_state]!.label}
+          <span className={cn('mt-1 inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider', BILL_CLS[co.billing_state])}>
+            {CO_BILL_LABEL[co.billing_state]}
             {co.billing_state === 'invoiced' || co.billing_state === 'partly_paid' ? ` · ${money(co.billed_amount ?? 0)}` : ''}
           </span>
         )}
@@ -142,7 +139,7 @@ export function CORow({ co, onClick, needsAction = false, selectable = false, is
             stale ? 'text-secondary' : 'text-muted-foreground',
           )}
         >
-          {isApproved || isClosed ? 'Closed' : `${days}d open`}
+          {ageLabel}
         </span>
         {needsAction && !isApproved && !isClosed && (
           <span className="inline-flex items-center rounded-full border border-secondary/30 bg-secondary/10 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-secondary">
