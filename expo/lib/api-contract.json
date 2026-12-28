@@ -5803,7 +5803,7 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/alerts.ts": "sha256:2a1d819e3ee80970faa92579062b13f5974766c5c48d3ddf58cad685080cf179",
-    "src/lib/api-schemas/home.ts": "sha256:8ee2d82bd946d6dcd90e1d3c3f21039099cb714ec88391048a4bd038ffc339ab",
+    "src/lib/api-schemas/home.ts": "sha256:6e6d6a9bd77e5a7d0fef751478a28df1c912a9b716d666f66ffb15d394599798",
     "src/lib/api-schemas/invoices.ts": "sha256:8b3f732c72f3aadee340871bf9ef7b246e642ebf2f1212cc8bb0d808600c640b",
     "src/lib/api-schemas/orders.ts": "sha256:e039d0d9edd0cfd889a13086a9b23337436e57bb82550844b53a9a2dabcb0516",
     "src/lib/api-schemas/projects.ts": "sha256:a96371b565c1f9eb2d3dc6e5d19fb278474df191c80acba9c2709f836f88ce4e",
