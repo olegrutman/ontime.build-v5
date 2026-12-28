@@ -230,5 +230,7 @@
 - [x] Remaining potential profit: company-private finishing-cost estimates by report end date, pending costs separately, expandable headline and compact project values. 33 focused tests pass; live save/reload/remove, other-company write refusal and 320/394px checks pass. Missing estimates stay unknown; no automatic finishing-cost assumptions.
 
 - [x] Phone app added (iPhone and Android) with Ontime's colors, fonts, icon and opening screen; sign-in building blocks installed. Checked in Quick view only, light and dark.
-- [ ] Phone app sign-in with the existing Ontime account (email and password, Google; Apple needs the owner's Apple setup) and sign-out — next step.
+- [x] Phone app sign-in with the existing Ontime account by email and password, a signed-in screen with the person's name and companies, and sign-out on this phone only. Checked in Quick view (wrong password, signed in as the owner, sign out) with the data link pointed at this sandbox; not checked on a phone.
+- [ ] Phone app Sign in with Apple and Google buttons — waits on the owner's own Apple developer credentials (or their choice to go without).
+- [ ] Phone app: forgot password, account deletion and privacy screen — needed before store submission.
 - [ ] Phone app first screens on real data: what needs attention today, projects, alerts, account (with account deletion) — after sign-in.

@@ -9,6 +9,8 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+import { apiContractPlugin } from "./scripts/api-contract";
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
@@ -16,6 +18,8 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    // Regenerates the phone app's typed client when an operation under src/routes/api/public changes.
+    plugins: [apiContractPlugin()],
     // Carried over from the previous config: explicit browser-support floor (Safari 14+).
     build: {
       target: ["es2020", "safari14", "chrome87", "firefox78", "edge88"],

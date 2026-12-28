@@ -49,6 +49,8 @@ import { Route as PlatformSetupRouteImport } from './routes/platform/setup'
 import { Route as ProjectsArchiveRouteImport } from './routes/projects/archive'
 import { Route as SupplierEstimatesRouteImport } from './routes/supplier/estimates'
 import { Route as SupplierInventoryRouteImport } from './routes/supplier/inventory'
+import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ExternalCoApproveTokenRouteImport } from './routes/external/co-approve/$token'
 import { Route as ExternalCoTokenRouteImport } from './routes/external/co/$token'
 import { Route as ExternalInvoiceTokenRouteImport } from './routes/external/invoice/$token'
@@ -284,6 +286,16 @@ const SupplierInventoryRoute = SupplierInventoryRouteImport.update({
   path: '/supplier/inventory',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
+  id: '/api/public/me',
+  path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExternalCoApproveTokenRoute = ExternalCoApproveTokenRouteImport.update({
   id: '/external/co-approve/$token',
   path: '/external/co-approve/$token',
@@ -508,6 +520,8 @@ export interface FileRoutesByFullPath {
   '/supplier/inventory': typeof SupplierInventoryRoute
   '/auth/': typeof AuthIndexRoute
   '/platform/': typeof PlatformIndexRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/external/co-approve/$token': typeof ExternalCoApproveTokenRoute
   '/external/co/$token': typeof ExternalCoTokenRoute
   '/external/invoice/$token': typeof ExternalInvoiceTokenRoute
@@ -584,6 +598,8 @@ export interface FileRoutesByTo {
   '/supplier/inventory': typeof SupplierInventoryRoute
   '/auth': typeof AuthIndexRoute
   '/platform': typeof PlatformIndexRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/external/co-approve/$token': typeof ExternalCoApproveTokenRoute
   '/external/co/$token': typeof ExternalCoTokenRoute
   '/external/invoice/$token': typeof ExternalInvoiceTokenRoute
@@ -661,6 +677,8 @@ export interface FileRoutesById {
   '/supplier/inventory': typeof SupplierInventoryRoute
   '/auth/': typeof AuthIndexRoute
   '/platform/': typeof PlatformIndexRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/external/co-approve/$token': typeof ExternalCoApproveTokenRoute
   '/external/co/$token': typeof ExternalCoTokenRoute
   '/external/invoice/$token': typeof ExternalInvoiceTokenRoute
@@ -739,6 +757,8 @@ export interface FileRouteTypes {
     | '/supplier/inventory'
     | '/auth/'
     | '/platform/'
+    | '/api/public/me'
+    | '/api/public/version'
     | '/external/co-approve/$token'
     | '/external/co/$token'
     | '/external/invoice/$token'
@@ -815,6 +835,8 @@ export interface FileRouteTypes {
     | '/supplier/inventory'
     | '/auth'
     | '/platform'
+    | '/api/public/me'
+    | '/api/public/version'
     | '/external/co-approve/$token'
     | '/external/co/$token'
     | '/external/invoice/$token'
@@ -891,6 +913,8 @@ export interface FileRouteTypes {
     | '/supplier/inventory'
     | '/auth/'
     | '/platform/'
+    | '/api/public/me'
+    | '/api/public/version'
     | '/external/co-approve/$token'
     | '/external/co/$token'
     | '/external/invoice/$token'
@@ -968,6 +992,8 @@ export interface RootRouteChildren {
   SupplierInventoryRoute: typeof SupplierInventoryRoute
   AuthIndexRoute: typeof AuthIndexRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
+  ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ExternalCoApproveTokenRoute: typeof ExternalCoApproveTokenRoute
   ExternalCoTokenRoute: typeof ExternalCoTokenRoute
   ExternalInvoiceTokenRoute: typeof ExternalInvoiceTokenRoute
@@ -1286,6 +1312,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupplierInventoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/me': {
+      id: '/api/public/me'
+      path: '/api/public/me'
+      fullPath: '/api/public/me'
+      preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/external/co-approve/$token': {
       id: '/external/co-approve/$token'
       path: '/external/co-approve/$token'
@@ -1568,6 +1608,8 @@ const rootRouteChildren: RootRouteChildren = {
   SupplierInventoryRoute: SupplierInventoryRoute,
   AuthIndexRoute: AuthIndexRoute,
   PlatformIndexRoute: PlatformIndexRoute,
+  ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   ExternalCoApproveTokenRoute: ExternalCoApproveTokenRoute,
   ExternalCoTokenRoute: ExternalCoTokenRoute,
   ExternalInvoiceTokenRoute: ExternalInvoiceTokenRoute,
