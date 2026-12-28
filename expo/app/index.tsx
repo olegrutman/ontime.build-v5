@@ -2,10 +2,10 @@ import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
 
 import { SignInScreen } from "@/components/screens/sign-in";
-import { SignedInScreen } from "@/components/screens/signed-in";
+import { TodayScreen } from "@/components/screens/today";
 import { useSession } from "@/lib/supabase-auth";
 
-/** Opens on the person's account when a session is saved on this phone, otherwise on sign-in. */
+/** Opens on what is waiting on the person when a session is saved on this phone, otherwise on sign-in. */
 export default function HomeScreen() {
   const { session, loading } = useSession();
 
@@ -17,5 +17,5 @@ export default function HomeScreen() {
       </View>
     );
   }
-  return session ? <SignedInScreen /> : <SignInScreen />;
+  return session ? <TodayScreen /> : <SignInScreen />;
 }

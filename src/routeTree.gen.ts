@@ -50,6 +50,7 @@ import { Route as ProjectsArchiveRouteImport } from './routes/projects/archive'
 import { Route as SupplierEstimatesRouteImport } from './routes/supplier/estimates'
 import { Route as SupplierInventoryRouteImport } from './routes/supplier/inventory'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicTodayRouteImport } from './routes/api/public/today'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ExternalCoApproveTokenRouteImport } from './routes/external/co-approve/$token'
 import { Route as ExternalCoTokenRouteImport } from './routes/external/co/$token'
@@ -291,6 +292,11 @@ const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   path: '/api/public/me',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTodayRoute = ApiPublicTodayRouteImport.update({
+  id: '/api/public/today',
+  path: '/api/public/today',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -521,6 +527,7 @@ export interface FileRoutesByFullPath {
   '/auth/': typeof AuthIndexRoute
   '/platform/': typeof PlatformIndexRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/external/co-approve/$token': typeof ExternalCoApproveTokenRoute
   '/external/co/$token': typeof ExternalCoTokenRoute
@@ -599,6 +606,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthIndexRoute
   '/platform': typeof PlatformIndexRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/external/co-approve/$token': typeof ExternalCoApproveTokenRoute
   '/external/co/$token': typeof ExternalCoTokenRoute
@@ -678,6 +686,7 @@ export interface FileRoutesById {
   '/auth/': typeof AuthIndexRoute
   '/platform/': typeof PlatformIndexRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/external/co-approve/$token': typeof ExternalCoApproveTokenRoute
   '/external/co/$token': typeof ExternalCoTokenRoute
@@ -758,6 +767,7 @@ export interface FileRouteTypes {
     | '/auth/'
     | '/platform/'
     | '/api/public/me'
+    | '/api/public/today'
     | '/api/public/version'
     | '/external/co-approve/$token'
     | '/external/co/$token'
@@ -836,6 +846,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/platform'
     | '/api/public/me'
+    | '/api/public/today'
     | '/api/public/version'
     | '/external/co-approve/$token'
     | '/external/co/$token'
@@ -914,6 +925,7 @@ export interface FileRouteTypes {
     | '/auth/'
     | '/platform/'
     | '/api/public/me'
+    | '/api/public/today'
     | '/api/public/version'
     | '/external/co-approve/$token'
     | '/external/co/$token'
@@ -993,6 +1005,7 @@ export interface RootRouteChildren {
   AuthIndexRoute: typeof AuthIndexRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicTodayRoute: typeof ApiPublicTodayRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ExternalCoApproveTokenRoute: typeof ExternalCoApproveTokenRoute
   ExternalCoTokenRoute: typeof ExternalCoTokenRoute
@@ -1319,6 +1332,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/today': {
+      id: '/api/public/today'
+      path: '/api/public/today'
+      fullPath: '/api/public/today'
+      preLoaderRoute: typeof ApiPublicTodayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
@@ -1609,6 +1629,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthIndexRoute: AuthIndexRoute,
   PlatformIndexRoute: PlatformIndexRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicTodayRoute: ApiPublicTodayRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ExternalCoApproveTokenRoute: ExternalCoApproveTokenRoute,
   ExternalCoTokenRoute: ExternalCoTokenRoute,
