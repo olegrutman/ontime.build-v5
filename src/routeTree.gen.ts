@@ -50,6 +50,7 @@ import { Route as ProjectsArchiveRouteImport } from './routes/projects/archive'
 import { Route as SupplierEstimatesRouteImport } from './routes/supplier/estimates'
 import { Route as SupplierInventoryRouteImport } from './routes/supplier/inventory'
 import { Route as ApiPublicAlertsRouteImport } from './routes/api/public/alerts'
+import { Route as ApiPublicInvoicesRouteImport } from './routes/api/public/invoices'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicProjectsRouteImport } from './routes/api/public/projects'
 import { Route as ApiPublicTodayRouteImport } from './routes/api/public/today'
@@ -74,6 +75,7 @@ import { Route as ProjectIdScopeWizardRouteImport } from './routes/project/$id/s
 import { Route as ProjectIdSettingsRouteImport } from './routes/project/$id/settings'
 import { Route as ProjectIdSetupRouteImport } from './routes/project/$id/setup'
 import { Route as ProjectsIdScopeRouteImport } from './routes/projects/$id/scope'
+import { Route as ApiPublicInvoicesIdRouteImport } from './routes/api/public/invoices.$id'
 import { Route as ApiPublicOrdersIdRouteImport } from './routes/api/public/orders.$id'
 import { Route as ApiPublicProjectsIdRouteImport } from './routes/api/public/projects.$id'
 import { Route as ProjectIdChangeOrdersBuilderRouteImport } from './routes/project/$id/change-orders/builder'
@@ -85,6 +87,11 @@ import { Route as ProjectIdProposalsNewRouteImport } from './routes/project/$id/
 import { Route as ProjectIdRfisRfiIdRouteImport } from './routes/project/$id/rfis/$rfiId'
 import { Route as ProjectIdRfisNewRouteImport } from './routes/project/$id/rfis/new'
 import { Route as ApiPublicAlertsIdReadRouteImport } from './routes/api/public/alerts.$id.read'
+import { Route as ApiPublicInvoicesIdApproveRouteImport } from './routes/api/public/invoices.$id.approve'
+import { Route as ApiPublicInvoicesIdPaymentReceivedRouteImport } from './routes/api/public/invoices.$id.payment-received'
+import { Route as ApiPublicInvoicesIdPaymentRemoveRouteImport } from './routes/api/public/invoices.$id.payment-remove'
+import { Route as ApiPublicInvoicesIdPaymentSentRouteImport } from './routes/api/public/invoices.$id.payment-sent'
+import { Route as ApiPublicInvoicesIdRejectRouteImport } from './routes/api/public/invoices.$id.reject'
 import { Route as ApiPublicOrdersIdApproveRouteImport } from './routes/api/public/orders.$id.approve'
 import { Route as ApiPublicOrdersIdCrewHoursRouteImport } from './routes/api/public/orders.$id.crew-hours'
 import { Route as ApiPublicOrdersIdSendBackRouteImport } from './routes/api/public/orders.$id.send-back'
@@ -300,6 +307,11 @@ const ApiPublicAlertsRoute = ApiPublicAlertsRouteImport.update({
   path: '/api/public/alerts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicInvoicesRoute = ApiPublicInvoicesRouteImport.update({
+  id: '/api/public/invoices',
+  path: '/api/public/invoices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   id: '/api/public/me',
   path: '/api/public/me',
@@ -421,6 +433,11 @@ const ProjectsIdScopeRoute = ProjectsIdScopeRouteImport.update({
   path: '/projects/$id/scope',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicInvoicesIdRoute = ApiPublicInvoicesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicInvoicesRoute,
+} as any)
 const ApiPublicOrdersIdRoute = ApiPublicOrdersIdRouteImport.update({
   id: '/api/public/orders/$id',
   path: '/api/public/orders/$id',
@@ -481,6 +498,36 @@ const ApiPublicAlertsIdReadRoute = ApiPublicAlertsIdReadRouteImport.update({
   path: '/$id/read',
   getParentRoute: () => ApiPublicAlertsRoute,
 } as any)
+const ApiPublicInvoicesIdApproveRoute =
+  ApiPublicInvoicesIdApproveRouteImport.update({
+    id: '/approve',
+    path: '/approve',
+    getParentRoute: () => ApiPublicInvoicesIdRoute,
+  } as any)
+const ApiPublicInvoicesIdPaymentReceivedRoute =
+  ApiPublicInvoicesIdPaymentReceivedRouteImport.update({
+    id: '/payment-received',
+    path: '/payment-received',
+    getParentRoute: () => ApiPublicInvoicesIdRoute,
+  } as any)
+const ApiPublicInvoicesIdPaymentRemoveRoute =
+  ApiPublicInvoicesIdPaymentRemoveRouteImport.update({
+    id: '/payment-remove',
+    path: '/payment-remove',
+    getParentRoute: () => ApiPublicInvoicesIdRoute,
+  } as any)
+const ApiPublicInvoicesIdPaymentSentRoute =
+  ApiPublicInvoicesIdPaymentSentRouteImport.update({
+    id: '/payment-sent',
+    path: '/payment-sent',
+    getParentRoute: () => ApiPublicInvoicesIdRoute,
+  } as any)
+const ApiPublicInvoicesIdRejectRoute =
+  ApiPublicInvoicesIdRejectRouteImport.update({
+    id: '/reject',
+    path: '/reject',
+    getParentRoute: () => ApiPublicInvoicesIdRoute,
+  } as any)
 const ApiPublicOrdersIdApproveRoute =
   ApiPublicOrdersIdApproveRouteImport.update({
     id: '/approve',
@@ -578,6 +625,7 @@ export interface FileRoutesByFullPath {
   '/auth/': typeof AuthIndexRoute
   '/platform/': typeof PlatformIndexRoute
   '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
+  '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
@@ -602,6 +650,7 @@ export interface FileRoutesByFullPath {
   '/platform/projects/': typeof PlatformProjectsIndexRoute
   '/platform/users/': typeof PlatformUsersIndexRoute
   '/project/$id/': typeof ProjectIdIndexRoute
+  '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRoute
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
@@ -613,6 +662,11 @@ export interface FileRoutesByFullPath {
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
+  '/api/public/invoices/$id/approve': typeof ApiPublicInvoicesIdApproveRoute
+  '/api/public/invoices/$id/payment-received': typeof ApiPublicInvoicesIdPaymentReceivedRoute
+  '/api/public/invoices/$id/payment-remove': typeof ApiPublicInvoicesIdPaymentRemoveRoute
+  '/api/public/invoices/$id/payment-sent': typeof ApiPublicInvoicesIdPaymentSentRoute
+  '/api/public/invoices/$id/reject': typeof ApiPublicInvoicesIdRejectRoute
   '/api/public/orders/$id/approve': typeof ApiPublicOrdersIdApproveRoute
   '/api/public/orders/$id/crew-hours': typeof ApiPublicOrdersIdCrewHoursRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
@@ -665,6 +719,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthIndexRoute
   '/platform': typeof PlatformIndexRoute
   '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
+  '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
@@ -689,6 +744,7 @@ export interface FileRoutesByTo {
   '/platform/projects': typeof PlatformProjectsIndexRoute
   '/platform/users': typeof PlatformUsersIndexRoute
   '/project/$id': typeof ProjectIdIndexRoute
+  '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRoute
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
@@ -700,6 +756,11 @@ export interface FileRoutesByTo {
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
+  '/api/public/invoices/$id/approve': typeof ApiPublicInvoicesIdApproveRoute
+  '/api/public/invoices/$id/payment-received': typeof ApiPublicInvoicesIdPaymentReceivedRoute
+  '/api/public/invoices/$id/payment-remove': typeof ApiPublicInvoicesIdPaymentRemoveRoute
+  '/api/public/invoices/$id/payment-sent': typeof ApiPublicInvoicesIdPaymentSentRoute
+  '/api/public/invoices/$id/reject': typeof ApiPublicInvoicesIdRejectRoute
   '/api/public/orders/$id/approve': typeof ApiPublicOrdersIdApproveRoute
   '/api/public/orders/$id/crew-hours': typeof ApiPublicOrdersIdCrewHoursRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
@@ -753,6 +814,7 @@ export interface FileRoutesById {
   '/auth/': typeof AuthIndexRoute
   '/platform/': typeof PlatformIndexRoute
   '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
+  '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
@@ -777,6 +839,7 @@ export interface FileRoutesById {
   '/platform/projects/': typeof PlatformProjectsIndexRoute
   '/platform/users/': typeof PlatformUsersIndexRoute
   '/project/$id/': typeof ProjectIdIndexRoute
+  '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRoute
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
@@ -788,6 +851,11 @@ export interface FileRoutesById {
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
+  '/api/public/invoices/$id/approve': typeof ApiPublicInvoicesIdApproveRoute
+  '/api/public/invoices/$id/payment-received': typeof ApiPublicInvoicesIdPaymentReceivedRoute
+  '/api/public/invoices/$id/payment-remove': typeof ApiPublicInvoicesIdPaymentRemoveRoute
+  '/api/public/invoices/$id/payment-sent': typeof ApiPublicInvoicesIdPaymentSentRoute
+  '/api/public/invoices/$id/reject': typeof ApiPublicInvoicesIdRejectRoute
   '/api/public/orders/$id/approve': typeof ApiPublicOrdersIdApproveRoute
   '/api/public/orders/$id/crew-hours': typeof ApiPublicOrdersIdCrewHoursRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
@@ -842,6 +910,7 @@ export interface FileRouteTypes {
     | '/auth/'
     | '/platform/'
     | '/api/public/alerts'
+    | '/api/public/invoices'
     | '/api/public/me'
     | '/api/public/projects'
     | '/api/public/today'
@@ -866,6 +935,7 @@ export interface FileRouteTypes {
     | '/platform/projects/'
     | '/platform/users/'
     | '/project/$id/'
+    | '/api/public/invoices/$id'
     | '/api/public/orders/$id'
     | '/api/public/projects/$id'
     | '/project/$id/change-orders/builder'
@@ -877,6 +947,11 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
+    | '/api/public/invoices/$id/approve'
+    | '/api/public/invoices/$id/payment-received'
+    | '/api/public/invoices/$id/payment-remove'
+    | '/api/public/invoices/$id/payment-sent'
+    | '/api/public/invoices/$id/reject'
     | '/api/public/orders/$id/approve'
     | '/api/public/orders/$id/crew-hours'
     | '/api/public/orders/$id/send-back'
@@ -929,6 +1004,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/platform'
     | '/api/public/alerts'
+    | '/api/public/invoices'
     | '/api/public/me'
     | '/api/public/projects'
     | '/api/public/today'
@@ -953,6 +1029,7 @@ export interface FileRouteTypes {
     | '/platform/projects'
     | '/platform/users'
     | '/project/$id'
+    | '/api/public/invoices/$id'
     | '/api/public/orders/$id'
     | '/api/public/projects/$id'
     | '/project/$id/change-orders/builder'
@@ -964,6 +1041,11 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
+    | '/api/public/invoices/$id/approve'
+    | '/api/public/invoices/$id/payment-received'
+    | '/api/public/invoices/$id/payment-remove'
+    | '/api/public/invoices/$id/payment-sent'
+    | '/api/public/invoices/$id/reject'
     | '/api/public/orders/$id/approve'
     | '/api/public/orders/$id/crew-hours'
     | '/api/public/orders/$id/send-back'
@@ -1016,6 +1098,7 @@ export interface FileRouteTypes {
     | '/auth/'
     | '/platform/'
     | '/api/public/alerts'
+    | '/api/public/invoices'
     | '/api/public/me'
     | '/api/public/projects'
     | '/api/public/today'
@@ -1040,6 +1123,7 @@ export interface FileRouteTypes {
     | '/platform/projects/'
     | '/platform/users/'
     | '/project/$id/'
+    | '/api/public/invoices/$id'
     | '/api/public/orders/$id'
     | '/api/public/projects/$id'
     | '/project/$id/change-orders/builder'
@@ -1051,6 +1135,11 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
+    | '/api/public/invoices/$id/approve'
+    | '/api/public/invoices/$id/payment-received'
+    | '/api/public/invoices/$id/payment-remove'
+    | '/api/public/invoices/$id/payment-sent'
+    | '/api/public/invoices/$id/reject'
     | '/api/public/orders/$id/approve'
     | '/api/public/orders/$id/crew-hours'
     | '/api/public/orders/$id/send-back'
@@ -1104,6 +1193,7 @@ export interface RootRouteChildren {
   AuthIndexRoute: typeof AuthIndexRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
   ApiPublicAlertsRoute: typeof ApiPublicAlertsRouteWithChildren
+  ApiPublicInvoicesRoute: typeof ApiPublicInvoicesRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicProjectsRoute: typeof ApiPublicProjectsRouteWithChildren
   ApiPublicTodayRoute: typeof ApiPublicTodayRoute
@@ -1434,6 +1524,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAlertsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/invoices': {
+      id: '/api/public/invoices'
+      path: '/api/public/invoices'
+      fullPath: '/api/public/invoices'
+      preLoaderRoute: typeof ApiPublicInvoicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/me': {
       id: '/api/public/me'
       path: '/api/public/me'
@@ -1602,6 +1699,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdScopeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/invoices/$id': {
+      id: '/api/public/invoices/$id'
+      path: '/$id'
+      fullPath: '/api/public/invoices/$id'
+      preLoaderRoute: typeof ApiPublicInvoicesIdRouteImport
+      parentRoute: typeof ApiPublicInvoicesRoute
+    }
     '/api/public/orders/$id': {
       id: '/api/public/orders/$id'
       path: '/api/public/orders/$id'
@@ -1678,6 +1782,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/alerts/$id/read'
       preLoaderRoute: typeof ApiPublicAlertsIdReadRouteImport
       parentRoute: typeof ApiPublicAlertsRoute
+    }
+    '/api/public/invoices/$id/approve': {
+      id: '/api/public/invoices/$id/approve'
+      path: '/approve'
+      fullPath: '/api/public/invoices/$id/approve'
+      preLoaderRoute: typeof ApiPublicInvoicesIdApproveRouteImport
+      parentRoute: typeof ApiPublicInvoicesIdRoute
+    }
+    '/api/public/invoices/$id/payment-received': {
+      id: '/api/public/invoices/$id/payment-received'
+      path: '/payment-received'
+      fullPath: '/api/public/invoices/$id/payment-received'
+      preLoaderRoute: typeof ApiPublicInvoicesIdPaymentReceivedRouteImport
+      parentRoute: typeof ApiPublicInvoicesIdRoute
+    }
+    '/api/public/invoices/$id/payment-remove': {
+      id: '/api/public/invoices/$id/payment-remove'
+      path: '/payment-remove'
+      fullPath: '/api/public/invoices/$id/payment-remove'
+      preLoaderRoute: typeof ApiPublicInvoicesIdPaymentRemoveRouteImport
+      parentRoute: typeof ApiPublicInvoicesIdRoute
+    }
+    '/api/public/invoices/$id/payment-sent': {
+      id: '/api/public/invoices/$id/payment-sent'
+      path: '/payment-sent'
+      fullPath: '/api/public/invoices/$id/payment-sent'
+      preLoaderRoute: typeof ApiPublicInvoicesIdPaymentSentRouteImport
+      parentRoute: typeof ApiPublicInvoicesIdRoute
+    }
+    '/api/public/invoices/$id/reject': {
+      id: '/api/public/invoices/$id/reject'
+      path: '/reject'
+      fullPath: '/api/public/invoices/$id/reject'
+      preLoaderRoute: typeof ApiPublicInvoicesIdRejectRouteImport
+      parentRoute: typeof ApiPublicInvoicesIdRoute
     }
     '/api/public/orders/$id/approve': {
       id: '/api/public/orders/$id/approve'
@@ -1757,6 +1896,37 @@ const ApiPublicAlertsRouteWithChildren = ApiPublicAlertsRoute._addFileChildren(
   ApiPublicAlertsRouteChildren,
 )
 
+interface ApiPublicInvoicesIdRouteChildren {
+  ApiPublicInvoicesIdApproveRoute: typeof ApiPublicInvoicesIdApproveRoute
+  ApiPublicInvoicesIdPaymentReceivedRoute: typeof ApiPublicInvoicesIdPaymentReceivedRoute
+  ApiPublicInvoicesIdPaymentRemoveRoute: typeof ApiPublicInvoicesIdPaymentRemoveRoute
+  ApiPublicInvoicesIdPaymentSentRoute: typeof ApiPublicInvoicesIdPaymentSentRoute
+  ApiPublicInvoicesIdRejectRoute: typeof ApiPublicInvoicesIdRejectRoute
+}
+
+const ApiPublicInvoicesIdRouteChildren: ApiPublicInvoicesIdRouteChildren = {
+  ApiPublicInvoicesIdApproveRoute: ApiPublicInvoicesIdApproveRoute,
+  ApiPublicInvoicesIdPaymentReceivedRoute:
+    ApiPublicInvoicesIdPaymentReceivedRoute,
+  ApiPublicInvoicesIdPaymentRemoveRoute: ApiPublicInvoicesIdPaymentRemoveRoute,
+  ApiPublicInvoicesIdPaymentSentRoute: ApiPublicInvoicesIdPaymentSentRoute,
+  ApiPublicInvoicesIdRejectRoute: ApiPublicInvoicesIdRejectRoute,
+}
+
+const ApiPublicInvoicesIdRouteWithChildren =
+  ApiPublicInvoicesIdRoute._addFileChildren(ApiPublicInvoicesIdRouteChildren)
+
+interface ApiPublicInvoicesRouteChildren {
+  ApiPublicInvoicesIdRoute: typeof ApiPublicInvoicesIdRouteWithChildren
+}
+
+const ApiPublicInvoicesRouteChildren: ApiPublicInvoicesRouteChildren = {
+  ApiPublicInvoicesIdRoute: ApiPublicInvoicesIdRouteWithChildren,
+}
+
+const ApiPublicInvoicesRouteWithChildren =
+  ApiPublicInvoicesRoute._addFileChildren(ApiPublicInvoicesRouteChildren)
+
 interface ApiPublicProjectsRouteChildren {
   ApiPublicProjectsIdRoute: typeof ApiPublicProjectsIdRoute
 }
@@ -1825,6 +1995,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthIndexRoute: AuthIndexRoute,
   PlatformIndexRoute: PlatformIndexRoute,
   ApiPublicAlertsRoute: ApiPublicAlertsRouteWithChildren,
+  ApiPublicInvoicesRoute: ApiPublicInvoicesRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicProjectsRoute: ApiPublicProjectsRouteWithChildren,
   ApiPublicTodayRoute: ApiPublicTodayRoute,

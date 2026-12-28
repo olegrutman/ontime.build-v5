@@ -117,19 +117,23 @@ export function ListRow({
   );
 }
 
-/** One thing waiting on the person's company. An order opens in the app; the rest open the website page where they act. */
+/** One thing waiting on the person's company. An order or an invoice opens in the app; the rest open the website page where they act. */
 export function WaitingRow({ item, showProject = true }: { item: GetTodayOutput["items"][number]; showProject?: boolean }) {
   const router = useRouter();
   const amount = item.amount == null ? null : money.format(item.amount);
   const detail = showProject ? item.projectName : item.fromCompany;
-  const inApp = item.kind === "order";
+  const inApp = item.kind === "order" || item.kind === "invoice";
   return (
     <ListRow
       title={item.title}
       detail={detail}
       opens={inApp ? "screen" : "website"}
       label={[item.title, detail, amount].filter(Boolean).join(", ")}
-      onPress={() => (inApp ? router.push({ pathname: "/order/[id]", params: { id: item.id } }) : void WebBrowser.openBrowserAsync(item.url))}
+      onPress={() => {
+        if (item.kind === "order") router.push({ pathname: "/order/[id]", params: { id: item.id } });
+        else if (item.kind === "invoice") router.push({ pathname: "/invoice/[id]", params: { id: item.id } });
+        else void WebBrowser.openBrowserAsync(item.url);
+      }}
       trailing={
         amount ? (
           <Text className="font-mono text-[15px] leading-[20px]" style={{ fontVariant: ["tabular-nums"] }}>

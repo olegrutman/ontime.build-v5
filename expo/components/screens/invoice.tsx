@@ -1,0 +1,496 @@
+import { Stack } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
+import { useCallback, useState } from "react";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { Choice } from "@/components/choice";
+import { LoadFailed, RowSeparator, SectionTitle } from "@/components/screen-parts";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Text } from "@/components/ui/Text";
+import { useToast } from "@/components/ui/Toast";
+import {
+  approveInvoice,
+  confirmInvoicePaymentReceived,
+  getInvoice,
+  recordInvoicePaymentSent,
+  rejectInvoice,
+  removeInvoicePayment,
+  type GetInvoiceOutput,
+} from "@/lib/api.gen";
+import { success } from "@/lib/haptics";
+import { dayLabel, invoiceStatus, localDay, parsePaymentDate, PAYMENT_METHODS, paymentLine } from "@/lib/invoice-review";
+import { readable } from "@/lib/layout";
+import { decisionFailure } from "@/lib/order-failure";
+import { formatMoney } from "@/lib/order-review";
+import { space, useThemeColors } from "@/lib/theme";
+import { useLoad } from "@/lib/use-load";
+
+type Invoice = GetInvoiceOutput;
+type Step = "idle" | "approving" | "rejecting" | "sent" | "received" | "removingSent" | "removingReceived";
+
+const moneyStyle = { fontVariant: ["tabular-nums" as const] };
+
+/** One invoice: what it bills, where its payment stands, and the buttons to approve it, reject it or record a payment. */
+export function InvoiceScreen({ id }: { id: string }) {
+  const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const toast = useToast();
+  const fetcher = useCallback(() => getInvoice({ id }), [id]);
+  const { load, refreshing, refresh, setData } = useLoad(
+    fetcher,
+    "Couldn't load this invoice. Check your connection.",
+    "This invoice isn't available to your account.",
+  );
+  const invoice: Invoice | null = load.state === "ready" ? load.data : null;
+
+  const [step, setStep] = useState<Step>("idle");
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
+  const [onToday, setOnToday] = useState(true);
+  const [dateText, setDateText] = useState("");
+  const [method, setMethod] = useState<string | null>(null);
+  const [reference, setReference] = useState("");
+  const [note, setNote] = useState("");
+
+  const show = (next: Step) => {
+    setProblem(null);
+    setReason("");
+    if (next === "sent" || next === "received") {
+      setOnToday(true);
+      setDateText("");
+      setNote("");
+      // Confirming starts from what the paying company recorded.
+      const recorded = next === "received" ? invoice?.paymentSent : null;
+      setMethod(recorded?.method && (PAYMENT_METHODS as readonly string[]).includes(recorded.method) ? recorded.method : null);
+      setReference(recorded?.reference ?? "");
+    }
+    setStep(next);
+  };
+
+  const sender = invoice?.fromCompany ?? "the sender";
+  const payer = invoice?.toCompany ?? "the paying company";
+  const amount = invoice ? formatMoney(invoice.total) : "";
+  const paying = step === "sent" || step === "received";
+
+  const run = async (action: () => Promise<Invoice>, done: string, failed: string) => {
+    setSaving(true);
+    setProblem(null);
+    try {
+      const saved = await action();
+      setData(() => saved);
+      setStep("idle");
+      success();
+      toast.show({ message: done, symbol: "checkmark" });
+    } catch (error) {
+      setProblem(decisionFailure(error, failed));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const confirm = () => {
+    if (!invoice || saving) return;
+    if (step === "approving") {
+      void run(() => approveInvoice({ id: invoice.id }), "Invoice approved", "The approval didn't save. Check your connection and try again.");
+      return;
+    }
+    if (step === "rejecting" || step === "removingSent" || step === "removingReceived") {
+      const why = reason.trim();
+      if (why.length < 3) {
+        setProblem(step === "rejecting" ? `Write what ${sender} needs to fix.` : "Write why this payment entry is being removed.");
+        return;
+      }
+      if (step === "rejecting") {
+        void run(() => rejectInvoice({ id: invoice.id, reason: why }), `Sent back to ${sender}`, "The invoice wasn't rejected. Check your connection and try again.");
+      } else {
+        void run(
+          () => removeInvoicePayment({ id: invoice.id, reason: why }),
+          step === "removingSent" ? "Payment sent removed" : "Payment received removed. The invoice is unpaid again.",
+          "The payment entry wasn't removed. Check your connection and try again.",
+        );
+      }
+      return;
+    }
+    if (paying) {
+      const today = localDay();
+      const date = onToday ? today : parsePaymentDate(dateText, today);
+      if (!date) {
+        setProblem("Enter the date as month/day/year, such as 6/18/2026. It can't be after today.");
+        return;
+      }
+      const entry = {
+        id: invoice.id,
+        date,
+        ...(method ? { method } : {}),
+        ...(reference.trim() ? { reference: reference.trim() } : {}),
+        ...(note.trim() ? { note: note.trim() } : {}),
+      };
+      if (step === "sent") {
+        void run(() => recordInvoicePaymentSent(entry), "Payment sent recorded", "The payment didn't save. Check your connection and try again.");
+      } else {
+        void run(() => confirmInvoicePaymentReceived(entry), "Invoice marked paid", "The payment didn't save. Check your connection and try again.");
+      }
+    }
+  };
+
+  const actions = invoice?.actions;
+  const buttons: { label: string; step: Step; variant: "accent" | "tinted" }[] = actions
+    ? [
+        ...(actions.canReject ? [{ label: "Reject", step: "rejecting" as const, variant: "tinted" as const }] : []),
+        ...(actions.canApprove ? [{ label: "Approve", step: "approving" as const, variant: "accent" as const }] : []),
+        ...(actions.canRemoveSent ? [{ label: "Remove payment sent", step: "removingSent" as const, variant: "tinted" as const }] : []),
+        ...(actions.canRecordSent ? [{ label: "Record payment sent", step: "sent" as const, variant: "accent" as const }] : []),
+        ...(actions.canConfirmReceived ? [{ label: "Confirm payment received", step: "received" as const, variant: "accent" as const }] : []),
+        ...(actions.canRemoveReceived ? [{ label: "Remove payment received", step: "removingReceived" as const, variant: "tinted" as const }] : []),
+      ]
+    : [];
+  const sideBySide = buttons.length === 2 && buttons.every((button) => button.label.length <= 8);
+  const confirmLabel: Record<Step, string> = {
+    idle: "",
+    approving: "Confirm approval",
+    rejecting: "Reject invoice",
+    sent: "Record payment sent",
+    received: "Confirm payment received",
+    removingSent: "Remove payment sent",
+    removingReceived: "Remove payment received",
+  };
+
+  const period = invoice ? [dayLabel(invoice.periodStart), dayLabel(invoice.periodEnd)].filter(Boolean).join(" to ") : "";
+  const facts = invoice
+    ? [
+        { label: "Status", value: invoiceStatus(invoice.status, invoice.paymentSent != null) },
+        ...(invoice.fromCompany ? [{ label: "From", value: invoice.fromCompany }] : []),
+        ...(invoice.toCompany ? [{ label: "To", value: invoice.toCompany }] : []),
+        ...(period ? [{ label: "Period", value: period }] : []),
+        ...(invoice.submittedAt ? [{ label: "Sent", value: dayLabel(invoice.submittedAt) ?? "" }] : []),
+      ]
+    : [];
+  const totals = invoice
+    ? [
+        ...(invoice.subtotal != null && invoice.subtotal !== invoice.total ? [{ label: "Subtotal", value: formatMoney(invoice.subtotal) }] : []),
+        ...(invoice.retainage ? [{ label: "Retainage held", value: formatMoney(invoice.retainage) }] : []),
+        { label: "Total", value: amount },
+      ]
+    : [];
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: "",
+          headerBackTitle: "Back",
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.primary,
+        }}
+      />
+      <ScrollView
+        className="flex-1 bg-background"
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          paying ? undefined : (
+            <RefreshControl refreshing={refreshing} onRefresh={() => void refresh("pull")} tintColor={colors.mutedForeground} />
+          )
+        }
+        contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: (buttons.length > 0 ? 0 : insets.bottom) + space.group }]}
+      >
+        {invoice && paying ? (
+          <View className="gap-group px-margin">
+            <View>
+              <Text variant="caption" className="font-body-medium">
+                Invoice {invoice.number} · {amount}
+              </Text>
+              <Text accessibilityRole="header" className="mt-inline font-heading-heavy text-[34px] uppercase leading-[40px]">
+                {step === "sent" ? "Record payment sent" : "Confirm payment received"}
+              </Text>
+              <Text className="mt-inline text-muted-foreground">
+                {step === "sent"
+                  ? `Tells ${sender} that you sent payment for ${amount}. The invoice stays unpaid until they confirm they received it.`
+                  : `Marks ${amount} as paid. ${payer} is notified, and the entry is kept in the payment history.`}
+              </Text>
+            </View>
+            <View className="gap-stack">
+              <Text className="font-body-semibold">{step === "sent" ? "Date sent" : "Date received"}</Text>
+              <View accessibilityRole="radiogroup" className="flex-row gap-stack">
+                <Choice label="Today" selected={onToday} disabled={saving} onPress={() => { setOnToday(true); setProblem(null); }} />
+                <Choice label="Another day" selected={!onToday} disabled={saving} onPress={() => { setOnToday(false); setProblem(null); }} />
+              </View>
+              {onToday ? null : (
+                <Input
+                  accessibilityLabel={step === "sent" ? "Date sent" : "Date received"}
+                  placeholder="Month/day/year, such as 6/18/2026"
+                  keyboardType="numbers-and-punctuation"
+                  value={dateText}
+                  onChangeText={(text) => {
+                    setDateText(text);
+                    setProblem(null);
+                  }}
+                  editable={!saving}
+                />
+              )}
+            </View>
+            <View className="gap-stack">
+              <Text className="font-body-semibold">Method (optional)</Text>
+              <View accessibilityRole="radiogroup" className="flex-row gap-stack">
+                {PAYMENT_METHODS.slice(0, 3).map((entry) => (
+                  <Choice key={entry} label={entry} selected={method === entry} disabled={saving} onPress={() => setMethod(method === entry ? null : entry)} />
+                ))}
+              </View>
+              <View accessibilityRole="radiogroup" className="flex-row gap-stack">
+                {PAYMENT_METHODS.slice(3).map((entry) => (
+                  <Choice key={entry} label={entry} selected={method === entry} disabled={saving} onPress={() => setMethod(method === entry ? null : entry)} />
+                ))}
+              </View>
+            </View>
+            <View className="gap-stack">
+              <Text className="font-body-semibold">Reference number (optional)</Text>
+              <Input
+                accessibilityLabel="Reference number"
+                placeholder="Check number, ACH trace, confirmation"
+                value={reference}
+                onChangeText={setReference}
+                maxLength={100}
+                editable={!saving}
+              />
+            </View>
+            <View className="gap-stack">
+              <Text className="font-body-semibold">Note (optional)</Text>
+              <Input
+                accessibilityLabel="Note"
+                value={note}
+                onChangeText={setNote}
+                maxLength={500}
+                multiline
+                editable={!saving}
+                className="min-h-[88px]"
+                style={{ textAlignVertical: "top" }}
+              />
+            </View>
+          </View>
+        ) : (
+          <>
+            <View className="px-margin">
+              {load.state === "loading" ? (
+                <View accessibilityLabel="Loading this invoice" className="gap-item">
+                  <View className="h-[18px] w-1/2 rounded-control bg-muted" />
+                  <View className="h-[40px] w-3/4 rounded-control bg-muted" />
+                  <View className="mt-group h-[44px] w-1/2 rounded-control bg-muted" />
+                  <View className="mt-group h-[56px] rounded-control bg-muted" />
+                  <View className="h-[56px] rounded-control bg-muted" />
+                </View>
+              ) : null}
+              {load.state === "failed" ? (
+                <LoadFailed message={load.message} onRetry={load.canRetry ? () => void refresh("first") : undefined} />
+              ) : null}
+              {invoice ? (
+                <View>
+                  <Text variant="caption" className="font-body-medium">
+                    Invoice
+                  </Text>
+                  <Text accessibilityRole="header" className="mt-inline font-heading-heavy text-[34px] uppercase leading-[40px]">
+                    {invoice.number}
+                  </Text>
+                  <Text className="mt-inline text-muted-foreground">{invoice.projectName}</Text>
+                  <View className="mt-group">
+                    <Text variant="caption">{invoiceStatus(invoice.status, invoice.paymentSent != null)}</Text>
+                    <Text className="mt-inline font-mono text-[34px] leading-[42px]" style={moneyStyle} numberOfLines={1} adjustsFontSizeToFit>
+                      {amount}
+                    </Text>
+                  </View>
+                  {invoice.status === "APPROVED" && invoice.paymentSent ? (
+                    <Text className="mt-inset">
+                      {payer} recorded a payment sent: {paymentLine(invoice.paymentSent)}.
+                      {invoice.paymentSent.note ? ` ${invoice.paymentSent.note}.` : ""} The invoice stays unpaid until {sender} confirms it was received.
+                    </Text>
+                  ) : null}
+                  {invoice.paymentReceived ? (
+                    <Text className="mt-inset">
+                      {sender} confirmed payment received: {paymentLine(invoice.paymentReceived)}.
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
+            </View>
+
+            {invoice?.rejectionReason ? (
+              <View>
+                <SectionTitle>Why it was rejected</SectionTitle>
+                <Text className="px-margin">{invoice.rejectionReason}</Text>
+              </View>
+            ) : null}
+            {invoice?.voidReason ? (
+              <View>
+                <SectionTitle>Why it was voided</SectionTitle>
+                <Text className="px-margin">{invoice.voidReason}</Text>
+              </View>
+            ) : null}
+
+            {invoice ? (
+              <View>
+                <SectionTitle>About</SectionTitle>
+                {facts.map((fact, index) => (
+                  <View key={fact.label}>
+                    {index > 0 ? <RowSeparator /> : null}
+                    <View className="min-h-[44px] flex-row items-start gap-item px-margin py-item">
+                      <Text className="w-[88px] text-muted-foreground">{fact.label}</Text>
+                      <Text className="flex-1 text-right font-body-semibold">{fact.value}</Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            {invoice && invoice.lines.length > 0 ? (
+              <View>
+                <SectionTitle>{invoice.lines.length === 1 ? "Billed on this invoice" : `Billed on this invoice (${invoice.lines.length} lines)`}</SectionTitle>
+                {invoice.lines.map((line, index) => (
+                  <View key={line.id}>
+                    {index > 0 ? <RowSeparator /> : null}
+                    <View className="flex-row items-start gap-item px-margin py-item">
+                      <View className="flex-1">
+                        <Text className="font-body-semibold">{line.description}</Text>
+                        {line.note && line.note !== line.description ? (
+                          <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">{line.note}</Text>
+                        ) : null}
+                        {line.rejectionReason ? (
+                          <Text variant="caption" className="mt-inline font-body-semibold text-foreground">
+                            Rejected: {line.rejectionReason}
+                          </Text>
+                        ) : null}
+                      </View>
+                      <Text className="font-mono text-[15px] leading-[22px]" style={moneyStyle}>
+                        {formatMoney(line.amount)}
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+                <View className="mt-stack">
+                  {totals.map((row) => (
+                    <View key={row.label} className="min-h-[32px] flex-row items-center gap-item px-margin">
+                      <Text className={row.label === "Total" ? "flex-1 font-body-semibold" : "flex-1 text-muted-foreground"}>{row.label}</Text>
+                      <Text className="font-mono text-[15px] leading-[22px]" style={moneyStyle}>
+                        {row.value}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+
+            {invoice?.notes ? (
+              <View>
+                <SectionTitle>Notes</SectionTitle>
+                <Text className="px-margin">{invoice.notes}</Text>
+              </View>
+            ) : null}
+
+            {invoice && invoice.history.length > 0 ? (
+              <View>
+                <SectionTitle>Payment history</SectionTitle>
+                {invoice.history.map((event, index) => (
+                  <View key={event.id}>
+                    {index > 0 ? <RowSeparator /> : null}
+                    <View className="px-margin py-item">
+                      <Text className="font-body-semibold">{event.label}</Text>
+                      <Text variant="caption" className="mt-inline">
+                        {[event.company, paymentLine(event.payment)].filter(Boolean).join(" · ")}
+                      </Text>
+                      {event.payment.note ? <Text variant="caption">{event.payment.note}</Text> : null}
+                      {event.reason ? <Text variant="caption">Reason: {event.reason}</Text> : null}
+                    </View>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            {invoice ? (
+              <View className="gap-stack px-margin pt-pause">
+                {invoice.documentUrl ? (
+                  <Button variant="tinted" onPress={() => void WebBrowser.openBrowserAsync(invoice.documentUrl ?? invoice.url)}>
+                    Open the attached PDF
+                  </Button>
+                ) : null}
+                <Button variant="ghost" onPress={() => void WebBrowser.openBrowserAsync(invoice.url)}>
+                  Open this invoice on the website
+                </Button>
+                <Text variant="caption" className="text-center">
+                  Rejecting only some lines, and writing or editing invoices, are on the website for now.
+                </Text>
+              </View>
+            ) : null}
+          </>
+        )}
+      </ScrollView>
+
+      {invoice && buttons.length > 0 ? (
+        <View className="bg-background" style={{ paddingBottom: insets.bottom + space.item }}>
+          <View style={readable} className="gap-item px-margin pt-item">
+            {step === "approving" ? (
+              <Text className="font-body-semibold">
+                Approve invoice {invoice.number} from {sender} for {amount}?
+              </Text>
+            ) : null}
+            {step === "rejecting" || step === "removingSent" || step === "removingReceived" ? (
+              <View className="gap-stack">
+                <Text className="font-body-semibold">
+                  {step === "rejecting"
+                    ? `What does ${sender} need to fix?`
+                    : step === "removingSent"
+                      ? `Why is the payment sent being removed? ${sender} will see this.`
+                      : `Why is the payment received being removed? The invoice becomes unpaid again, and ${payer} will see this.`}
+                </Text>
+                <Input
+                  accessibilityLabel="Reason"
+                  placeholder="They will see this reason"
+                  value={reason}
+                  onChangeText={(text) => {
+                    setReason(text);
+                    setProblem(null);
+                  }}
+                  multiline
+                  autoFocus
+                  editable={!saving}
+                  className="min-h-[88px]"
+                  style={{ textAlignVertical: "top" }}
+                />
+              </View>
+            ) : null}
+            {problem ? (
+              <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-destructive">
+                {problem}
+              </Text>
+            ) : null}
+            {step === "idle" ? (
+              <View className={sideBySide ? "flex-row gap-stack" : "gap-stack"}>
+                {buttons.map((button) => (
+                  <Button key={button.step} variant={button.variant} className={sideBySide ? "flex-1" : undefined} onPress={() => show(button.step)}>
+                    {button.label}
+                  </Button>
+                ))}
+              </View>
+            ) : (
+              <View className="flex-row items-center gap-stack">
+                <Button variant="ghost" className="min-w-[96px]" disabled={saving} onPress={() => show("idle")}>
+                  Cancel
+                </Button>
+                {saving ? (
+                  <View accessibilityLabel="Saving" className="min-h-[44px] flex-1 items-center justify-center">
+                    <ActivityIndicator color={colors.mutedForeground} />
+                  </View>
+                ) : (
+                  <Button variant={step === "approving" || paying ? "accent" : "default"} className="flex-1" onPress={confirm}>
+                    {confirmLabel[step]}
+                  </Button>
+                )}
+              </View>
+            )}
+          </View>
+        </View>
+      ) : null}
+    </KeyboardAvoidingView>
+  );
+}

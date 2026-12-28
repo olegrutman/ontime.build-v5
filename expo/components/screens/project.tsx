@@ -1,10 +1,10 @@
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { LoadFailed, RowSeparator, SectionTitle, WaitingRow } from "@/components/screen-parts";
+import { ListRow, LoadFailed, RowSeparator, SectionTitle, WaitingRow } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { getProject, getToday } from "@/lib/api.gen";
@@ -17,6 +17,7 @@ import { statusTitle, waitingSections } from "@/lib/waiting";
 export function ProjectScreen({ id }: { id: string }) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
+  const router = useRouter();
   const fetcher = useCallback(async () => {
     const [project, today] = await Promise.all([
       getProject({ id }),
@@ -100,6 +101,19 @@ export function ProjectScreen({ id }: { id: string }) {
 
         {project ? (
           <View>
+            <SectionTitle>Money</SectionTitle>
+            <ListRow
+              title="Invoices"
+              detail="Approve, reject and record payments"
+              opens="screen"
+              label="Invoices on this project"
+              onPress={() => router.push({ pathname: "/invoices/[projectId]", params: { projectId: project.id } })}
+            />
+          </View>
+        ) : null}
+
+        {project ? (
+          <View>
             <SectionTitle>About</SectionTitle>
             {facts.map((fact, index) => (
               <View key={fact.label}>
@@ -138,7 +152,7 @@ export function ProjectScreen({ id }: { id: string }) {
               Open full project on the website
             </Button>
             <Text variant="caption" className="mt-stack">
-              Budgets, invoices and Field Reports for this project are on the website for now.
+              Budgets, purchase orders and Field Reports for this project are on the website for now.
             </Text>
           </View>
         ) : null}

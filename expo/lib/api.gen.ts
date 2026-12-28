@@ -35,6 +35,77 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface ApproveInvoiceInput {
+  id: string;
+}
+export interface ApproveInvoiceOutput {
+  id: string;
+  number: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  toCompany: string | null;
+  sentByMe: boolean;
+  receivedByMe: boolean;
+  total: number;
+  subtotal: number | null;
+  retainage: number | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  submittedAt: string | null;
+  notes: string | null;
+  rejectionReason: string | null;
+  voidReason: string | null;
+  paymentSent: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  paymentReceived: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  lines: {
+    id: string;
+    description: string;
+    amount: number;
+    note: string | null;
+    rejectionReason: string | null;
+  }[];
+  history: {
+    id: string;
+    label: string;
+    at: string | null;
+    company: string | null;
+    payment: {
+      date: string | null;
+      method: string | null;
+      reference: string | null;
+      note: string | null;
+    };
+    reason: string | null;
+  }[];
+  documentUrl: string | null;
+  actions: {
+    canApprove: boolean;
+    canReject: boolean;
+    canRecordSent: boolean;
+    canConfirmReceived: boolean;
+    canRemoveSent: boolean;
+    canRemoveReceived: boolean;
+  };
+  url: string;
+}
+/** Approves every line of a submitted invoice sent to the signed-in person's company. */
+export function approveInvoice(input: ApproveInvoiceInput): Promise<ApproveInvoiceOutput> {
+  const { id, ...rest } = input;
+  return api.post<ApproveInvoiceOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/approve`, rest);
+}
+
 export interface ApproveOrderInput {
   id: string;
   billOwner?: boolean;
@@ -93,6 +164,152 @@ export interface ApproveOrderOutput {
 export function approveOrder(input: ApproveOrderInput): Promise<ApproveOrderOutput> {
   const { id, ...rest } = input;
   return api.post<ApproveOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/approve`, rest);
+}
+
+export interface ConfirmInvoicePaymentReceivedInput {
+  id: string;
+  date: string;
+  method?: string;
+  reference?: string;
+  note?: string;
+}
+export interface ConfirmInvoicePaymentReceivedOutput {
+  id: string;
+  number: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  toCompany: string | null;
+  sentByMe: boolean;
+  receivedByMe: boolean;
+  total: number;
+  subtotal: number | null;
+  retainage: number | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  submittedAt: string | null;
+  notes: string | null;
+  rejectionReason: string | null;
+  voidReason: string | null;
+  paymentSent: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  paymentReceived: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  lines: {
+    id: string;
+    description: string;
+    amount: number;
+    note: string | null;
+    rejectionReason: string | null;
+  }[];
+  history: {
+    id: string;
+    label: string;
+    at: string | null;
+    company: string | null;
+    payment: {
+      date: string | null;
+      method: string | null;
+      reference: string | null;
+      note: string | null;
+    };
+    reason: string | null;
+  }[];
+  documentUrl: string | null;
+  actions: {
+    canApprove: boolean;
+    canReject: boolean;
+    canRecordSent: boolean;
+    canConfirmReceived: boolean;
+    canRemoveSent: boolean;
+    canRemoveReceived: boolean;
+  };
+  url: string;
+}
+/** The company that issued the invoice confirms it received payment, which marks the invoice paid. */
+export function confirmInvoicePaymentReceived(input: ConfirmInvoicePaymentReceivedInput): Promise<ConfirmInvoicePaymentReceivedOutput> {
+  const { id, ...rest } = input;
+  return api.post<ConfirmInvoicePaymentReceivedOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/payment-received`, rest);
+}
+
+export interface GetInvoiceInput {
+  id: string;
+}
+export interface GetInvoiceOutput {
+  id: string;
+  number: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  toCompany: string | null;
+  sentByMe: boolean;
+  receivedByMe: boolean;
+  total: number;
+  subtotal: number | null;
+  retainage: number | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  submittedAt: string | null;
+  notes: string | null;
+  rejectionReason: string | null;
+  voidReason: string | null;
+  paymentSent: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  paymentReceived: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  lines: {
+    id: string;
+    description: string;
+    amount: number;
+    note: string | null;
+    rejectionReason: string | null;
+  }[];
+  history: {
+    id: string;
+    label: string;
+    at: string | null;
+    company: string | null;
+    payment: {
+      date: string | null;
+      method: string | null;
+      reference: string | null;
+      note: string | null;
+    };
+    reason: string | null;
+  }[];
+  documentUrl: string | null;
+  actions: {
+    canApprove: boolean;
+    canReject: boolean;
+    canRecordSent: boolean;
+    canConfirmReceived: boolean;
+    canRemoveSent: boolean;
+    canRemoveReceived: boolean;
+  };
+  url: string;
+}
+/** One invoice the signed-in person may see, with its lines, payment history and what they may do with it. */
+export function getInvoice(input: GetInvoiceInput): Promise<GetInvoiceOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetInvoiceOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetMeOutput {
@@ -224,6 +441,27 @@ export function listAlerts(): Promise<ListAlertsOutput> {
   return api.get<ListAlertsOutput>(`/api/public/alerts`);
 }
 
+export interface ListInvoicesInput {
+  projectId: string;
+}
+export interface ListInvoicesOutput {
+  invoices: {
+    id: string;
+    number: string;
+    status: string;
+    total: number;
+    otherCompany: string | null;
+    sentByMe: boolean;
+    paymentSent: boolean;
+    since: string | null;
+    todo: string | null;
+  }[];
+}
+/** The invoices of one project that the signed-in person's companies sent or received. */
+export function listInvoices(input: ListInvoicesInput): Promise<ListInvoicesOutput> {
+  return api.get<ListInvoicesOutput>(`/api/public/invoices` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListProjectsOutput {
   projects: {
     id: string;
@@ -251,6 +489,225 @@ export interface MarkAlertReadOutput {
 export function markAlertRead(input: MarkAlertReadInput): Promise<MarkAlertReadOutput> {
   const { id, ...rest } = input;
   return api.post<MarkAlertReadOutput>(`/api/public/alerts/${encodeURIComponent(String(id))}/read`, rest);
+}
+
+export interface RecordInvoicePaymentSentInput {
+  id: string;
+  date: string;
+  method?: string;
+  reference?: string;
+  note?: string;
+}
+export interface RecordInvoicePaymentSentOutput {
+  id: string;
+  number: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  toCompany: string | null;
+  sentByMe: boolean;
+  receivedByMe: boolean;
+  total: number;
+  subtotal: number | null;
+  retainage: number | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  submittedAt: string | null;
+  notes: string | null;
+  rejectionReason: string | null;
+  voidReason: string | null;
+  paymentSent: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  paymentReceived: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  lines: {
+    id: string;
+    description: string;
+    amount: number;
+    note: string | null;
+    rejectionReason: string | null;
+  }[];
+  history: {
+    id: string;
+    label: string;
+    at: string | null;
+    company: string | null;
+    payment: {
+      date: string | null;
+      method: string | null;
+      reference: string | null;
+      note: string | null;
+    };
+    reason: string | null;
+  }[];
+  documentUrl: string | null;
+  actions: {
+    canApprove: boolean;
+    canReject: boolean;
+    canRecordSent: boolean;
+    canConfirmReceived: boolean;
+    canRemoveSent: boolean;
+    canRemoveReceived: boolean;
+  };
+  url: string;
+}
+/** The paying company records that it sent payment; the invoice stays unpaid until the issuer confirms. */
+export function recordInvoicePaymentSent(input: RecordInvoicePaymentSentInput): Promise<RecordInvoicePaymentSentOutput> {
+  const { id, ...rest } = input;
+  return api.post<RecordInvoicePaymentSentOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/payment-sent`, rest);
+}
+
+export interface RejectInvoiceInput {
+  id: string;
+  reason: string;
+}
+export interface RejectInvoiceOutput {
+  id: string;
+  number: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  toCompany: string | null;
+  sentByMe: boolean;
+  receivedByMe: boolean;
+  total: number;
+  subtotal: number | null;
+  retainage: number | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  submittedAt: string | null;
+  notes: string | null;
+  rejectionReason: string | null;
+  voidReason: string | null;
+  paymentSent: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  paymentReceived: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  lines: {
+    id: string;
+    description: string;
+    amount: number;
+    note: string | null;
+    rejectionReason: string | null;
+  }[];
+  history: {
+    id: string;
+    label: string;
+    at: string | null;
+    company: string | null;
+    payment: {
+      date: string | null;
+      method: string | null;
+      reference: string | null;
+      note: string | null;
+    };
+    reason: string | null;
+  }[];
+  documentUrl: string | null;
+  actions: {
+    canApprove: boolean;
+    canReject: boolean;
+    canRecordSent: boolean;
+    canConfirmReceived: boolean;
+    canRemoveSent: boolean;
+    canRemoveReceived: boolean;
+  };
+  url: string;
+}
+/** Returns a whole submitted invoice to the company that sent it, with a reason. */
+export function rejectInvoice(input: RejectInvoiceInput): Promise<RejectInvoiceOutput> {
+  const { id, ...rest } = input;
+  return api.post<RejectInvoiceOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/reject`, rest);
+}
+
+export interface RemoveInvoicePaymentInput {
+  id: string;
+  reason: string;
+}
+export interface RemoveInvoicePaymentOutput {
+  id: string;
+  number: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  toCompany: string | null;
+  sentByMe: boolean;
+  receivedByMe: boolean;
+  total: number;
+  subtotal: number | null;
+  retainage: number | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  submittedAt: string | null;
+  notes: string | null;
+  rejectionReason: string | null;
+  voidReason: string | null;
+  paymentSent: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  paymentReceived: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  lines: {
+    id: string;
+    description: string;
+    amount: number;
+    note: string | null;
+    rejectionReason: string | null;
+  }[];
+  history: {
+    id: string;
+    label: string;
+    at: string | null;
+    company: string | null;
+    payment: {
+      date: string | null;
+      method: string | null;
+      reference: string | null;
+      note: string | null;
+    };
+    reason: string | null;
+  }[];
+  documentUrl: string | null;
+  actions: {
+    canApprove: boolean;
+    canReject: boolean;
+    canRecordSent: boolean;
+    canConfirmReceived: boolean;
+    canRemoveSent: boolean;
+    canRemoveReceived: boolean;
+  };
+  url: string;
+}
+/** A company removes its own payment entry (sent, or received) with a reason; the entry stays in the history. */
+export function removeInvoicePayment(input: RemoveInvoicePaymentInput): Promise<RemoveInvoicePaymentOutput> {
+  const { id, ...rest } = input;
+  return api.post<RemoveInvoicePaymentOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/payment-remove`, rest);
 }
 
 export interface ReviewCrewHoursInput {
