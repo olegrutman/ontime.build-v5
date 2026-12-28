@@ -110,11 +110,19 @@ export function contractorBlocker(order: {
   nteCap: number | null;
   reason: string | null;
   pendingItems: number;
+  rejectedItems: number;
+  proposedTotal: number;
   itemCount: number;
   mayDecideItems: boolean;
 }): string | null {
   if (order.pricingType === "nte" && !(order.nteCap != null && order.nteCap > 0)) {
     return "This order needs a not-to-exceed maximum before it can be approved. Set it on the website.";
+  }
+  if (order.pricingType === "nte" && order.nteCap != null && order.proposedTotal > order.nteCap + 0.005) {
+    return "This order is over its not-to-exceed maximum. Finish reviewing its prices on the website.";
+  }
+  if (order.itemCount > 1 && order.rejectedItems > 0 && order.pendingItems > 0) {
+    return "Some items were already rejected. Finish reviewing the remaining items on the website.";
   }
   if (order.reason === "damaged_by_others") {
     return "This order is for damage by others. Choose who is charged for it when you approve on the website.";
@@ -123,6 +131,13 @@ export function contractorBlocker(order: {
     return "Your account doesn't have approval permission for this company.";
   }
   return null;
+}
+
+/** Whole-order rejection bypasses required item decisions on multi-item contractor reviews. */
+export function sendBackBlocker(mode: ReviewMode, itemCount: number): string | null {
+  return mode === "contractor" && itemCount > 1
+    ? "To reject an order with several items, review its items on the website."
+    : null;
 }
 
 /** Why a Subcontractor can't approve a Crew's work from the phone; null when it can. */

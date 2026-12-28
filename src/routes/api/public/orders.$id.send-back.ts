@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
-import { OrderDetail, SendBackOrderInput } from "@/lib/api-schemas/orders";
+import { OrderDetail, SendBackOrderInput, sendBackBlocker } from "@/lib/api-schemas/orders";
 import { loadOrder, recordDecision, refusal } from "@/lib/phone-orders.server";
 
 export const Route = createFileRoute("/api/public/orders/$id/send-back")({
@@ -15,6 +15,8 @@ export const Route = createFileRoute("/api/public/orders/$id/send-back")({
         handler: async ({ input, supabase, userId, request }) => {
           const order = await loadOrder(supabase, userId, request, input.id);
           if (order.mode === "none") throw apiError(409, "This order isn't waiting on your company's review.");
+          const blocker = sendBackBlocker(order.mode, order.itemCount);
+          if (blocker) throw apiError(409, blocker);
 
           if (order.mode === "crew") {
             const returned = await supabase.rpc("return_crew_change_order_for_fix", { _co_id: input.id, _note: input.note });

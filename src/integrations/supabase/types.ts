@@ -11915,6 +11915,15 @@ export type Database = {
         Args: { _request_id: string }
         Returns: undefined
       }
+      approve_phone_order_atomic: {
+        Args: {
+          _co_id: string
+          _not_passed_reason?: string
+          _owner_markup_percent?: number
+          _pass_to_owner?: boolean
+        }
+        Returns: Json
+      }
       build_co_sov: { Args: { _co_id: string }; Returns: string }
       can_accept_project_invite: {
         Args: { _user_id: string }

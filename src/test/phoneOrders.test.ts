@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { contractorBlocker, crewBlocker, decisionLabel, ownerBillingError, ownerPrice, reviewMode, statusLabel } from "@/lib/api-schemas/orders";
+import { contractorBlocker, crewBlocker, decisionLabel, ownerBillingError, ownerPrice, reviewMode, sendBackBlocker, statusLabel } from "@/lib/api-schemas/orders";
 
 const GC = "gc-org";
 const SUB = "sub-org";
@@ -32,7 +32,7 @@ describe("phone order review: whose desk an order is on", () => {
 });
 
 describe("phone order review: what must be done on the website", () => {
-  const base = { pricingType: "fixed", nteCap: null, reason: "addition", pendingItems: 0, itemCount: 1, mayDecideItems: true };
+  const base = { pricingType: "fixed", nteCap: null, reason: "addition", pendingItems: 0, rejectedItems: 0, proposedTotal: 4000, itemCount: 1, mayDecideItems: true };
   it("approves a plain order from the phone", () => {
     expect(contractorBlocker(base)).toBeNull();
   });
@@ -42,6 +42,20 @@ describe("phone order review: what must be done on the website", () => {
   });
   it("sends damage by others to the website, where the charged company is chosen", () => {
     expect(contractorBlocker({ ...base, reason: "damaged_by_others" })).toMatch(/website/);
+  });
+  it("blocks an NTE approval above the ceiling before any item decision saves", () => {
+    expect(contractorBlocker({ ...base, pricingType: "nte", nteCap: 5000, proposedTotal: 5000.01, itemCount: 3, pendingItems: 3 })).toMatch(/maximum/);
+    expect(contractorBlocker({ ...base, pricingType: "nte", nteCap: 5000, proposedTotal: 5000, itemCount: 3, pendingItems: 3 })).toBeNull();
+  });
+  it("leaves partially rejected, unfinished reviews on the website", () => {
+    expect(contractorBlocker({ ...base, itemCount: 3, rejectedItems: 1, pendingItems: 2 })).toMatch(/already rejected/);
+    expect(contractorBlocker({ ...base, itemCount: 3, rejectedItems: 1, pendingItems: 0 })).toBeNull();
+    expect(contractorBlocker({ ...base, itemCount: 3, pendingItems: 3 })).toBeNull();
+  });
+  it("does not offer whole-order rejection for a multi-item contractor review", () => {
+    expect(sendBackBlocker("contractor", 2)).toMatch(/website/);
+    expect(sendBackBlocker("contractor", 1)).toBeNull();
+    expect(sendBackBlocker("crew", 6)).toBeNull();
   });
   it("needs approval permission to decide several items", () => {
     expect(contractorBlocker({ ...base, itemCount: 3, pendingItems: 2, mayDecideItems: false })).toMatch(/permission/);

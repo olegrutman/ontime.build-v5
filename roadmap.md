@@ -237,5 +237,6 @@
 - [ ] Phone app: forgot password, account deletion and privacy screen — needed before store submission.
 - [x] Phone app tabs on real data: Today, Projects (with an in-app project screen), Alerts and Account. Checked in Quick view signed in as the owner, light and dark; marking an alert read was not run against real alerts; not checked on a phone.
 - [x] Phone app order review: orders waiting on the company open in the app; approve (General Contractor with owner billing, Subcontractor for crew work) or send back with a reason. 12 rule tests pass; screen checked in Quick view signed in as the owner with saves stubbed, light and dark. No real order was approved or rejected, and it is not checked on a phone.
+- [x] Phone order review safeguards: multi-item rejection stays on the website; NTE-over-maximum and unfinished mixed reviews have clear explanations; pending item decisions and final approval save atomically. Regression tests cover single-call approval, failure and direct rejection.
 - [ ] Phone app: review a crew's hours and send an approved crew order to the General Contractor (the owner's one waiting order, WO-COL-PA-IM-0001, needs this before it can be approved in the app).
 - [ ] Phone app in-app work screens: approve invoices, Field Reports, project numbers — next steps, one at a time.

@@ -26,15 +26,8 @@ export const Route = createFileRoute("/api/public/orders/$id/approve")({
 
           const billing = ownerBillingError(input);
           if (billing) throw apiError(400, billing);
-          // Several items: the ones still undecided are accepted, then the review is finished in one approval.
-          if (order.itemCount > 1 && order.pendingItemIds.length > 0) {
-            const decided = await supabase.rpc("review_co_line_items", {
-              _co_id: input.id,
-              _decisions: order.pendingItemIds.map((id) => ({ id, decision: "approved" })),
-            });
-            if (decided.error) throw refusal(decided.error);
-          }
-          const approved = await supabase.rpc("approve_change_order_atomic", {
+          // Item decisions and final approval must save together, including their history.
+          const approved = await supabase.rpc("approve_phone_order_atomic", {
             _co_id: input.id,
             _pass_to_owner: input.billOwner === true,
             ...(input.billOwner && input.ownerMarkupPercent !== undefined ? { _owner_markup_percent: input.ownerMarkupPercent } : {}),

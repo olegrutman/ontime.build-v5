@@ -1219,6 +1219,13 @@
       "when": 1798212472830,
       "tag": "0173_report_finishing_costs_not_for_suppliers",
       "breakpoints": true
+    },
+    {
+      "idx": 174,
+      "version": "7",
+      "when": 1798442960600,
+      "tag": "0174_phone_order_approval_transaction",
+      "breakpoints": true
     }
   ]
 }
