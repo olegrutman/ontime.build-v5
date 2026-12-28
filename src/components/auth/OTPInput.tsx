@@ -11,7 +11,7 @@ export function OTPInput({ length = 6, value, onChange, error }: OTPInputProps) 
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const [shaking, setShaking] = useState(false);
 
-  useEffect(() => {
+  useEffect((): void | (() => void) => {
     if (error) {
       setShaking(true);
       const t = setTimeout(() => setShaking(false), 600);

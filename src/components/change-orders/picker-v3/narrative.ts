@@ -31,7 +31,7 @@ function lower(s: string): string {
 
 function joinAnd(parts: string[]): string {
   if (parts.length === 0) return '';
-  if (parts.length === 1) return parts[0];
+  if (parts.length === 1) return parts[0]!;
   if (parts.length === 2) return `${parts[0]} and ${parts[1]}`;
   return parts.slice(0, -1).join(', ') + ', and ' + parts[parts.length - 1];
 }
@@ -50,7 +50,7 @@ export function buildNarrativeFromItem(item: PickerItem): string {
   const loc = locationDisplay(item);
   const verbs = [...item.workTypes]
     .map(k => item.workNames[k])
-    .filter(Boolean)
+    .filter((v): v is string => Boolean(v))
     .map(lower);
 
   if (verbs.length === 0 && !item.causeName) return '';

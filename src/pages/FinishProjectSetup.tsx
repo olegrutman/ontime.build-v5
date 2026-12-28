@@ -560,7 +560,7 @@ export default function FinishProjectSetup() {
     const markupVisOpts = opts(['hidden', 'summary', 'detailed']);
 
     const has = (v: any) => v !== null && v !== undefined && v !== '' && v !== 0;
-    const F = (filled: boolean, node: React.ReactElement) => ({ filled, node: React.cloneElement(node, { locked: !canEditProjectInfo, lockReason: 'Only the project creator can edit project information' }) });
+    const F = (filled: boolean, node: React.ReactElement) => ({ filled, node: React.cloneElement(node as React.ReactElement<Record<string, unknown>>, { locked: !canEditProjectInfo, lockReason: 'Only the project creator can edit project information' }) });
     const prettify = (v?: string | null) => (v ? String(v).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : null);
     const team = (teamData || []) as any[];
     const contractTotal = infoContractValue(visibleContracts, currentOrgId, creatorOrgType);

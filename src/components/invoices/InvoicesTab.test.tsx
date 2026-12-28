@@ -1,12 +1,13 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter, useLocation } from '@/lib/router-compat';
+import { MemoryRouter, useLocation } from '@/test/memoryRouterCompat';
 import { InvoicesTab } from './InvoicesTab';
 
 const { records, reads } = vi.hoisted(() => ({
   records: { invoices: [{ id: 'invoice-2', project_id: 'project-1', contract_id: 'contract-1', status: 'PAID' }] as Array<Record<string, unknown>> },
   reads: [] as Array<[string, string, unknown]>,
 }));
+vi.mock('@/lib/router-compat', () => import('@/test/memoryRouterCompat'));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ userOrgRoles: [{ organization: { id: 'org-1', type: 'TC' } }], permissions: {}, loading: false }) }));
 vi.mock('@/hooks/useSOVReadiness', () => ({ useSOVReadiness: () => ({ isReady: true, loading: false }) }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: (table: string) => {

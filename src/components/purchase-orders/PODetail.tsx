@@ -1177,7 +1177,7 @@ export function PODetail({ poId, projectId, onBack, onUpdate, hidePricingOverrid
                                 setPriceEdits((prev) => ({
                                   ...prev,
                                   [item.id]: {
-                                    ...prev[item.id],
+                                    ...prev[item.id]!,
                                     unit_price: parseFloat(e.target.value) || 0,
                                   },
                                 }))
@@ -1206,7 +1206,7 @@ export function PODetail({ poId, projectId, onBack, onUpdate, hidePricingOverrid
                                   setPriceEdits((prev) => ({
                                     ...prev,
                                     [item.id]: {
-                                      ...prev[item.id],
+                                      ...prev[item.id]!,
                                       lead_time_days: e.target.value ? parseInt(e.target.value) : null,
                                     },
                                   }))

@@ -253,7 +253,7 @@ export default function SupplierInventory() {
     setXlsxUploading(true);
     try {
       const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const sheet = wb.Sheets[wb.SheetNames[0]!];
       if (!sheet) throw new Error('The workbook has no sheets.');
       parseCSV(XLSX.utils.sheet_to_csv(sheet, { blankrows: false }));
     } catch (err: any) {

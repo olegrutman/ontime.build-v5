@@ -223,12 +223,12 @@ export function itemScenarioNames(item: PickerItem): string[] {
 
 export function locationDisplay(item: PickerItem): string {
   if (!item.locations.length) return '—';
-  if (item.locations.length === 1) return item.locations[0];
+  if (item.locations.length === 1) return item.locations[0]!;
   return item.locations.join(', ');
 }
 
 export function locationShort(item: PickerItem): string {
   if (!item.locations.length) return 'No location';
-  if (item.locations.length === 1) return item.locations[0];
+  if (item.locations.length === 1) return item.locations[0]!;
   return `${item.locations.length} locations`;
 }

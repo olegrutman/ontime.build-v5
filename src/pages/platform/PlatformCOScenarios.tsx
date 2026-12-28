@@ -46,7 +46,7 @@ function splitList(v: unknown): string[] {
 
 function parseWorkbook(wb: XLSX.WorkBook): ParsedScenario[] {
   const scenariosSheet =
-    wb.Sheets["Scenarios"] ?? wb.Sheets["scenarios"] ?? wb.Sheets[wb.SheetNames[0]];
+    wb.Sheets["Scenarios"] ?? wb.Sheets["scenarios"] ?? wb.Sheets[wb.SheetNames[0]!];
   const linesSheet = wb.Sheets["Lines"] ?? wb.Sheets["lines"] ?? wb.Sheets["ScenarioLines"];
   const mapSheet =
     wb.Sheets["BuilderMap"] ??

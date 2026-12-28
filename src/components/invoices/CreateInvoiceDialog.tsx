@@ -1,3 +1,4 @@
+import type { TablesInsert } from "@/integrations/supabase/types";
 import { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { Plus, Trash2 } from 'lucide-react';
@@ -189,7 +190,7 @@ export function CreateInvoiceDialog({
 
       const { error: lineItemsError } = await supabase
         .from('invoice_line_items')
-        .insert(lineItemsToInsert);
+        .insert(lineItemsToInsert as unknown as TablesInsert<'invoice_line_items'>[]);
 
       if (lineItemsError) throw lineItemsError;
 

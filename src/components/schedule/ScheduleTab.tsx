@@ -75,7 +75,7 @@ export function ScheduleTab({ projectId }: ScheduleTabProps) {
   const [pendingCascade, setPendingCascade] = useState<PendingCascade | null>(null);
   const [conflictIds, setConflictIds] = useState<Set<string>>(new Set());
   const [undoSnapshot, setUndoSnapshot] = useState<{ items: ScheduleItem[]; updates: { id: string; start_date: string; end_date: string }[] } | null>(null);
-  const undoTimer = useRef<ReturnType<typeof setTimeout>>();
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const criticalPathIds = criticalPathEnabled ? findCriticalPath(items) : new Set<string>();
 

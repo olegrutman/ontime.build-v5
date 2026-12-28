@@ -1,3 +1,4 @@
+import { uniqueChannelName } from "@/lib/realtimeChannelName";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -86,7 +87,7 @@ export function useFieldCaptures(projectId: string, date?: string) {
   // Realtime subscription
   useEffect(() => {
     const channel = supabase
-      .channel(`field-captures-${projectId}`)
+      .channel(uniqueChannelName(`field-captures-${projectId}`))
       .on('postgres_changes', {
         event: '*',
         schema: 'public',

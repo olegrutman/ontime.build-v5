@@ -51,7 +51,7 @@ export function remainingPotentialProfit(row: ReportProject, pending: boolean): 
 export function pickRemainingEstimate<T extends { as_of_date: string }>(estimates: T[], end: string): T | null {
   const sorted = [...estimates].sort((a, b) => a.as_of_date.localeCompare(b.as_of_date));
   const earlier = sorted.filter(e => e.as_of_date <= end);
-  return earlier.length ? earlier[earlier.length - 1] : sorted[0] ?? null;
+  return earlier.length ? earlier[earlier.length - 1]! : sorted[0] ?? null;
 }
 /** The company's own saved number wins; otherwise the calculated finishing cost is used. Pending costs fall back the same way. */
 export function applyFinishingCosts<T extends ReportProject>(row: T, saved: { remaining_cost: number; pending_cost: number | null; as_of_date: string } | null): T {

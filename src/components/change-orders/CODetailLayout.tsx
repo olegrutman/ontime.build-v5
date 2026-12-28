@@ -1259,7 +1259,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
           <COPhotoNudgeBanner
             status={co.status}
             photos={photos}
-            onTakePhoto={openPhotos!}
+            onTakePhoto={(type) => openPhotos(type as 'before' | 'during' | 'after')}
           />
 
 

@@ -31,7 +31,7 @@ export default function PlatformKPIs() {
       const saved = settings?.[key] as KpiCardConfig[] | undefined;
       loaded[tab.key] = saved && Array.isArray(saved) && saved.length > 0
         ? saved.sort((a, b) => a.order - b.order)
-        : [...DEFAULT_KPI_MAP[tab.key]];
+        : [...DEFAULT_KPI_MAP[tab.key]!];
     }
     setConfigs(loaded);
   }, [settings, isLoading]);
@@ -39,7 +39,7 @@ export default function PlatformKPIs() {
   function updateCard(role: string, idx: number, patch: Partial<KpiCardConfig>) {
     setConfigs(prev => {
       const list = [...(prev[role] || [])];
-      list[idx] = { ...list[idx], ...patch };
+      list[idx] = { ...list[idx]!, ...patch };
       return { ...prev, [role]: list };
     });
     setDirty(prev => ({ ...prev, [role]: true }));
@@ -50,7 +50,7 @@ export default function PlatformKPIs() {
       const list = [...(prev[role] || [])];
       const target = idx + dir;
       if (target < 0 || target >= list.length) return prev;
-      [list[idx], list[target]] = [list[target], list[idx]];
+      [list[idx], list[target]] = [list[target]!, list[idx]!];
       return { ...prev, [role]: list.map((c, i) => ({ ...c, order: i })) };
     });
     setDirty(prev => ({ ...prev, [role]: true }));

@@ -154,7 +154,7 @@ export default function SupplierEstimates() {
       console.error('Error fetching estimates:', error);
       return;
     }
-    setEstimates((data || [])!);
+    setEstimates((data || []) as unknown as ProjectEstimate[]);
   };
 
   const fetchProjects = async () => {
@@ -205,7 +205,7 @@ export default function SupplierEstimates() {
 
       packsWithItems.push({
         ...pack,
-        items: (items || [])!,
+        items: (items || []) as unknown as NonNullable<EstimatePack['items']>,
       });
     }
 

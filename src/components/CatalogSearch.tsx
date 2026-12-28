@@ -39,8 +39,8 @@ export function CatalogSearch({ onSelectItem }: CatalogSearchProps) {
     const { data, error } = await supabase.rpc('search_catalog_v2', {
       search_query: (searchQuery || null)!,
       category_filter: (categoryFilter || null)!,
-      secondary_category_filter: null,
-      manufacturer_filter: null,
+      secondary_category_filter: null!,
+      manufacturer_filter: null!,
       max_results: 50,
     });
 

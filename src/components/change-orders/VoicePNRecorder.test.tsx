@@ -187,14 +187,14 @@ describe('VoicePNRecorder — end-to-end flow', () => {
 
     // Storage upload → org/project scoped path, webm extension.
     await waitFor(() => expect(uploadMock).toHaveBeenCalledTimes(1));
-    const [path, blob, opts] = uploadMock.mock.calls[0];
+    const [path, blob, opts] = uploadMock.mock.calls[0]!;
     expect(path).toMatch(/^org-1\/proj-1\/\d+-user-abc\.webm$/);
     expect(blob).toBeInstanceOf(Blob);
     expect(opts).toMatchObject({ contentType: 'audio/webm', upsert: false });
 
     // Edge function called over multipart form-data with audio + voice_url.
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    const [fnUrl, init] = fetchMock.mock.calls[0];
+    const [fnUrl, init] = fetchMock.mock.calls[0]!;
     expect(String(fnUrl)).toContain('/functions/v1/co-voice-pn');
     expect(init.method).toBe('POST');
     expect(init.headers.Authorization).toBe('Bearer test-token');

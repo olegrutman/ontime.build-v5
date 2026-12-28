@@ -68,7 +68,7 @@ export function CrewTracker({projectId,onBack}:{projectId:string;onBack:()=>void
         const {error}=await supabase.storage.from('crew-receipts').upload(path,receipt);
         if(error) throw error;
       }
-      await tracker.saveCosts.mutateAsync([{...blankEntry(projectId,date),description:note.trim()||category,tracker_category:category,
+      await tracker.saveCosts.mutateAsync([{...blankEntry(projectId,date),description:note.trim()||category!,tracker_category:category!,
         lump_amount:Number(amount),total_amount:Number(amount),tracker_receipt_path:path,tracker_work_order_id:order==='none'?null:order}]);
       setAmount('');setNote('');setReceipt(null);setOrder('none');
     } catch(e) {if(path) await supabase.storage.from('crew-receipts').remove([path]);toast.error(e instanceof Error?e.message:'Could not save expense');}

@@ -414,7 +414,7 @@ export const ProductPickerContent = forwardRef<ProductPickerHandle, ProductPicke
          <EstimateSubTabs
             projectId={projectId}
             supplierId={supplierId}
-            onSelectPack={handleSelectPack}
+            onSelectPack={(pack, estimateId) => handleSelectPack(pack as EstimatePack, estimateId)}
             onSwitchToCatalog={() => handleSourceSelect('catalog')}
             onAddPSMItem={onAddPSMItem || onAddItem}
             hidePricing={hidePricing}

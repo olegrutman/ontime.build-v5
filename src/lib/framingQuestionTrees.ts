@@ -1223,8 +1223,8 @@ function parseScale(id: string): string {
 function locationShort(tag: string): string {
   if (!tag) return 'work area';
   const parts = tag.split('·').map(s => s.trim());
-  if (parts.length >= 3) return parts[2];
-  return parts[parts.length - 1];
+  if (parts.length >= 3) return parts[2]!;
+  return parts[parts.length - 1]!;
 }
 
 function memberLabel(id: string, framingMethod: string | null): string {

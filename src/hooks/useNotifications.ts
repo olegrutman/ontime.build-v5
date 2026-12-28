@@ -1,3 +1,4 @@
+import { uniqueChannelName } from "@/lib/realtimeChannelName";
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
@@ -107,7 +108,7 @@ export function useNotifications() {
     if (!user) return;
 
     const channel = supabase
-      .channel('notifications')
+      .channel(uniqueChannelName('notifications'))
       .on(
         'postgres_changes',
         {

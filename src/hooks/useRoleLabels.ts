@@ -72,7 +72,7 @@ function buildLabels(
     const ov = overrides[code];
     if (ov && ov.trim()) return ov.trim();
     const orgs = namesByRole[code];
-    if (orgs.length === 1) return orgs[0];
+    if (orgs.length === 1) return orgs[0]!;
     if (orgs.length > 1) return ROLE_LONG_NAMES_PLURAL[code];
     return DEFAULTS[code].long;
   };

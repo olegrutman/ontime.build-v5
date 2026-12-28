@@ -121,7 +121,7 @@ export function TaskDetailDrawer({ open, onOpenChange, item, items, onUpdate, on
             <Slider
               value={[localProgress]}
               onValueChange={v => setLocalProgress(v[0]!)}
-              onValueCommit={v => onUpdate(item.id, { progress: v[0] })}
+              onValueCommit={v => onUpdate(item.id, { progress: v[0]! })}
               max={100}
               step={5}
               disabled={readOnly}

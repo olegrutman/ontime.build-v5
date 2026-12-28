@@ -1,3 +1,4 @@
+import type { TablesInsert } from "@/integrations/supabase/types";
 import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect, useRef } from 'react';
 import { Search, Building2, User, Mail, Loader2, UserPlus } from 'lucide-react';
@@ -143,7 +144,7 @@ export function AddTeamMemberDialog({
         : availableRoles[0];
       setSelectedRole(preferred!);
       setSelectedTrade(undefined);
-      setInviteForm((prev) => ({ ...prev, role: preferred, trade: undefined }));
+      setInviteForm((prev) => ({ ...prev, role: preferred!, trade: undefined }));
       return;
     }
 
@@ -153,7 +154,7 @@ export function AddTeamMemberDialog({
     }
 
     if (!availableRoles.includes(inviteForm.role)) {
-      setInviteForm((prev) => ({ ...prev, role: availableRoles[0], trade: undefined }));
+      setInviteForm((prev) => ({ ...prev, role: availableRoles[0]!, trade: undefined }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, creatorOrgType, restrictRoles]);
@@ -427,7 +428,7 @@ export function AddTeamMemberDialog({
             to_project_team_id: teamData.id,
           };
 
-          const { error: contractErr } = await supabase.from('project_contracts').insert(contractPayload);
+          const { error: contractErr } = await supabase.from('project_contracts').insert(contractPayload as unknown as TablesInsert<'project_contracts'>);
           if (contractErr) throw contractErr;
         }
       }
@@ -574,7 +575,7 @@ export function AddTeamMemberDialog({
           created_by_user_id: user.id,
         };
 
-        const { error: contractErr } = await supabase.from('project_contracts').insert(contractPayload);
+        const { error: contractErr } = await supabase.from('project_contracts').insert(contractPayload as unknown as TablesInsert<'project_contracts'>);
         if (contractErr) throw contractErr;
       }
 

@@ -1,3 +1,4 @@
+import { uniqueChannelName } from "@/lib/realtimeChannelName";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -43,7 +44,7 @@ export function useLinkedRFI(rfiId: string | null | undefined) {
   });
   useEffect(() => {
     if (!rfiId) return;
-    const channel = supabase.channel(`linked-rfi-${rfiId}`)
+    const channel = supabase.channel(uniqueChannelName(`linked-rfi-${rfiId}`))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'rfis', filter: `id=eq.${rfiId}` }, () => {
         queryClient.invalidateQueries({ queryKey: ['rfi-block-banner', rfiId] });
       }).subscribe();
@@ -84,7 +85,7 @@ export function useRFIs(projectId: string | undefined) {
   useEffect(() => {
     if (!projectId) return;
     const channel = supabase
-      .channel(`rfis-new-${projectId}`)
+      .channel(uniqueChannelName(`rfis-new-${projectId}`))
       .on('postgres_changes', {
         event: '*',
         schema: 'public',

@@ -55,7 +55,7 @@ function DateField({ title, value, canEdit, saving, onPick }: { title: string; v
             </button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0" align="start">
-            <Calendar mode="single" selected={toDate(value)} defaultMonth={toDate(value)} onSelect={date => { setOpen(false); onPick(date ? iso(date) : null); }} initialFocus className="pointer-events-auto p-3" />
+            <Calendar mode="single" selected={toDate(value)} {...(toDate(value) ? { defaultMonth: toDate(value)! } : {})} onSelect={date => { setOpen(false); onPick(date ? iso(date) : null); }} initialFocus className="pointer-events-auto p-3" />
             {value && <div className="border-t border-border p-2"><Button variant="ghost" size="sm" className="w-full" onClick={() => { setOpen(false); onPick(null); }}>Clear date</Button></div>}
           </PopoverContent>
         </Popover>

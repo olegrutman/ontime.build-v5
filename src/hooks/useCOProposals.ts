@@ -165,7 +165,7 @@ export function useCOProposal(proposalId: string | null) {
         .maybeSingle();
       if (error) throw error;
       if (!data) return null;
-      return sortDetails([data as unknown as ProposalWithDetails])[0];
+      return sortDetails([data as unknown as ProposalWithDetails])[0] ?? null;
     },
   });
 }

@@ -96,7 +96,7 @@ export default function PlatformQA() {
           hasRejectedInvoice: invoiceData.some((i: any) => i.status === 'REJECTED'),
           hasRejectedCO: coData.some((c: any) => c.status === 'rejected'),
           hasPaidInvoice: invoiceData.some((i: any) => i.status === 'PAID'),
-        });
+        } as unknown as QAProject);
       }
       setProjects(enriched);
     } catch (e: any) {

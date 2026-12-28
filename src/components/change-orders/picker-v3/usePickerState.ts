@@ -9,7 +9,7 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
 
   function updateItem(patch: Partial<PickerItem>): PickerState {
     const items = [...state.items];
-    items[state.currentItemIndex] = { ...cur, ...patch };
+    items[state.currentItemIndex] = { ...cur!, ...patch };
     return { ...state, items };
   }
 
@@ -37,8 +37,8 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
 
     case 'TOGGLE_MULTI_LOCATION': {
       const multi = !cur!.multiLocation;
-      const locs = !multi && cur!.locations.length > 1 ? [cur!.locations[0]] : cur!.locations;
-      const types = !multi && cur!.locationTypes.length > 1 ? [cur!.locationTypes[0]] : cur!.locationTypes;
+      const locs = !multi && cur!.locations.length > 1 ? [cur!.locations[0]!] : cur!.locations;
+      const types = !multi && cur!.locationTypes.length > 1 ? [cur!.locationTypes[0]!] : cur!.locationTypes;
       return updateItem({ multiLocation: multi, locations: locs!, locationTypes: types! });
     }
 

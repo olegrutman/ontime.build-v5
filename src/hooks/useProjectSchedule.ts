@@ -1,3 +1,4 @@
+import type { TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -87,7 +88,7 @@ export function useProjectSchedule(projectId: string) {
           sort_order: (query.data?.length ?? 0),
           dependency_ids: [],
           ...item,
-        })
+        } as unknown as TablesInsert<'project_schedule_items'>)
         .select()
         .single();
       if (error) throw error;
@@ -100,7 +101,7 @@ export function useProjectSchedule(projectId: string) {
     mutationFn: async ({ id, sov_item, ...updates }: Partial<ScheduleItem> & { id: string }) => {
       const { data, error } = await supabase
         .from('project_schedule_items')
-        .update({ ...updates, updated_at: new Date().toISOString() })
+        .update({ ...updates, updated_at: new Date().toISOString() } as unknown as TablesUpdate<'project_schedule_items'>)
         .eq('id', id)
         .select()
         .single();

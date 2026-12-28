@@ -13,7 +13,7 @@ export function storagePathFromUrl(value: string, bucket: string): string {
   const marker = `/${bucket}/`;
   const idx = value.indexOf(marker);
   if (idx === -1) return value;
-  return value.slice(idx + marker.length).split('?')[0];
+  return value.slice(idx + marker.length).split('?')[0]!;
 }
 
 export async function getSignedStorageUrl(

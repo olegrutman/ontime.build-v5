@@ -189,8 +189,8 @@ export default function CreateProjectNew() {
     }
   };
 
-  const nextStep = () => setCurrentStep(prev => Math.min(prev + 1, activeSteps.length - 1));
-  const prevStep = () => setCurrentStep(prev => Math.max(prev - 1, 0));
+  const nextStep = () => setCurrentStep((prev: number) => Math.min(prev + 1, activeSteps.length - 1));
+  const prevStep = () => setCurrentStep((prev: number) => Math.max(prev - 1, 0));
 
   // When switching contract mode on the mode step, reset step to mode step
   const handleModeChange = (mode: ContractMode) => {

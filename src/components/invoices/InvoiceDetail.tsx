@@ -347,7 +347,7 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
     if (rejectedIds.length >= lineItems.length) {
       // Every line rejected: return the whole invoice to the sender.
       const reason = lineItems.length === 1
-        ? lineRejections[rejectedIds[0]].trim()
+        ? lineRejections[rejectedIds[0]!]!.trim()
         : rejectedIds.map(id => lineRejections[id]!.trim()).join('; ');
       await updateInvoiceStatus('REJECTED', {
         rejected_at: new Date().toISOString(),

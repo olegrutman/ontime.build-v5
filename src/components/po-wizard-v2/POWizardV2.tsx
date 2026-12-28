@@ -135,7 +135,7 @@ export function POWizardV2({
           const { data: supplierData, error: supplierError } = await supabase
             .from('suppliers')
             .select('id, name, supplier_code, organization_id')
-            .in('organization_id', orgIds!);
+            .in('organization_id', orgIds as string[]);
 
           if (supplierError) throw supplierError;
 
@@ -334,8 +334,8 @@ export function POWizardV2({
     setFormData(prev => ({
       ...prev,
       line_items: [],
-      source_estimate_id: null,
-      source_pack_name: null,
+      source_estimate_id: null!,
+      source_pack_name: null!,
       pack_modified: false,
     }));
   }, []);

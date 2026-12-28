@@ -69,7 +69,7 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
   const [resendSeconds, setResendSeconds] = useState(30);
   const [resendNotice, setResendNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [showCodeEntry, setShowCodeEntry] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setInterval>>();
+  const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
 
   // Step 3 - Company: choose new org vs join existing

@@ -258,7 +258,7 @@ export default function COExternalView() {
                                 value={pricingItems[item.id]?.price ?? ''}
                                 onChange={e => setPricingItems(prev => ({
                                   ...prev,
-                                  [item.id]: { ...prev[item.id], price: e.target.value },
+                                  [item.id]: { ...prev[item.id]!, price: e.target.value },
                                 }))}
                               />
                             </div>
@@ -271,7 +271,7 @@ export default function COExternalView() {
                               value={pricingItems[item.id]?.note ?? ''}
                               onChange={e => setPricingItems(prev => ({
                                 ...prev,
-                                [item.id]: { ...prev[item.id], note: e.target.value },
+                                [item.id]: { ...prev[item.id]!, note: e.target.value },
                               }))}
                             />
                           </div>

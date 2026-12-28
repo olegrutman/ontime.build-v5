@@ -81,7 +81,7 @@ export function ItemPicker({ onAddItem, onClose }: ItemPickerProps) {
     const { data, error } = await supabase.rpc('search_catalog', {
       search_query: searchQuery.trim() || '',
       category_filter: (cat || null)!,
-      supplier_filter: null,
+      supplier_filter: null!,
     });
 
     if (error) {

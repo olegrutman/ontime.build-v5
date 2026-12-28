@@ -1,3 +1,4 @@
+import { uniqueChannelName } from "@/lib/realtimeChannelName";
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,7 +25,7 @@ export function useProjectRealtime(projectId: string | undefined) {
     const bump = refresh.schedule;
 
     const channel = supabase
-      .channel(`project-realtime-${projectId}`)
+      .channel(uniqueChannelName(`project-realtime-${projectId}`))
       
       // Purchase orders
       .on(

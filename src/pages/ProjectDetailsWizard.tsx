@@ -860,7 +860,7 @@ export default function ProjectDetailsWizard() {
 
         {/* Main content */}
         <div className="flex-1 max-w-2xl">
-          {steps[step]()}
+          {steps[step]!()}
         </div>
       </div>
 

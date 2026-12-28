@@ -1,3 +1,4 @@
+import type { TablesInsert } from "@/integrations/supabase/types";
 import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -101,7 +102,7 @@ export function MaterialOrderWizard({ workItem, onComplete, onCancel }: Material
       return;
     }
 
-    setSelectedPack({ ...pack, items: (items || [])! });
+    setSelectedPack({ ...pack, items: (items || []) as unknown as NonNullable<EstimatePack['items']> });
     
     // Convert pack items to order items
     const orderItemsFromPack = (items || []).map(item => ({
@@ -115,7 +116,7 @@ export function MaterialOrderWizard({ workItem, onComplete, onCancel }: Material
       from_pack: true,
     }));
     
-    setOrderItems(orderItemsFromPack!);
+    setOrderItems(orderItemsFromPack as unknown as Omit<OrderItem, 'id' | 'order_id' | 'created_at' | 'updated_at'>[]);
     setStep('items');
   };
 
@@ -153,7 +154,7 @@ export function MaterialOrderWizard({ workItem, onComplete, onCancel }: Material
         notes,
         submitted_at: new Date().toISOString(),
         submitted_by: user.id,
-      })
+      } as unknown as TablesInsert<'material_orders'>)
       .select()
       .single();
 
@@ -260,7 +261,7 @@ export function MaterialOrderWizard({ workItem, onComplete, onCancel }: Material
       <Card className="bg-muted/30">
         <CardContent className="py-3">
           <div className="flex items-center gap-3">
-            <Badge variant="outline">{WORK_ITEM_TYPE_LABELS[workItem.item_type]}</Badge>
+            <Badge variant="outline">{WORK_ITEM_TYPE_LABELS[workItem.item_type as keyof typeof WORK_ITEM_TYPE_LABELS]}</Badge>
             <span className="font-medium">{workItem.title}</span>
             {workItem.location_ref && (
               <span className="text-sm text-muted-foreground">@ {workItem.location_ref}</span>

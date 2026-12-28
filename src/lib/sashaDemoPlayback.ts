@@ -4,7 +4,7 @@ export const SASHA_DEMO_SPEEDS = [1, 1.5] as const;
 
 export function nextSashaDemoSpeed(speed: number): number {
   const index = SASHA_DEMO_SPEEDS.indexOf(speed as (typeof SASHA_DEMO_SPEEDS)[number]);
-  return SASHA_DEMO_SPEEDS[(index + 1 + SASHA_DEMO_SPEEDS.length) % SASHA_DEMO_SPEEDS.length];
+  return SASHA_DEMO_SPEEDS[(index + 1 + SASHA_DEMO_SPEEDS.length) % SASHA_DEMO_SPEEDS.length]!;
 }
 
 /** Leave enough time to read the callout after the target finishes scrolling. */

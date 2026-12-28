@@ -129,12 +129,12 @@ export function parseCatalogImport(text: string): CatalogImportResult {
 
   records.slice(1).forEach((rec, i) => {
     const line = i + 2;
-    const get = (key: string) => (cols[key]! >= 0 ? (rec[cols[key]] ?? '').trim() : '');
+    const get = (key: string) => (cols[key]! >= 0 ? (rec[cols[key]!] ?? '').trim() : '');
     const generic = (name: string) => { const j = headers.indexOf(name); return j >= 0 ? (rec[j] ?? '').trim() : ''; };
     const sku = get('sku');
     const description = get('description') || get('name');
-    if (!sku) return skippedRows.push({ line, reason: 'Missing SKU' });
-    if (!description) return skippedRows.push({ line, reason: 'Missing description' });
+    if (!sku) { skippedRows.push({ line, reason: 'Missing SKU' }); return; }
+    if (!description) { skippedRows.push({ line, reason: 'Missing description' }); return; }
 
     const priceRaw = get('list_price');
     const price = parsePrice(priceRaw);

@@ -38,14 +38,14 @@ function evaluateTrigger(
   const neq = trigger.match(/^(\w+)!=(.+)$/);
   if (neq) {
     const [, key, val] = neq;
-    const current = answers[key];
+    const current = answers[key!];
     if (current === undefined || current === null) return false;
     return String(current) !== val;
   }
   const eq = trigger.match(/^(\w+)=(.+)$/);
   if (eq) {
     const [, key, val] = eq;
-    const current = answers[key];
+    const current = answers[key!];
     if (current === undefined || current === null) return false;
     return String(current).toLowerCase() === val!.toLowerCase();
   }
@@ -126,7 +126,7 @@ export function useSetupQuestions(projectId: string, phase?: number) {
         }
         groups[q.section]!.push(q);
       }
-      return order.map((s) => ({ section: s, questions: groups[s] }));
+      return order.map((s) => ({ section: s, questions: groups[s]! }));
     },
     [getVisibleQuestions],
   );

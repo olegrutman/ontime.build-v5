@@ -291,7 +291,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
   }, [discoveryComplete, currentField, fetchFilterValues]);
 
   const handleSelectValue = useCallback((value: string) => {
-    const newFilters = { ...appliedFilters, [currentField]: value };
+    const newFilters = { ...appliedFilters, [currentField!]: value };
     setAppliedFilters(newFilters);
 
     if (currentStepIndex >= totalSteps - 1) {
@@ -321,9 +321,9 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
     }
     const newFilters = { ...appliedFilters };
     for (let i = target; i < filterSequence.length; i++) {
-      const field = filterSequence[i];
+      const field = filterSequence[i]!;
       delete newFilters[field];
-      autoAppliedRef.current.delete(field!);
+      autoAppliedRef.current.delete(field);
     }
     completedRef.current = false; // allow completing again after re-choosing
     setAppliedFilters(newFilters);
@@ -392,7 +392,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
           Step {currentStepIndex + 1} of {totalSteps}
         </span>
         <h2 className="wz-q-title">
-          Select {fieldLabels?.[currentField] || FIELD_LABELS[currentField] || currentField}
+          Select {fieldLabels?.[currentField!] || FIELD_LABELS[currentField!] || currentField}
         </h2>
         <p className="wz-q-sub truncate">{buildBreadcrumb()}</p>
       </div>

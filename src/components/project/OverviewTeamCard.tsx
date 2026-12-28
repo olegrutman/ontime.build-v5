@@ -171,7 +171,7 @@ export function OverviewTeamCard({ projectId, isTCMaterialResponsible, isGCMater
         .from('project_designated_suppliers')
         .upsert({
           project_id: projectId,
-          user_id: null,
+          user_id: null!,
           invited_email: null,
           invited_name: 'System Catalog',
           po_email: null,

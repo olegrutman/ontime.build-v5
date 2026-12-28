@@ -307,7 +307,7 @@ export function useChangeOrders(projectId: string | null) {
             orderOrgId: c.org_id,
             pricingType: c.pricing_type,
             orderStatus: c.status,
-            ownEntries: (laborRows ?? []).filter(entry => entry.co_id === c.id
+            ownEntries: (laborRows ?? []).filter((entry: any) => entry.co_id === c.id
               && entry.org_id === orgId && entry.entered_by_role === 'FC' && !entry.is_actual_cost),
           }),
           display_total: computeDisplayTotal(c),

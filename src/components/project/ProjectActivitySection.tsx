@@ -1,3 +1,4 @@
+import { uniqueChannelName } from "@/lib/realtimeChannelName";
 import { useState, useEffect } from 'react';
 import { Activity, UserPlus, CheckCircle, FileEdit, ClipboardCheck, Clock } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -193,7 +194,7 @@ export function ProjectActivitySection({ projectId }: ProjectActivitySectionProp
 
     // Subscribe to realtime updates
     const channel = supabase
-      .channel(`project_activity_${projectId}`)
+      .channel(uniqueChannelName(`project_activity_${projectId}`))
       .on(
         'postgres_changes',
         {

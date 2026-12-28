@@ -117,9 +117,9 @@ export function usePlatformMetrics(): PlatformMetrics {
 
       const monthlyTrends: MonthlyData[] = months.map((m, i) => ({
         month: format(m, 'MMM'),
-        users: usersByMonth[i],
-        organizations: orgsByMonth[i],
-        projects: projectsByMonth[i],
+        users: usersByMonth[i]!,
+        organizations: orgsByMonth[i]!,
+        projects: projectsByMonth[i]!,
       }))!;
 
       // Period comparisons

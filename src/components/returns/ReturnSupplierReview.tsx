@@ -66,7 +66,7 @@ export function ReturnSupplierReview({ returnId, items, projectId }: ReturnSuppl
   const updateDecision = (itemId: string, field: keyof ItemDecision, value: any) => {
     setDecisions(prev => ({
       ...prev,
-      [itemId]: { ...prev[itemId], [field]: value },
+      [itemId]: { ...prev[itemId]!, [field]: value },
     }));
   };
 

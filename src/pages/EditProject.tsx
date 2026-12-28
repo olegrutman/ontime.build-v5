@@ -1,3 +1,4 @@
+import type { TablesInsert } from "@/integrations/supabase/types";
 import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from '@/lib/router-compat';
@@ -211,7 +212,7 @@ export default function EditProject() {
           created_by_user_id: user.id,
         };
 
-        await supabase.from('project_contracts').insert(omitUndefined(contractPayload!));
+        await supabase.from('project_contracts').insert(omitUndefined(contractPayload!) as unknown as TablesInsert<'project_contracts'>);
       }
 
       setExistingTeam([...existingTeam, teamMember as ExistingTeamMember]);

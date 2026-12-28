@@ -1,9 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from '@/lib/router-compat';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from '@/test/memoryRouterCompat';
 import { ProjectReportBreakdown } from '@/components/reporting/ProjectReportBreakdown';
 import { KPICard } from '@/components/ui/kpi-card';
 import type { ReportProject } from '@/lib/yearlyReporting';
+
+vi.mock('@/lib/router-compat', () => import('@/test/memoryRouterCompat'));
 
 const row: ReportProject = {
   id: 'project-a', name: 'Clutch Barn', original_value: 39500, original_cost: 15000,

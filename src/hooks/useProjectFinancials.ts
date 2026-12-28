@@ -844,7 +844,7 @@ export function useProjectFinancials(projectId: string, isSupplier?: boolean, su
     }).select().single();
     if (error || !data) return false;
     const fcOrg = fcParticipants.find(p => p.org_id === fcOrgId);
-    setContracts(prev => [...prev, { ...data, from_org_name: userOrgRoles[0]?.organization?.name || null, to_org_name: fcOrg?.org_name || null }]);
+    setContracts(prev => [...prev, { ...data, from_org_name: userOrgRoles[0]?.organization?.name || null, to_org_name: fcOrg?.org_name || null } as unknown as Contract]);
     return true;
   };
 

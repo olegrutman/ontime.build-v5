@@ -99,11 +99,11 @@ export function filterLevelsForConstraint(levels: string[], constraint: LevelCon
         .filter((x) => x.n > 0)
         .sort((a, b) => b.n - a.n);
       if (numbered.length) return [numbered[0]!.l];
-      return [levels[levels.length - 1]];
+      return [levels[levels.length - 1]!];
     }
     case 'ground_only': {
       const ground = levels.find((l) => /ground|level\s*1/i.test(l));
-      return ground ? [ground] : [levels[0]];
+      return ground ? [ground] : [levels[0]!];
     }
     case 'basement_only': {
       const b = levels.find((l) => /basement|crawl/i.test(l));

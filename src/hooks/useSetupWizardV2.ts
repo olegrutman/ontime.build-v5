@@ -860,7 +860,7 @@ function evaluateCondition(cond: string | undefined, answers: Answers): boolean 
   const m = cond.match(/^(\w+)=(.+)$/);
   if (!m) return true;
   const [, key, val] = m;
-  return String(answers[key] ?? '').toLowerCase() === val!.toLowerCase();
+  return String(answers[key!] ?? '').toLowerCase() === val!.toLowerCase();
 }
 
 export function getVisibleQuestions(bt: BuildingType, answers: Answers): WizardQuestion[] {

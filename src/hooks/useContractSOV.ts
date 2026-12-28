@@ -1,3 +1,4 @@
+import type { TablesInsert } from "@/integrations/supabase/types";
 import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,7 +12,7 @@ export async function createScheduleItemsFromSOVItems(
   sovItems: { id: string; item_name: string; sort_order: number }[]
 ) {
   if (!sovItems.length) return;
-  const today = new Date().toISOString().split('T')[0];
+  const today = new Date().toISOString().split('T')[0]!;
   const scheduleItems = sovItems.map((item) => ({
     project_id: projectId,
     title: item.item_name,
@@ -26,7 +27,7 @@ export async function createScheduleItemsFromSOVItems(
     color: null,
     created_by: null,
   }));
-  const { error } = await supabase.from('project_schedule_items').insert(omitUndefined(scheduleItems!));
+  const { error } = await supabase.from('project_schedule_items').insert(scheduleItems as unknown as TablesInsert<'project_schedule_items'>[]);
   if (error) throw error;
 }
 
@@ -351,7 +352,7 @@ export async function getExistingSOVItems(projectId: string): Promise<{item_name
     .eq('line_category', 'work')
     .order('sort_order');
   
-  return items?.length ? items : null;
+  return items?.length ? (items as { item_name: string; percent_of_contract: number; sort_order: number }[]) : null;
 }
 
 // Helper: find the sibling SOV on the same project (different contract)

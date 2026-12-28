@@ -82,7 +82,7 @@ export default function OrderApprovals() {
 
     const order = orders.find(o => o.id === orderId);
     if (order) {
-      setSelectedOrder({ ...order, items: (items || [])! });
+      setSelectedOrder({ ...order, items: (items || []) as unknown as NonNullable<MaterialOrder['items']> });
     }
   };
 
@@ -90,7 +90,7 @@ export default function OrderApprovals() {
     const { error } = await supabase
       .from('material_orders')
       .update(omitUndefined({ 
-        status: 'APPROVED',
+        status: 'APPROVED' as const,
         approved_at: new Date().toISOString(),
         approved_by: user?.id,
       }))

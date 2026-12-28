@@ -88,7 +88,7 @@ export function advanceHardware(rows: HardwareCandidate[], selection: HardwareSe
   while (index < HARDWARE_FIELDS.length) {
     const options = hardwareOptions(filterHardware(rows, next), HARDWARE_FIELDS[index]!);
     if (options.length > 1) break;
-    if (options[0]) next[HARDWARE_FIELDS[index]] = options[0].value;
+    if (options[0]) next[HARDWARE_FIELDS[index]!] = options[0].value;
     index += 1;
   }
   return { selection: next, index };

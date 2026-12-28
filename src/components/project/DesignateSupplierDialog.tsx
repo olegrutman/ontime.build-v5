@@ -102,7 +102,7 @@ export function DesignateSupplierDialog({
         .from('project_designated_suppliers')
         .upsert({
           project_id: projectId,
-          user_id: null,
+          user_id: null!,
           invited_email: inviteEmail.trim(),
           invited_name: inviteName.trim() || null,
           po_email: poEmail.trim() || inviteEmail.trim(),

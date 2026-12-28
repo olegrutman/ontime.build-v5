@@ -70,7 +70,7 @@ export function useProjectQuickStats(
     async function fetchStats() {
       setStats((s) => ({ ...s, loading: true }));
 
-      const today = new Date().toISOString().split('T')[0];
+      const today = new Date().toISOString().split('T')[0]!;
 
       // Parallel queries
       const [contractRes, invoiceRes, scheduleRes, rfiRes, woRes, poRes] = await Promise.all([
@@ -111,7 +111,7 @@ export function useProjectQuickStats(
       const allInvoices = invoiceRes.data ?? [];
       const scheduleItems = scheduleRes.data ?? [];
       const rfis = rfiRes.data ?? [];
-      const allWorkOrders = woRes.data ?? [];
+      const allWorkOrders: { organization_id?: string | null; state?: string | null }[] = woRes.data ?? [];
       const allPos = poRes.data ?? [];
       const allContracts = contractRes.data ?? [];
 

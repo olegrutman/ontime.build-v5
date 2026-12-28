@@ -56,7 +56,6 @@ function LedgerGroup({ title, icon, rows, footer }: { title: string; icon: React
                 style={{
                   fontSize: '0.85rem',
                   color: toneColor,
-                  fontWeight: r.emphasis ? 700 : 600,
                   whiteSpace: 'nowrap',
                   ...fontMono,
                 }}

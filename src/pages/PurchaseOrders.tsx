@@ -1,3 +1,4 @@
+import type { TablesInsert } from "@/integrations/supabase/types";
 import { resolvePoPricingOwner } from '@/lib/poPricingOwner';
 import { fillMissingSkus } from '@/lib/poLineSku';
 import { useState, useEffect } from 'react';
@@ -167,7 +168,7 @@ export default function PurchaseOrders() {
         status: 'ACTIVE',
         created_by_org_id: organizationId,
         pricing_owner_org_id: await resolvePoPricingOwner(selectedProjectId || null, organizationId!),
-      })
+      } as unknown as TablesInsert<'purchase_orders'>)
       .select()
       .single();
 

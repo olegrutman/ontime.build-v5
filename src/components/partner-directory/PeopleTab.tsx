@@ -32,13 +32,14 @@ export function PeopleTab({ groupedPeople }: PeopleTabProps) {
         const typePeople = groupedPeople[type];
         if (!typePeople || typePeople.length === 0) return null;
 
-        const config = ORG_TYPE_CONFIG[type];
+        const config = ORG_TYPE_CONFIG[type]!;
+        const TypeIcon = config.icon;
 
         return (
           <Card key={type} data-sasha-card="Partner Contact">
             <CardHeader className="px-4 pb-3 sm:px-6">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
-                <config!.icon className="h-4 w-4 text-muted-foreground" />
+                <TypeIcon className="h-4 w-4 text-muted-foreground" />
                 {config!.label}
                 <Badge variant="secondary" className="ml-auto">
                   {typePeople.length}

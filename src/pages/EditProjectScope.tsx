@@ -169,7 +169,7 @@ export default function EditProjectScope() {
           ...scopeData,
           siding_materials: sidingMaterials,
           decorative_items: decorativeItems,
-        });
+        } as unknown as ScopeData);
         setScopeDescription((scopeData as any).scope_description || '');
       } else {
         setIsNew(true);

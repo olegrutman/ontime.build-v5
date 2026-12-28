@@ -19,7 +19,7 @@ describe('old app-shell cache cleanup', () => {
       caches: { keys: async () => ['workbox-precache-v2-' + scope, 'push-messaging', 'workbox-runtime-https://ontime.build/push/'], delete: remove },
     });
     let completion: Promise<void> | undefined;
-    listeners["activate"]({ waitUntil: (promise) => { completion = promise; } });
+    listeners["activate"]!({ waitUntil: (promise) => { completion = promise; } });
     await completion;
     expect(remove).toHaveBeenCalledTimes(1);
     expect(remove).toHaveBeenCalledWith('workbox-precache-v2-' + scope);

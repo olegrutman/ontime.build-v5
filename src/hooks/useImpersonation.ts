@@ -19,7 +19,7 @@ export function useImpersonation() {
     () => sessionStorage.getItem(STORAGE_KEYS.targetEmail) || ''
   );
   const [remainingMs, setRemainingMs] = useState(0);
-  const endImpersonationRef = useRef<() => Promise<void>>();
+  const endImpersonationRef = useRef<(() => Promise<void>) | undefined>(undefined);
 
   // Update countdown using ref to avoid stale closure
   useEffect(() => {

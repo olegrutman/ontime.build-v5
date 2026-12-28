@@ -110,7 +110,7 @@ export function resolveBillingOrgId(
   viewerRole: COViewerRole,
   viewerOrgIds: string[] = [],
 ): string | null {
-  if (viewerRole !== 'General Contractor' && viewerOrgIds.length > 0) return viewerOrgIds[0];
+  if (viewerRole !== 'General Contractor' && viewerOrgIds.length > 0) return viewerOrgIds[0]!;
   const notWO = (c: ContractLike) =>
     c.trade !== 'Work Order' && c.trade !== 'Work Order Labor';
 

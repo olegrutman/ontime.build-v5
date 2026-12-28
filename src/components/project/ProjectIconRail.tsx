@@ -68,7 +68,7 @@ function RailIcon({
   const navigate = useNavigate();
   const [hovered, setHovered] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const Icon = item.icon;
 
   useEffect(() => {
@@ -163,7 +163,7 @@ export function ProjectIconRail({ isSupplier = false, isTM = false }: ProjectIco
   const pathParts = location.pathname.split('/');
   const activeSection = pathParts[3] || 'overview';
 
-  useEffect(() => {
+  useEffect((): void | (() => void) => {
     const key = 'project-rail-onboarded';
     if (!localStorage.getItem(key)) {
       setShowExpanded(true);

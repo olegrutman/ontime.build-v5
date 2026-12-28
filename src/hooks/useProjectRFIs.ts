@@ -1,3 +1,4 @@
+import { uniqueChannelName } from "@/lib/realtimeChannelName";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -30,7 +31,7 @@ export function useProjectRFIs(projectId: string | undefined) {
   useEffect(() => {
     if (!projectId) return;
     const channel = supabase
-      .channel(`rfis-${projectId}`)
+      .channel(uniqueChannelName(`rfis-${projectId}`))
       .on('postgres_changes', {
         event: '*',
         schema: 'public',

@@ -1,3 +1,4 @@
+import { uniqueChannelName } from "@/lib/realtimeChannelName";
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { formatDistanceToNow } from 'date-fns';
@@ -52,7 +53,7 @@ export function ProjectActivityFeedSidebar({ projectId }: { projectId: string })
     fetch();
 
     const channel = supabase
-      .channel(`activity_feed_${projectId}`)
+      .channel(uniqueChannelName(`activity_feed_${projectId}`))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'project_activity', filter: `project_id=eq.${projectId}` },
         (payload) => {
           setItems(prev => [payload.new as ActivityItem, ...prev].slice(0, 8));

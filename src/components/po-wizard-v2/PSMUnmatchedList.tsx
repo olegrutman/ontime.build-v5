@@ -14,6 +14,7 @@ interface EstimateItem {
   supplier_sku: string | null;
   catalog_item_id: string | null;
   pack_name: string | null;
+  unit_price: number | null;
 }
 
 interface PSMUnmatchedListProps {

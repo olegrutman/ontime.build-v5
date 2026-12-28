@@ -1,3 +1,4 @@
+import { uniqueChannelName } from "@/lib/realtimeChannelName";
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -19,7 +20,7 @@ export function useCORealtime(coId: string | null) {
     };
 
     const channel = supabase
-      .channel(`co-realtime-${coId}`)
+      .channel(uniqueChannelName(`co-realtime-${coId}`))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'co_corrections', filter: `co_id=eq.${coId}` }, () => {
         invalidate({ queryKey: ['co-corrections'] });
       })

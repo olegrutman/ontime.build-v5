@@ -107,7 +107,7 @@ export function tmSummary(rows: readonly TMRow[]): TMSummary {
 export function tmUniformRate(entries: readonly { pricing_mode?: string | null | undefined; hourly_rate?: number | null | undefined }[]): number | null {
   if (entries.length === 0 || entries.some(entry => entry.pricing_mode !== 'hourly')) return null;
   const rates = new Set(entries.map(entry => Number(entry.hourly_rate ?? 0)));
-  return rates.size === 1 ? [...rates][0] : null;
+  return rates.size === 1 ? [...rates][0]! : null;
 }
 
 /** Calendar dates are plain days: never shift them through a time zone. */

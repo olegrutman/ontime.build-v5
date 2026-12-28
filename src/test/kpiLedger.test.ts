@@ -121,7 +121,7 @@ describe('billing and margin to date', () => {
 
 
   it('is not meaningful with zero cost — never reports 100% margin', () => {
-    const l = buildProjectLedger(baseInput({ myOrgIds: [TC], contracts: [contracts[1]], billed: 50_000, collected: 50_000 }));
+    const l = buildProjectLedger(baseInput({ myOrgIds: [TC], contracts: [contracts[1]!], billed: 50_000, collected: 50_000 }));
     expect(l.revisedCost.value).toBe(0);
     expect(l.marginToDateMeaningful).toBe(false);
   });
@@ -162,8 +162,8 @@ describe('duplicate contract rows (re-invites)', () => {
   });
 
   it('prefers the active row over a stale invite as the revenue contract', () => {
-    const active = { ...contracts[1], status: 'Active' };
-    const stale = { ...dupes[3], contract_sum: 900000, original_contract_sum: 900000 };
+    const active = { ...contracts[1]!, status: 'Active' };
+    const stale = { ...dupes[3]!, contract_sum: 900000, original_contract_sum: 900000 };
     expect(findRevenueContract([stale, active], [TC])?.id).toBe('tcgc');
   });
 });

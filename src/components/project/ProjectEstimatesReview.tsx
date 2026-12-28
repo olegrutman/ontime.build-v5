@@ -145,7 +145,7 @@ export function ProjectEstimatesReview({ projectId }: ProjectEstimatesReviewProp
         console.error('Error fetching estimates:', error);
         toast.error('Failed to load estimates');
       }
-      setEstimates((data || [])!);
+      setEstimates((data || []) as unknown as SupplierEstimate[]);
       setLoading(false);
     };
 
@@ -183,7 +183,7 @@ export function ProjectEstimatesReview({ projectId }: ProjectEstimatesReviewProp
       .eq('project_id', projectId)
       .in('status', ['SUBMITTED', 'APPROVED', 'REJECTED'])
       .order('submitted_at', { ascending: false });
-    setEstimates((data || [])!);
+    setEstimates((data || []) as unknown as SupplierEstimate[]);
   };
 
   const handleApprove = async (estimateId: string) => {

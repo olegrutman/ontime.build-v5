@@ -72,7 +72,7 @@ export function ProjectHealthHero({
                 <span style={{ fontSize: '2.5rem', lineHeight: 1, color: '#FFFFFF', ...fontVal }}>
                   {fmtSigned(projectedMargin)}
                 </span>
-                <span style={{ fontSize: '1.1rem', fontWeight: 700, color: s.color, ...fontMono }}>
+                <span style={{ fontSize: '1.1rem', color: s.color, ...fontMono }}>
                   {pctRounded >= 0 ? '+' : ''}{pctRounded}%
                 </span>
               </>
@@ -125,7 +125,7 @@ export function ProjectHealthHero({
                 >
                   {m.label}
                 </div>
-                <div style={{ fontSize: '0.95rem', color: toneColor, fontWeight: 700, ...fontMono }}>
+                <div style={{ fontSize: '0.95rem', color: toneColor, ...fontMono }}>
                   {m.value}
                 </div>
               </div>

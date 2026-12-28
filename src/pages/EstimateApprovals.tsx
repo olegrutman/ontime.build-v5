@@ -98,7 +98,7 @@ export default function EstimateApprovals() {
       setLoading(false);
       return;
     }
-    setEstimates((data || [])!);
+    setEstimates((data || []) as unknown as SupplierEstimate[]);
     setLoading(false);
   };
 

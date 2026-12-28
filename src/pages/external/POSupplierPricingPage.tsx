@@ -47,7 +47,7 @@ export default function POSupplierPricingPage() {
   const taxPct = parseFloat(tax) || 0;
   const taxNum = Math.round(subtotal * taxPct) / 100;
 
-  const update = (id: string, patch: Partial<Row>) => setRows((p) => ({ ...p, [id]: { ...p[id], ...patch } }));
+  const update = (id: string, patch: Partial<Row>) => setRows((p) => ({ ...p, [id]: { ...p[id]!, ...patch } }));
 
   const submit = async () => {
     setFormError(null);

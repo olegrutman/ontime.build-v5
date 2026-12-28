@@ -75,7 +75,7 @@ export const HardwarePicker = forwardRef<HardwarePickerHandle, Props>(function H
     </div>
     {field ? <div className="grid gap-2">
       {options.map(({ value, count }, i) => {
-        const Icon = icons[i % icons.length];
+        const Icon = icons[i % icons.length]!;
         return <Button key={value} variant="outline" className="h-auto min-h-16 w-full justify-start gap-3 whitespace-normal sm:whitespace-normal text-left py-3"
           onClick={() => { setHistory([...history, state]); setState(advanceHardware(rows, { ...state.selection, [field]: value }, state.index + 1)); }}>
           {field === 'family' && <Icon className="h-5 w-5 text-primary shrink-0" />}

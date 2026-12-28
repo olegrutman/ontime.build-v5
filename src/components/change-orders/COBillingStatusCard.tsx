@@ -1,3 +1,4 @@
+import { uniqueChannelName } from "@/lib/realtimeChannelName";
 import { useEffect } from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -99,7 +100,7 @@ export function COBillingStatusCard({ coId, projectId, status, approvedTotal }: 
 
   useEffect(() => {
     const ch = supabase
-      .channel(`co-billing-${coId}`)
+      .channel(uniqueChannelName(`co-billing-${coId}`))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'invoices', filter: `project_id=eq.${projectId}` }, () =>
         qc.invalidateQueries({ queryKey: key }),
       )
