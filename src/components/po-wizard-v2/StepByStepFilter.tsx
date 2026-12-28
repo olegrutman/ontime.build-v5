@@ -3,9 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ChevronRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { naturalCompare } from '@/lib/categoryFunnels';
-import { NOT_LISTED, NOT_LISTED_LABEL, applyCatalogFilters, withNotListedOption } from '@/lib/catalogNotListed';
-import { SpecValue, FILTERABLE_FIELDS, FILTER_PRIORITY, FIELD_LABELS, SECONDARY_DISPLAY_NAMES } from '@/types/poWizardV2';
+import { applyCatalogFilters } from '@/lib/catalogNotListed';
+import { filterSequenceFrom, funnelStep, funnelValueLabel, funnelValues } from '@/lib/catalogFunnelSteps';
+import { SpecValue, FILTERABLE_FIELDS, FIELD_LABELS } from '@/types/poWizardV2';
 
 interface StepByStepFilterProps {
   supplierId: string | null;
@@ -57,23 +57,7 @@ async function discoverFilterSequence(
 
   if (error || !data || data.length === 0) return [];
 
-  const fieldCounts: Record<string, Set<string>> = {};
-  FILTERABLE_FIELDS.forEach(field => {
-    fieldCounts[field] = new Set();
-  });
-
-  data.forEach(item => {
-    FILTERABLE_FIELDS.forEach(field => {
-      const value = item[field as keyof typeof item];
-      if (value && typeof value === 'string') {
-        fieldCounts[field]!.add(value);
-      }
-    });
-  });
-
-  return [...FILTERABLE_FIELDS]
-    .filter(field => fieldCounts[field]!.size >= 1)
-    .sort((a, b) => (FILTER_PRIORITY[b] || 0) - (FILTER_PRIORITY[a] || 0));
+  return filterSequenceFrom(data as unknown as Record<string, unknown>[]);
 }
 
 export interface StepByStepFilterHandle {
@@ -213,25 +197,15 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
       if (error) throw error;
       if (completedRef.current || requestId !== requestRef.current) return;
 
-      const counts: Record<string, number> = {};
-      let totalProducts = 0;
-      data?.forEach(item => {
-        totalProducts++;
-        const value = (item as any)[currentField];
-        if (value) counts[value] = (counts[value] || 0) + 1;
-      });
+      const { values, totalProducts } = funnelValues((data ?? []) as unknown as Record<string, unknown>[], currentField, naturalOrder);
+      const outcome = funnelStep(values, totalProducts);
 
       setProductCount(totalProducts);
+      setAvailableValues(outcome.kind === 'ask' ? outcome.options : values);
 
-      const values: SpecValue[] = Object.entries(counts)
-        .map(([value, count]) => ({ value, count }))
-        .filter(v => v.count > 0)
-        .sort((a, b) => naturalOrder ? naturalCompare(a.value, b.value) : b.count - a.count);
-
-      setAvailableValues(withNotListedOption(values, totalProducts));
-
-      if (values.length === 0) {
-        // No options for this field — auto-skip and remember it so Back
+      if (outcome.kind === 'skip') {
+        // No options for this field, or one value only some products carry (applying it
+        // would silently hide the rest) — pass over it and remember it so Back
         // doesn't land here again.
         autoAppliedRef.current.add(currentField);
         if (currentStepIndex >= totalSteps - 1) {
@@ -245,23 +219,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
         return;
       }
 
-      const valuedCount = values.reduce((sum, v) => sum + v.count, 0);
-      if (values.length === 1 && valuedCount < totalProducts) {
-        // Only some products carry this value (others are blank). Applying it
-        // would silently hide the rest, so skip the step without filtering.
-        autoAppliedRef.current.add(currentField);
-        if (currentStepIndex >= totalSteps - 1) {
-          if (!completedRef.current) {
-            completedRef.current = true;
-            onComplete(appliedFilters);
-          }
-        } else {
-          setCurrentStepIndex(prev => prev + 1);
-        }
-        return;
-      }
-
-      if (values.length === 1) {
+      if (outcome.kind === 'apply') {
         // Only one possible choice (e.g. siding with a single length) —
         // apply it and move on without asking.
         if (currentStepIndex >= totalSteps - 1) {
@@ -356,13 +314,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
     return parts.join(' › ');
   };
 
-  const displayValue = (field: string, value: string) => {
-    if (value === NOT_LISTED) return NOT_LISTED_LABEL;
-    if (field !== 'secondary_category') return value;
-    if (value === 'Framing Lumber') return 'Dimensional Lumber & Studs';
-    if (value === 'Posts & Timbers') return 'Structural Timbers & Posts';
-    return SECONDARY_DISPLAY_NAMES[value] ?? value;
-  };
+  const displayValue = funnelValueLabel;
 
   if (loading || !discoveryComplete) {
     return (

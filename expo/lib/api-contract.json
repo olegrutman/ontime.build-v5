@@ -617,6 +617,9 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "canEdit": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -6462,6 +6465,383 @@
       }
     },
     {
+      "name": "browsePurchaseOrderCatalog",
+      "method": "GET",
+      "path": "/api/public/projects/$id/purchase-order-catalog",
+      "file": "src/routes/api/public/projects.$id.purchase-order-catalog.ts",
+      "summary": "One screen of a supplier's catalog: categories, a type list, the next question of the step-by-step filter, or the matching products.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "search": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "filters": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "passed": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          "showAll": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "supplierId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "detail": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "packageName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "packageSize": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "engineered": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "sku",
+                "name",
+                "detail",
+                "description",
+                "unit",
+                "packageName",
+                "packageSize",
+                "engineered"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "value",
+                "label",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "count": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "label",
+                        "count"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "total": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "field",
+                  "options",
+                  "total"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "filters": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "passed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "applied": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "detail": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "packageName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "packageSize": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "engineered": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "sku",
+                "name",
+                "detail",
+                "description",
+                "unit",
+                "packageName",
+                "packageSize",
+                "engineered"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "view",
+          "title",
+          "caption",
+          "categories",
+          "recent",
+          "types",
+          "choice",
+          "filters",
+          "passed",
+          "applied",
+          "products"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "confirmInvoicePaymentReceived",
       "method": "POST",
       "path": "/api/public/invoices/$id/payment-received",
@@ -7249,6 +7629,149 @@
           "id",
           "number",
           "document"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createPurchaseOrder",
+      "method": "POST",
+      "path": "/api/public/projects/$id/purchase-orders",
+      "file": "src/routes/api/public/projects.$id.purchase-orders.ts",
+      "summary": "Creates a draft purchase order from the builder's choices through the website's own save, and sends it when asked.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "send": {
+            "type": "boolean"
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "deliveryDay": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "taxPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "pack": {
+            "type": "object",
+            "properties": {
+              "estimateId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "estimateId",
+              "name"
+            ]
+          },
+          "packModified": {
+            "type": "boolean"
+          },
+          "lines": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "catalogItemId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "estimateItemId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "lineId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "byPackage": {
+                  "type": "boolean"
+                },
+                "count": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000
+                },
+                "lengthFt": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "key",
+                "count"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "supplierId",
+          "lines"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "sent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "message",
+          "sent"
         ],
         "additionalProperties": false
       }
@@ -12989,6 +13512,9 @@
                 "type": "null"
               }
             ]
+          },
+          "canEdit": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -13015,6 +13541,653 @@
           "actions",
           "waiting",
           "pricing"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getPurchaseOrderBuilder",
+      "method": "GET",
+      "path": "/api/public/projects/$id/purchase-order-builder",
+      "file": "src/routes/api/public/projects.$id.purchase-order-builder.ts",
+      "summary": "What the purchase order builder opens with on a project: suppliers, whether prices show, and the save buttons.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "address": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "address"
+            ],
+            "additionalProperties": false
+          },
+          "canCreate": {
+            "type": "boolean"
+          },
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suppliers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hasEstimate": {
+                  "type": "boolean"
+                },
+                "taxPercent": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "note",
+                "hasEstimate",
+                "taxPercent"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "priceHidden": {
+            "type": "boolean"
+          },
+          "saveLabel": {
+            "type": "string"
+          },
+          "sendLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "editing": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "number": {
+                    "type": "string"
+                  },
+                  "draft": {
+                    "type": "object",
+                    "properties": {
+                      "supplierId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                      },
+                      "deliveryDay": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "notes": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "taxPercent": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "pack": {
+                        "type": "object",
+                        "properties": {
+                          "estimateId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [
+                          "estimateId",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "packModified": {
+                        "type": "boolean"
+                      },
+                      "lines": {
+                        "maxItems": 500,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "catalogItemId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                            },
+                            "estimateItemId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                            },
+                            "lineId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                            },
+                            "byPackage": {
+                              "type": "boolean"
+                            },
+                            "count": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1000000
+                            },
+                            "lengthFt": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 60
+                            },
+                            "note": {
+                              "type": "string",
+                              "maxLength": 500
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "count"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "supplierId",
+                      "lines"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "number",
+                  "draft"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "project",
+          "canCreate",
+          "blocked",
+          "suppliers",
+          "priceHidden",
+          "saveLabel",
+          "sendLabel",
+          "editing"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getPurchaseOrderEdit",
+      "method": "GET",
+      "path": "/api/public/purchase-orders/$id/edit",
+      "file": "src/routes/api/public/purchase-orders.$id.edit.ts",
+      "summary": "A draft purchase order as the builder opens it for editing.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "address": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "address"
+            ],
+            "additionalProperties": false
+          },
+          "canCreate": {
+            "type": "boolean"
+          },
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suppliers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hasEstimate": {
+                  "type": "boolean"
+                },
+                "taxPercent": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "note",
+                "hasEstimate",
+                "taxPercent"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "priceHidden": {
+            "type": "boolean"
+          },
+          "saveLabel": {
+            "type": "string"
+          },
+          "sendLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "editing": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "number": {
+                    "type": "string"
+                  },
+                  "draft": {
+                    "type": "object",
+                    "properties": {
+                      "supplierId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                      },
+                      "deliveryDay": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "notes": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "taxPercent": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "pack": {
+                        "type": "object",
+                        "properties": {
+                          "estimateId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [
+                          "estimateId",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "packModified": {
+                        "type": "boolean"
+                      },
+                      "lines": {
+                        "maxItems": 500,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "catalogItemId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                            },
+                            "estimateItemId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                            },
+                            "lineId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                            },
+                            "byPackage": {
+                              "type": "boolean"
+                            },
+                            "count": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1000000
+                            },
+                            "lengthFt": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 60
+                            },
+                            "note": {
+                              "type": "string",
+                              "maxLength": 500
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "count"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "supplierId",
+                      "lines"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "number",
+                  "draft"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "project",
+          "canCreate",
+          "blocked",
+          "suppliers",
+          "priceHidden",
+          "saveLabel",
+          "sendLabel",
+          "editing"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getPurchaseOrderPacks",
+      "method": "GET",
+      "path": "/api/public/projects/$id/purchase-order-packs",
+      "file": "src/routes/api/public/projects.$id.purchase-order-packs.ts",
+      "summary": "The packs of a supplier's approved estimate on a project, and which were already ordered.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id",
+          "supplierId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "estimate": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "packs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "matched": {
+                  "type": "boolean"
+                },
+                "ordered": {
+                  "type": "boolean"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "quantity": {
+                        "type": "number"
+                      },
+                      "unit": {
+                        "type": "string"
+                      },
+                      "inCatalog": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "description",
+                      "quantity",
+                      "unit",
+                      "inCatalog"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "matched",
+                "ordered",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "estimate",
+          "packs"
         ],
         "additionalProperties": false
       }
@@ -14015,6 +15188,9 @@
               ],
               "additionalProperties": false
             }
+          },
+          "create": {
+            "type": "string"
           }
         },
         "required": [
@@ -14295,6 +15471,341 @@
         },
         "required": [
           "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "previewPurchaseOrder",
+      "method": "POST",
+      "path": "/api/public/projects/$id/purchase-order-preview",
+      "file": "src/routes/api/public/projects.$id.purchase-order-preview.ts",
+      "summary": "The items list and review of a purchase order being built or edited, priced from the database; saves nothing.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "editing": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "deliveryDay": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "taxPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "pack": {
+            "type": "object",
+            "properties": {
+              "estimateId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "estimateId",
+              "name"
+            ]
+          },
+          "packModified": {
+            "type": "boolean"
+          },
+          "lines": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "catalogItemId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "estimateItemId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "lineId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "byPackage": {
+                  "type": "boolean"
+                },
+                "count": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000
+                },
+                "lengthFt": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "key",
+                "count"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "supplierId",
+          "lines"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "supplier": {
+            "type": "string"
+          },
+          "delivery": {
+            "type": "string"
+          },
+          "pack": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "detail": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quantity": {
+                  "type": "string"
+                },
+                "tag": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unitPrice": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "total": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "edit": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "number"
+                    },
+                    "lengthFt": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "packageName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "packageSize": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "canSwitch": {
+                      "type": "boolean"
+                    },
+                    "whole": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "count",
+                    "lengthFt",
+                    "packageName",
+                    "packageSize",
+                    "unit",
+                    "canSwitch",
+                    "whole"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "detail",
+                "quantity",
+                "tag",
+                "unitPrice",
+                "total",
+                "note",
+                "edit"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "totals": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "estimate": {
+                    "type": "number"
+                  },
+                  "additional": {
+                    "type": "number"
+                  },
+                  "subtotal": {
+                    "type": "number"
+                  },
+                  "taxPercent": {
+                    "type": "number"
+                  },
+                  "tax": {
+                    "type": "number"
+                  },
+                  "total": {
+                    "type": "number"
+                  },
+                  "unpriced": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "estimate",
+                  "additional",
+                  "subtotal",
+                  "taxPercent",
+                  "tax",
+                  "total",
+                  "unpriced"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "supplier",
+          "delivery",
+          "pack",
+          "lines",
+          "totals",
+          "summary"
         ],
         "additionalProperties": false
       }
@@ -22134,6 +23645,9 @@
                 "type": "null"
               }
             ]
+          },
+          "canEdit": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -30109,6 +31623,146 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "updatePurchaseOrder",
+      "method": "PUT",
+      "path": "/api/public/purchase-orders/$id/edit",
+      "file": "src/routes/api/public/purchase-orders.$id.edit.ts",
+      "summary": "Saves an edited draft purchase order (items, delivery day, notes, tax) through the website's own save.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "deliveryDay": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "taxPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "pack": {
+            "type": "object",
+            "properties": {
+              "estimateId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "estimateId",
+              "name"
+            ]
+          },
+          "packModified": {
+            "type": "boolean"
+          },
+          "lines": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "catalogItemId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "estimateItemId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "lineId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "byPackage": {
+                  "type": "boolean"
+                },
+                "count": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000
+                },
+                "lengthFt": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "key",
+                "count"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "supplierId",
+          "lines"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "sent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "message",
+          "sent"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
@@ -30135,10 +31789,14 @@
     "src/lib/api-schemas/orders.ts": "sha256:50788ac8f67a3b792f83511251ec5fc56caa0392fd6e2272dab591646ecf595d",
     "src/lib/api-schemas/project-overview.ts": "sha256:4bf1f50d908a11dc0ec0f9ed58f8d990f5cc19c8132adc41b6765052a5779e53",
     "src/lib/api-schemas/projects.ts": "sha256:a96371b565c1f9eb2d3dc6e5d19fb278474df191c80acba9c2709f836f88ce4e",
-    "src/lib/api-schemas/purchase-orders.ts": "sha256:de456547d14b46525935f030d61d904fd966b58d9ff256e90ca5d938dec5eac5",
+    "src/lib/api-schemas/purchase-order-create.ts": "sha256:61a8649fb1d5f5e40a802d4e0efd78735e3525cd6aae6aa626e7198ab7bed91c",
+    "src/lib/api-schemas/purchase-orders.ts": "sha256:70f3eecd01826ecdcce1af2a7d77d5323e067523cd129fc2810ba965143a2c74",
     "src/lib/api-schemas/today.ts": "sha256:cf3854850e8726907f76ca6ba9672fc8c0874aa86fba23ef5903d5a40b181250",
     "src/lib/api-site.ts": "sha256:7e1dbf2883b7688ebcc92e52472fb91399c5e6de8d3b8d3c3628ae19d3e1cd8e",
     "src/lib/canonicalKpi.ts": "sha256:3ec80b7608d48e8aa45c7f200f8e5b98f2f2049aa15f7829dee410b2d47279c4",
+    "src/lib/catalogFunnelSteps.ts": "sha256:ef92c5ecfbaf2ef41025a9e296f4252aa9a51fad417b67321d7cf131fef0026c",
+    "src/lib/catalogNotListed.ts": "sha256:46eb62b3108627bcf01ee9dd2da8f5561e5f899005a0c9675019011329c82211",
+    "src/lib/categoryFunnels.ts": "sha256:b307ecbb4b31f32410a7a7a3d8c510f03c22fe41f6bc55fbb99ceaac471110e1",
     "src/lib/changeOrdersData.ts": "sha256:9cca6978f3592e0cab975d802e49e7e7d533794bbe053134db6108c5bf428af7",
     "src/lib/coActivity.ts": "sha256:12c0f5cb4ee5dca6c8a24710c73633a5d37f30a0d6791e86b491a200f256c019",
     "src/lib/coApprovalDisplay.ts": "sha256:c49d558655456e8dc0d411dc2af688be051eb3a9d33b20bfe0565fab6e825342",
@@ -30177,6 +31835,7 @@
     "src/lib/fieldOperations.ts": "sha256:6b7db430cb46c6adc99e4151b3b673cdfb3dbb9449ea3b89ca5058a68f7a0b6e",
     "src/lib/fixedWork.ts": "sha256:99c0515f86fdf9e39fffa742e84d5c40d24ed2caff329c27d148decda2724b1f",
     "src/lib/generateCONumber.ts": "sha256:a2b7f4ad47b9341f412f9a847c27e59d120dee692316970564fb46c437c48b68",
+    "src/lib/hardwareFunnel.ts": "sha256:6f033dc6662ee374f8cfba93d6a24a33c59c03f3af8dfc94a2ea7d6cf1d1dcf6",
     "src/lib/invoiceIntegrity.ts": "sha256:179ee5596359376332457944b64cff2f7b572321f8b2e1b972044beaf7896fe8",
     "src/lib/invoiceNavigation.ts": "sha256:8c978f729ae1fd26bc25049caabed30cb4dd196346b1b1ec9b506c342fd6f528",
     "src/lib/kpiLedger.ts": "sha256:c922245c08fac24321daad92ae687adefc596a31d54832aa30a451aba8a4a155",
@@ -30185,6 +31844,7 @@
     "src/lib/laborEntrySeed.ts": "sha256:739f843a4dc66fc628c71f2e46d988ed0e187d8fa2635c34635ad2440a62ef21",
     "src/lib/money.ts": "sha256:4464b8cc804103696a744fe9f1d29d40eb499d879e69ca2667418d385ae194f4",
     "src/lib/moneyShort.ts": "sha256:447d3a4b1c265dde599046241e98f205445d9c4a9d9cd6499e3ae03cc0ee75f4",
+    "src/lib/omitUndefined.ts": "sha256:2c9122adfbdb1678ac9430e55340cec5539fafad5cf321cab3498dc8e6ef1358",
     "src/lib/overviewWarnings.ts": "sha256:abc7ca820b375e3c221f09c1dd0422794a3b96d856346b99fddc6d13fa2ab582",
     "src/lib/ownerContract.ts": "sha256:e50ae4060638eed1a9db8feb27124678d73849bf955f88cfaff3a480520b5902",
     "src/lib/phone-home.server.ts": "sha256:d4d21f3ad37942aed15a5c66a42826f8a399ce38e2757c218e9ce6dc30226182",
@@ -30195,9 +31855,13 @@
     "src/lib/phone-order-pricing-save.server.ts": "sha256:770287e9aa25c86048b63b88622c7c99815ed39e47c1b16730b6baa6e97aa7b0",
     "src/lib/phone-order-pricing.server.ts": "sha256:d3d06a9a7c36ba9a5809f2e57efa86f82f7059b146ad361a91fc2d9d5faa710f",
     "src/lib/phone-orders.server.ts": "sha256:4f2779005031665750b89ac08e33327a151fd9c48fc9d9db14197e9267dc2399",
+    "src/lib/phone-po-create.server.ts": "sha256:4013e4e81d13bd6f402483066519a6b4b8fb1bd30fb7193e3f476346f479356b",
     "src/lib/phone-project.server.ts": "sha256:deb4bee6ca93cb3c7493f47cb1acfac76d1b618b95835314484fb6971207addc",
-    "src/lib/phone-purchase-orders.server.ts": "sha256:8d2ce66bc9d7eafe67ecb7352891f98c00ac21287300eb83d2ece31bf26b3353",
+    "src/lib/phone-purchase-orders.server.ts": "sha256:c36920f06325765c0e41ea47fb769cb1646baea07df3aea954c7dc02e2cdeb00",
+    "src/lib/poQuantity.ts": "sha256:4b4121b8c41494ee522a4904ab9bbb7dc6d271bf39767a117b02a62328b3bd52",
     "src/lib/poView.ts": "sha256:bb0995585e43a313889140b0797151d6754c20d6eca8e23face3730683070b16",
+    "src/lib/poWizardData.ts": "sha256:5a3d6b0c5a7fdcbc3015a9888eb7371c4d8f2765c6d2277b5df18f520a7d636b",
+    "src/lib/poWizardSave.ts": "sha256:a1b2f7736799bcced254f4804f4a3e0b29538b9f819ea10e765f4f2bd124fab6",
     "src/lib/pricingTypeChoice.ts": "sha256:76d4758c1bf3f93293c15a2a35c46b74fba7d3afd796bc2c4684ee3c7d0a3f4d",
     "src/lib/projectFinancialsData.ts": "sha256:79a82f1b2a5ac97d56375a6f41b6b669923c1dcfafd8afb69d83507aa8142eac",
     "src/lib/projectHealth.ts": "sha256:1856a9cc2c61e068da5a1131717270f0c0b96f8b8eff2c3e9ccc3f8faceac924",
@@ -30245,15 +31909,21 @@
     "src/routes/api/public/projects.$id.order-drafts.ts": "sha256:a2902740bedc2c1de689d46bfc0e19c8c568af9a5f3c9f5de77ee7b0bb7dbd08",
     "src/routes/api/public/projects.$id.orders.ts": "sha256:de13efa65a13473f7b6d0a19e25004373d4fef08df4d9040fbfb47294aeae368",
     "src/routes/api/public/projects.$id.overview.ts": "sha256:cd35bc39ae543caf6117d56eb2b8d375789b163312144bf86021da2f82561a86",
-    "src/routes/api/public/projects.$id.purchase-orders.ts": "sha256:858635c7dbe7118f35316ae65056f10f7611c2d2d57ca6917d02671dac495e9c",
+    "src/routes/api/public/projects.$id.purchase-order-builder.ts": "sha256:70ed9036f0f358f8c637db7588db562b79833110ddcc791335ed5dac15e67301",
+    "src/routes/api/public/projects.$id.purchase-order-catalog.ts": "sha256:6aa8e76a6237f57756bae2fa52a1a98bffc60ee2f0c91f2ad40a9bd29f9f09ea",
+    "src/routes/api/public/projects.$id.purchase-order-packs.ts": "sha256:ffeecc195e995627b6d174573d2c40d7e914bb8e2e4066cd6e236b0366e0c9cb",
+    "src/routes/api/public/projects.$id.purchase-order-preview.ts": "sha256:57911808fbc54c48d89605faf07180accc0c7d4b0a679e74c40d816a271267b7",
+    "src/routes/api/public/projects.$id.purchase-orders.ts": "sha256:67ddf1705b9cf05865ca5ec40b9ffd28501ec07eef7986544f1e5ac56346e282",
     "src/routes/api/public/projects.$id.ts": "sha256:bc2d8ffc7d887ddbcf834f1c99441b2a0f0af78fb01ca4b4259b62d12ec2869c",
     "src/routes/api/public/projects.ts": "sha256:7c8525880e052c952724b71eb5786514bcbca82e0230cbdc737d8830e7e26b1b",
     "src/routes/api/public/purchase-orders.$id.action.ts": "sha256:49d8ec0e940f28cfa4652bf58f63a5d76dbd7787e973447cdc30087611a719af",
+    "src/routes/api/public/purchase-orders.$id.edit.ts": "sha256:19475cff94fd76e6adc2d64e4760e0bec48f173d5414cb5258f9173d87b0ebf0",
     "src/routes/api/public/purchase-orders.$id.pricing.ts": "sha256:00a40daf61ab24b111461fef60a7cff152db8befbf5ae6b239ea5be4926f928a",
     "src/routes/api/public/purchase-orders.$id.ts": "sha256:a7ab7fcec03a0cd1009b980177d5974af08c397341e63e0b7f23574229f74373",
     "src/routes/api/public/today.ts": "sha256:d86bcc514c5cafc6e8f8b6b1f20b2c48c19711c5a47d858c3870017d84b41020",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/types/organization.ts": "sha256:6f92c9dd72f629104192959cbeeb68cca57cb639348dd1ec856640e8921be249",
+    "src/types/poWizardV2.ts": "sha256:5edd7cee95195d3d360fac5c4e9591047746a364c754dc0d25124f3fad1fd998",
     "src/types/purchaseOrder.ts": "sha256:fe33cc9d6cc21f3aa9dce7e495d7176423e81bef7b6f3715719a5593af4ddf13"
   }
 }

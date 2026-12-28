@@ -36,6 +36,7 @@ import { EstimateSubTabs } from './EstimateSubTabs';
 import { SelectionRail, WorkspaceProducts, SpecificationChips, selectionLabel } from './GuidedWorkspace';
 import { ProjectTrimMatchCard } from './ProjectTrimMatchCard';
 import { loadProjectTrimMatches } from '@/lib/projectTrimMatches';
+import { packItemToLineItem } from '@/lib/poWizardData';
 import type { MaterialRequestContext, RankedTrimMatch } from '@/lib/trimMaterial';
 
 // ---------------------------------------------------------------------------
@@ -596,28 +597,8 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
                   supplierId={supplierId}
                   onSelectPack={(pack, estimateId) => {
                     if (!onLoadPack) return;
-                    const lineItems: POWizardV2LineItem[] = pack.items.map((item, idx) => {
-                      const itemAny = item as typeof item & { unit_price?: number | null | undefined };
-                      // Pricing may be hidden in the UI, but must still be persisted
-                      const price = itemAny.unit_price ?? null;
-                      return {
-                        id: `pack-${idx}-${Date.now()}`,
-                        catalog_item_id: item.catalog_item_id || '',
-                        supplier_sku: item.supplier_sku || '',
-                        name: item.description,
-                        specs: item.supplier_sku || '',
-                        quantity: item.quantity,
-                        unit_mode: 'EACH' as const,
-                        uom: item.uom,
-                        item_notes: item.catalog_item_id ? undefined : '⚠ Not in catalog',
-                        unit_price: price,
-                        line_total: price != null ? item.quantity * price : null,
-                        source_estimate_item_id: item.id,
-                        source_pack_name: item.pack_name,
-                        price_source: price != null ? ('FROM_ESTIMATE' as const) : null,
-                        original_unit_price: price,
-                      };
-                    });
+                    const lineItems: POWizardV2LineItem[] = pack.items.map((item, idx) =>
+                      packItemToLineItem({ unit_price: null, ...item }, `pack-${idx}-${Date.now()}`));
                     onLoadPack(lineItems, estimateId, pack.name);
                     onExitPicker();
                   }}

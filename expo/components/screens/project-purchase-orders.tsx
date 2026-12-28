@@ -204,7 +204,7 @@ export function ProjectPurchaseOrdersScreen({ projectId }: { projectId: string }
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh("pull")} tintColor={colors.mutedForeground} />}
-        contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: insets.bottom + space.group }]}
+        contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: (data?.create ? 0 : insets.bottom) + space.group }]}
         ItemSeparatorComponent={() => <View className="h-[12px]" />}
         ListHeaderComponent={
           <View className="pb-item">
@@ -215,7 +215,7 @@ export function ProjectPurchaseOrdersScreen({ projectId }: { projectId: string }
               {load.state === "failed" ? <LoadFailed message={load.message} onRetry={load.canRetry ? () => void refresh("first") : undefined} /> : null}
               {data && orders.length === 0 ? (
                 <View className="mt-group gap-item">
-                  <Text className="text-muted-foreground">No purchase orders on this project yet. New ones are created on the website for now and show up here.</Text>
+                  <Text className="text-muted-foreground">{data.create ? "No purchase orders on this project yet. Create the first one below." : "No purchase orders on this project yet. They show up here as soon as one is created."}</Text>
                   <Button variant="tinted" onPress={() => void WebBrowser.openBrowserAsync(data.url)}>
                     Open on the website
                   </Button>
@@ -262,6 +262,15 @@ export function ProjectPurchaseOrdersScreen({ projectId }: { projectId: string }
         }
         renderItem={({ item }) => <PurchaseOrderCard order={item} onPress={() => router.push({ pathname: "/purchase-order/[id]", params: { id: item.id } })} />}
       />
+      {data?.create ? (
+        <View className="bg-background" style={{ paddingBottom: insets.bottom + space.item }}>
+          <View style={readable} className="px-margin pt-item">
+            <Button variant="accent" onPress={() => router.push({ pathname: "/purchase-order-new/[projectId]", params: { projectId } })}>
+              {data.create}
+            </Button>
+          </View>
+        </View>
+      ) : null}
     </KeyboardAvoidingView>
   );
 }

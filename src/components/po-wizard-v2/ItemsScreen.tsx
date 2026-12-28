@@ -22,6 +22,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { POWizardV2LineItem } from '@/types/poWizardV2';
+import { poDraftTotals } from '@/lib/poWizardSave';
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('en-US', {
@@ -59,30 +60,7 @@ export function ItemsScreen({
   hidePricing = false,
   hideFooter = false,
 }: ItemsScreenProps) {
-  const totals = useMemo(() => {
-    let estimateSubtotal = 0;
-    let additionalSubtotal = 0;
-    let unpricedCount = 0;
-
-    for (const item of items) {
-      const lineTotal = item.unit_price != null ? item.quantity * item.unit_price : null;
-      if (item.source_estimate_item_id) {
-        estimateSubtotal += lineTotal ?? 0;
-      } else if (item.unit_price != null) {
-        additionalSubtotal += lineTotal ?? 0;
-      }
-      if (item.unit_price == null) {
-        unpricedCount++;
-      }
-    }
-
-    return {
-      estimateSubtotal,
-      additionalSubtotal,
-      subtotal: estimateSubtotal + additionalSubtotal,
-      unpricedCount,
-    };
-  }, [items]);
+  const totals = useMemo(() => poDraftTotals(items, 0), [items]);
 
   function getSourceTag(item: POWizardV2LineItem) {
     if (hidePricing) return null;

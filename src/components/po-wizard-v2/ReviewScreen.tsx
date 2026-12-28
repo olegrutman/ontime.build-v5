@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { POWizardV2Data } from '@/types/poWizardV2';
+import { poDraftTotals } from '@/lib/poWizardSave';
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('en-US', {
@@ -67,29 +68,7 @@ export function ReviewScreen({
   const [taxInput, setTaxInput] = useState('');
   const [editingDelivery, setEditingDelivery] = useState(false);
 
-  const totals = useMemo(() => {
-    let estimateSubtotal = 0;
-    let additionalSubtotal = 0;
-    let unpricedCount = 0;
-
-    for (const item of data.line_items) {
-      const lineTotal = item.unit_price != null ? item.quantity * item.unit_price : null;
-      if (item.source_estimate_item_id) {
-        estimateSubtotal += lineTotal ?? 0;
-      } else if (item.unit_price != null) {
-        additionalSubtotal += lineTotal ?? 0;
-      }
-      if (item.unit_price == null) {
-        unpricedCount++;
-      }
-    }
-
-    const subtotal = estimateSubtotal + additionalSubtotal;
-    const taxPercent = data.sales_tax_percent ?? 0;
-    const taxAmount = subtotal * (taxPercent / 100);
-    const grandTotal = subtotal + taxAmount;
-    return { estimateSubtotal, additionalSubtotal, subtotal, unpricedCount, taxPercent, taxAmount, grandTotal };
-  }, [data.line_items, data.sales_tax_percent]);
+  const totals = useMemo(() => poDraftTotals(data.line_items, data.sales_tax_percent), [data.line_items, data.sales_tax_percent]);
 
   const handleTaxEdit = () => {
     setTaxInput(String(totals.taxPercent));

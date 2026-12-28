@@ -32,6 +32,7 @@ import {
   type PriceEdit,
 } from "@/lib/poView";
 import { loadProjectPurchaseOrders, loadPurchaseOrderRouting } from "@/lib/purchaseOrdersData";
+import { getEffectivePermissions, type AppRole, type MemberPermissions } from "@/types/organization";
 import type { POLineItem, PurchaseOrder } from "@/types/purchaseOrder";
 
 type Db = SupabaseClient<Database>;
@@ -49,7 +50,7 @@ interface Viewer {
 }
 
 /** The company and role a person sees purchase orders as: their first company, as on the website. */
-async function viewer(db: Db, userId: string): Promise<Viewer> {
+export async function purchaseOrderViewer(db: Db, userId: string): Promise<Viewer> {
   const roles = await db
     .from("user_org_roles")
     .select("organization_id, role, organization:organizations(id, type)")
@@ -61,6 +62,16 @@ async function viewer(db: Db, userId: string): Promise<Viewer> {
   if (!first?.organization) throw apiError(403, "Your account isn't part of a company yet.");
   const orgType = String(first.organization.type).toUpperCase();
   return { orgId: first.organization_id, orgType, role: first.role ?? null, isSupplier: orgType === "SUPPLIER", isGC: orgType === "GC", isTC: orgType === "TC" };
+}
+
+/** Whether this person's account may create and edit purchase orders, as the website's permission decides. */
+export async function mayCreatePurchaseOrders(db: Db, userId: string): Promise<boolean> {
+  const roles = await db.from("user_org_roles").select("id, role, is_admin").eq("user_id", userId).order("created_at", { ascending: true }).limit(1);
+  if (roles.error) throw roles.error;
+  const first = roles.data[0];
+  if (!first) return false;
+  const perms = await db.from("member_permissions").select("*").eq("user_org_role_id", first.id).maybeSingle();
+  return getEffectivePermissions((first.role ?? null) as AppRole | null, (perms.data ?? null) as MemberPermissions | null, first.is_admin === true).canCreatePOs;
 }
 
 const FILTER_LABEL: Record<string, string> = {
@@ -77,7 +88,7 @@ export async function loadPurchaseOrders(db: Db, userId: string, projectId: stri
   const project = await db.from("projects").select("id, name").eq("id", projectId).maybeSingle();
   if (project.error) throw project.error;
   if (!project.data) throw apiError(404, "Project not found");
-  const me = await viewer(db, userId);
+  const me = await purchaseOrderViewer(db, userId);
   const [list, routing] = await Promise.all([
     loadProjectPurchaseOrders(db, { projectId, orgId: me.orgId, isSupplier: me.isSupplier }),
     loadPurchaseOrderRouting(db, { projectId, orgId: me.orgId, isTC: me.isTC }),
@@ -132,9 +143,12 @@ export async function loadPurchaseOrders(db: Db, userId: string, projectId: stri
     if (org?.data?.name) note = `Approvals go to ${org.data.name}`;
   }
 
+  const mayCreate = me.isSupplier || (await mayCreatePurchaseOrders(db, userId));
+
   return {
     project: { id: project.data.id, name: project.data.name },
     url: `${site}/project/${projectId}/purchase-orders`,
+    ...(mayCreate ? { create: "Create PO" } : {}),
     hero: orders.length ? poHero(m, pos.length, me.isSupplier, hidePricing) : null,
     tiles: orders.length ? poMoneyTiles(m, me.isSupplier).map((tile) => ({ ...tile, value: hidePricing ? null : tile.value })) : [],
     needsAction:
@@ -191,7 +205,7 @@ export async function loadPurchaseOrder(db: Db, userId: string, id: string, site
       .eq("id", id)
       .maybeSingle(),
     db.from("po_line_items").select("*").eq("po_id", id).order("line_number"),
-    viewer(db, userId),
+    purchaseOrderViewer(db, userId),
   ]);
   if (poRes.error) throw poRes.error;
   if (linesRes.error) throw linesRes.error;
@@ -283,6 +297,8 @@ export async function loadPurchaseOrder(db: Db, userId: string, id: string, site
     actions: poActionButtons(actions, po.po_number, sendsEmail && !supplierEmail),
     waiting: rule.waiting,
     pricing: pricing ? { taxPercent } : null,
+    // A draft can still be changed by an account that may create purchase orders, as on the website's list.
+    canEdit: po.status === "ACTIVE" && (me.isSupplier || (await mayCreatePurchaseOrders(db, userId))),
   };
   return { po, lines, me, hidePricing, routeThroughGC, supplierEmail, detail };
 }

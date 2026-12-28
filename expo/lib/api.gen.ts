@@ -133,6 +133,7 @@ export interface ActOnPurchaseOrderOutput {
     pricing: {
       taxPercent: number;
     } | null;
+    canEdit?: boolean;
   } | null;
   message: string;
 }
@@ -1024,6 +1025,81 @@ export function approveOrder(input: ApproveOrderInput): Promise<ApproveOrderOutp
   return api.post<ApproveOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/approve`, rest);
 }
 
+export interface BrowsePurchaseOrderCatalogInput {
+  id: string;
+  supplierId: string;
+  search?: string;
+  category?: string;
+  type?: string;
+  filters?: {
+    [k: string]: string | undefined;
+  };
+  /**
+   * @maxItems 20
+   */
+  passed?: string[];
+  showAll?: boolean;
+}
+export interface BrowsePurchaseOrderCatalogOutput {
+  view: string;
+  title: string;
+  caption: string | null;
+  categories: {
+    key: string;
+    name: string;
+    count: number;
+  }[];
+  recent: {
+    id: string;
+    sku: string;
+    name: string;
+    detail: string | null;
+    description: string | null;
+    unit: string;
+    packageName: string | null;
+    packageSize: number | null;
+    engineered: boolean;
+  }[];
+  types: {
+    value: string;
+    label: string;
+    count: number;
+  }[];
+  choice: {
+    field: string;
+    options: {
+      value: string;
+      label: string;
+      count: number;
+    }[];
+    total: number;
+  } | null;
+  filters: {
+    [k: string]: string | undefined;
+  };
+  passed: string[];
+  applied: {
+    label: string;
+    value: string;
+  }[];
+  products: {
+    id: string;
+    sku: string;
+    name: string;
+    detail: string | null;
+    description: string | null;
+    unit: string;
+    packageName: string | null;
+    packageSize: number | null;
+    engineered: boolean;
+  }[];
+}
+/** One screen of a supplier's catalog: categories, a type list, the next question of the step-by-step filter, or the matching products. */
+export function browsePurchaseOrderCatalog(input: BrowsePurchaseOrderCatalogInput): Promise<BrowsePurchaseOrderCatalogOutput> {
+  const { id, ...rest } = input;
+  return api.get<BrowsePurchaseOrderCatalogOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-order-catalog` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface ConfirmInvoicePaymentReceivedInput {
   id: string;
   date: string;
@@ -1166,6 +1242,44 @@ export interface CreateOrderOutput {
 export function createOrder(input: CreateOrderInput): Promise<CreateOrderOutput> {
   const { id, ...rest } = input;
   return api.post<CreateOrderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/orders`, rest);
+}
+
+export interface CreatePurchaseOrderInput {
+  id: string;
+  send?: boolean;
+  supplierId: string;
+  deliveryDay?: string;
+  notes?: string;
+  taxPercent?: number;
+  pack?: {
+    estimateId: string;
+    name: string;
+  };
+  packModified?: boolean;
+  /**
+   * @maxItems 500
+   */
+  lines: {
+    key: string;
+    catalogItemId?: string;
+    estimateItemId?: string;
+    lineId?: string;
+    byPackage?: boolean;
+    count: number;
+    lengthFt?: number;
+    note?: string;
+  }[];
+}
+export interface CreatePurchaseOrderOutput {
+  id: string;
+  number: string;
+  message: string;
+  sent: boolean;
+}
+/** Creates a draft purchase order from the builder's choices through the website's own save, and sends it when asked. */
+export function createPurchaseOrder(input: CreatePurchaseOrderInput): Promise<CreatePurchaseOrderOutput> {
+  const { id, ...rest } = input;
+  return api.post<CreatePurchaseOrderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-orders`, rest);
 }
 
 export interface DeclineInvitationInput {
@@ -2109,11 +2223,152 @@ export interface GetPurchaseOrderOutput {
   pricing: {
     taxPercent: number;
   } | null;
+  canEdit?: boolean;
 }
 /** One purchase order as the signed-in person's company sees it on the website, with the actions it may take. */
 export function getPurchaseOrder(input: GetPurchaseOrderInput): Promise<GetPurchaseOrderOutput> {
   const { id, ...rest } = input;
   return api.get<GetPurchaseOrderOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetPurchaseOrderBuilderInput {
+  id: string;
+}
+export interface GetPurchaseOrderBuilderOutput {
+  project: {
+    id: string;
+    name: string;
+    address: string | null;
+  };
+  canCreate: boolean;
+  blocked: string | null;
+  suppliers: {
+    id: string;
+    name: string;
+    note: string | null;
+    hasEstimate: boolean;
+    taxPercent: number;
+  }[];
+  priceHidden: boolean;
+  saveLabel: string;
+  sendLabel: string | null;
+  editing: {
+    id: string;
+    number: string;
+    draft: {
+      supplierId: string;
+      deliveryDay?: string;
+      notes?: string;
+      taxPercent?: number;
+      pack?: {
+        estimateId: string;
+        name: string;
+      };
+      packModified?: boolean;
+      /**
+       * @maxItems 500
+       */
+      lines: {
+        key: string;
+        catalogItemId?: string;
+        estimateItemId?: string;
+        lineId?: string;
+        byPackage?: boolean;
+        count: number;
+        lengthFt?: number;
+        note?: string;
+      }[];
+    };
+  } | null;
+}
+/** What the purchase order builder opens with on a project: suppliers, whether prices show, and the save buttons. */
+export function getPurchaseOrderBuilder(input: GetPurchaseOrderBuilderInput): Promise<GetPurchaseOrderBuilderOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetPurchaseOrderBuilderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-order-builder` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetPurchaseOrderEditInput {
+  id: string;
+}
+export interface GetPurchaseOrderEditOutput {
+  project: {
+    id: string;
+    name: string;
+    address: string | null;
+  };
+  canCreate: boolean;
+  blocked: string | null;
+  suppliers: {
+    id: string;
+    name: string;
+    note: string | null;
+    hasEstimate: boolean;
+    taxPercent: number;
+  }[];
+  priceHidden: boolean;
+  saveLabel: string;
+  sendLabel: string | null;
+  editing: {
+    id: string;
+    number: string;
+    draft: {
+      supplierId: string;
+      deliveryDay?: string;
+      notes?: string;
+      taxPercent?: number;
+      pack?: {
+        estimateId: string;
+        name: string;
+      };
+      packModified?: boolean;
+      /**
+       * @maxItems 500
+       */
+      lines: {
+        key: string;
+        catalogItemId?: string;
+        estimateItemId?: string;
+        lineId?: string;
+        byPackage?: boolean;
+        count: number;
+        lengthFt?: number;
+        note?: string;
+      }[];
+    };
+  } | null;
+}
+/** A draft purchase order as the builder opens it for editing. */
+export function getPurchaseOrderEdit(input: GetPurchaseOrderEditInput): Promise<GetPurchaseOrderEditOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetPurchaseOrderEditOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/edit` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetPurchaseOrderPacksInput {
+  id: string;
+  supplierId: string;
+}
+export interface GetPurchaseOrderPacksOutput {
+  estimate: {
+    id: string;
+    name: string;
+  } | null;
+  packs: {
+    name: string;
+    matched: boolean;
+    ordered: boolean;
+    items: {
+      id: string;
+      description: string;
+      quantity: number;
+      unit: string;
+      inCatalog: boolean;
+    }[];
+  }[];
+}
+/** The packs of a supplier's approved estimate on a project, and which were already ordered. */
+export function getPurchaseOrderPacks(input: GetPurchaseOrderPacksInput): Promise<GetPurchaseOrderPacksOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetPurchaseOrderPacksOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-order-packs` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetTodayOutput {
@@ -2298,6 +2553,7 @@ export interface ListProjectPurchaseOrdersOutput {
     group: string | null;
     filters: string[];
   }[];
+  create?: string;
 }
 /** A project's purchase orders as the signed-in person's company sees them on the website's list. */
 export function listProjectPurchaseOrders(input: ListProjectPurchaseOrdersInput): Promise<ListProjectPurchaseOrdersOutput> {
@@ -2350,6 +2606,73 @@ export interface MarkAlertReadOutput {
 export function markAlertRead(input: MarkAlertReadInput): Promise<MarkAlertReadOutput> {
   const { id, ...rest } = input;
   return api.post<MarkAlertReadOutput>(`/api/public/alerts/${encodeURIComponent(String(id))}/read`, rest);
+}
+
+export interface PreviewPurchaseOrderInput {
+  id: string;
+  editing?: string;
+  supplierId: string;
+  deliveryDay?: string;
+  notes?: string;
+  taxPercent?: number;
+  pack?: {
+    estimateId: string;
+    name: string;
+  };
+  packModified?: boolean;
+  /**
+   * @maxItems 500
+   */
+  lines: {
+    key: string;
+    catalogItemId?: string;
+    estimateItemId?: string;
+    lineId?: string;
+    byPackage?: boolean;
+    count: number;
+    lengthFt?: number;
+    note?: string;
+  }[];
+}
+export interface PreviewPurchaseOrderOutput {
+  supplier: string;
+  delivery: string;
+  pack: string | null;
+  lines: {
+    key: string;
+    name: string;
+    detail: string | null;
+    quantity: string;
+    tag: string | null;
+    unitPrice: number | null;
+    total: number | null;
+    note: string | null;
+    edit: {
+      kind: string;
+      count: number;
+      lengthFt: number | null;
+      packageName: string | null;
+      packageSize: number | null;
+      unit: string;
+      canSwitch: boolean;
+      whole: boolean;
+    };
+  }[];
+  totals: {
+    estimate: number;
+    additional: number;
+    subtotal: number;
+    taxPercent: number;
+    tax: number;
+    total: number;
+    unpriced: number;
+  } | null;
+  summary: string;
+}
+/** The items list and review of a purchase order being built or edited, priced from the database; saves nothing. */
+export function previewPurchaseOrder(input: PreviewPurchaseOrderInput): Promise<PreviewPurchaseOrderOutput> {
+  const { id, ...rest } = input;
+  return api.post<PreviewPurchaseOrderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-order-preview`, rest);
 }
 
 export interface RecordInvoicePaymentSentInput {
@@ -3538,6 +3861,7 @@ export interface SavePurchaseOrderPricingOutput {
   pricing: {
     taxPercent: number;
   } | null;
+  canEdit?: boolean;
 }
 /** Saves the supplier's prices, lead times and sales tax on a purchase order, as a draft or shared with the buyer. */
 export function savePurchaseOrderPricing(input: SavePurchaseOrderPricingInput): Promise<SavePurchaseOrderPricingOutput> {
@@ -4764,4 +5088,41 @@ export interface UpdateOrderMaterialOutput {
 export function updateOrderMaterial(input: UpdateOrderMaterialInput): Promise<UpdateOrderMaterialOutput> {
   const { id, rowId, ...rest } = input;
   return api.patch<UpdateOrderMaterialOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/materials/${encodeURIComponent(String(rowId))}`, rest);
+}
+
+export interface UpdatePurchaseOrderInput {
+  id: string;
+  supplierId: string;
+  deliveryDay?: string;
+  notes?: string;
+  taxPercent?: number;
+  pack?: {
+    estimateId: string;
+    name: string;
+  };
+  packModified?: boolean;
+  /**
+   * @maxItems 500
+   */
+  lines: {
+    key: string;
+    catalogItemId?: string;
+    estimateItemId?: string;
+    lineId?: string;
+    byPackage?: boolean;
+    count: number;
+    lengthFt?: number;
+    note?: string;
+  }[];
+}
+export interface UpdatePurchaseOrderOutput {
+  id: string;
+  number: string;
+  message: string;
+  sent: boolean;
+}
+/** Saves an edited draft purchase order (items, delivery day, notes, tax) through the website's own save. */
+export function updatePurchaseOrder(input: UpdatePurchaseOrderInput): Promise<UpdatePurchaseOrderOutput> {
+  const { id, ...rest } = input;
+  return api.put<UpdatePurchaseOrderOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/edit`, rest);
 }

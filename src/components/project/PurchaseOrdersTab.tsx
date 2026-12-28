@@ -27,6 +27,7 @@ import { POWizardV2 } from '@/components/po-wizard-v2';
 import { SupplierEmailPrompt } from '@/components/purchase-orders/SupplierEmailPrompt';
 import { PurchaseOrder } from '@/types/purchaseOrder';
 import { POWizardV2Data, POWizardV2LineItem } from '@/types/poWizardV2';
+import { createPurchaseOrderWith, poLinesToWizardItems, resolvePricingOwnerOrgId as resolvePricingOwner, updatePurchaseOrderWith } from '@/lib/poWizardSave';
 import { trimRequestFromMaterialContext, type MaterialRequestContext } from '@/lib/trimMaterial';
 
 interface PurchaseOrdersTabProps {
@@ -219,20 +220,10 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
     loadSupplierContext();
   }, [currentOrgId, isSupplier, projectId]);
 
-  const resolvePricingOwnerOrgId = useCallback(async (targetProjectId: string) => {
-    const { data: contracts } = await supabase
-      .from('project_contracts')
-      .select('material_responsibility, from_org_id, to_org_id')
-      .eq('project_id', targetProjectId)
-      .not('material_responsibility', 'is', null);
-
-    const contractWithMR = contracts?.find((contract) => contract.material_responsibility);
-    if (!contractWithMR) return currentOrgId;
-
-    return contractWithMR.material_responsibility === 'GC'
-      ? contractWithMR.to_org_id
-      : contractWithMR.from_org_id;
-  }, [currentOrgId]);
+  const resolvePricingOwnerOrgId = useCallback(
+    async (targetProjectId: string) => (currentOrgId ? resolvePricingOwner(supabase, targetProjectId, currentOrgId) : currentOrgId),
+    [currentOrgId],
+  );
 
   const createPurchaseOrderRecord = useCallback(async (data: POWizardV2Data) => {
     if (!currentOrgId) throw new Error('Missing organization');
@@ -240,89 +231,7 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
     const pricingOwnerOrgId = isSupplier
       ? (buyerOrg?.id || (await resolvePricingOwnerOrgId(data.project_id)) || currentOrgId)
       : ((await resolvePricingOwnerOrgId(data.project_id)) || currentOrgId);
-    const salesTaxPercent = data.sales_tax_percent ?? 0;
-
-    const { data: poNumber } = await supabase.rpc('generate_po_number', { org_id: currentOrgId });
-    if (!poNumber) throw new Error('Could not generate PO number');
-
-    const { data: newPO, error: poError } = await supabase
-      .from('purchase_orders')
-      .insert({
-        organization_id: currentOrgId,
-        po_number: poNumber,
-        po_name: `PO for ${data.project_name || 'Materials'}`,
-        supplier_id: data.supplier_id!,
-        project_id: data.project_id,
-        notes: data.notes || null,
-        status: 'ACTIVE',
-        created_by_org_id: currentOrgId,
-        pricing_owner_org_id: pricingOwnerOrgId,
-        source_estimate_id: data.source_estimate_id || null,
-        source_pack_name: data.source_pack_name || null,
-        pack_modified: data.pack_modified || false,
-        sales_tax_percent: salesTaxPercent,
-        ready_for_delivery_at: data.requested_delivery_date
-          ? data.requested_delivery_date.toISOString()
-          : null,
-      })
-      .select()
-      .single();
-
-    if (poError) throw poError;
-
-    if (data.line_items.length > 0) {
-      let estimateSubtotal = 0;
-      let additionalSubtotal = 0;
-
-      const lineItems = (await fillMissingSkus(data.line_items)).map((item, index) => {
-        const lineTotal = item.unit_price != null ? item.quantity * item.unit_price : null;
-        if (item.source_estimate_item_id) {
-          estimateSubtotal += lineTotal ?? 0;
-        } else if (lineTotal != null) {
-          additionalSubtotal += lineTotal;
-        }
-
-        return {
-          po_id: newPO.id,
-          line_number: index + 1,
-          supplier_sku: item.supplier_sku,
-          description: item.name,
-          quantity: item.quantity,
-          uom: item.uom,
-          pieces: item.unit_mode === 'BUNDLE' ? item.bundle_count : null,
-          length_ft: item.length_ft || null,
-          computed_lf: item.computed_lf || null,
-          notes: item.item_notes || null,
-          unit_price: item.unit_price ?? null,
-          line_total: lineTotal,
-          source_estimate_item_id: item.source_estimate_item_id || null,
-          source_pack_name: item.source_pack_name || null,
-          price_source: item.price_source || null,
-          original_unit_price: item.unit_price ?? null,
-        };
-      });
-
-      const { error: lineError } = await supabase.from('po_line_items').insert(omitUndefined(lineItems!));
-      if (lineError) throw lineError;
-
-      const poSubtotalTotal = estimateSubtotal + additionalSubtotal;
-      const taxAmount = poSubtotalTotal * (salesTaxPercent / 100);
-      const poTotal = poSubtotalTotal + taxAmount;
-
-      await supabase
-        .from('purchase_orders')
-        .update({
-          po_subtotal_estimate_items: estimateSubtotal,
-          po_subtotal_non_estimate_items: additionalSubtotal,
-          po_subtotal_total: poSubtotalTotal,
-          po_tax_total: taxAmount,
-          tax_percent_applied: salesTaxPercent,
-          po_total: poTotal,
-        })
-        .eq('id', newPO.id);
-    }
-
-    return { newPO, poNumber: poNumber as string };
+    return createPurchaseOrderWith(supabase, { orgId: currentOrgId, pricingOwnerOrgId, data });
   }, [buyerOrg?.id, currentOrgId, isSupplier, resolvePricingOwnerOrgId]);
 
   const handleCreatePO = async (data: POWizardV2Data) => {
@@ -643,27 +552,7 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
         ? trimRequestFromMaterialContext(fieldItemResult.data.description, fieldItemResult.data.material_context)
         : null;
 
-      const wizardItems: POWizardV2LineItem[] = (lineItems || []).map((lineItem: any) => ({
-        id: crypto.randomUUID(),
-        catalog_item_id: catalogBySku.get(lineItem.supplier_sku) || '',
-        supplier_sku: lineItem.supplier_sku || '',
-        name: lineItem.description,
-        specs: [lineItem.dimension, lineItem.length_ft ? `${lineItem.length_ft}ft` : null].filter(Boolean).join(' | '),
-        quantity: lineItem.quantity,
-        unit_mode: lineItem.pieces ? 'BUNDLE' : 'EACH',
-        bundle_count: lineItem.pieces || undefined,
-        item_notes: lineItem.notes || undefined,
-        uom: lineItem.uom,
-        length_ft: lineItem.length_ft || undefined,
-        computed_lf: lineItem.computed_lf || undefined,
-        unit_price: lineItem.unit_price ?? null,
-        line_total: lineItem.line_total ?? null,
-        source_estimate_item_id: lineItem.source_estimate_item_id || null,
-        source_pack_name: lineItem.source_pack_name || null,
-        price_source: lineItem.price_source || null,
-        original_unit_price: lineItem.original_unit_price ?? null,
-        price_adjusted_by_supplier: lineItem.price_adjusted_by_supplier || false,
-      }));
+      const wizardItems: POWizardV2LineItem[] = poLinesToWizardItems(lineItems || [], catalogBySku, () => crypto.randomUUID());
 
       setEditingPO(po);
       setEditMaterialRequest(materialRequest);
@@ -713,80 +602,7 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
 
     setIsSubmitting(true);
     try {
-      const { error: deleteErr } = await supabase
-        .from('po_line_items')
-        .delete()
-        .eq('po_id', editingPO.id);
-      if (deleteErr) throw deleteErr;
-
-      if (data.line_items.length > 0) {
-        let estimateSubtotal = 0;
-        let additionalSubtotal = 0;
-
-        const lineItems = (await fillMissingSkus(data.line_items)).map((item, index) => {
-          const lineTotal = item.unit_price != null ? item.quantity * item.unit_price : null;
-          if (item.source_estimate_item_id) {
-            estimateSubtotal += lineTotal ?? 0;
-          } else if (lineTotal != null) {
-            additionalSubtotal += lineTotal;
-          }
-
-          return {
-            po_id: editingPO.id,
-            line_number: index + 1,
-            supplier_sku: item.supplier_sku,
-            description: item.name,
-            quantity: item.quantity,
-            uom: item.uom,
-            pieces: item.unit_mode === 'BUNDLE' ? item.bundle_count : null,
-            length_ft: item.length_ft || null,
-            computed_lf: item.computed_lf || null,
-            notes: item.item_notes || null,
-            unit_price: item.unit_price ?? null,
-            line_total: lineTotal,
-            source_estimate_item_id: item.source_estimate_item_id || null,
-            source_pack_name: item.source_pack_name || null,
-            price_source: item.price_source || null,
-            original_unit_price: item.original_unit_price ?? null,
-          };
-        });
-
-        const { error: insertErr } = await supabase.from('po_line_items').insert(omitUndefined(lineItems!));
-        if (insertErr) throw insertErr;
-
-        const salesTaxPercent = data.sales_tax_percent ?? editingPO.sales_tax_percent ?? 0;
-        const poSubtotalTotal = estimateSubtotal + additionalSubtotal;
-        const taxAmount = poSubtotalTotal * (salesTaxPercent / 100);
-        const poTotal = poSubtotalTotal + taxAmount;
-
-        await supabase
-          .from('purchase_orders')
-          .update({
-            po_subtotal_estimate_items: estimateSubtotal,
-            po_subtotal_non_estimate_items: additionalSubtotal,
-            po_subtotal_total: poSubtotalTotal,
-            sales_tax_percent: salesTaxPercent,
-            tax_percent_applied: salesTaxPercent,
-            po_tax_total: taxAmount,
-            po_total: poTotal,
-          })
-          .eq('id', editingPO.id);
-      }
-
-      const { error: updateErr } = await supabase
-        .from('purchase_orders')
-        .update({
-          notes: data.notes || null,
-          source_estimate_id: data.source_estimate_id || null,
-          source_pack_name: data.source_pack_name || null,
-          pack_modified: data.pack_modified || false,
-          ready_for_delivery_at: data.requested_delivery_date
-            ? data.requested_delivery_date.toISOString()
-            : null,
-        })
-        .eq('id', editingPO.id);
-
-      if (updateErr) throw updateErr;
+      await updatePurchaseOrderWith(supabase, { po: editingPO, data });
 
       toast.success(`PO ${editingPO.po_number} updated`);
       setEditWizardOpen(false);

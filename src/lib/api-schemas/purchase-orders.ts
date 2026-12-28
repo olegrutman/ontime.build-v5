@@ -58,6 +58,8 @@ export const ProjectPurchaseOrders = z.object({
   groups: z.array(Tab),
   filters: z.array(Tab),
   orders: z.array(PurchaseOrderRow),
+  // The create button's label, for an account that may create purchase orders here.
+  create: z.string().optional(),
 });
 
 const Line = z.object({
@@ -118,6 +120,8 @@ export const PurchaseOrderDetail = z.object({
   waiting: z.string().nullable(),
   // Set while this supplier may price the order.
   pricing: z.object({ taxPercent: z.number() }).nullable(),
+  // A draft this account may still change in the builder.
+  canEdit: z.boolean().optional(),
 });
 
 export const PurchaseOrderIdInput = z.object({ id: z.string() });

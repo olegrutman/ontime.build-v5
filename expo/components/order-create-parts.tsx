@@ -1,10 +1,11 @@
 import { SymbolView } from "expo-symbols";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Choice } from "@/components/choice";
 import { Text } from "@/components/ui/Text";
+import { useToastClearance } from "@/components/ui/Toast";
 import { readable } from "@/lib/layout";
 import type { Builder, Provider } from "@/lib/order-create";
 import { providerName } from "@/lib/order-create";
@@ -128,8 +129,11 @@ export function ProviderChoice({ builder, label, value, onChange }: { builder: B
 export function ActionBar({ problem, saving, children }: { problem?: string | null; saving?: boolean; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
+  // A toast rests above the bar, never over its buttons.
+  const [height, setHeight] = useState(0);
+  useToastClearance(Math.max(0, height - insets.bottom));
   return (
-    <View className="bg-background" style={{ paddingBottom: insets.bottom + space.item }}>
+    <View className="bg-background" style={{ paddingBottom: insets.bottom + space.item }} onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
       <View style={readable} className="gap-item px-margin pt-item">
         {problem ? (
           <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-destructive">

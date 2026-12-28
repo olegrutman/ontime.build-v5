@@ -23,35 +23,11 @@ import { SmartPicker as ProductPickerContent, SmartPickerHandle as ProductPicker
 import { UnmatchedItemPanel } from './UnmatchedItemEditor';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { MaterialRequestContext } from '@/lib/trimMaterial';
+import { approvedEstimateTax, hasApprovedEstimate as hasApprovedEstimate$, loadPoWizardSuppliers } from '@/lib/poWizardData';
 
 type Screen = 'header' | 'items' | 'review' | 'picker' | 'unmatched-editor';
 type PickerInitialStep = 'source' | 'estimate' | undefined;
 
-/** Check if an approved estimate exists for this project + supplier combo */
-async function checkApprovedEstimate(projectId: string, supplierId: string | null): Promise<boolean> {
-  let supplierOrgId: string | null = null;
-  if (supplierId) {
-    const { data } = await supabase
-      .from('suppliers')
-      .select('organization_id')
-      .eq('id', supplierId)
-      .single();
-    supplierOrgId = data?.organization_id ?? null;
-  }
-
-  let query = supabase
-    .from('supplier_estimates')
-    .select('id', { count: 'exact', head: true })
-    .eq('project_id', projectId)
-    .eq('status', 'APPROVED');
-
-  if (supplierOrgId) {
-    query = query.eq('supplier_org_id', supplierOrgId);
-  }
-
-  const { count } = await query;
-  return (count ?? 0) > 0;
-}
 
 interface POWizardV2Props {
   open: boolean;
@@ -119,72 +95,7 @@ export function POWizardV2({
     const fetchSuppliers = async () => {
       setLoadingSuppliers(true);
       try {
-        const { data: teamData, error: teamError } = await supabase
-          .from('project_team')
-          .select('org_id')
-          .eq('project_id', projectId)
-          .eq('role', 'Supplier');
-
-        if (teamError) throw teamError;
-
-        const orgIds = (teamData || []).map(t => t.org_id);
-
-        let projectSuppliers: ProjectSupplier[] = [];
-
-        if (orgIds.length > 0) {
-          const { data: supplierData, error: supplierError } = await supabase
-            .from('suppliers')
-            .select('id, name, supplier_code, organization_id')
-            .in('organization_id', orgIds as string[]);
-
-          if (supplierError) throw supplierError;
-
-          projectSuppliers = (supplierData || []).map(s => ({
-            id: s.id,
-            name: s.name,
-            supplier_code: s.supplier_code,
-            organization_id: s.organization_id,
-          }));
-        }
-
-        // Always offer the Ontime Master Catalog as a fallback source, listed
-        // after any project-assigned suppliers so their catalog stays priority.
-        if (!restrictToSupplierId) {
-          const { data: systemSupplier } = await supabase
-            .from('suppliers')
-            .select('id, name, supplier_code, organization_id')
-            .eq('is_system', true)
-            .limit(1)
-            .maybeSingle();
-
-          if (systemSupplier && !projectSuppliers.some(s => s.id === systemSupplier.id)) {
-            projectSuppliers.push({
-              id: systemSupplier.id,
-              name: systemSupplier.name,
-              supplier_code: systemSupplier.supplier_code,
-              organization_id: systemSupplier.organization_id,
-            });
-          }
-        }
-
-        if (restrictToSupplierId) {
-          projectSuppliers = projectSuppliers.filter((s) => s.id === restrictToSupplierId);
-          if (projectSuppliers.length === 0) {
-            const { data: own } = await supabase
-              .from('suppliers')
-              .select('id, name, supplier_code, organization_id')
-              .eq('id', restrictToSupplierId)
-              .maybeSingle();
-            if (own) {
-              projectSuppliers = [{
-                id: own.id,
-                name: own.name,
-                supplier_code: own.supplier_code,
-                organization_id: own.organization_id,
-              }];
-            }
-          }
-        }
+        const projectSuppliers = await loadPoWizardSuppliers(supabase, { projectId, restrictToSupplierId });
 
         setSuppliers(projectSuppliers);
 
@@ -257,33 +168,14 @@ export function POWizardV2({
       setHasApprovedEstimate(false);
       return;
     }
-    checkApprovedEstimate(projectId, formData.supplier_id).then(setHasApprovedEstimate);
+    hasApprovedEstimate$(supabase, projectId, formData.supplier_id).then(setHasApprovedEstimate);
     const supplierId = formData.supplier_id;
 
     // Resolve tax rate from most recent approved estimate for this supplier
     const resolveTax = async () => {
       try {
-        // Get supplier org id
-        const { data: supplierData } = await supabase
-          .from('suppliers')
-          .select('organization_id')
-          .eq('id', supplierId)
-          .single();
-        if (!supplierData?.organization_id) return;
-
-        const { data: estData } = await supabase
-          .from('supplier_estimates')
-          .select('sales_tax_percent')
-          .eq('project_id', projectId)
-          .eq('supplier_org_id', supplierData.organization_id)
-          .eq('status', 'APPROVED')
-          .order('updated_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (estData?.sales_tax_percent != null) {
-          setFormData(prev => ({ ...prev, sales_tax_percent: estData.sales_tax_percent ?? 0 }));
-        }
+        const tax = await approvedEstimateTax(supabase, projectId, supplierId);
+        if (tax != null) setFormData(prev => ({ ...prev, sales_tax_percent: tax }));
       } catch (err) {
         console.warn('Failed to resolve tax rate:', err);
       }

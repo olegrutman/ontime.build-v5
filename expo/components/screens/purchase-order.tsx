@@ -276,6 +276,11 @@ export function PurchaseOrderScreen({ id }: { id: string }) {
                   </View>
                 ))}
               </View>
+              {order.canEdit ? (
+                <Button variant="tinted" onPress={() => router.push({ pathname: "/purchase-order-edit/[id]", params: { id } })}>
+                  Edit items and delivery
+                </Button>
+              ) : null}
               <Button variant="ghost" onPress={() => void WebBrowser.openBrowserAsync(order.url)}>
                 Open on the website
               </Button>

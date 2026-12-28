@@ -6,6 +6,7 @@ import { Minus, Plus, Check, Package, Ruler } from 'lucide-react';
 import { CatalogProduct, POWizardV2LineItem } from '@/types/poWizardV2';
 import { TrimQuantityCalculator } from '@/components/purchase-orders/TrimQuantityCalculator';
 import { parseBoardLengthFeet } from '@/lib/trimMaterial';
+import { productPackaging, productSpecs, quantityLineItem } from '@/lib/poQuantity';
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('en-US', {
@@ -35,9 +36,7 @@ interface QuantityPanelProps {
 export function QuantityPanel({ product, onAdd, onUpdate, onClose, editingItem, estimateUnitPrice, estimateItemId, estimatePackName, hidePricing = false, workspaceMode = false, focusedMode = false, trimWindowCount = null, submitLabel }: QuantityPanelProps) {
   const isEditing = !!editingItem;
   
-  const isEngineered = product.category === 'Engineered' && product.uom_default === 'LF';
-  const hasBundle = !!product.bundle_type && (product.bundle_qty ?? 0) > 0;
-  const bundleQty = product.bundle_qty || 0;
+  const { isEngineered, hasBundle, bundleQty } = productPackaging(product);
 
   const [pieces, setPieces] = useState(() => 
     editingItem?.is_engineered ? editingItem.quantity : 1
@@ -78,15 +77,7 @@ export function QuantityPanel({ product, onAdd, onUpdate, onClose, editingItem, 
     setAppliedTrimPieces(null);
   };
 
-  const formatSpecs = () => {
-    const parts: string[] = [];
-    if (product.dimension) parts.push(product.dimension);
-    if (product.length) parts.push(product.length);
-    if (product.color) parts.push(product.color);
-    if (product.thickness) parts.push(product.thickness);
-    if (product.wood_species) parts.push(product.wood_species);
-    return parts.join(' · ');
-  };
+  const formatSpecs = () => productSpecs(product);
 
   // Compute line total for display
   const resolvedUnitPrice = editingItem?.unit_price ?? estimateUnitPrice ?? null;
@@ -95,56 +86,13 @@ export function QuantityPanel({ product, onAdd, onUpdate, onClose, editingItem, 
     : (resolvedUnitPrice != null ? baseQuantity * resolvedUnitPrice : null);
 
   const handleSubmit = () => {
-    const resolvedEstItemId = editingItem?.source_estimate_item_id ?? estimateItemId ?? null;
-    const resolvedPackName = editingItem?.source_pack_name ?? estimatePackName ?? null;
-    const resolvedPriceSource = editingItem?.price_source ?? (resolvedUnitPrice != null && resolvedEstItemId ? 'FROM_ESTIMATE' as const : null);
-
-    if (isEngineered) {
-      const computedLineTotal = resolvedUnitPrice != null ? pieces * lengthFt * resolvedUnitPrice : null;
-      const item: POWizardV2LineItem = {
-        id: editingItem?.id || crypto.randomUUID(),
-        catalog_item_id: product.id,
-        supplier_sku: product.supplier_sku,
-        name: product.name || product.description,
-        specs: formatSpecs(),
-        quantity: pieces,
-        unit_mode: 'EACH',
-        uom: 'LF',
-        length_ft: lengthFt,
-        computed_lf: computedLf,
-        is_engineered: true,
-        item_notes: notes || undefined,
-        unit_price: resolvedUnitPrice,
-        line_total: computedLineTotal,
-        source_estimate_item_id: resolvedEstItemId,
-        source_pack_name: resolvedPackName,
-        price_source: resolvedPriceSource,
-        original_unit_price: editingItem?.original_unit_price ?? resolvedUnitPrice,
-      };
-      if (isEditing && onUpdate) onUpdate(item); else onAdd(item);
-    } else {
-      const computedLineTotal = resolvedUnitPrice != null ? baseQuantity * resolvedUnitPrice : null;
-      const item: POWizardV2LineItem = {
-        id: editingItem?.id || crypto.randomUUID(),
-        catalog_item_id: product.id,
-        supplier_sku: product.supplier_sku,
-        name: product.name || product.description,
-        specs: formatSpecs(),
-        quantity: baseQuantity,
-        unit_mode: isPackageOrder ? 'BUNDLE' : 'EACH',
-        bundle_count: isPackageOrder ? bundleQty : undefined,
-        bundle_name: isPackageOrder ? product.bundle_type ?? undefined : undefined,
-        uom: product.uom_default,
-        item_notes: notes || undefined,
-        unit_price: resolvedUnitPrice,
-        line_total: computedLineTotal,
-        source_estimate_item_id: resolvedEstItemId,
-        source_pack_name: resolvedPackName,
-        price_source: resolvedPriceSource,
-        original_unit_price: editingItem?.original_unit_price ?? resolvedUnitPrice,
-      };
-      if (isEditing && onUpdate) onUpdate(item); else onAdd(item);
-    }
+    const item = quantityLineItem(
+      product,
+      { byPackage: isPackageOrder, count: isEngineered ? pieces : quantity, lengthFt, notes },
+      { editingItem, estimateUnitPrice, estimateItemId, estimatePackName },
+      editingItem?.id || crypto.randomUUID(),
+    );
+    if (isEditing && onUpdate) onUpdate(item); else onAdd(item);
     onClose();
   };
 

@@ -15,22 +15,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Package, CheckCircle2, Plus, ShoppingCart } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { loadEstimatePacks, type EstimatePack } from '@/lib/poWizardData';
 
-interface EstimatePack {
-  name: string;
-  items: EstimatePackItem[];
-}
-
-interface EstimatePackItem {
-  id: string;
-  supplier_sku: string | null;
-  description: string;
-  quantity: number;
-  uom: string;
-  catalog_item_id: string | null;
-  pack_name: string | null;
-  unit_price: number | null;
-}
 
 interface PackSelectorProps {
   projectId: string;
@@ -59,78 +45,11 @@ export function PackSelector({
   const fetchApprovedEstimate = async () => {
     setLoading(true);
 
-    // Resolve supplier's organization_id if supplierId is provided
-    let supplierOrgId: string | null = null;
-    if (supplierId) {
-      const { data: supplierData } = await supabase
-        .from('suppliers')
-        .select('organization_id')
-        .eq('id', supplierId)
-        .single();
-      supplierOrgId = supplierData?.organization_id ?? null;
-    }
-
-    // Find the most recent approved estimate for this project (+ supplier filter)
-    let query = supabase
-      .from('supplier_estimates')
-      .select('id, name')
-      .eq('project_id', projectId)
-      .eq('status', 'APPROVED')
-      .order('approved_at', { ascending: false })
-      .limit(1);
-
-    if (supplierOrgId) {
-      query = query.eq('supplier_org_id', supplierOrgId);
-    }
-
-    const { data: estimates } = await query;
-
-    if (!estimates || estimates.length === 0) {
-      setPacks([]);
-      setLoading(false);
-      return;
-    }
-
-    const estimate = estimates[0];
-    setEstimateId(estimate!.id);
-    setEstimateName(estimate!.name);
-
-    // Fetch ALL items for the approved estimate (no pack_name filter)
-    const { data: items } = await supabase
-      .from('supplier_estimate_items')
-      .select('id, supplier_sku, description, quantity, uom, catalog_item_id, pack_name, unit_price')
-      .eq('estimate_id', estimate!.id)
-      .order('created_at');
-
-    if (items) {
-      // Group by pack_name
-      const packMap = new Map<string, EstimatePackItem[]>();
-      for (const item of items) {
-        const packName = item.pack_name || 'Ungrouped Items';
-        if (!packMap.has(packName)) {
-          packMap.set(packName, []);
-        }
-        packMap.get(packName)!.push(item as EstimatePackItem);
-      }
-
-      const packList: EstimatePack[] = [];
-      for (const [name, packItems] of packMap) {
-        packList.push({ name, items: packItems });
-      }
-      setPacks(packList);
-    }
-
-    // Fetch already-ordered packs for this estimate
-    const { data: existingPOs } = await supabase
-      .from('purchase_orders')
-      .select('source_pack_name')
-      .eq('source_estimate_id', estimate!.id)
-      .neq('status', 'ACTIVE');
-
-    if (existingPOs) {
-      setOrderedPackNames(new Set(existingPOs.map(po => po.source_pack_name).filter(Boolean) as string[]));
-    }
-
+    const loaded = await loadEstimatePacks(supabase, projectId, supplierId);
+    setEstimateId(loaded.estimateId);
+    setEstimateName(loaded.estimateName);
+    setPacks(loaded.packs);
+    setOrderedPackNames(loaded.orderedPackNames);
     setLoading(false);
   };
 
