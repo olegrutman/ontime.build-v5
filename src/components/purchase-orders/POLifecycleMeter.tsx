@@ -2,54 +2,10 @@ import { format } from 'date-fns';
 import { PurchaseOrder, POStatus } from '@/types/purchaseOrder';
 import { cn } from '@/lib/utils';
 
-/**
- * Collapses the 10-state PO status pipeline into 5 visual lifecycle stages
- * and renders them as segment meters (matching the Invoices milestone trail).
- */
-const STAGES = ['Submitted', 'Priced', 'Ordered', 'Delivered', 'Finalized'] as const;
+import { PO_STAGES as STAGES, PO_STAGE_INDEX as STAGE_INDEX, PO_PENDING_STATUSES as PENDING_STATUSES, poStageDates, poLifecycleLabel } from '@/lib/poView';
 
-const STAGE_INDEX: Record<POStatus, number> = {
-  DRAFT: -1,
-  ACTIVE: -1,
-  PENDING_APPROVAL: 0,
-  SENT: 0,
-  SUBMITTED: 0,
-  PRICED: 1,
-  ORDERED: 2,
-  READY_FOR_DELIVERY: 2,
-  DELIVERED: 3,
-  FINALIZED: 4,
-};
-
-/** Statuses that are waiting on somebody: the current segment turns amber. */
-const PENDING_STATUSES: POStatus[] = ['PENDING_APPROVAL', 'SUBMITTED', 'SENT', 'READY_FOR_DELIVERY'];
-
-export function poStageDates(po: PurchaseOrder): (string | null)[] {
-  return [
-    po.submitted_at || null,
-    po.priced_at || null,
-    po.ordered_at || null,
-    po.delivered_at || null,
-    po.status === 'FINALIZED' ? po.updated_at || null : null,
-  ];
-}
-
-export function poLifecycleLabel(po: PurchaseOrder): string {
-  const status = po.status as POStatus;
-  switch (status) {
-    case 'ACTIVE':
-    case 'DRAFT': return 'Draft — not submitted';
-    case 'PENDING_APPROVAL': return 'Awaiting approval';
-    case 'SUBMITTED':
-    case 'SENT': return 'Awaiting pricing';
-    case 'PRICED': return 'Awaiting order';
-    case 'ORDERED': return 'Pending delivery';
-    case 'READY_FOR_DELIVERY': return 'Ready for delivery';
-    case 'DELIVERED': return 'Delivered';
-    case 'FINALIZED': return 'Finalized';
-    default: return '—';
-  }
-}
+// The lifecycle rules live in lib/poView so the phone's server reads a purchase order the same way.
+export { poStageDates, poLifecycleLabel };
 
 interface POLifecycleMeterProps {
   po: PurchaseOrder;

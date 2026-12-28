@@ -1,6 +1,7 @@
 import { omitUndefined } from "@/lib/omitUndefined";
 import { fillMissingSkus } from '@/lib/poLineSku';
-import { estimateItemAmount } from '@/lib/supplierMetrics';
+import { poNeedsActionStatuses, poSort } from '@/lib/poView';
+import { loadProjectPurchaseOrders } from '@/lib/purchaseOrdersData';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from '@/lib/router-compat';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -24,22 +25,9 @@ import { toast } from 'sonner';
 import { POMoneyBar, POCard, PODetail, POTableView } from '@/components/purchase-orders';
 import { POWizardV2 } from '@/components/po-wizard-v2';
 import { SupplierEmailPrompt } from '@/components/purchase-orders/SupplierEmailPrompt';
-import { PurchaseOrder, POStatus } from '@/types/purchaseOrder';
+import { PurchaseOrder } from '@/types/purchaseOrder';
 import { POWizardV2Data, POWizardV2LineItem } from '@/types/poWizardV2';
 import { trimRequestFromMaterialContext, type MaterialRequestContext } from '@/lib/trimMaterial';
-
-const STATUS_PRIORITY: Record<POStatus, number> = {
-  DRAFT: 0,
-  ACTIVE: 0,
-  PENDING_APPROVAL: 1,
-  SUBMITTED: 2,
-  PRICED: 3,
-  ORDERED: 4,
-  READY_FOR_DELIVERY: 5,
-  DELIVERED: 6,
-  FINALIZED: 7,
-  SENT: 8,
-};
 
 interface PurchaseOrdersTabProps {
   projectId: string;
@@ -133,86 +121,8 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
     enabled: !!projectId && !!currentOrgId,
     staleTime: 60_000,
     gcTime: 5 * 60_000,
-    queryFn: async () => {
-      let query = supabase
-        .from('purchase_orders')
-        .select(`
-          id, po_number, po_name, status, created_at, project_id, supplier_id,
-          notes, download_token, organization_id, created_by_org_id, pricing_owner_org_id,
-          source_estimate_id, source_pack_name, pack_modified, sales_tax_percent,
-          po_subtotal_estimate_items, po_subtotal_non_estimate_items, po_subtotal_total,
-          po_tax_total, po_total, tax_percent_applied, ready_for_delivery_at,
-          ordered_at, delivered_at, priced_at, priced_by, approved_at, approved_by,
-          supplier:suppliers(id, name, supplier_code, contact_info, organization_id),
-          line_items:po_line_items(id, unit_price, line_total, quantity, source_estimate_item_id, source_pack_name, original_unit_price, price_adjusted_by_supplier)
-        `)
-        .eq('project_id', projectId)
-        .order('created_at', { ascending: false });
-
-      if (isSupplier) {
-        const { data: supplierLinks, error: supplierError } = await supabase
-          .from('suppliers')
-          .select('id')
-          .eq('organization_id', currentOrgId!);
-
-        if (supplierError) throw supplierError;
-        if (!supplierLinks || supplierLinks.length === 0) {
-          return { pos: [] as PurchaseOrder[], invoicedIds: new Set<string>(), billedAmounts: {} as Record<string, number>, packTotals: new Map() };
-        }
-        query = query.in('supplier_id', supplierLinks.map((s) => s.id));
-        // Hide buyers' drafts, but keep the supplier's own drafts visible
-        query = query.or(`status.neq.ACTIVE,created_by_org_id.eq.${currentOrgId}`);
-      }
-
-      const { data, error } = await query;
-      if (error) throw error;
-      const pos = (data || []) as unknown as PurchaseOrder[];
-
-      const estimateIds = Array.from(new Set(pos.map((po) => po.source_estimate_id).filter(Boolean))) as string[];
-      const totals = new Map<string, { total: number; itemCount: number }>();
-      if (estimateIds.length > 0) {
-        const { data: estimateTaxes, error: taxError } = await supabase.from("supplier_estimates").select("id, sales_tax_percent").in("id", estimateIds);
-        if (taxError) throw taxError;
-        const taxByEstimate = Object.fromEntries((estimateTaxes || []).map(e => [e.id, e.sales_tax_percent]));
-        const { data: estItems, error: itemError } = await supabase
-          .from('supplier_estimate_items')
-          .select('estimate_id, pack_name, line_total')
-          .in('estimate_id', estimateIds);
-
-        if (itemError) throw itemError;
-        for (const item of estItems || []) {
-          const key = `${item.estimate_id}|${item.pack_name || ''}`;
-          const current = totals.get(key) || { total: 0, itemCount: 0 };
-          current.total += estimateItemAmount(item.line_total, taxByEstimate[item.estimate_id]);
-          current.itemCount += 1;
-          totals.set(key, current);
-        }
-
-
-      }
-
-      const poIds = pos.map((po) => po.id);
-      const invoicedIds = new Set<string>();
-      const billedAmounts: Record<string, number> = {};
-      if (poIds.length > 0) {
-        const { data: invoicedData, error: invoiceError } = await supabase
-          .from('invoices')
-          .select('po_id, total_amount')
-          .in('status', ['SUBMITTED', 'APPROVED', 'PAID'])
-          .eq('project_id', projectId)
-          .in('po_id', poIds)
-          .not('po_id', 'is', null);
-        if (invoiceError) throw invoiceError;
-        for (const inv of invoicedData || []) {
-          if (inv.po_id) {
-            invoicedIds.add(inv.po_id);
-            billedAmounts[inv.po_id] = (billedAmounts[inv.po_id] || 0) + (inv.total_amount || 0);
-          }
-        }
-      }
-
-      return { pos, invoicedIds, billedAmounts, packTotals: totals };
-    },
+    // The list is read by lib/purchaseOrdersData, which the phone's route runs too.
+    queryFn: () => loadProjectPurchaseOrders(supabase, { projectId, orgId: currentOrgId!, isSupplier }),
   });
 
   useEffect(() => {
@@ -916,18 +826,13 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
     let filtered = pos;
 
     if (statusFilter === 'needs_action') {
-      const actionStatuses = isSupplier ? ['SUBMITTED', 'ACTIVE'] : isGC ? ['ACTIVE', 'PENDING_APPROVAL'] : ['ACTIVE'];
+      const actionStatuses = poNeedsActionStatuses(isSupplier, isGC);
       filtered = pos.filter((po) => actionStatuses.includes(po.status));
     } else if (statusFilter !== 'all') {
       filtered = pos.filter((po) => po.status === statusFilter);
     }
 
-    return filtered.sort((a, b) => {
-      const priorityA = STATUS_PRIORITY[a.status] ?? 99;
-      const priorityB = STATUS_PRIORITY[b.status] ?? 99;
-      if (priorityA !== priorityB) return priorityA - priorityB;
-      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-    });
+    return poSort(filtered);
   }, [isGC, isSupplier, statusFilter]);
 
   const renderPOList = (pos: PurchaseOrder[]) => {

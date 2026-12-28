@@ -61,6 +61,7 @@ import { SupplierEmailPrompt } from './SupplierEmailPrompt';
 import { PurchaseOrder, POLineItem, POStatus } from '@/types/purchaseOrder';
 import { EmailPODialog } from './EmailPODialog';
 import { TypedPOSheet } from './TypedPOSheet';
+import { poPricingSave } from '@/lib/poView';
 import { buildPOCsv, poFileName, downloadCsv } from '@/lib/poExport';
 
 interface PODetailProps {
@@ -560,37 +561,9 @@ export function PODetail({ poId, projectId, onBack, onUpdate, hidePricingOverrid
 
     setActionLoading(true);
     try {
-      let estSubtotal = 0;
-      let addSubtotal = 0;
-
-      // One save for every line: a request per line timed out on larger orders.
-      const lines: Array<Record<string, unknown>> = [];
-
-      for (const [itemId, edit] of Object.entries(priceEdits)) {
-        const item = lineItems.find((li) => li.id === itemId);
-        if (item) {
-          const lineTotal = edit.unit_price * item.quantity;
-          const wasAdjusted = item.original_unit_price != null && edit.unit_price !== item.original_unit_price;
-          const isNewPrice = item.original_unit_price == null;
-
-          if (item.source_estimate_item_id) {
-            estSubtotal += lineTotal;
-          } else {
-            addSubtotal += lineTotal;
-          }
-
-          lines.push({
-            id: itemId,
-            unit_price: edit.unit_price,
-            lead_time_days: edit.lead_time_days,
-            supplier_notes: edit.supplier_notes || null,
-            original_unit_price: isNewPrice ? edit.unit_price : item.original_unit_price,
-            price_adjusted_by_supplier: wasAdjusted,
-            adjustment_reason: wasAdjusted ? (edit.adjustment_reason || null) : null,
-            price_source: isNewPrice ? 'SUPPLIER_MANUAL' : (item.price_source || null),
-          });
-        }
-      }
+      // One save for every line: a request per line timed out on larger orders. The rows and totals come from
+      // lib/poView, which the phone's pricing route runs too.
+      const { lines, totals } = poPricingSave(lineItems, priceEdits, salesTaxPercent);
 
       if (lines.length > 0) {
         const { error: linesError } = await supabase.rpc('save_po_line_pricing', {
@@ -600,19 +573,7 @@ export function PODetail({ poId, projectId, onBack, onUpdate, hidePricingOverrid
         if (linesError) throw linesError;
       }
 
-      const poSubtotalTotal = estSubtotal + addSubtotal;
-      const taxAmount = poSubtotalTotal * (salesTaxPercent / 100);
-      const poTotal = poSubtotalTotal + taxAmount;
-
-      const poUpdate: Record<string, unknown> = {
-        sales_tax_percent: salesTaxPercent,
-        po_subtotal_estimate_items: estSubtotal,
-        po_subtotal_non_estimate_items: addSubtotal,
-        po_subtotal_total: poSubtotalTotal,
-        po_tax_total: taxAmount,
-        po_total: poTotal,
-        tax_percent_applied: salesTaxPercent,
-      };
+      const poUpdate: Record<string, unknown> = { ...totals };
       if (lockPricing) {
         poUpdate["status"] = 'PRICED';
         poUpdate["priced_at"] = new Date().toISOString();

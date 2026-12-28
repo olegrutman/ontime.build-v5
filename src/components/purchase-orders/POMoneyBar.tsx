@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
-import { differenceInDays } from 'date-fns';
-import { PurchaseOrder, POStatus } from '@/types/purchaseOrder';
+import { PurchaseOrder } from '@/types/purchaseOrder';
 import { formatCurrency, cn } from '@/lib/utils';
-import { isOrderedPO, poOrderedAmount, supplierUnbilledAmount } from '@/lib/supplierMetrics';
+import { poMoney } from '@/lib/poView';
 
 interface POMoneyBarProps {
   purchaseOrders: PurchaseOrder[];
@@ -17,11 +16,6 @@ interface POMoneyBarProps {
   lateAfterDays?: number | undefined;
 }
 
-/** Value considered committed to a supplier (priced and past the pricing stage). */
-const COMMITTED: POStatus[] = ['PRICED', 'ORDERED', 'READY_FOR_DELIVERY', 'DELIVERED', 'FINALIZED'];
-const RECEIVED: POStatus[] = ['DELIVERED', 'FINALIZED'];
-const IN_TRANSIT: POStatus[] = ['ORDERED', 'READY_FOR_DELIVERY'];
-
 export function usePOMoney(
   purchaseOrders: PurchaseOrder[],
   isSupplier: boolean,
@@ -29,52 +23,11 @@ export function usePOMoney(
   lateAfterDays = 14,
   billedByPO?: Record<string, number>,
 ) {
-  return useMemo(() => {
-    const now = new Date();
-    const val = poOrderedAmount;
-
-    const committed = purchaseOrders.filter(po => isSupplier ? isOrderedPO(po.status) : COMMITTED.includes(po.status as POStatus));
-    const committedTotal = committed.reduce((s, po) => s + val(po), 0);
-
-    const received = purchaseOrders.filter(po => RECEIVED.includes(po.status as POStatus));
-    const receivedTotal = received.reduce((s, po) => s + val(po), 0);
-
-    const inTransit = purchaseOrders.filter(po => IN_TRANSIT.includes(po.status as POStatus));
-    const inTransitTotal = inTransit.reduce((s, po) => s + val(po), 0);
-
-    const late = inTransit.filter(po => {
-      const ref = po.ready_for_delivery_at || po.ordered_at;
-      if (!ref) return false;
-      return po.ready_for_delivery_at
-        ? new Date(po.ready_for_delivery_at) < now
-        : differenceInDays(now, new Date(ref)) > lateAfterDays;
-    });
-    const lateTotal = late.reduce((s, po) => s + val(po), 0);
-
-    const remaining = (po: PurchaseOrder) => billedByPO
-      ? supplierUnbilledAmount(po, billedByPO[po.id] || 0)
-      : invoicedPOIds?.has(po.id) ? 0 : val(po);
-    const uninvoiced = received.filter(po => remaining(po) > 0.005);
-    const uninvoicedTotal = uninvoiced.reduce((s, po) => s + remaining(po), 0);
-
-    const actionStatuses: POStatus[] = isSupplier
-      ? ['SUBMITTED', 'SENT']
-      : ['ACTIVE', 'DRAFT', 'PENDING_APPROVAL', 'PRICED'];
-    const needsAction = purchaseOrders.filter(po => actionStatuses.includes(po.status as POStatus));
-    const needsActionTotal = needsAction.reduce((s, po) => s + val(po), 0);
-
-    const receivedPct = committedTotal > 0 ? Math.min(100, (receivedTotal / committedTotal) * 100) : 0;
-
-    return {
-      committedTotal, committedCount: committed.length,
-      receivedTotal, receivedCount: received.length,
-      inTransitTotal, inTransitCount: inTransit.length,
-      lateTotal, lateCount: late.length,
-      uninvoicedTotal, uninvoicedCount: uninvoiced.length,
-      needsActionTotal, needsActionCount: needsAction.length,
-      receivedPct,
-    };
-  }, [purchaseOrders, isSupplier, invoicedPOIds, lateAfterDays, billedByPO]);
+  // One calculation for the website and the phone (lib/poView).
+  return useMemo(
+    () => poMoney(purchaseOrders, isSupplier, invoicedPOIds, lateAfterDays, billedByPO),
+    [purchaseOrders, isSupplier, invoicedPOIds, lateAfterDays, billedByPO],
+  );
 }
 
 function Tile({

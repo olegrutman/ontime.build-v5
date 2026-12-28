@@ -44,7 +44,7 @@ export const OverviewAttention = z.object({
   pill: z.string(),
   // What a tap opens: the app's invoice list, or the website page for a section the app does not have yet.
   opens: z.enum(["invoices", "website"]),
-  // A screen added after the first version: "orders". A version that has it opens it instead of the website.
+  // A screen added after the first version: "orders", "purchase-orders". A version that has it opens it instead of the website.
   screen: z.string().nullable().optional(),
   url: z.string(),
 });
@@ -55,7 +55,7 @@ export const OverviewMenuItem = z.object({
   // Things waiting in that section; 0 shows no badge.
   badge: z.number(),
   opens: z.enum(["overview", "invoices", "website"]),
-  // A screen added after the first version: "orders". A version that has it opens it instead of the website.
+  // A screen added after the first version: "orders", "purchase-orders". A version that has it opens it instead of the website.
   screen: z.string().nullable().optional(),
   url: z.string(),
 });
@@ -170,6 +170,9 @@ const WARNING_TONE = { red: "red", yellow: "amber", blue: "neutral" } as const;
 // Field Report flags carry no id of their own; their button word tells them apart.
 const FIELD_KEY: Record<string, string> = { "Action Needed": "field-blocker", Review: "field-review", Submit: "field-draft", "New report": "field-missing" };
 
+// Screens added after the first version; a version that has one opens it instead of the website.
+const APP_SCREEN: Record<string, string> = { "change-orders": "orders", "purchase-orders": "purchase-orders" };
+
 /** Field Report flags first, then the company's own, each pointed at the screen that handles it. */
 export function overviewAttention(
   warnings: (OverviewWarning | FieldOperationsAttention)[],
@@ -183,7 +186,7 @@ export function overviewAttention(
     value: warning.value,
     pill: warning.pill,
     opens: warning.tab.split("?")[0] === "invoices" ? ("invoices" as const) : ("website" as const),
-    screen: warning.tab.split("?")[0] === "change-orders" ? "orders" : null,
+    screen: APP_SCREEN[warning.tab.split("?")[0] ?? ""] ?? null,
     url: `${projectUrl}/${warning.tab}`,
   }));
 }
@@ -210,7 +213,7 @@ export function overviewMenu(
     label: entry.label,
     badge: badges[entry.route] ?? 0,
     opens: IN_APP[entry.key] ?? ("website" as const),
-    screen: entry.key === "change-orders" ? "orders" : null,
+    screen: APP_SCREEN[entry.key] ?? null,
     url: `${projectUrl}/${entry.route}`,
   });
   const permitted = (items: ProjectNavEntry[]) => items.filter((entry) => featureOn(features, entry.featureKey)).map(item);

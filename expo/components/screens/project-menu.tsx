@@ -43,7 +43,7 @@ export function ProjectMenuScreen({ id }: { id: string }) {
         <View key={group.title ?? `group-${groupIndex}`}>
           {group.title ? <SectionTitle>{group.title}</SectionTitle> : <View className="h-[12px]" />}
           {group.items.map((item, index) => {
-            const inApp = item.opens === "overview" || item.opens === "invoices" || item.screen === "orders";
+            const inApp = item.opens === "overview" || item.opens === "invoices" || item.screen === "orders" || item.screen === "purchase-orders";
             return (
               <View key={item.key}>
                 {index > 0 ? <RowSeparator /> : null}
@@ -59,6 +59,9 @@ export function ProjectMenuScreen({ id }: { id: string }) {
                     } else if (item.screen === "orders") {
                       router.back();
                       router.push({ pathname: "/orders/[projectId]", params: { projectId: id } });
+                    } else if (item.screen === "purchase-orders") {
+                      router.back();
+                      router.push({ pathname: "/purchase-orders/[projectId]", params: { projectId: id } });
                     } else void WebBrowser.openBrowserAsync(item.url);
                   }}
                   trailing={

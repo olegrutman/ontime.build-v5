@@ -56,6 +56,92 @@ export function acceptInvitation(input: AcceptInvitationInput): Promise<AcceptIn
   return api.post<AcceptInvitationOutput>(`/api/public/invitations/${encodeURIComponent(String(projectId))}/accept`, rest);
 }
 
+export interface ActOnPurchaseOrderInput {
+  id: string;
+  action: "submit" | "approve" | "return" | "remind" | "ordered" | "schedule" | "delivered" | "delete";
+  email?: string;
+  date?: string;
+}
+export interface ActOnPurchaseOrderOutput {
+  order: {
+    id: string;
+    projectId: string | null;
+    projectName: string | null;
+    url: string;
+    number: string;
+    name: string;
+    status: string;
+    lifecycle: string;
+    stages: {
+      label: string;
+      state: string;
+      at: string | null;
+    }[];
+    supplier: string | null;
+    supplierRaised: boolean;
+    createdAt: string;
+    scheduledFor: string | null;
+    deliveredAt: string | null;
+    notes: string | null;
+    priceHidden: boolean;
+    lines: {
+      id: string;
+      number: number;
+      sku: string | null;
+      description: string;
+      detail: string | null;
+      note: string | null;
+      quantity: number;
+      unit: string;
+      unitPrice: number | null;
+      total: number | null;
+      unavailable: boolean;
+      supplierNote: string | null;
+      leadDays: number | null;
+      change: string | null;
+    }[];
+    removed: {
+      id: string;
+      sku: string | null;
+      description: string;
+      quantity: number;
+      unit: string;
+    }[];
+    totals: {
+      subtotal: number;
+      taxPercent: number;
+      tax: number;
+      total: number;
+    } | null;
+    timeline: {
+      label: string;
+      at: string | null;
+    }[];
+    actions: {
+      key: string;
+      label: string;
+      blocked: string | null;
+      style: string;
+      confirm: {
+        title: string;
+        body: string;
+        label: string;
+      } | null;
+      needs: string | null;
+    }[];
+    waiting: string | null;
+    pricing: {
+      taxPercent: number;
+    } | null;
+  } | null;
+  message: string;
+}
+/** Takes one of a purchase order's actions (send, approve, return, remind, mark ordered, schedule delivery, mark delivered, delete) by the website's rules. */
+export function actOnPurchaseOrder(input: ActOnPurchaseOrderInput): Promise<ActOnPurchaseOrderOutput> {
+  const { id, ...rest } = input;
+  return api.post<ActOnPurchaseOrderOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/action`, rest);
+}
+
 export interface AddOrderEquipmentInput {
   id: string;
   description: string;
@@ -1950,6 +2036,86 @@ export function getProjectOverview(input: GetProjectOverviewInput): Promise<GetP
   return api.get<GetProjectOverviewOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/overview` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"project":{"props":{"headerHealth":{"anyOf":{"string":{"enum":["healthy","watch","at_risk"]}}}}},"hero":{"anyOf":{"object":{"props":{"health":{"enum":["green","amber","red","neutral"]},"stats":{"items":{"props":{"tone":{"enum":["pos","neg","neutral"]}}}}}}}},"attention":{"items":{"props":{"tone":{"enum":["green","amber","red","neutral"]},"opens":{"enum":["invoices","website"]}}}},"field":{"anyOf":{"object":{"props":{"row":{"props":{"tone":{"enum":["attention","done","quiet"]},"pulse":{"items":{"props":{"status":{"enum":["blocker","pending","released","draft","none"]}}}},"action":{"enum":["review","continue_draft","view_report","new_report","none"]}}}}}}},"cards":{"items":{"props":{"pills":{"items":{"props":{"tone":{"enum":["green","amber","red","neutral"]}}}}}}},"menu":{"items":{"props":{"items":{"items":{"props":{"opens":{"enum":["overview","invoices","website"]}}}}}}}}}) as GetProjectOverviewOutput);
 }
 
+export interface GetPurchaseOrderInput {
+  id: string;
+}
+export interface GetPurchaseOrderOutput {
+  id: string;
+  projectId: string | null;
+  projectName: string | null;
+  url: string;
+  number: string;
+  name: string;
+  status: string;
+  lifecycle: string;
+  stages: {
+    label: string;
+    state: string;
+    at: string | null;
+  }[];
+  supplier: string | null;
+  supplierRaised: boolean;
+  createdAt: string;
+  scheduledFor: string | null;
+  deliveredAt: string | null;
+  notes: string | null;
+  priceHidden: boolean;
+  lines: {
+    id: string;
+    number: number;
+    sku: string | null;
+    description: string;
+    detail: string | null;
+    note: string | null;
+    quantity: number;
+    unit: string;
+    unitPrice: number | null;
+    total: number | null;
+    unavailable: boolean;
+    supplierNote: string | null;
+    leadDays: number | null;
+    change: string | null;
+  }[];
+  removed: {
+    id: string;
+    sku: string | null;
+    description: string;
+    quantity: number;
+    unit: string;
+  }[];
+  totals: {
+    subtotal: number;
+    taxPercent: number;
+    tax: number;
+    total: number;
+  } | null;
+  timeline: {
+    label: string;
+    at: string | null;
+  }[];
+  actions: {
+    key: string;
+    label: string;
+    blocked: string | null;
+    style: string;
+    confirm: {
+      title: string;
+      body: string;
+      label: string;
+    } | null;
+    needs: string | null;
+  }[];
+  waiting: string | null;
+  pricing: {
+    taxPercent: number;
+  } | null;
+}
+/** One purchase order as the signed-in person's company sees it on the website, with the actions it may take. */
+export function getPurchaseOrder(input: GetPurchaseOrderInput): Promise<GetPurchaseOrderOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetPurchaseOrderOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetTodayOutput {
   items: {
     id: string;
@@ -2064,6 +2230,79 @@ export interface ListProjectOrdersOutput {
 export function listProjectOrders(input: ListProjectOrdersInput): Promise<ListProjectOrdersOutput> {
   const { id, ...rest } = input;
   return api.get<ListProjectOrdersOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/orders` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ListProjectPurchaseOrdersInput {
+  id: string;
+}
+export interface ListProjectPurchaseOrdersOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  url: string;
+  hero: {
+    label: string;
+    received: number | null;
+    committed: number | null;
+    receivedPercent: number;
+    caption: string;
+    inTransit: number | null;
+    late: number | null;
+    open: number;
+  } | null;
+  tiles: {
+    label: string;
+    value: number | null;
+    sub: string;
+    tone: string;
+  }[];
+  needsAction: {
+    text: string;
+    total: number | null;
+  } | null;
+  note: string | null;
+  groups: {
+    key: string;
+    label: string;
+    count: number;
+  }[];
+  filters: {
+    key: string;
+    label: string;
+    count: number;
+  }[];
+  orders: {
+    id: string;
+    number: string;
+    supplier: string | null;
+    status: string;
+    lifecycle: string;
+    stages: {
+      label: string;
+      state: string;
+      at: string | null;
+    }[];
+    itemCount: number;
+    createdAt: string;
+    total: number | null;
+    priceHidden: boolean;
+    invoiced: boolean;
+    supplierRaised: boolean;
+    estimate: {
+      pack: string | null;
+      estimated: number | null;
+      difference: number | null;
+    } | null;
+    yourMove: boolean;
+    group: string | null;
+    filters: string[];
+  }[];
+}
+/** A project's purchase orders as the signed-in person's company sees them on the website's list. */
+export function listProjectPurchaseOrders(input: ListProjectPurchaseOrdersInput): Promise<ListProjectPurchaseOrdersOutput> {
+  const { id, ...rest } = input;
+  return api.get<ListProjectPurchaseOrdersOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-orders` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface ListProjectsOutput {
@@ -3214,6 +3453,96 @@ export interface ReviewInvoiceLinesOutput {
 export function reviewInvoiceLines(input: ReviewInvoiceLinesInput): Promise<ReviewInvoiceLinesOutput> {
   const { id, ...rest } = input;
   return api.post<ReviewInvoiceLinesOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/review-lines`, rest);
+}
+
+export interface SavePurchaseOrderPricingInput {
+  id: string;
+  /**
+   * @maxItems 2000
+   */
+  lines: {
+    id: string;
+    unitPrice: number;
+    leadDays?: number | null;
+  }[];
+  taxPercent: number;
+  share: boolean;
+}
+export interface SavePurchaseOrderPricingOutput {
+  id: string;
+  projectId: string | null;
+  projectName: string | null;
+  url: string;
+  number: string;
+  name: string;
+  status: string;
+  lifecycle: string;
+  stages: {
+    label: string;
+    state: string;
+    at: string | null;
+  }[];
+  supplier: string | null;
+  supplierRaised: boolean;
+  createdAt: string;
+  scheduledFor: string | null;
+  deliveredAt: string | null;
+  notes: string | null;
+  priceHidden: boolean;
+  lines: {
+    id: string;
+    number: number;
+    sku: string | null;
+    description: string;
+    detail: string | null;
+    note: string | null;
+    quantity: number;
+    unit: string;
+    unitPrice: number | null;
+    total: number | null;
+    unavailable: boolean;
+    supplierNote: string | null;
+    leadDays: number | null;
+    change: string | null;
+  }[];
+  removed: {
+    id: string;
+    sku: string | null;
+    description: string;
+    quantity: number;
+    unit: string;
+  }[];
+  totals: {
+    subtotal: number;
+    taxPercent: number;
+    tax: number;
+    total: number;
+  } | null;
+  timeline: {
+    label: string;
+    at: string | null;
+  }[];
+  actions: {
+    key: string;
+    label: string;
+    blocked: string | null;
+    style: string;
+    confirm: {
+      title: string;
+      body: string;
+      label: string;
+    } | null;
+    needs: string | null;
+  }[];
+  waiting: string | null;
+  pricing: {
+    taxPercent: number;
+  } | null;
+}
+/** Saves the supplier's prices, lead times and sales tax on a purchase order, as a draft or shared with the buyer. */
+export function savePurchaseOrderPricing(input: SavePurchaseOrderPricingInput): Promise<SavePurchaseOrderPricingOutput> {
+  const { id, ...rest } = input;
+  return api.post<SavePurchaseOrderPricingOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/pricing`, rest);
 }
 
 export interface SendBackOrderInput {
