@@ -54,9 +54,16 @@ describe("phone invoice review: who may do what", () => {
     expect(invoiceTodo(act("PAID", true, [GC]), true)).toBeNull();
   });
   it("keeps a draft to the company writing it", () => {
-    expect(invoiceVisible("DRAFT", false)).toBe(false);
-    expect(invoiceVisible("DRAFT", true)).toBe(true);
-    expect(invoiceVisible("SUBMITTED", false)).toBe(true);
+    expect(invoiceVisible("DRAFT", false, true)).toBe(false);
+    expect(invoiceVisible("DRAFT", true, false)).toBe(true);
+    expect(invoiceVisible("SUBMITTED", false, true)).toBe(true);
+  });
+  it("keeps every invoice private to its issuer and payer even when project access returns the row", () => {
+    for (const status of ["DRAFT", "SUBMITTED", "APPROVED", "REJECTED", "PAID", "VOIDED"]) {
+      expect(invoiceVisible(status, false, false)).toBe(false);
+      expect(invoiceVisible(status, true, false)).toBe(true);
+      expect(invoiceVisible(status, false, true)).toBe(status !== "DRAFT");
+    }
   });
   it("requires a reason to reject an invoice or remove a payment", () => {
     const id = "11111111-1111-4111-8111-111111111111";

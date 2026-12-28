@@ -99,7 +99,7 @@ export async function loadInvoice(supabase: Db, userId: string, request: Request
 
   const parties = (await invoiceParties(supabase, [row])).get(row.id) ?? { issuer: null, payers: [] };
   const sides = invoiceSides(parties, orgIds);
-  if (!invoiceVisible(row.status, sides.isIssuer)) throw apiError(404, "Invoice not found");
+  if (!invoiceVisible(row.status, sides.isIssuer, sides.isPayer)) throw apiError(404, "Invoice not found");
 
   const [project, lines, events] = await Promise.all([
     supabase.from("projects").select("id, name").eq("id", row.project_id).maybeSingle(),

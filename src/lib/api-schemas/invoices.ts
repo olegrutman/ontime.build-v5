@@ -141,9 +141,9 @@ export function invoiceTodo(actions: z.infer<typeof InvoiceActions>, paymentSent
   return null;
 }
 
-/** A draft is its writer's working copy: nobody else opens it. */
-export function invoiceVisible(status: string, isIssuer: boolean): boolean {
-  return status !== "DRAFT" || isIssuer;
+/** Only invoice parties may open it; a draft remains its writer's working copy. */
+export function invoiceVisible(status: string, isIssuer: boolean, isPayer: boolean): boolean {
+  return (isIssuer || isPayer) && (status !== "DRAFT" || isIssuer);
 }
 
 const EVENT_LABELS: Record<string, string> = {

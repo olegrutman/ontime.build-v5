@@ -43,7 +43,7 @@ export const Route = createFileRoute("/api/public/invoices")({
               const entry = parties.get(row.id) ?? { issuer: null, payers: [] };
               const sides = invoiceSides(entry, orgIds);
               // Only the two sides of an invoice list it, and a draft only for its writer.
-              if ((!sides.isIssuer && !sides.isPayer) || !invoiceVisible(row.status, sides.isIssuer)) return [];
+              if (!invoiceVisible(row.status, sides.isIssuer, sides.isPayer)) return [];
               const paymentSent = !!row.payment_sent_at;
               const other = sides.isIssuer ? entry.payers[0] : entry.issuer;
               return [
