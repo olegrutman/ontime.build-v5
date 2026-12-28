@@ -25,6 +25,16 @@ export const OrderReview = z.object({
   note: z.string().nullable(),
 });
 
+/** Sending approved crew work on to the General Contractor, the second step after approving it. */
+export const OrderForward = z.object({
+  canSend: z.boolean(),
+  // "Send to Haley Custom Homes".
+  label: z.string(),
+  toCompany: z.string().nullable(),
+  // Why it can't be sent from here; null when it can.
+  note: z.string().nullable(),
+});
+
 /** One crew billing entry waiting for the hiring company's decision. */
 export const CrewHourEntry = z.object({
   id: z.uuid(),
@@ -69,6 +79,8 @@ export const OrderDetail = z.object({
   review: OrderReview,
   // Crew hours waiting on this person's decision; null when there are none, or they may not decide them.
   crewReview: CrewReview.nullable().optional(),
+  // Approved crew work the person's company can send on; null when there is nothing to send.
+  forward: OrderForward.nullable().optional(),
   url: z.string(),
 });
 
@@ -185,13 +197,33 @@ export function crewBlocker(order: {
   /** Those entries can be decided on this screen. */
   reviewHere?: boolean | undefined;
 }): string | null {
-  if (order.crewApproved) return "Crew work is approved. Send it to the General Contractor from the website.";
+  if (order.crewApproved) return "Crew work is approved.";
   if (!order.mayApprove) return "Your account doesn't have approval permission for this company.";
   if (order.crewBillableEntries > 0 && !order.hoursReviewed) {
     if (order.reviewHere) return "Decide the crew's hours below. Accepting any of them approves the crew's work.";
     if ((order.pendingEntries ?? 0) > 0) return "The crew changed its hours and hasn't sent them again yet.";
     return "These hours were entered before hour reviews existed, so the crew's work can't be approved yet.";
   }
+  return null;
+}
+
+/** Why approved crew work can't be sent to the General Contractor from the phone; null when it can. */
+export function forwardBlocker(order: {
+  keptInternal: boolean;
+  mayApprove: boolean;
+  contractorKnown: boolean;
+  pricingType: string | null;
+  nteCap: number | null;
+  /** Crew entries still waiting for a decision. */
+  pendingEntries: number;
+}): string | null {
+  if (order.keptInternal) return "This work is kept as your company's own cost. Choose to bill it on the website before sending it on.";
+  if (!order.mayApprove) return "Your account doesn't have approval permission for this company.";
+  if (!order.contractorKnown) return "No General Contractor is connected to your company on this project yet.";
+  if (order.pricingType === "nte" && !(order.nteCap != null && order.nteCap > 0)) {
+    return "This order needs a not-to-exceed maximum before it can be sent on. Set it on the website.";
+  }
+  if (order.pendingEntries > 0) return "Decide the crew's waiting hours before sending this order on.";
   return null;
 }
 

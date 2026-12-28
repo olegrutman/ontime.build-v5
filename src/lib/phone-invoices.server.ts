@@ -175,7 +175,7 @@ export async function loadInvoice(supabase: Db, userId: string, request: Request
       reason: notEmpty(event.reason),
     })),
     documentUrl: documentLink(row.invoice_pdf_url, row.invoice_pdf_generated_at),
-    actions: invoiceActions({ status: row.status, paymentSent: !!row.payment_sent_at, ...sides }),
+    actions: invoiceActions({ status: row.status, paymentSent: !!row.payment_sent_at, lineCount: lines.data.length, ...sides }),
     url: `${siteUrl(request)}/project/${row.project_id}/invoices?invoice=${row.id}`,
   };
   return { detail, projectId: row.project_id };

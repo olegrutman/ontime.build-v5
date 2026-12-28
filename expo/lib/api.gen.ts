@@ -35,6 +35,27 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface AcceptInvitationInput {
+  projectId: string;
+}
+export interface AcceptInvitationOutput {
+  projectId: string;
+  projectName: string;
+  address: string | null;
+  invitedBy: string | null;
+  role: string;
+  company: string | null;
+  invitedAt: string | null;
+  status: string;
+  canDecide: boolean;
+  note: string | null;
+}
+/** Accepts a project invitation for the signed-in person's company, through the website's own step. */
+export function acceptInvitation(input: AcceptInvitationInput): Promise<AcceptInvitationOutput> {
+  const { projectId, ...rest } = input;
+  return api.post<AcceptInvitationOutput>(`/api/public/invitations/${encodeURIComponent(String(projectId))}/accept`, rest);
+}
+
 export interface ApproveInvoiceInput {
   id: string;
 }
@@ -97,6 +118,7 @@ export interface ApproveInvoiceOutput {
     canConfirmReceived: boolean;
     canRemoveSent: boolean;
     canRemoveReceived: boolean;
+    canRejectLines?: boolean;
   };
   url: string;
 }
@@ -157,6 +179,12 @@ export interface ApproveOrderOutput {
       detail: string;
       amount: number;
     }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
   } | null;
   url: string;
 }
@@ -232,6 +260,7 @@ export interface ConfirmInvoicePaymentReceivedOutput {
     canConfirmReceived: boolean;
     canRemoveSent: boolean;
     canRemoveReceived: boolean;
+    canRejectLines?: boolean;
   };
   url: string;
 }
@@ -239,6 +268,90 @@ export interface ConfirmInvoicePaymentReceivedOutput {
 export function confirmInvoicePaymentReceived(input: ConfirmInvoicePaymentReceivedInput): Promise<ConfirmInvoicePaymentReceivedOutput> {
   const { id, ...rest } = input;
   return api.post<ConfirmInvoicePaymentReceivedOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/payment-received`, rest);
+}
+
+export interface DeclineInvitationInput {
+  projectId: string;
+}
+export interface DeclineInvitationOutput {
+  projectId: string;
+  projectName: string;
+  address: string | null;
+  invitedBy: string | null;
+  role: string;
+  company: string | null;
+  invitedAt: string | null;
+  status: string;
+  canDecide: boolean;
+  note: string | null;
+}
+/** Declines a project invitation for the signed-in person's company, through the website's own step. */
+export function declineInvitation(input: DeclineInvitationInput): Promise<DeclineInvitationOutput> {
+  const { projectId, ...rest } = input;
+  return api.post<DeclineInvitationOutput>(`/api/public/invitations/${encodeURIComponent(String(projectId))}/decline`, rest);
+}
+
+export interface ForwardOrderInput {
+  id: string;
+}
+export interface ForwardOrderOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  url: string;
+}
+/** Sends a crew's approved order on to the General Contractor at the price the website's own freeze saves. */
+export function forwardOrder(input: ForwardOrderInput): Promise<ForwardOrderOutput> {
+  const { id, ...rest } = input;
+  return api.post<ForwardOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/forward`, rest);
 }
 
 export interface GetHomeInput {
@@ -304,6 +417,27 @@ export function getHome(input: GetHomeInput): Promise<GetHomeOutput> {
   return api.get<GetHomeOutput>(`/api/public/home` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"overview":{"anyOf":{"object":{"props":{"health":{"enum":["green","amber","red","neutral"]},"ledger":{"items":{"props":{"rows":{"items":{"props":{"tone":{"enum":["pos","neg","neutral","muted"]}}}}}}}}}}},"fieldOperations":{"anyOf":{"object":{"props":{"rows":{"items":{"props":{"tone":{"enum":["attention","done","quiet"]},"pulse":{"items":{"props":{"status":{"enum":["blocker","pending","released","draft","none"]}}}},"action":{"enum":["review","continue_draft","view_report","new_report","none"]}}}}}}}}}}) as GetHomeOutput);
 }
 
+export interface GetInvitationInput {
+  projectId: string;
+}
+export interface GetInvitationOutput {
+  projectId: string;
+  projectName: string;
+  address: string | null;
+  invitedBy: string | null;
+  role: string;
+  company: string | null;
+  invitedAt: string | null;
+  status: string;
+  canDecide: boolean;
+  note: string | null;
+}
+/** The invitation for the signed-in person's company to join a project. */
+export function getInvitation(input: GetInvitationInput): Promise<GetInvitationOutput> {
+  const { projectId, ...rest } = input;
+  return api.get<GetInvitationOutput>(`/api/public/invitations/${encodeURIComponent(String(projectId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetInvoiceInput {
   id: string;
 }
@@ -366,6 +500,7 @@ export interface GetInvoiceOutput {
     canConfirmReceived: boolean;
     canRemoveSent: boolean;
     canRemoveReceived: boolean;
+    canRejectLines?: boolean;
   };
   url: string;
 }
@@ -443,6 +578,12 @@ export interface GetOrderOutput {
       detail: string;
       amount: number;
     }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
   } | null;
   url: string;
 }
@@ -768,6 +909,7 @@ export interface RecordInvoicePaymentSentOutput {
     canConfirmReceived: boolean;
     canRemoveSent: boolean;
     canRemoveReceived: boolean;
+    canRejectLines?: boolean;
   };
   url: string;
 }
@@ -840,6 +982,7 @@ export interface RejectInvoiceOutput {
     canConfirmReceived: boolean;
     canRemoveSent: boolean;
     canRemoveReceived: boolean;
+    canRejectLines?: boolean;
   };
   url: string;
 }
@@ -912,6 +1055,7 @@ export interface RemoveInvoicePaymentOutput {
     canConfirmReceived: boolean;
     canRemoveSent: boolean;
     canRemoveReceived: boolean;
+    canRejectLines?: boolean;
   };
   url: string;
 }
@@ -980,12 +1124,98 @@ export interface ReviewCrewHoursOutput {
       amount: number;
     }[];
   } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
   url: string;
 }
 /** Accepts or rejects every crew entry waiting on the signed-in person's company, in one review, through the website's own rules. */
 export function reviewCrewHours(input: ReviewCrewHoursInput): Promise<ReviewCrewHoursOutput> {
   const { id, ...rest } = input;
   return api.post<ReviewCrewHoursOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/crew-hours`, rest);
+}
+
+export interface ReviewInvoiceLinesInput {
+  id: string;
+  /**
+   * @minItems 1
+   * @maxItems 500
+   */
+  rejections: {
+    lineId: string;
+    reason: string;
+  }[];
+}
+export interface ReviewInvoiceLinesOutput {
+  id: string;
+  number: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  toCompany: string | null;
+  sentByMe: boolean;
+  receivedByMe: boolean;
+  total: number;
+  subtotal: number | null;
+  retainage: number | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  submittedAt: string | null;
+  notes: string | null;
+  rejectionReason: string | null;
+  voidReason: string | null;
+  paymentSent: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  paymentReceived: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  lines: {
+    id: string;
+    description: string;
+    amount: number;
+    note: string | null;
+    rejectionReason: string | null;
+  }[];
+  history: {
+    id: string;
+    label: string;
+    at: string | null;
+    company: string | null;
+    payment: {
+      date: string | null;
+      method: string | null;
+      reference: string | null;
+      note: string | null;
+    };
+    reason: string | null;
+  }[];
+  documentUrl: string | null;
+  actions: {
+    canApprove: boolean;
+    canReject: boolean;
+    canRecordSent: boolean;
+    canConfirmReceived: boolean;
+    canRemoveSent: boolean;
+    canRemoveReceived: boolean;
+    canRejectLines?: boolean;
+  };
+  url: string;
+}
+/** Approves a submitted invoice except the chosen lines, which return to the sender as a rejected invoice with a reason each. */
+export function reviewInvoiceLines(input: ReviewInvoiceLinesInput): Promise<ReviewInvoiceLinesOutput> {
+  const { id, ...rest } = input;
+  return api.post<ReviewInvoiceLinesOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/review-lines`, rest);
 }
 
 export interface SendBackOrderInput {
@@ -1037,6 +1267,12 @@ export interface SendBackOrderOutput {
       detail: string;
       amount: number;
     }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
   } | null;
   url: string;
 }

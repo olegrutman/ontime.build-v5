@@ -17,10 +17,20 @@ import {
   recordInvoicePaymentSent,
   rejectInvoice,
   removeInvoicePayment,
+  reviewInvoiceLines,
   type GetInvoiceOutput,
 } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
-import { dayLabel, invoiceStatus, localDay, parsePaymentDate, PAYMENT_METHODS, paymentLine } from "@/lib/invoice-review";
+import {
+  dayLabel,
+  invoiceStatus,
+  lineRejections,
+  localDay,
+  parsePaymentDate,
+  PAYMENT_METHODS,
+  paymentLine,
+  rejectedAmount,
+} from "@/lib/invoice-review";
 import { readable } from "@/lib/layout";
 import { decisionFailure } from "@/lib/order-failure";
 import { formatMoney } from "@/lib/order-review";
@@ -28,7 +38,7 @@ import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 
 type Invoice = GetInvoiceOutput;
-type Step = "idle" | "approving" | "rejecting" | "sent" | "received" | "removingSent" | "removingReceived";
+type Step = "idle" | "approving" | "rejecting" | "lines" | "sent" | "received" | "removingSent" | "removingReceived";
 
 const moneyStyle = { fontVariant: ["tabular-nums" as const] };
 
@@ -54,10 +64,13 @@ export function InvoiceScreen({ id }: { id: string }) {
   const [method, setMethod] = useState<string | null>(null);
   const [reference, setReference] = useState("");
   const [note, setNote] = useState("");
+  // The reason typed for each line being rejected; a line without an entry is approved.
+  const [rejected, setRejected] = useState<Record<string, string | undefined>>({});
 
   const show = (next: Step) => {
     setProblem(null);
     setReason("");
+    if (next === "lines") setRejected({});
     if (next === "sent" || next === "received") {
       setOnToday(true);
       setDateText("");
@@ -74,6 +87,8 @@ export function InvoiceScreen({ id }: { id: string }) {
   const payer = invoice?.toCompany ?? "the paying company";
   const amount = invoice ? formatMoney(invoice.total) : "";
   const paying = step === "sent" || step === "received";
+  const choosingLines = step === "lines";
+  const rejectedCount = invoice ? invoice.lines.filter((line) => rejected[line.id] !== undefined).length : 0;
 
   const run = async (action: () => Promise<Invoice>, done: string, failed: string) => {
     setSaving(true);
@@ -95,6 +110,19 @@ export function InvoiceScreen({ id }: { id: string }) {
     if (!invoice || saving) return;
     if (step === "approving") {
       void run(() => approveInvoice({ id: invoice.id }), "Invoice approved", "The approval didn't save. Check your connection and try again.");
+      return;
+    }
+    if (step === "lines") {
+      const { problem: missing, rejections } = lineRejections(invoice.lines.map((line) => line.id), rejected);
+      if (missing) {
+        setProblem(missing);
+        return;
+      }
+      void run(
+        () => reviewInvoiceLines({ id: invoice.id, rejections }),
+        `Approved the rest; ${rejections.length === 1 ? "1 line" : `${rejections.length} lines`} sent back to ${sender}`,
+        "Your decisions didn't save. Check your connection and try again.",
+      );
       return;
     }
     if (step === "rejecting" || step === "removingSent" || step === "removingReceived") {
@@ -152,6 +180,7 @@ export function InvoiceScreen({ id }: { id: string }) {
     idle: "",
     approving: "Confirm approval",
     rejecting: "Reject invoice",
+    lines: "Approve the rest",
     sent: "Record payment sent",
     received: "Confirm payment received",
     removingSent: "Remove payment sent",
@@ -192,7 +221,7 @@ export function InvoiceScreen({ id }: { id: string }) {
         className="flex-1 bg-background"
         keyboardShouldPersistTaps="handled"
         refreshControl={
-          paying ? undefined : (
+          paying || choosingLines ? undefined : (
             <RefreshControl refreshing={refreshing} onRefresh={() => void refresh("pull")} tintColor={colors.mutedForeground} />
           )
         }
@@ -269,6 +298,64 @@ export function InvoiceScreen({ id }: { id: string }) {
                 className="min-h-[88px]"
                 style={{ textAlignVertical: "top" }}
               />
+            </View>
+          </View>
+        ) : invoice && choosingLines ? (
+          <View>
+            <View className="px-margin">
+              <Text variant="caption" className="font-body-medium">
+                Invoice {invoice.number} · {amount}
+              </Text>
+              <Text accessibilityRole="header" className="mt-inline font-heading-heavy text-[34px] uppercase leading-[40px]">
+                Reject some lines
+              </Text>
+              <Text className="mt-inline text-muted-foreground">
+                Lines you reject go back to {sender} as a separate rejected invoice. Every other line is approved. Nothing is saved until you
+                confirm.
+              </Text>
+            </View>
+            <View className="mt-group">
+              {invoice.lines.map((line, index) => {
+                const why = rejected[line.id];
+                const isRejected = why !== undefined;
+                const decide = (reject: boolean) => {
+                  setProblem(null);
+                  setRejected((previous) => ({ ...previous, [line.id]: reject ? (previous[line.id] ?? "") : undefined }));
+                };
+                return (
+                  <View key={line.id}>
+                    {index > 0 ? <RowSeparator /> : null}
+                    <View className="gap-stack px-margin py-item">
+                      <View className="flex-row items-start gap-item">
+                        <Text className="flex-1 font-body-semibold">{line.description}</Text>
+                        <Text className="font-mono text-[15px] leading-[22px]" style={moneyStyle}>
+                          {formatMoney(line.amount)}
+                        </Text>
+                      </View>
+                      <View accessibilityRole="radiogroup" accessibilityLabel={`Decision for ${line.description}`} className="flex-row gap-stack">
+                        <Choice label="Approve" selected={!isRejected} disabled={saving} onPress={() => decide(false)} />
+                        <Choice label="Reject" selected={isRejected} disabled={saving} onPress={() => decide(true)} />
+                      </View>
+                      {isRejected ? (
+                        <Input
+                          accessibilityLabel={`Reason ${sender} will see for ${line.description}`}
+                          placeholder={`Reason ${sender} will see`}
+                          value={why}
+                          onChangeText={(text) => {
+                            setProblem(null);
+                            setRejected((previous) => ({ ...previous, [line.id]: text }));
+                          }}
+                          maxLength={500}
+                          multiline
+                          editable={!saving}
+                          className="min-h-[66px]"
+                          style={{ textAlignVertical: "top" }}
+                        />
+                      ) : null}
+                    </View>
+                  </View>
+                );
+              })}
             </View>
           </View>
         ) : (
@@ -418,7 +505,7 @@ export function InvoiceScreen({ id }: { id: string }) {
                   Open this invoice on the website
                 </Button>
                 <Text variant="caption" className="text-center">
-                  Rejecting only some lines, and writing or editing invoices, are on the website for now.
+                  Writing, editing, sending and voiding invoices are on the website for now.
                 </Text>
               </View>
             ) : null}
@@ -459,18 +546,32 @@ export function InvoiceScreen({ id }: { id: string }) {
                 />
               </View>
             ) : null}
+            {choosingLines ? (
+              <Text className="font-body-semibold">
+                {rejectedCount === 0
+                  ? "Choose Reject on the lines to send back."
+                  : `Sending back ${rejectedCount === 1 ? "1 line" : `${rejectedCount} lines`} (${formatMoney(rejectedAmount(invoice.lines, rejected))}). The rest is approved.`}
+              </Text>
+            ) : null}
             {problem ? (
               <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-destructive">
                 {problem}
               </Text>
             ) : null}
             {step === "idle" ? (
-              <View className={sideBySide ? "flex-row gap-stack" : "gap-stack"}>
-                {buttons.map((button) => (
-                  <Button key={button.step} variant={button.variant} className={sideBySide ? "flex-1" : undefined} onPress={() => show(button.step)}>
-                    {button.label}
+              <View className="gap-stack">
+                <View className={sideBySide ? "flex-row gap-stack" : "gap-stack"}>
+                  {buttons.map((button) => (
+                    <Button key={button.step} variant={button.variant} className={sideBySide ? "flex-1" : undefined} onPress={() => show(button.step)}>
+                      {button.label}
+                    </Button>
+                  ))}
+                </View>
+                {actions?.canRejectLines ? (
+                  <Button variant="ghost" onPress={() => show("lines")}>
+                    Reject some lines
                   </Button>
-                ))}
+                ) : null}
               </View>
             ) : (
               <View className="flex-row items-center gap-stack">
@@ -482,7 +583,7 @@ export function InvoiceScreen({ id }: { id: string }) {
                     <ActivityIndicator color={colors.mutedForeground} />
                   </View>
                 ) : (
-                  <Button variant={step === "approving" || paying ? "accent" : "default"} className="flex-1" onPress={confirm}>
+                  <Button variant={step === "approving" || paying || choosingLines ? "accent" : "default"} className="flex-1" onPress={confirm}>
                     {confirmLabel[step]}
                   </Button>
                 )}

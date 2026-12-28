@@ -5,10 +5,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { useCoV4Flag } from '@/hooks/useCoV4Flag';
 import { resolveUpstreamBillerOrgId } from '@/lib/fcPricingBase';
 import { coLaborCost } from '@/lib/coLaborCost';
-import { approvedLaborForReview, finalizedCOApprovalAmount } from '@/lib/coLineReview';
+import { coBillableTotals, coOrderTotals, contractMaterialResponsibility } from '@/lib/coSubmissionTotals';
 import { getNteUsedAmount } from '@/lib/coPricingPresentation';
-import { crewPricingEntries } from '@/lib/crewHourReview';
-import { summarizeMixedItemLabor } from '@/lib/coItemLaborPricing';
 import { nteCeilingError } from '@/lib/coNteCeiling';
 
 export interface ApproveCOInput {
@@ -206,50 +204,16 @@ export function useChangeOrderDetail(coId: string | null) {
     },
   });
 
-  const billableLaborEntries = laborEntries.filter(entry => !entry.is_actual_cost);
-  const actualCostEntries = laborEntries.filter(entry => entry.is_actual_cost);
-
-  const fcBillableEntries = billableLaborEntries.filter(entry => entry.entered_by_role === 'FC');
-  const fcPricingEntries = crewPricingEntries(fcBillableEntries);
-  const fcLaborTotal = fcBillableEntries.reduce((sum, entry) => sum + (entry.line_total ?? 0), 0);
-  const fcTotalHours = fcBillableEntries
-    .filter(entry => entry.pricing_mode === 'hourly')
-    .reduce((sum, entry) => sum + (entry.hours ?? 0), 0);
-  const fcLumpSumTotal = fcBillableEntries
-    .filter(entry => entry.pricing_mode === 'lump_sum')
-    .reduce((sum, entry) => sum + (entry.line_total ?? 0), 0);
-  const approvedFcLaborTotal = fcPricingEntries.reduce((sum, entry) => sum + (entry.line_total ?? 0), 0);
-  const approvedFcTotalHours = fcPricingEntries
-    .filter(entry => entry.pricing_mode === 'hourly')
-    .reduce((sum, entry) => sum + (entry.hours ?? 0), 0);
-  const approvedFcLumpSumTotal = fcPricingEntries
-    .filter(entry => entry.pricing_mode === 'lump_sum')
-    .reduce((sum, entry) => sum + (entry.line_total ?? 0), 0);
-  const tcLaborTotal = billableLaborEntries
-    .filter(entry => entry.entered_by_role === 'TC')
-    .reduce((sum, entry) => sum + (entry.line_total ?? 0), 0);
-
-  // Each item independently uses crew-derived or manual labor pricing. NULL
-  // inherits the existing order default so historical orders keep their totals.
-  const mixedLabor = summarizeMixedItemLabor(lineItems, laborEntries, !!co?.use_fc_pricing_base);
-  const laborTotal = mixedLabor.laborTotal;
-  const materialsCost = materials.reduce((sum, material) => sum + (material.line_cost ?? 0), 0);
-  const materialsMarkup = materials.reduce((sum, material) => sum + (material.markup_amount ?? 0), 0);
-  const materialsTotal = materials.reduce((sum, material) => sum + (material.billed_amount ?? 0), 0);
-  const equipmentCost = equipment.reduce((sum, item) => sum + (item.cost ?? 0), 0);
-  const equipmentMarkup = equipment.reduce((sum, item) => sum + (item.markup_amount ?? 0), 0);
-  const equipmentTotal = equipment.reduce((sum, item) => sum + (item.billed_amount ?? 0), 0);
-  // Toggle OFF → only TC's own labor counts toward GC price; Toggle ON → use the calculated fc-based price
-  const tcBillableToGC = mixedLabor.hasCrewItems && co?.tc_submitted_price && co.tc_submitted_price > 0
-    ? co.tc_submitted_price
-    : tcLaborTotal;
-  // Bug 2: grandTotal uses tcBillableToGC to avoid double-counting when FC pricing is base
-  const grandTotal = tcBillableToGC + materialsTotal + equipmentTotal;
-  const finalizedApprovalAmount = finalizedCOApprovalAmount(co);
-  const hasPartialLineApproval = finalizedApprovalAmount != null && lineItems.some(item => item.approval_status === 'rejected');
-  const approvedTcBillableToGC = hasPartialLineApproval
-    ? approvedLaborForReview(lineItems, laborEntries)
-    : tcBillableToGC;
+  // One calculation shared with the phone's server, so both price an order the same way.
+  const {
+    billableLaborEntries, actualCostEntries,
+    fcLaborTotal, fcTotalHours, fcLumpSumTotal,
+    approvedFcLaborTotal, approvedFcTotalHours, approvedFcLumpSumTotal,
+    tcLaborTotal, mixedLabor, laborTotal,
+    materialsCost, materialsMarkup, materialsTotal,
+    equipmentCost, equipmentMarkup, equipmentTotal,
+    grandTotal, finalizedApprovalAmount, hasPartialLineApproval, approvedTcBillableToGC,
+  } = coOrderTotals({ co, lineItems, laborEntries, materials, equipment });
   // Bug 4: Split actual costs by role for privacy
   const tcActualCostTotal = actualCostEntries.filter(e => e.entered_by_role === 'TC').reduce((s, e) => s + (e.line_total ?? 0), 0);
   const fcActualCostTotal = actualCostEntries.filter(e => e.entered_by_role === 'FC').reduce((s, e) => s + (e.line_total ?? 0), 0);
@@ -285,9 +249,7 @@ export function useChangeOrderDetail(coId: string | null) {
         .select('from_role, material_responsibility')
         .eq('project_id', co!.project_id)
         .not('material_responsibility', 'is', null);
-      const rows = data ?? [];
-      const trade = rows.find(r => (r.from_role ?? '') !== 'Owner');
-      return ((trade ?? rows[0])?.material_responsibility as 'GC' | 'TC') ?? 'TC';
+      return contractMaterialResponsibility(data ?? []);
     },
   });
 
@@ -305,16 +267,9 @@ export function useChangeOrderDetail(coId: string | null) {
   // (with their own tax + retainage). Those amounts MUST be excluded from the TC's
   // billable headline, tax, retainage, and net-payable calculations or the page will
   // show inflated numbers (e.g. headline shows $1,110 when the TC only bills $747.50).
-  const matResp: 'GC' | 'TC' = ((co as any)?.co_material_responsible_override
-    ?? (co as any)?.materials_responsible
-    ?? contractMatResp
-    ?? 'TC') as 'GC' | 'TC';
-  const eqResp: 'GC' | 'TC' = ((co as any)?.co_equipment_responsible_override
-    ?? (co as any)?.equipment_responsible
-    ?? 'TC') as 'GC' | 'TC';
-  const billableMaterialsTotal = matResp === 'TC' ? materialsTotal : 0;
-  const billableEquipmentTotal = eqResp === 'TC' ? equipmentTotal : 0;
-  const billableGrandTotal = finalizedApprovalAmount ?? (approvedTcBillableToGC + billableMaterialsTotal + billableEquipmentTotal);
+  const { matResp, eqResp, billableMaterialsTotal, billableEquipmentTotal, billableGrandTotal } = coBillableTotals({
+    co, contractMaterialResponsibility: contractMatResp, materialsTotal, equipmentTotal, finalizedApprovalAmount, approvedTcBillableToGC,
+  });
   // The ceiling tracks current billable actuals, not the frozen approval snapshot.
   // Crew-derived labor is already deduplicated in laborTotal.
   const nteUsedAmount = getNteUsedAmount(

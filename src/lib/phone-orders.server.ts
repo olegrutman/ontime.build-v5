@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod/v4";
 
 import type { Database } from "@/integrations/supabase/types";
+import type { ChangeOrder, COEquipmentItem, COLaborEntry, COLineItem, COMaterialItem } from "@/types/changeOrder";
 
 import { apiError } from "./api-route";
 import {
@@ -11,6 +12,7 @@ import {
   crewVersionLabel,
   decisionAlert,
   decisionLabel,
+  forwardBlocker,
   type OrderDetail,
   pricingLabel,
   reasonLabel,
@@ -19,6 +21,9 @@ import {
   type ReviewMode,
 } from "./api-schemas/orders";
 import { toIso } from "./api-schemas/today";
+import { buildCONotification } from "./coNotificationText";
+import { coBillableTotals, coOrderTotals, contractMaterialResponsibility } from "./coSubmissionTotals";
+import { snapshotCOSubmission } from "./coSubmitSnapshot";
 import { siteUrl } from "./api-site";
 
 type Db = SupabaseClient<Database>;
@@ -35,6 +40,8 @@ export interface LoadedOrder {
   otherOrgIds: string[];
   pendingItemIds: string[];
   itemCount: number;
+  pricingType: string | null;
+  useCrewPricing: boolean;
 }
 
 const notEmpty = (value: string | null) => (value && value.trim() ? value.trim() : null);
@@ -45,7 +52,7 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
     supabase
       .from("change_orders")
       .select(
-        "id, co_number, title, document_type, status, pricing_type, nte_cap, reason, reason_note, location_tag, project_id, org_id, assigned_to_org_id, originating_org_id, created_by_role, submitted_at, rejection_note, crew_approved_at, approved_amount",
+        "id, co_number, title, document_type, status, pricing_type, nte_cap, reason, reason_note, location_tag, project_id, org_id, assigned_to_org_id, originating_org_id, created_by_role, submitted_at, rejection_note, crew_approved_at, approved_amount, kept_internal, use_fc_pricing_base",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -143,6 +150,7 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
     break;
   }
 
+  let forward: Detail["forward"] = null;
   let amount: number | null = null;
   let amountLabel: string | null = null;
   let blocker: string | null = null;
@@ -176,6 +184,36 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
       pendingEntries: pendingHours.data.length,
       reviewHere: crewReview != null,
     });
+    if (row.crew_approved_at) {
+      // The same General Contractor the website's forward step resolves: the newest agreement from this company up.
+      const upstream = await supabase
+        .from("project_contracts")
+        .select("to_org_id")
+        .eq("project_id", row.project_id)
+        .eq("from_org_id", reviewerOrgId)
+        .eq("to_role", "General Contractor")
+        .not("to_org_id", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      if (upstream.error) throw upstream.error;
+      const contractorId = upstream.data[0]?.to_org_id ?? null;
+      const contractor = contractorId ? await supabase.from("organizations").select("name").eq("id", contractorId).maybeSingle() : null;
+      const contractorName = contractor && !contractor.error ? (contractor.data?.name ?? null) : null;
+      const cannot = forwardBlocker({
+        keptInternal: row.kept_internal === true,
+        mayApprove,
+        contractorKnown: !!contractorId,
+        pricingType: row.pricing_type,
+        nteCap: row.nte_cap,
+        pendingEntries: pendingHours.data.length,
+      });
+      forward = {
+        canSend: cannot === null,
+        label: `Send to ${contractorName ?? "General Contractor"}`,
+        toCompany: contractorName,
+        note: cannot,
+      };
+    }
   } else if (assignedToMe && assigneeType === "GC" && row.approved_amount != null && ["approved", "contracted", "completed"].includes(row.status)) {
     amount = Number(row.approved_amount);
     amountLabel = "Approved price";
@@ -211,11 +249,13 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
       canApprove: mode !== "none" && blocker === null,
       approveLabel: mode === "crew" ? "Approve crew work" : "Approve",
       asksOwnerBilling: mode === "contractor",
-      canSendBack: mode !== "none" && sendBackBlocker(mode, items.data.length) === null,
+      // As on the website: once crew work is approved, the next step is sending it on, not returning it.
+      canSendBack: mode !== "none" && sendBackBlocker(mode, items.data.length) === null && !(mode === "crew" && !!row.crew_approved_at),
       sendBackLabel: mode === "crew" ? "Send back to crew" : "Reject",
       note: [blocker, sendBackBlocker(mode, items.data.length)].filter(Boolean).join(" ") || null,
     },
     crewReview,
+    forward,
     url: `${siteUrl(request)}/project/${row.project_id}/change-orders/${row.id}`,
   };
 
@@ -229,6 +269,8 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
     otherOrgIds: [...others].filter((value): value is string => !!value && !myOrgIds.includes(value)),
     pendingItemIds,
     itemCount: items.data.length,
+    pricingType: row.pricing_type,
+    useCrewPricing: row.use_fc_pricing_base === true,
   };
 }
 
@@ -275,4 +317,113 @@ export async function recordDecision(
     });
     if (alert.error) console.warn("Order alert was not sent:", alert.error.message);
   }
+}
+
+/**
+ * Sends approved crew work on to the General Contractor: the website's own price and tax freeze, run from the
+ * order's saved rows, then the same protected forward step, history line and alert.
+ */
+export async function forwardCrewOrder(supabase: Db, userId: string, order: LoadedOrder): Promise<void> {
+  const orgId = order.reviewerOrgId;
+  if (!orgId) throw apiError(409, "This order isn't waiting on your company.");
+  const coId = order.detail.id;
+
+  // Read what the order screen reads, so both freeze the same totals.
+  const flag = await supabase.from("co_v4_feature_flags").select("enabled").eq("org_id", orgId).eq("flag", "co_v4").maybeSingle();
+  const masked = !flag.error && flag.data?.enabled === true;
+  const [co, lineItems, labor, materials, equipment, responsibility] = await Promise.all([
+    masked
+      ? supabase.from("change_orders_role_view").select("*").eq("id", coId).maybeSingle()
+      : supabase.from("change_orders").select("*").eq("id", coId).maybeSingle(),
+    masked
+      ? supabase.from("co_line_items_role_view").select("*").eq("co_id", coId).order("sort_order")
+      : supabase.from("co_line_items").select("*").eq("co_id", coId).order("sort_order"),
+    masked
+      ? supabase.from("co_labor_entries_role_view").select("*").eq("co_id", coId)
+      : supabase.from("co_labor_entries").select("*").eq("co_id", coId),
+    masked
+      ? supabase.from("co_material_items_role_view").select("*").eq("co_id", coId)
+      : supabase.from("co_material_items").select("*").eq("co_id", coId),
+    masked
+      ? supabase.from("co_equipment_items_role_view").select("*").eq("co_id", coId)
+      : supabase.from("co_equipment_items").select("*").eq("co_id", coId),
+    supabase
+      .from("project_contracts")
+      .select("from_role, material_responsibility")
+      .eq("project_id", order.projectId)
+      .not("material_responsibility", "is", null),
+  ]);
+  if (co.error) throw co.error;
+  if (lineItems.error) throw lineItems.error;
+  if (labor.error) throw labor.error;
+  if (materials.error) throw materials.error;
+  if (equipment.error) throw equipment.error;
+  if (!co.data) throw apiError(404, "Order not found");
+
+  const header = co.data as unknown as ChangeOrder;
+  const totals = coOrderTotals({
+    co: header,
+    lineItems: lineItems.data as unknown as COLineItem[],
+    laborEntries: labor.data as unknown as COLaborEntry[],
+    materials: materials.data as unknown as COMaterialItem[],
+    equipment: equipment.data as unknown as COEquipmentItem[],
+  });
+  const billable = coBillableTotals({
+    co: header,
+    contractMaterialResponsibility: contractMaterialResponsibility(responsibility.data ?? []),
+    materialsTotal: totals.materialsTotal,
+    equipmentTotal: totals.equipmentTotal,
+    finalizedApprovalAmount: totals.finalizedApprovalAmount,
+    approvedTcBillableToGC: totals.approvedTcBillableToGC,
+  });
+
+  try {
+    await snapshotCOSubmission(supabase, {
+      coId,
+      projectId: order.projectId,
+      isTC: true,
+      currentOrgId: orgId,
+      useFcPricingBase: order.useCrewPricing,
+      pricingType: order.pricingType,
+      financials: {
+        grandTotal: totals.grandTotal,
+        billableGrandTotal: billable.billableGrandTotal,
+        billableMaterialsTotal: billable.billableMaterialsTotal,
+        billableEquipmentTotal: billable.billableEquipmentTotal,
+        laborTotal: totals.laborTotal,
+        materialsTotal: totals.materialsTotal,
+        equipmentTotal: totals.equipmentTotal,
+        fcTotalHours: totals.fcTotalHours,
+        fcLumpSumTotal: totals.fcLumpSumTotal,
+        approvedFcTotalHours: totals.approvedFcTotalHours,
+        approvedFcLumpSumTotal: totals.approvedFcLumpSumTotal,
+      },
+    });
+  } catch (error) {
+    // The freeze refuses in the person's own words ("Confirm a non-zero price…"); database errors keep their handling.
+    if (error instanceof Error && !("code" in error)) throw apiError(409, error.message);
+    throw refusal(error as { code?: string; message?: string });
+  }
+
+  const forwarded = await supabase.rpc("forward_change_order_to_upstream_gc", { _co_id: coId });
+  if (forwarded.error) throw refusal(forwarded.error);
+
+  const amount = totals.grandTotal || null;
+  await recordDecision(supabase, userId, order, { action: "forwarded_to_gc", amount });
+  const next = await supabase.from("change_orders").select("assigned_to_org_id").eq("id", coId).maybeSingle();
+  const nextOrgId = next.error ? null : (next.data?.assigned_to_org_id ?? null);
+  if (!nextOrgId) return;
+  const words = buildCONotification("CHANGE_SUBMITTED", order.title, amount ?? undefined);
+  const alert = await supabase.from("notifications").insert({
+    recipient_user_id: null,
+    recipient_org_id: nextOrgId,
+    type: "CHANGE_SUBMITTED",
+    title: words.title,
+    body: words.body,
+    entity_type: "change_order",
+    entity_id: coId,
+    action_url: `/project/${order.projectId}/change-orders/${coId}`,
+    is_read: false,
+  });
+  if (alert.error) console.warn("Order alert was not sent:", alert.error.message);
 }

@@ -76,3 +76,29 @@ export function invoiceSections<T extends { status: string; todo: string | null 
     { key: "voided", title: "Voided", data: rest.filter((invoice) => invoice.status === "VOIDED") },
   ].filter((section) => section.data.length > 0);
 }
+
+export type LineRejection = { lineId: string; reason: string };
+
+/**
+ * The line rejections to send, or what still stops them: at least one line rejected, at least one kept, and a
+ * reason the sender can read for every rejected line. `rejected` holds the reason typed for each rejected line.
+ */
+export function lineRejections(
+  lineIds: readonly string[],
+  rejected: Readonly<Record<string, string | undefined>>,
+): { problem: string | null; rejections: LineRejection[] } {
+  const rejections = lineIds.flatMap((lineId): LineRejection[] => {
+    const reason = rejected[lineId];
+    return reason === undefined ? [] : [{ lineId, reason: reason.trim() }];
+  });
+  if (rejections.length === 0) return { problem: "Choose Reject on at least one line, or go back and approve the whole invoice.", rejections: [] };
+  if (rejections.length >= lineIds.length) return { problem: "To send back every line, go back and reject the whole invoice instead.", rejections: [] };
+  if (rejections.some((entry) => entry.reason.length < 3)) return { problem: "Write why each rejected line is rejected. The sender will see it.", rejections: [] };
+  return { problem: null, rejections };
+}
+
+/** What the rejected lines add up to. */
+export function rejectedAmount(lines: readonly { id: string; amount: number }[], rejected: Readonly<Record<string, string | undefined>>): number {
+  const cents = lines.filter((line) => rejected[line.id] !== undefined).reduce((sum, line) => sum + Math.round(line.amount * 100), 0);
+  return cents / 100;
+}

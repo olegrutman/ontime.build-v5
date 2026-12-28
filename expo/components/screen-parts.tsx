@@ -117,12 +117,12 @@ export function ListRow({
   );
 }
 
-/** One thing waiting on the person's company. An order or an invoice opens in the app; the rest open the website page where they act. */
+/** One thing waiting on the person's company. An order, an invoice or an invitation opens in the app; the rest open the website page where they act. */
 export function WaitingRow({ item, showProject = true }: { item: GetTodayOutput["items"][number]; showProject?: boolean }) {
   const router = useRouter();
   const amount = item.amount == null ? null : money.format(item.amount);
   const detail = showProject ? item.projectName : item.fromCompany;
-  const inApp = item.kind === "order" || item.kind === "invoice";
+  const inApp = item.kind === "order" || item.kind === "invoice" || item.kind === "invite";
   return (
     <ListRow
       title={item.title}
@@ -132,6 +132,7 @@ export function WaitingRow({ item, showProject = true }: { item: GetTodayOutput[
       onPress={() => {
         if (item.kind === "order") router.push({ pathname: "/order/[id]", params: { id: item.id } });
         else if (item.kind === "invoice") router.push({ pathname: "/invoice/[id]", params: { id: item.id } });
+        else if (item.kind === "invite") router.push({ pathname: "/invitation/[projectId]", params: { projectId: item.projectId } });
         else void WebBrowser.openBrowserAsync(item.url);
       }}
       trailing={

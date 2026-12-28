@@ -38,6 +38,8 @@ export const InvoiceActions = z.object({
   canConfirmReceived: z.boolean(),
   canRemoveSent: z.boolean(),
   canRemoveReceived: z.boolean(),
+  // Rejecting some lines and approving the rest; needs at least two lines.
+  canRejectLines: z.boolean().optional(),
 });
 
 export const InvoiceDetail = z.object({
@@ -98,6 +100,11 @@ export const InvoicePaymentInput = z.object({
   reference: z.string().trim().max(100).optional(),
   note: z.string().trim().max(500).optional(),
 });
+export const ReviewInvoiceLinesInput = z.object({
+  id: z.uuid(),
+  // The lines sent back; every other line is approved.
+  rejections: z.array(z.object({ lineId: z.uuid(), reason: z.string().trim().max(500) })).min(1).max(500),
+});
 export const RemoveInvoicePaymentInput = z.object({ id: z.uuid(), reason });
 
 export interface InvoiceParties {
@@ -119,7 +126,13 @@ export function invoiceSides(parties: InvoiceParties, orgIds: readonly string[])
  * Who may do what, the same rules as the website: the receiving company approves or rejects a submitted invoice and
  * records that a payment was sent; only the issuing company's confirmation marks it paid; each side removes its own entry.
  */
-export function invoiceActions(input: { status: string; paymentSent: boolean; isIssuer: boolean; isPayer: boolean }): z.infer<typeof InvoiceActions> {
+export function invoiceActions(input: {
+  status: string;
+  paymentSent: boolean;
+  isIssuer: boolean;
+  isPayer: boolean;
+  lineCount?: number | undefined;
+}): z.infer<typeof InvoiceActions> {
   const submitted = input.status === "SUBMITTED";
   const approved = input.status === "APPROVED";
   return {
@@ -129,7 +142,25 @@ export function invoiceActions(input: { status: string; paymentSent: boolean; is
     canConfirmReceived: input.isIssuer && approved,
     canRemoveSent: input.isPayer && approved && input.paymentSent,
     canRemoveReceived: input.isIssuer && input.status === "PAID",
+    canRejectLines: input.isPayer && submitted && (input.lineCount ?? 0) > 1,
   };
+}
+
+/**
+ * What is wrong with a set of line rejections; null when they can be saved. The website's rule: every rejected
+ * line needs a reason, and at least one line stays approved (rejecting them all is rejecting the invoice).
+ */
+export function lineRejectionsError(
+  lineIds: readonly string[],
+  rejections: readonly { lineId: string; reason: string }[],
+): string | null {
+  if (rejections.length === 0) return "Choose at least one line to reject.";
+  const chosen = new Set(rejections.map((entry) => entry.lineId));
+  if (chosen.size !== rejections.length) return "Reject each line only once.";
+  if (rejections.some((entry) => !lineIds.includes(entry.lineId))) return "This invoice changed. Refresh and choose the lines again.";
+  if (rejections.some((entry) => entry.reason.trim().length < 3)) return "Give a reason for each rejected line.";
+  if (chosen.size >= lineIds.length) return "To send back every line, reject the whole invoice instead.";
+  return null;
 }
 
 /** The next step waiting on the viewer's company, for the invoice list. */

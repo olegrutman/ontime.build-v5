@@ -66,7 +66,7 @@ describe("phone order review: what must be done on the website", () => {
     expect(crewBlocker({ ...crew, hoursReviewed: true })).toBeNull();
     expect(crewBlocker({ ...crew, crewBillableEntries: 0 })).toBeNull();
     expect(crewBlocker({ ...crew, hoursReviewed: true, mayApprove: false })).toMatch(/permission/);
-    expect(crewBlocker({ ...crew, crewApproved: true })).toMatch(/General Contractor/);
+    expect(crewBlocker({ ...crew, crewApproved: true })).toBe("Crew work is approved.");
   });
   it("says where the crew's hours stand when approval has to wait", () => {
     const crew = { crewApproved: false, mayApprove: true, crewBillableEntries: 2, hoursReviewed: false };

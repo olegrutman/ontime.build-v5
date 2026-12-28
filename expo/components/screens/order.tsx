@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { approveOrder, getOrder, sendBackOrder, type GetOrderOutput } from "@/lib/api.gen";
+import { approveOrder, forwardOrder, getOrder, sendBackOrder, type GetOrderOutput } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { decisionFailure } from "@/lib/order-failure";
@@ -20,7 +20,7 @@ import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 
 type Order = GetOrderOutput;
-type Step = "idle" | "approving" | "sendingBack";
+type Step = "idle" | "approving" | "sendingBack" | "forwarding";
 
 const STATUS: Record<string, string> = {
   draft: "Draft",
@@ -112,6 +112,24 @@ export function OrderScreen({ id }: { id: string }) {
     }
   };
 
+  const forwardTo = order?.forward?.toCompany ?? "the General Contractor";
+  const forward = async () => {
+    if (!order || saving) return;
+    setSaving(true);
+    setProblem(null);
+    try {
+      const saved = await forwardOrder({ id: order.id });
+      setData(() => saved);
+      setStep("idle");
+      success();
+      toast.show({ message: `Sent to ${forwardTo} for approval`, symbol: "paperplane.fill" });
+    } catch (error) {
+      setProblem(decisionFailure(error, "The order wasn't sent. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const facts = order
     ? [
         { label: "Status", value: STATUS[order.status] ?? "Other" },
@@ -120,7 +138,8 @@ export function OrderScreen({ id }: { id: string }) {
         ...(order.location ? [{ label: "Where", value: order.location }] : []),
       ]
     : [];
-  const hasActions = !!order && (order.review.canApprove || order.review.canSendBack);
+  const canForward = order?.forward?.canSend === true;
+  const hasActions = !!order && (order.review.canApprove || order.review.canSendBack || canForward);
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
@@ -177,6 +196,7 @@ export function OrderScreen({ id }: { id: string }) {
                 </View>
               ) : null}
               {order.review.note ? <Text className="mt-inset">{order.review.note}</Text> : null}
+              {order.forward?.note ? <Text className="mt-inset">{order.forward.note}</Text> : null}
             </View>
           ) : null}
         </View>
@@ -290,6 +310,11 @@ export function OrderScreen({ id }: { id: string }) {
                 ) : null}
               </View>
             ) : null}
+            {step === "forwarding" ? (
+              <Text className="font-body-semibold">
+                Send this approved {order.kind.toLowerCase()} to {forwardTo} for their approval? It goes at your company's price for it.
+              </Text>
+            ) : null}
             {step === "sendingBack" ? (
               <View className="gap-stack">
                 <Text className="font-body-semibold">What does {sender} need to fix?</Text>
@@ -326,6 +351,11 @@ export function OrderScreen({ id }: { id: string }) {
                     {order.review.approveLabel}
                   </Button>
                 ) : null}
+                {canForward && order.forward ? (
+                  <Button variant="accent" className="flex-1" onPress={() => show("forwarding")}>
+                    {order.forward.label}
+                  </Button>
+                ) : null}
               </View>
             ) : (
               <View className="flex-row items-center gap-stack">
@@ -339,6 +369,10 @@ export function OrderScreen({ id }: { id: string }) {
                 ) : step === "approving" ? (
                   <Button variant="accent" className="flex-1" onPress={() => void approve()}>
                     Confirm approval
+                  </Button>
+                ) : step === "forwarding" ? (
+                  <Button variant="accent" className="flex-1" onPress={() => void forward()}>
+                    Send for approval
                   </Button>
                 ) : (
                   <Button variant="default" className="flex-1" onPress={() => void sendBack()}>
