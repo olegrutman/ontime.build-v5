@@ -1,3 +1,3 @@
-import { TodayScreen } from "@/components/screens/today";
+import { HomeScreen } from "@/components/screens/home";
 
-export default TodayScreen;
+export default HomeScreen;

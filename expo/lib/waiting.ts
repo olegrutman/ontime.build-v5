@@ -28,7 +28,14 @@ export function waitingHeadline(count: number): string {
   return count === 1 ? "1 item is waiting on you" : `${count} items are waiting on you`;
 }
 
-const STATUS_TITLES: Record<string, string> = { active: "Active", setup: "In setup", archived: "Archived" };
+const STATUS_TITLES: Record<string, string> = {
+  active: "Active",
+  setup: "In setup",
+  draft: "In setup",
+  on_hold: "On hold",
+  completed: "Completed",
+  archived: "Archived",
+};
 
 /** A project status in the website's words; one this version doesn't know reads "Other". */
 export function statusTitle(status: string): string {

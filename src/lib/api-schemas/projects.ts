@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 
+import { ProjectMoney, ProjectNextAction } from "./home";
+
 /** One project the signed-in person's company works on, in the words the website uses. */
 export const ProjectSummary = z.object({
   id: z.uuid(),
@@ -15,6 +17,9 @@ export const ProjectSummary = z.object({
   updatedAt: z.iso.datetime({ offset: true }).nullable(),
   // The project's page on the website.
   url: z.string(),
+  // The project card's numbers for the person's company; null where the website shows none (a Supplier).
+  money: ProjectMoney.nullable().optional(),
+  nextAction: ProjectNextAction.nullable().optional(),
 });
 
 export const ProjectList = z.object({ projects: z.array(ProjectSummary) });

@@ -241,6 +241,69 @@ export function confirmInvoicePaymentReceived(input: ConfirmInvoicePaymentReceiv
   return api.post<ConfirmInvoicePaymentReceivedOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/payment-received`, rest);
 }
 
+export interface GetHomeInput {
+  today: string;
+}
+export interface GetHomeOutput {
+  firstName: string | null;
+  company: {
+    name: string;
+    kind: string;
+  } | null;
+  counts: {
+    active: number;
+    setup: number;
+    onHold: number;
+    attention: number;
+  };
+  overview: {
+    health: "green" | "amber" | "red" | "neutral" | "__unknown__";
+    healthLabel: string;
+    marginLabel: string;
+    margin: number | null;
+    marginPct: number | null;
+    summary: string;
+    ledger: {
+      title: string;
+      rows: {
+        label: string;
+        amount: number | null;
+        signed: boolean;
+        tone: "pos" | "neg" | "neutral" | "muted" | "__unknown__";
+        emphasis: boolean;
+      }[];
+      footer: string;
+    }[];
+  } | null;
+  fieldOperations: {
+    needsAttention: boolean;
+    reviews: number;
+    reportedToday: number;
+    activeProjects: number;
+    missingToday: number;
+    blockers: number;
+    draftsToSubmit: number | null;
+    rows: {
+      projectId: string;
+      projectName: string;
+      company: string;
+      status: string;
+      tone: "attention" | "done" | "quiet" | "__unknown__";
+      blocker: boolean;
+      pulse: {
+        date: string;
+        status: "blocker" | "pending" | "released" | "draft" | "none" | "__unknown__";
+      }[];
+      action: "review" | "continue_draft" | "view_report" | "new_report" | "none" | "__unknown__";
+      url: string;
+    }[];
+  } | null;
+}
+/** The Home dashboard for the signed-in person's company: counts, portfolio health and Field Operations. */
+export function getHome(input: GetHomeInput): Promise<GetHomeOutput> {
+  return api.get<GetHomeOutput>(`/api/public/home` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"overview":{"anyOf":{"object":{"props":{"health":{"enum":["green","amber","red","neutral"]},"ledger":{"items":{"props":{"rows":{"items":{"props":{"tone":{"enum":["pos","neg","neutral","muted"]}}}}}}}}}}},"fieldOperations":{"anyOf":{"object":{"props":{"rows":{"items":{"props":{"tone":{"enum":["attention","done","quiet"]},"pulse":{"items":{"props":{"status":{"enum":["blocker","pending","released","draft","none"]}}}},"action":{"enum":["review","continue_draft","view_report","new_report","none"]}}}}}}}}}}) as GetHomeOutput);
+}
+
 export interface GetInvoiceInput {
   id: string;
 }
@@ -321,6 +384,12 @@ export interface GetMeOutput {
     kind: string;
     isAdmin: boolean;
   }[];
+  links?: {
+    reports: string;
+    reminders: string;
+    team: string;
+    partners: string;
+  };
 }
 export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`);
@@ -395,6 +464,24 @@ export interface GetProjectOutput {
   role: string | null;
   updatedAt: string | null;
   url: string;
+  money?: {
+    health: "green" | "amber" | "red" | "neutral" | "__unknown__";
+    healthLabel: string;
+    progressPct: number | null;
+    contractLabel: string;
+    contract: number;
+    margin: number | null;
+    marginPct: number | null;
+    costLabel: string | null;
+    costs: number | null;
+    unbilled: number;
+  } | null;
+  nextAction?: {
+    label: string;
+    tone: "urgent" | "normal" | "neutral" | "__unknown__";
+    opens: "order" | "invoice" | "project" | "__unknown__";
+    id: string;
+  } | null;
   street: string | null;
   companies: {
     id: string;
@@ -406,7 +493,7 @@ export interface GetProjectOutput {
 /** One project the signed-in person may see, with the companies that have joined it. */
 export function getProject(input: GetProjectInput): Promise<GetProjectOutput> {
   const { id, ...rest } = input;
-  return api.get<GetProjectOutput>(`/api/public/projects/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+  return api.get<GetProjectOutput>(`/api/public/projects/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"money":{"anyOf":{"object":{"props":{"health":{"enum":["green","amber","red","neutral"]}}}}},"nextAction":{"anyOf":{"object":{"props":{"tone":{"enum":["urgent","normal","neutral"]},"opens":{"enum":["order","invoice","project"]}}}}}}}) as GetProjectOutput);
 }
 
 export interface GetTodayOutput {
@@ -472,11 +559,29 @@ export interface ListProjectsOutput {
     role: string | null;
     updatedAt: string | null;
     url: string;
+    money?: {
+      health: "green" | "amber" | "red" | "neutral" | "__unknown__";
+      healthLabel: string;
+      progressPct: number | null;
+      contractLabel: string;
+      contract: number;
+      margin: number | null;
+      marginPct: number | null;
+      costLabel: string | null;
+      costs: number | null;
+      unbilled: number;
+    } | null;
+    nextAction?: {
+      label: string;
+      tone: "urgent" | "normal" | "neutral" | "__unknown__";
+      opens: "order" | "invoice" | "project" | "__unknown__";
+      id: string;
+    } | null;
   }[];
 }
 /** The projects the signed-in person's companies own or have joined, running jobs first. */
 export function listProjects(): Promise<ListProjectsOutput> {
-  return api.get<ListProjectsOutput>(`/api/public/projects`);
+  return api.get<ListProjectsOutput>(`/api/public/projects`).then((data) => _knownEnums(data, {"props":{"projects":{"items":{"props":{"money":{"anyOf":{"object":{"props":{"health":{"enum":["green","amber","red","neutral"]}}}}},"nextAction":{"anyOf":{"object":{"props":{"tone":{"enum":["urgent","normal","neutral"]},"opens":{"enum":["order","invoice","project"]}}}}}}}}}}) as ListProjectsOutput);
 }
 
 export interface MarkAlertReadInput {

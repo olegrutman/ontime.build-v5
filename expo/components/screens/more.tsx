@@ -1,0 +1,54 @@
+import * as WebBrowser from "expo-web-browser";
+import { RefreshControl, ScrollView, View } from "react-native";
+
+import { ListRow, ListSkeleton, LoadFailed, RowSeparator, ScreenTitle } from "@/components/screen-parts";
+import { Text } from "@/components/ui/Text";
+import { getMe } from "@/lib/api.gen";
+import { readable } from "@/lib/layout";
+import { useTabScreenPadding } from "@/lib/tab-screen";
+import { useThemeColors } from "@/lib/theme";
+import { useLoad } from "@/lib/use-load";
+
+const PAGES = [
+  { key: "reports", title: "Reports", detail: "Yearly and project reports, billed or cash" },
+  { key: "reminders", title: "Reminders", detail: "Your own follow-ups and due dates" },
+  { key: "team", title: "My Team", detail: "People in your company and what they can see" },
+  { key: "partners", title: "Partners", detail: "Companies you work with" },
+] as const;
+
+/** The website's side menu beyond projects: each page opens on the website until the app has its own screen for it. */
+export function MoreScreen() {
+  const padding = useTabScreenPadding();
+  const colors = useThemeColors();
+  const { load, refreshing, refresh } = useLoad(getMe, "Couldn't load this menu. Check your connection.");
+  const links = load.state === "ready" ? load.data.links : undefined;
+
+  return (
+    <ScrollView
+      className="flex-1 bg-background"
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh("pull")} tintColor={colors.mutedForeground} />}
+      contentContainerStyle={[readable, padding]}
+    >
+      <View className="px-margin pb-item">
+        <ScreenTitle>More</ScreenTitle>
+        {load.state === "loading" ? <ListSkeleton label="Loading the menu" /> : null}
+        {load.state === "failed" ? <LoadFailed message={load.message} onRetry={load.canRetry ? () => void refresh("first") : undefined} /> : null}
+        {load.state === "ready" && !links ? <Text className="mt-stack text-muted-foreground">These pages are on the Ontime website.</Text> : null}
+      </View>
+      {links
+        ? PAGES.map((page, index) => (
+            <View key={page.key}>
+              {index > 0 ? <RowSeparator /> : null}
+              <ListRow
+                title={page.title}
+                detail={page.detail}
+                opens="website"
+                label={page.title}
+                onPress={() => void WebBrowser.openBrowserAsync(links[page.key])}
+              />
+            </View>
+          ))
+        : null}
+    </ScrollView>
+  );
+}

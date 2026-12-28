@@ -2,6 +2,7 @@ import { forwardRef, useState, type ReactNode } from 'react';
 import { Maximize2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { fmt, fmtSigned } from '@/lib/moneyShort';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 /* ─── Design tokens ─── */
@@ -22,15 +23,7 @@ export const fontMono = { fontFamily: "'IBM Plex Mono', monospace", fontWeight: 
 export const fontLabel = { fontFamily: "'DM Sans', sans-serif" } as const;
 
 /* ─── Helpers ─── */
-export function fmt(n: number): string {
-  if (Math.abs(n) >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
-  if (Math.abs(n) >= 1_000) return `$${(n / 1_000).toFixed(n % 1000 === 0 ? 0 : 1)}K`;
-  return `$${n.toLocaleString()}`;
-}
-
-export function fmtSigned(n: number): string {
-  return n >= 0 ? `+${fmt(n)}` : `-${fmt(Math.abs(n))}`;
-}
+export { fmt, fmtSigned };
 
 /* ─── Pill ─── */
 export type PillType = 'pg' | 'pr' | 'pa' | 'pb' | 'pm' | 'pw' | 'pn';

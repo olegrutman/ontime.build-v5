@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
+import { projectMoney, projectNextAction } from "@/lib/api-schemas/home";
 import { compareProjects, kindLabel, placeLabel, ProjectList, roleLabel } from "@/lib/api-schemas/projects";
 import { toIso } from "@/lib/api-schemas/today";
 import { siteUrl } from "@/lib/api-site";
+import { currentCompany, dashboardSnapshot } from "@/lib/phone-home.server";
 
 export const Route = createFileRoute("/api/public/projects")({
   server: {
@@ -51,6 +53,13 @@ export const Route = createFileRoute("/api/public/projects")({
             .order("id");
           if (projects.error) throw projects.error;
 
+          // The card numbers come from the website's own dashboard calculation for the person's company.
+          const { org } = await currentCompany(supabase, userId);
+          const role = org && org.type !== "SUPPLIER" ? org.type : null;
+          const snapshot = org && role ? await dashboardSnapshot(supabase, org, userId) : null;
+          const details = new Map((snapshot?.projects ?? []).map((project) => [project.id, project]));
+          const financials = new Map((snapshot?.projectFinancials ?? []).map((detail) => [detail.projectId, detail]));
+
           const site = siteUrl(request);
           return {
             projects: projects.data
@@ -63,6 +72,11 @@ export const Route = createFileRoute("/api/public/projects")({
                 role: roleLabel(roleByProject.get(row.id)),
                 updatedAt: toIso(row.updated_at),
                 url: `${site}/project/${row.id}`,
+                money: role && details.has(row.id) ? projectMoney(details.get(row.id)!, financials.get(row.id), role) : null,
+                nextAction:
+                  snapshot && details.has(row.id)
+                    ? projectNextAction(row.id, snapshot.financialDocs, snapshot.attentionItems)
+                    : null,
               }))
               .sort(compareProjects),
           };

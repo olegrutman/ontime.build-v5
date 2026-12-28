@@ -11,7 +11,7 @@ export interface AppTab {
 
 /** The app's main sections, in thumb order. Both tab layouts map over this list, so Quick view cannot drift from the phones. */
 export const tabs: AppTab[] = [
-  { name: "index", title: "Today", sf: { default: "checklist", selected: "checklist" }, md: "checklist", web: "checklist" },
+  { name: "index", title: "Home", sf: { default: "house", selected: "house.fill" }, md: "home", web: "home" },
   { name: "projects", title: "Projects", sf: { default: "building.2", selected: "building.2.fill" }, md: "apartment", web: "apartment" },
   { name: "alerts", title: "Alerts", sf: { default: "bell", selected: "bell.fill" }, md: "notifications", web: "notifications" },
   {
@@ -21,4 +21,5 @@ export const tabs: AppTab[] = [
     md: "account_circle",
     web: "account_circle",
   },
+  { name: "more", title: "More", sf: { default: "ellipsis.circle", selected: "ellipsis.circle.fill" }, md: "more_horiz", web: "more_horiz" },
 ];

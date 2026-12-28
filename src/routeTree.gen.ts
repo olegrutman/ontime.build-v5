@@ -50,6 +50,7 @@ import { Route as ProjectsArchiveRouteImport } from './routes/projects/archive'
 import { Route as SupplierEstimatesRouteImport } from './routes/supplier/estimates'
 import { Route as SupplierInventoryRouteImport } from './routes/supplier/inventory'
 import { Route as ApiPublicAlertsRouteImport } from './routes/api/public/alerts'
+import { Route as ApiPublicHomeRouteImport } from './routes/api/public/home'
 import { Route as ApiPublicInvoicesRouteImport } from './routes/api/public/invoices'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicProjectsRouteImport } from './routes/api/public/projects'
@@ -305,6 +306,11 @@ const SupplierInventoryRoute = SupplierInventoryRouteImport.update({
 const ApiPublicAlertsRoute = ApiPublicAlertsRouteImport.update({
   id: '/api/public/alerts',
   path: '/api/public/alerts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHomeRoute = ApiPublicHomeRouteImport.update({
+  id: '/api/public/home',
+  path: '/api/public/home',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicInvoicesRoute = ApiPublicInvoicesRouteImport.update({
@@ -625,6 +631,7 @@ export interface FileRoutesByFullPath {
   '/auth/': typeof AuthIndexRoute
   '/platform/': typeof PlatformIndexRoute
   '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
+  '/api/public/home': typeof ApiPublicHomeRoute
   '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
@@ -719,6 +726,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthIndexRoute
   '/platform': typeof PlatformIndexRoute
   '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
+  '/api/public/home': typeof ApiPublicHomeRoute
   '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
@@ -814,6 +822,7 @@ export interface FileRoutesById {
   '/auth/': typeof AuthIndexRoute
   '/platform/': typeof PlatformIndexRoute
   '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
+  '/api/public/home': typeof ApiPublicHomeRoute
   '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
@@ -910,6 +919,7 @@ export interface FileRouteTypes {
     | '/auth/'
     | '/platform/'
     | '/api/public/alerts'
+    | '/api/public/home'
     | '/api/public/invoices'
     | '/api/public/me'
     | '/api/public/projects'
@@ -1004,6 +1014,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/platform'
     | '/api/public/alerts'
+    | '/api/public/home'
     | '/api/public/invoices'
     | '/api/public/me'
     | '/api/public/projects'
@@ -1098,6 +1109,7 @@ export interface FileRouteTypes {
     | '/auth/'
     | '/platform/'
     | '/api/public/alerts'
+    | '/api/public/home'
     | '/api/public/invoices'
     | '/api/public/me'
     | '/api/public/projects'
@@ -1193,6 +1205,7 @@ export interface RootRouteChildren {
   AuthIndexRoute: typeof AuthIndexRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
   ApiPublicAlertsRoute: typeof ApiPublicAlertsRouteWithChildren
+  ApiPublicHomeRoute: typeof ApiPublicHomeRoute
   ApiPublicInvoicesRoute: typeof ApiPublicInvoicesRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicProjectsRoute: typeof ApiPublicProjectsRouteWithChildren
@@ -1522,6 +1535,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/alerts'
       fullPath: '/api/public/alerts'
       preLoaderRoute: typeof ApiPublicAlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/home': {
+      id: '/api/public/home'
+      path: '/api/public/home'
+      fullPath: '/api/public/home'
+      preLoaderRoute: typeof ApiPublicHomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/invoices': {
@@ -1995,6 +2015,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthIndexRoute: AuthIndexRoute,
   PlatformIndexRoute: PlatformIndexRoute,
   ApiPublicAlertsRoute: ApiPublicAlertsRouteWithChildren,
+  ApiPublicHomeRoute: ApiPublicHomeRoute,
   ApiPublicInvoicesRoute: ApiPublicInvoicesRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicProjectsRoute: ApiPublicProjectsRouteWithChildren,
