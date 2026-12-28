@@ -172,6 +172,8 @@ export const ProjectOrders = z.object({
   filters: z.array(z.object({ key: z.string(), label: z.string(), count: z.number() })),
   orders: z.array(OrderRow),
   url: z.string(),
+  // "New Change Order" when this person may start one in the app; absent otherwise.
+  create: z.string().optional(),
 });
 
 export const ApproveOrderInput = z.object({

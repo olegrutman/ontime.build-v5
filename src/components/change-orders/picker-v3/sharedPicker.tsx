@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import type { SystemOption, CauseOption } from './types';
+import type { SystemOption } from './types';
 
 export const FALLBACK_LOCATIONS = [
   { id: 'l1', icon: '🏢', label: 'Level 1', sub: 'Ground floor' },
@@ -20,50 +20,8 @@ export const SYSTEMS: SystemOption[] = [
   { id: 'other', icon: '⊞', label: 'Other', sub: 'Specify system' },
 ];
 
-export const CAUSES: { group: string; groupColor: string; groupLabel: string; groupMeta: string; items: CauseOption[] }[] = [
-  {
-    group: 'conflict', groupColor: 'bg-type-sov',
-    groupLabel: 'Someone else changed something', groupMeta: '→ usually a Change Order, billable',
-    items: [
-      { id: 'mech', group: 'conflict', icon: '🔧', label: 'Mechanical Conflict', sub: 'HVAC needs clearance', docType: 'CO', billable: 'yes', suggested: true, reason: 'gc_request' as import('@/types/changeOrder').COReasonCode, allowedSystems: ['floor', 'wall', 'ceiling', 'roof'] },
-      { id: 'plumb', group: 'conflict', icon: '💧', label: 'Plumbing Conflict', sub: 'Waste / supply routing', docType: 'CO', billable: 'yes', reason: 'gc_request' as import('@/types/changeOrder').COReasonCode, allowedSystems: ['floor', 'wall', 'ceiling'] },
-      { id: 'elec', group: 'conflict', icon: '⚡', label: 'Electrical Conflict', sub: 'Panel, conduit, fixture', docType: 'CO', billable: 'yes', reason: 'gc_request' as import('@/types/changeOrder').COReasonCode, allowedSystems: ['floor', 'wall', 'ceiling'] },
-      { id: 'gc', group: 'conflict', icon: '📋', label: 'Contractor Request', sub: 'Field directive from the general contractor', docType: 'CO', billable: 'yes', reason: 'gc_request' as import('@/types/changeOrder').COReasonCode },
-      { id: 'plan', group: 'conflict', icon: '📐', label: 'Plan Revision', sub: 'Architect / engineer change', docType: 'CO', billable: 'yes', reason: 'design_change' as import('@/types/changeOrder').COReasonCode },
-      { id: 'unfor', group: 'conflict', icon: '❓', label: 'Unforeseen Condition', sub: 'Hidden damage, existing', docType: 'CO', billable: 'yes', reason: 'other' as import('@/types/changeOrder').COReasonCode },
-    ],
-  },
-  {
-    group: 'site_issue', groupColor: 'bg-state-open',
-    groupLabel: 'Something on site went wrong', groupMeta: '→ usually a Work Order, sometimes backcharge',
-    items: [
-      { id: 'dmg', group: 'site_issue', icon: '⚠', label: 'Damaged Work', sub: 'By us, others, weather, theft', docType: 'WO', billable: 'maybe', reason: 'damaged_by_others' as import('@/types/changeOrder').COReasonCode },
-      { id: 'frame', group: 'site_issue', icon: '📏', label: 'Framing Correction', sub: 'Out of plumb, wrong member', docType: 'WO', billable: 'no', reason: 'rework' as import('@/types/changeOrder').COReasonCode, allowedSystems: ['floor', 'wall', 'roof', 'ceiling', 'deck', 'stair', 'openings'] },
-      { id: 'miss', group: 'site_issue', icon: '⊟', label: 'Missed Scope', sub: 'Gap in plans', docType: 'CO', billable: 'yes', reason: 'addition' as import('@/types/changeOrder').COReasonCode },
-      { id: 'mat', group: 'site_issue', icon: '📦', label: 'Material Defect', sub: 'Wrong / defective', docType: 'WO', billable: 'maybe', reason: 'other' as import('@/types/changeOrder').COReasonCode },
-    ],
-  },
-  {
-    group: 'addon', groupColor: 'bg-state-approved',
-    groupLabel: 'Add-on / additional scope', groupMeta: '→ Change Order',
-    items: [
-      { id: 'upg', group: 'addon', icon: '⬆', label: 'Owner Upgrade', sub: 'Spec or finish upgrade', docType: 'CO', billable: 'yes', reason: 'owner_request' as import('@/types/changeOrder').COReasonCode },
-      { id: 've', group: 'addon', icon: '⇄', label: 'Value Engineering', sub: 'Swap to reduce / improve', docType: 'CO', billable: 'yes', reason: 'design_change' as import('@/types/changeOrder').COReasonCode },
-      { id: 'punch', group: 'addon', icon: '✓', label: 'Punch List Add', sub: 'Beyond original contract', docType: 'WO', billable: 'maybe', reason: 'addition' as import('@/types/changeOrder').COReasonCode },
-    ],
-  },
-];
-
-export function floorLabel(n: number): string {
-  switch (n) {
-    case 1: return 'Main Floor';
-    case 2: return 'Second Floor';
-    case 3: return 'Third Floor';
-    case 4: return 'Fourth Floor';
-    case 5: return 'Fifth Floor';
-    default: return `Level ${n}`;
-  }
-}
+export { CAUSES } from './causes';
+export { floorLabel } from '@/lib/coBuilderCatalog';
 
 export function Tile({ selected, onClick, icon, label, sub, badge }: {
   selected: boolean; onClick: () => void; icon: string; label: string; sub: string; badge?: string | undefined;

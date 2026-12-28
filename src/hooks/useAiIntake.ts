@@ -1,20 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
-export interface AiIntakeLine {
-  order: number;
-  title: string;
-  problem: string;
-  catalog_slug: string | null;
-  catalog_name: string | null;
-  scenario_id: string | null;
-  location_hint: string | null;
-  qty: number | null;
-  unit: string | null;
-  group_key: string | null;
-  confidence: number;
-  reasoning?: string | undefined;
-}
+export { linesFromIntake, type AiIntakeLine } from '@/lib/coIntake';
 
 export interface AiIntakeStartResult {
   intake_id: string;
@@ -63,23 +50,4 @@ export function useAiIntake(intakeId: string | null | undefined) {
       return data;
     },
   });
-}
-
-export function linesFromIntake(row: { output_json?: any } | null | undefined): AiIntakeLine[] {
-  const raw = row?.output_json?.lines;
-  if (!Array.isArray(raw)) return [];
-  return raw.map((l: any, i: number) => ({
-    order: l.order ?? i + 1,
-    title: l.title ?? '',
-    problem: l.problem ?? '',
-    catalog_slug: l.catalog_slug ?? null,
-    catalog_name: l.catalog_name ?? null,
-    scenario_id: l.scenario_id ?? null,
-    location_hint: l.location_hint ?? null,
-    qty: l.qty ?? null,
-    unit: l.unit ?? null,
-    group_key: l.group_key ?? null,
-    confidence: l.confidence ?? 0.7,
-    reasoning: l.reasoning,
-  }));
 }

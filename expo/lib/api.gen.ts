@@ -323,6 +323,74 @@ export function confirmInvoicePaymentReceived(input: ConfirmInvoicePaymentReceiv
   return api.post<ConfirmInvoicePaymentReceivedOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/payment-received`, rest);
 }
 
+export interface CreateDescribedOrderInput {
+  id: string;
+  title: string;
+  document: "CO" | "WO";
+  pricing: "fixed" | "tm" | "nte";
+  recipientId: string;
+  materialsBy?: "general_contractor" | "subcontractor";
+  equipmentBy?: "general_contractor" | "subcontractor";
+  /**
+   * @minItems 1
+   * @maxItems 12
+   */
+  lines: {
+    index: number;
+    title: string;
+    details: string;
+  }[];
+}
+export interface CreateDescribedOrderOutput {
+  id: string;
+  number: string | null;
+  document: string;
+}
+/** Creates a draft change order or work order from a described change and the person's edits to its scope items. */
+export function createDescribedOrder(input: CreateDescribedOrderInput): Promise<CreateDescribedOrderOutput> {
+  const { id, ...rest } = input;
+  return api.post<CreateDescribedOrderOutput>(`/api/public/order-drafts/${encodeURIComponent(String(id))}/create`, rest);
+}
+
+export interface CreateOrderInput {
+  id: string;
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  locationIds: string[];
+  systemId: string;
+  /**
+   * @minItems 1
+   * @maxItems 40
+   */
+  work: {
+    scopeId?: string;
+    fixId?: string;
+    text?: string;
+  }[];
+  notes?: string;
+  causeId: string;
+  pricing: "fixed" | "tm" | "nte";
+  materialsNeeded: boolean;
+  equipmentNeeded: boolean;
+  materialsBy?: "general_contractor" | "subcontractor";
+  equipmentBy?: "general_contractor" | "subcontractor";
+  recipientId?: string;
+  crewId?: string;
+  rfiId?: string;
+}
+export interface CreateOrderOutput {
+  id: string;
+  number: string | null;
+  document: string;
+}
+/** Creates a draft change order or work order from the step-by-step builder's choices, through the website's own checks and save step. */
+export function createOrder(input: CreateOrderInput): Promise<CreateOrderOutput> {
+  const { id, ...rest } = input;
+  return api.post<CreateOrderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/orders`, rest);
+}
+
 export interface DeclineInvitationInput {
   projectId: string;
 }
@@ -752,6 +820,131 @@ export function getOrder(input: GetOrderInput): Promise<GetOrderOutput> {
   return api.get<GetOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetOrderBuilderInput {
+  id: string;
+}
+export interface GetOrderBuilderOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  document: string;
+  abbrev: string;
+  canCreate: boolean;
+  blocked: string | null;
+  company: string;
+  role: "general_contractor" | "subcontractor" | "crew" | "__unknown__";
+  names: {
+    generalContractor: string;
+    subcontractor: string;
+    crew: string;
+  };
+  locations: {
+    id: string;
+    label: string;
+    detail: string;
+    systems: string[];
+  }[];
+  groups: {
+    label: string;
+    systems: {
+      id: string;
+      label: string;
+      trade: string;
+      scopes: {
+        id: string;
+        label: string;
+        detail: string;
+      }[];
+      situations: {
+        id: string;
+        name: string;
+        fixes: {
+          id: string;
+          text: string;
+        }[];
+      }[];
+    }[];
+  }[];
+  causeGroups: {
+    label: string;
+    note: string;
+    causes: {
+      id: string;
+      label: string;
+      detail: string;
+      common: boolean;
+      document: string;
+      billable: string;
+    }[];
+  }[];
+  pricing: {
+    type: string;
+    tag: string;
+    name: string;
+    detail: string;
+  }[];
+  fixedNote: {
+    title: string;
+    detail: string;
+  };
+  recipients: {
+    id: string;
+    name: string;
+  }[];
+  chooseRecipient: boolean;
+  recipientId: string | null;
+  canRequestCrew: boolean;
+  crews: {
+    id: string;
+    name: string;
+  }[];
+  rfis: {
+    id: string;
+    label: string;
+  }[];
+  describe: {
+    documents: {
+      value: string;
+      name: string;
+      detail: string;
+      suggested: boolean;
+    }[];
+    askProviders: boolean;
+    providedBy: string;
+    examples: string[];
+  };
+  url: string;
+}
+/** Everything the phone's two ways of starting an order are drawn from: places, building parts, work, causes, pricing and who it goes to. */
+export function getOrderBuilder(input: GetOrderBuilderInput): Promise<GetOrderBuilderOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetOrderBuilderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/order-builder` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"role":{"enum":["general_contractor","subcontractor","crew"]}}}) as GetOrderBuilderOutput);
+}
+
+export interface GetOrderDraftInput {
+  id: string;
+}
+export interface GetOrderDraftOutput {
+  id: string;
+  projectId: string;
+  status: string;
+  title: string;
+  lines: {
+    index: number;
+    title: string;
+    details: string;
+    location: string | null;
+    amount: string | null;
+  }[];
+  orderId: string | null;
+}
+/** A described change the person started: still being read, ready with its scope items, failed, or already used. */
+export function getOrderDraft(input: GetOrderDraftInput): Promise<GetOrderDraftOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetOrderDraftOutput>(`/api/public/order-drafts/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetProjectInput {
   id: string;
 }
@@ -1012,6 +1205,7 @@ export interface ListProjectOrdersOutput {
     filters: string[];
   }[];
   url: string;
+  create?: string;
 }
 /** A project's change orders or work orders as the signed-in person's company sees them on the website's list. */
 export function listProjectOrders(input: ListProjectOrdersInput): Promise<ListProjectOrdersOutput> {
@@ -1609,4 +1803,17 @@ export interface SendBackOrderOutput {
 export function sendBackOrder(input: SendBackOrderInput): Promise<SendBackOrderOutput> {
   const { id, ...rest } = input;
   return api.post<SendBackOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/send-back`, rest);
+}
+
+export interface StartOrderDraftInput {
+  id: string;
+  text: string;
+}
+export interface StartOrderDraftOutput {
+  draftId: string;
+}
+/** Hands a described change to the AI scope reader; the draft is then watched with getOrderDraft. */
+export function startOrderDraft(input: StartOrderDraftInput): Promise<StartOrderDraftOutput> {
+  const { id, ...rest } = input;
+  return api.post<StartOrderDraftOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/order-drafts`, rest);
 }

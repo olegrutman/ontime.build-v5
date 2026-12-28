@@ -7,7 +7,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { useOrgType } from '@/hooks/useOrgType';
 import { useStartAiIntake, useAiIntake, linesFromIntake, type AiIntakeLine } from '@/hooks/useAiIntake';
 import { generateCONumber } from '@/lib/generateCONumber';
-import { fallbackPackageTitle, cleanTitle } from '@/lib/coTitle';
+import { fallbackPackageTitle } from '@/lib/coTitle';
+import { saveIntakeOrder } from '@/lib/coIntake';
 import { BrandLockup } from '@/components/brand/BrandLockup';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -234,56 +235,23 @@ export default function CONewIntakePage() {
       });
 
 
-      const { data: co, error: coErr } = await supabase
-        .from('change_orders')
-        .insert({
-          project_id: projectId,
-          org_id: orgId,
-          created_by_user_id: user.id,
-          created_by_role: role,
-          co_number: coNumber,
-          title: cleanTitle(orderTitle) || fallbackPackageTitle(lines),
-          status: 'draft',
-          pricing_type: isWO ? 'tm' : pricingType,
-          assigned_to_org_id: assignedOrgId,
-          entry_source: 'ai_intake',
-          ai_intake_id: intakeId,
-          problem_summary: text.slice(0, 4000),
-          document_type: isWO ? 'WO' : 'CO',
-          co_material_responsible_override:
-            materialBy && materialBy !== contractDefault ? materialBy : null,
-          co_equipment_responsible_override:
-            equipmentBy && equipmentBy !== contractDefault ? equipmentBy : null,
-
-        })
-        .select('id')
-        .single();
-      if (coErr) throw coErr;
-
-      const lineRows = lines.map((l, idx) => ({
-        co_id: co.id,
-        org_id: orgId,
-        created_by_role: role,
-        item_name: l.title,
-        unit: l.unit ?? 'EA',
-        qty: l.qty ?? null,
-        sort_order: idx,
-        description: l.problem || null,
-        location_tag: l.location_hint,
-        source: 'ai_split' as const,
-        scenario_id: l.scenario_id,
-        group_key: l.group_key,
-      }));
-
-      const { error: liErr } = await supabase.from('co_line_items').insert(lineRows);
-      if (liErr) throw liErr;
-
-      await supabase
-        .from('co_ai_intakes')
-        .update({ status: 'finalized', finalized_co_id: co.id })
-        .eq('id', intakeId);
-
-      return co.id;
+      // The save itself is shared with the phone app, so both create the same record.
+      return saveIntakeOrder(supabase, {
+        projectId,
+        orgId,
+        userId: user.id,
+        role,
+        coNumber,
+        orderTitle,
+        isWO,
+        pricingType,
+        assignedOrgId,
+        intakeId,
+        text,
+        materialOverride: materialBy && materialBy !== contractDefault ? materialBy : null,
+        equipmentOverride: equipmentBy && equipmentBy !== contractDefault ? equipmentBy : null,
+        lines,
+      });
     },
     onSuccess: (coId) => {
       toast({

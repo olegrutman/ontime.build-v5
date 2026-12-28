@@ -18,14 +18,8 @@ interface StepPricingAndRoutingProps {
   askWorkCompleted?: boolean | undefined;
 }
 
-import { PRICING_TYPE_GUIDE } from '@/lib/pricingTypeChoice';
+import { BUILDER_PRICING_OPTIONS as PRICING_OPTIONS } from '@/lib/pricingTypeChoice';
 import { WorkCompletedAfterPricingNote } from '@/components/change-orders/FixedWorkCard';
-
-const PRICING_OPTIONS: { type: COPricingType; tag: string; name: string; desc: string; isDefault?: boolean | undefined }[] = [
-  { type: 'fixed', tag: 'Recommended', name: 'Fixed Price', desc: `${PRICING_TYPE_GUIDE.fixed.what} ${PRICING_TYPE_GUIDE.fixed.bestFor}`, isDefault: true },
-  { type: 'tm', tag: 'Track Actuals', name: 'Time & Materials', desc: `${PRICING_TYPE_GUIDE.tm.what} ${PRICING_TYPE_GUIDE.tm.bestFor}` },
-  { type: 'nte', tag: 'With Ceiling', name: 'Not To Exceed', desc: `${PRICING_TYPE_GUIDE.nte.what} ${PRICING_TYPE_GUIDE.nte.bestFor}` },
-];
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (

@@ -25,6 +25,13 @@ export const PRICING_TYPE_GUIDE: Record<COPricingType, { name: string; what: str
   },
 };
 
+/** The three pricing models as the step-by-step builder offers them. */
+export const BUILDER_PRICING_OPTIONS: { type: COPricingType; tag: string; name: string; desc: string; isDefault?: boolean | undefined }[] = [
+  { type: 'fixed', tag: 'Recommended', name: 'Fixed Price', desc: `${PRICING_TYPE_GUIDE.fixed.what} ${PRICING_TYPE_GUIDE.fixed.bestFor}`, isDefault: true },
+  { type: 'tm', tag: 'Track Actuals', name: 'Time & Materials', desc: `${PRICING_TYPE_GUIDE.tm.what} ${PRICING_TYPE_GUIDE.tm.bestFor}` },
+  { type: 'nte', tag: 'With Ceiling', name: 'Not To Exceed', desc: `${PRICING_TYPE_GUIDE.nte.what} ${PRICING_TYPE_GUIDE.nte.bestFor}` },
+];
+
 export type PricingTypeChangeMode = 'direct' | 'approval' | 'blocked';
 
 export interface PricingTypeOrderFields {

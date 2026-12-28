@@ -130,6 +130,7 @@ export function ProjectOrdersScreen({ projectId }: { projectId: string }) {
   const filter = chosen ?? startingOrderFilter(data?.filters ?? []);
   const shown = filterOrders(orders, filter, query);
   const plural = (data?.title ?? "Orders").toLowerCase();
+  const create = data?.create;
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
@@ -149,7 +150,7 @@ export function ProjectOrdersScreen({ projectId }: { projectId: string }) {
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh("pull")} tintColor={colors.mutedForeground} />}
-        contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: insets.bottom + space.group }]}
+        contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: (create ? 0 : insets.bottom) + space.group }]}
         ItemSeparatorComponent={() => <View className="h-[12px]" />}
         ListHeaderComponent={
           <View className="pb-item">
@@ -160,11 +161,13 @@ export function ProjectOrdersScreen({ projectId }: { projectId: string }) {
               {data && orders.length === 0 ? (
                 <View className="mt-group gap-item">
                   <Text className="text-muted-foreground">
-                    No {plural} yet. They show up here as soon as one is created for this project.
+                    No {plural} yet. {data.create ? "Start the first one below." : "They show up here as soon as one is created for this project."}
                   </Text>
-                  <Button variant="tinted" onPress={() => void WebBrowser.openBrowserAsync(data.url)}>
-                    Create one on the website
-                  </Button>
+                  {data.create ? undefined : (
+                    <Button variant="tinted" onPress={() => void WebBrowser.openBrowserAsync(data.url)}>
+                      Open on the website
+                    </Button>
+                  )}
                 </View>
               ) : null}
             </View>
@@ -235,6 +238,15 @@ export function ProjectOrdersScreen({ projectId }: { projectId: string }) {
         }
         renderItem={({ item }) => <OrderCard order={item} onPress={() => router.push({ pathname: "/order/[id]", params: { id: item.id } })} />}
       />
+      {create ? (
+        <View className="bg-background" style={{ paddingBottom: insets.bottom + space.item }}>
+          <View style={readable} className="px-margin pt-item">
+            <Button variant="accent" onPress={() => router.push({ pathname: "/order-new/[projectId]", params: { projectId } })}>
+              {create}
+            </Button>
+          </View>
+        </View>
+      ) : null}
     </KeyboardAvoidingView>
   );
 }

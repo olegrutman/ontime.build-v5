@@ -1919,6 +1919,273 @@
       }
     },
     {
+      "name": "createDescribedOrder",
+      "method": "POST",
+      "path": "/api/public/order-drafts/$id/create",
+      "file": "src/routes/api/public/order-drafts.$id.create.ts",
+      "summary": "Creates a draft change order or work order from a described change and the person's edits to its scope items.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "document": {
+            "type": "string",
+            "enum": [
+              "CO",
+              "WO"
+            ]
+          },
+          "pricing": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "tm",
+              "nte"
+            ]
+          },
+          "recipientId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "materialsBy": {
+            "type": "string",
+            "enum": [
+              "general_contractor",
+              "subcontractor"
+            ]
+          },
+          "equipmentBy": {
+            "type": "string",
+            "enum": [
+              "general_contractor",
+              "subcontractor"
+            ]
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 40
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "details": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "index",
+                "title",
+                "details"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "document",
+          "pricing",
+          "recipientId",
+          "lines"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "document"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createOrder",
+      "method": "POST",
+      "path": "/api/public/projects/$id/orders",
+      "file": "src/routes/api/public/projects.$id.orders.ts",
+      "summary": "Creates a draft change order or work order from the step-by-step builder's choices, through the website's own checks and save step.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "locationIds": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "systemId": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "work": {
+            "minItems": 1,
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scopeId": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "fixId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              }
+            }
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "causeId": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "pricing": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "tm",
+              "nte"
+            ]
+          },
+          "materialsNeeded": {
+            "type": "boolean"
+          },
+          "equipmentNeeded": {
+            "type": "boolean"
+          },
+          "materialsBy": {
+            "type": "string",
+            "enum": [
+              "general_contractor",
+              "subcontractor"
+            ]
+          },
+          "equipmentBy": {
+            "type": "string",
+            "enum": [
+              "general_contractor",
+              "subcontractor"
+            ]
+          },
+          "recipientId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "crewId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "rfiId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id",
+          "locationIds",
+          "systemId",
+          "work",
+          "causeId",
+          "pricing",
+          "materialsNeeded",
+          "equipmentNeeded"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "document"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "declineInvitation",
       "method": "POST",
       "path": "/api/public/invitations/$projectId/decline",
@@ -4602,6 +4869,600 @@
       }
     },
     {
+      "name": "getOrderBuilder",
+      "method": "GET",
+      "path": "/api/public/projects/$id/order-builder",
+      "file": "src/routes/api/public/projects.$id.order-builder.ts",
+      "summary": "Everything the phone's two ways of starting an order are drawn from: places, building parts, work, causes, pricing and who it goes to.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "document": {
+            "type": "string"
+          },
+          "abbrev": {
+            "type": "string"
+          },
+          "canCreate": {
+            "type": "boolean"
+          },
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "company": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "general_contractor",
+              "subcontractor",
+              "crew"
+            ]
+          },
+          "names": {
+            "type": "object",
+            "properties": {
+              "generalContractor": {
+                "type": "string"
+              },
+              "subcontractor": {
+                "type": "string"
+              },
+              "crew": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "generalContractor",
+              "subcontractor",
+              "crew"
+            ],
+            "additionalProperties": false
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "systems": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "detail",
+                "systems"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "systems": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "trade": {
+                        "type": "string"
+                      },
+                      "scopes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "detail": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label",
+                            "detail"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "situations": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "fixes": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "fixes"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "label",
+                      "trade",
+                      "scopes",
+                      "situations"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "systems"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "causeGroups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "causes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "detail": {
+                        "type": "string"
+                      },
+                      "common": {
+                        "type": "boolean"
+                      },
+                      "document": {
+                        "type": "string"
+                      },
+                      "billable": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "label",
+                      "detail",
+                      "common",
+                      "document",
+                      "billable"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "note",
+                "causes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "pricing": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "tag": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "tag",
+                "name",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "fixedNote": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "detail"
+            ],
+            "additionalProperties": false
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "chooseRecipient": {
+            "type": "boolean"
+          },
+          "recipientId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canRequestCrew": {
+            "type": "boolean"
+          },
+          "crews": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rfis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "describe": {
+            "type": "object",
+            "properties": {
+              "documents": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "suggested": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "name",
+                    "detail",
+                    "suggested"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "askProviders": {
+                "type": "boolean"
+              },
+              "providedBy": {
+                "type": "string"
+              },
+              "examples": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "documents",
+              "askProviders",
+              "providedBy",
+              "examples"
+            ],
+            "additionalProperties": false
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "document",
+          "abbrev",
+          "canCreate",
+          "blocked",
+          "company",
+          "role",
+          "names",
+          "locations",
+          "groups",
+          "causeGroups",
+          "pricing",
+          "fixedNote",
+          "recipients",
+          "chooseRecipient",
+          "recipientId",
+          "canRequestCrew",
+          "crews",
+          "rfis",
+          "describe",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getOrderDraft",
+      "method": "GET",
+      "path": "/api/public/order-drafts/$id",
+      "file": "src/routes/api/public/order-drafts.$id.ts",
+      "summary": "A described change the person started: still being read, ready with its scope items, failed, or already used.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "number"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "details": {
+                  "type": "string"
+                },
+                "location": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "index",
+                "title",
+                "details",
+                "location",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "orderId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "status",
+          "title",
+          "lines",
+          "orderId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getProject",
       "method": "GET",
       "path": "/api/public/projects/$id",
@@ -6079,6 +6940,9 @@
             }
           },
           "url": {
+            "type": "string"
+          },
+          "create": {
             "type": "string"
           }
         },
@@ -10008,10 +10872,57 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "startOrderDraft",
+      "method": "POST",
+      "path": "/api/public/projects/$id/order-drafts",
+      "file": "src/routes/api/public/projects.$id.order-drafts.ts",
+      "summary": "Hands a described change to the AI scope reader; the draft is then watched with getOrderDraft.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 8000
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "draftId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "draftId"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/components/change-orders/picker-v3/buildLineRows.ts": "sha256:e322f4a967b305d287fa81d031fc9bfdb9fb2fd0017cad81ff7c05d24ca421c6",
+    "src/components/change-orders/picker-v3/catalog.ts": "sha256:3d8206f83e1967bb43a23d43868c2efa3ece5e8613d7c2dcf13029211f4486e6",
+    "src/components/change-orders/picker-v3/causes.ts": "sha256:9ed36596b4fb1cb83f35efe852f619735e0e88f881a359db9636c21dd40ba391",
+    "src/components/change-orders/picker-v3/narrative.ts": "sha256:6f1f8127e47527cccb2af8241606c0e02a6fb531e861e7041aabef5379fa9b90",
+    "src/components/change-orders/picker-v3/pickerFlow.ts": "sha256:96727cbfb08aa43778d2eac1a4c1bf2fdf51aa9250fbef2670923db5fe1d8a2a",
+    "src/components/change-orders/picker-v3/types.ts": "sha256:3028bc0bcde721d85b0ae87d8c755d051f243e0c7b611555164ee86cf43563d3",
     "src/components/dashboard/projects/projectNextAction.ts": "sha256:e9ef04b686abb528e0834997ddb3bceb0685564a7243243e411fe0219a04b09d",
     "src/hooks/coAggregation.ts": "sha256:fac52ee921c1463c9783589fc58c578dd392bfb011cf2199da85a63b9e8d5d3b",
     "src/integrations/supabase/client.ts": "sha256:c1a7ebcf29c80b16d0cf29acd06793cbce839496596593ae2c1e7134bac574fe",
@@ -10023,7 +10934,8 @@
     "src/lib/api-schemas/home.ts": "sha256:6e6d6a9bd77e5a7d0fef751478a28df1c912a9b716d666f66ffb15d394599798",
     "src/lib/api-schemas/invitations.ts": "sha256:b87705042c27e7eec6843185450806b4a261e31bed3f5780f5d2aa6e2d35afb5",
     "src/lib/api-schemas/invoices.ts": "sha256:dc6e87f303d2c235a32ea631ab358fbc5075dc2a44d39442a584112b2d20cd9b",
-    "src/lib/api-schemas/orders.ts": "sha256:05219634d776fe7cbab25c1ec110fa15de28595a6abdb69a38f957cfcaef26d1",
+    "src/lib/api-schemas/order-create.ts": "sha256:baee85548bd3ceec0df1812284d1b83204a9aab42ac5d0ea6dc357339f0b09af",
+    "src/lib/api-schemas/orders.ts": "sha256:a2bf3b1b73bf0462815aa1807898a0e448dade5d1cec32e7f42b0266fa78215e",
     "src/lib/api-schemas/project-overview.ts": "sha256:7f8cc16861f2286a991135cd37d9c6eee14da1b43e5666ff5e40475daa0e3b9f",
     "src/lib/api-schemas/projects.ts": "sha256:a96371b565c1f9eb2d3dc6e5d19fb278474df191c80acba9c2709f836f88ce4e",
     "src/lib/api-schemas/today.ts": "sha256:cf3854850e8726907f76ca6ba9672fc8c0874aa86fba23ef5903d5a40b181250",
@@ -10032,7 +10944,9 @@
     "src/lib/changeOrdersData.ts": "sha256:9cca6978f3592e0cab975d802e49e7e7d533794bbe053134db6108c5bf428af7",
     "src/lib/coActivity.ts": "sha256:12c0f5cb4ee5dca6c8a24710c73633a5d37f30a0d6791e86b491a200f256c019",
     "src/lib/coApprovalDisplay.ts": "sha256:c49d558655456e8dc0d411dc2af688be051eb3a9d33b20bfe0565fab6e825342",
+    "src/lib/coBuilderCatalog.ts": "sha256:0a0943dd6b2282da03db9762c39a7cf72373aba5907eebaff9814c329e2114ae",
     "src/lib/coCorrection.ts": "sha256:9a0979ef51baba6649f2a9c7a93d2451f1659f01a61f70b43e3062a56c683d05",
+    "src/lib/coIntake.ts": "sha256:1aba75c360c101a10f95a2c8a745a2c07c7a25b9b0d039a6aa6d020ec8d59bf1",
     "src/lib/coInvoiceRows.ts": "sha256:6a54799df90f2f9eac4428db1932900b0284a5e0d22d44ff5fc6797bdbaf835d",
     "src/lib/coItemLaborPricing.ts": "sha256:7c02c79c3aae35d00ab30844c783534e058d63457da559c94f6a720e609350d1",
     "src/lib/coItemLaborPricingMethod.ts": "sha256:17decba1dd645bfeea6c91be5e4511f6407d9075380d3b072d2b24595f9fd64e",
@@ -10040,9 +10954,13 @@
     "src/lib/coLineReview.ts": "sha256:254f1b3e73bfa1e9a3f74779df5095b407920783ec2f9425da4b3e10d3e40915",
     "src/lib/coListView.ts": "sha256:15169ad05a0efc182e2f34f7f42159879b91c5bbd6418326c6dbad3348d6de6d",
     "src/lib/coNotificationText.ts": "sha256:51fcb4fdcb4d9c32763782ed1c76ced29c8431a5ca168298cf35e0cd5babb03d",
+    "src/lib/coNumber.ts": "sha256:a545a575d783e4ae509ccfc4e660ff737abd96e735687113f0a4c64b4987c5f4",
+    "src/lib/coPickerSave.ts": "sha256:e9ff6f03fdb7aaeff2ed8381553ce8eb345bda0b92a6f2fd802a68d2ab199394",
     "src/lib/coPricingReadiness.ts": "sha256:466ca3f62311267b508ad657f06541accd2b84e7dc63215416f33d9fe670fbcc",
+    "src/lib/coRouting.ts": "sha256:2d229c6b5e0d973de828458f41b2d2621efd85bbc954de194e6202210ad31cf9",
     "src/lib/coSubmissionTotals.ts": "sha256:c009138b972ca5ff43aae6ccd84b631e1edcd06af8607299c6eb063419b24992",
     "src/lib/coSubmitSnapshot.ts": "sha256:d4b6de63d3797033d5f4a1566205740749ffd958f904df949faa6f31e5057ec3",
+    "src/lib/coTitle.ts": "sha256:7c167fa813474192588097c3b63ecac0a12a0cb71937009cb2bc4542d3429725",
     "src/lib/contractSums.ts": "sha256:0095eb873d3943f8d52e7d9bf9ca64edbdd9ba34b8ebf0ff201b374e5620497a",
     "src/lib/crewHourReview.ts": "sha256:7b870f40034af428cb79be77291296d1ef8a5aa2052e9e56af541ea421002c76",
     "src/lib/crewTracker.ts": "sha256:33f3e530c0e3594cf5504997b39f5bcce839d8c025ea720229703b819f469495",
@@ -10062,12 +10980,15 @@
     "src/lib/phone-home.server.ts": "sha256:d4d21f3ad37942aed15a5c66a42826f8a399ce38e2757c218e9ce6dc30226182",
     "src/lib/phone-invitations.server.ts": "sha256:a7e3f1c0298861c78b3c0a88855935f74d6659643c7c26b6fb13bad3a8a8162f",
     "src/lib/phone-invoices.server.ts": "sha256:3bd72aef5d668413aafe7b31620a4ee08acc945069b728ee24e94b384bb18f22",
+    "src/lib/phone-order-create.server.ts": "sha256:e61d107436969c3c58c66ff4ca4661541018d2bad553100254d5842535a947a2",
     "src/lib/phone-order-list.server.ts": "sha256:800c683822a8c2f3877766e74df7a87747accd6512857dde2ee9924fec089d4b",
     "src/lib/phone-orders.server.ts": "sha256:7958fd17a23fcc3aa4565b6bf782bf89acdbae5320420483f202d14591d80fff",
     "src/lib/phone-project.server.ts": "sha256:deb4bee6ca93cb3c7493f47cb1acfac76d1b618b95835314484fb6971207addc",
+    "src/lib/pricingTypeChoice.ts": "sha256:76d4758c1bf3f93293c15a2a35c46b74fba7d3afd796bc2c4684ee3c7d0a3f4d",
     "src/lib/projectFinancialsData.ts": "sha256:79a82f1b2a5ac97d56375a6f41b6b669923c1dcfafd8afb69d83507aa8142eac",
     "src/lib/projectHealth.ts": "sha256:1856a9cc2c61e068da5a1131717270f0c0b96f8b8eff2c3e9ccc3f8faceac924",
     "src/lib/projectNav.ts": "sha256:0fd977cb99dd89c6fb7e4b6290d10c0e3d3c6de6175e8a31152643b375098a95",
+    "src/lib/scenarioSystems.ts": "sha256:8ff5c9da0c1711a2b789b2e7794f5412c91786b956925a59db8a135fc7accc87",
     "src/lib/sidebarAttention.ts": "sha256:a70c004aee161ff9e4072ee740a847d5a791fb805c6839ed2747dcdb224df0df",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/lib/supplierMetrics.ts": "sha256:4749cff355397462d8f8f1a57cd9514c13376bd49f08557b58bd82bc10c1fc6d",
@@ -10090,16 +11011,21 @@
     "src/routes/api/public/invoices.$id.ts": "sha256:9b309f240d192570ebdf399923c3a3b93a8324ec5ad8bd385d584fd4db08c884",
     "src/routes/api/public/invoices.ts": "sha256:2a3d1b2729832969fc1821f3633eaa29fa7f9a4f6e916a78ad2f834b4720cf74",
     "src/routes/api/public/me.ts": "sha256:9cf052f28b73d10e350104d51f74b7ca70bc83978b7dfd491200716ff8eadd7c",
+    "src/routes/api/public/order-drafts.$id.create.ts": "sha256:b4bb81251f43dd4a7ca2fa43a7dd411e5d34047c436051e16cd6b69f7f305faf",
+    "src/routes/api/public/order-drafts.$id.ts": "sha256:7386bdcd7091dc0dbe2cdaf3c40c916198fe10356e7e7698fbc0cf19f786fc80",
     "src/routes/api/public/orders.$id.approve.ts": "sha256:0eb244386ac21febfd857fe0e53893b3bdb2f0c915f137d634acd5cbf17ae685",
     "src/routes/api/public/orders.$id.crew-hours.ts": "sha256:331cc0b4e07fa0c0401a7b9306b76ede45bec122eee65288602707b155a6c2ae",
     "src/routes/api/public/orders.$id.forward.ts": "sha256:2cd7f8c5d6c1dd867ff0c6d12603451fc800abd71293889f58d81acdf01fc5f9",
     "src/routes/api/public/orders.$id.send-back.ts": "sha256:6eb06bed3a91183551244abfe9ec8cf12bd6c1fa94431ccc9ef8d9bf999b2c44",
     "src/routes/api/public/orders.$id.ts": "sha256:4ea32c8d2d3a797b7f42707c505b8bf9b9793c692a10811de23a36d7411d0dbc",
-    "src/routes/api/public/projects.$id.orders.ts": "sha256:2f377f2af0dfe4d002fb00186864c0027e9f9922849ad8ad11af6802423fcf53",
+    "src/routes/api/public/projects.$id.order-builder.ts": "sha256:57188383ee3520cc1a538413e73d196d3abcdc81924affeea1996a9901884cea",
+    "src/routes/api/public/projects.$id.order-drafts.ts": "sha256:a2902740bedc2c1de689d46bfc0e19c8c568af9a5f3c9f5de77ee7b0bb7dbd08",
+    "src/routes/api/public/projects.$id.orders.ts": "sha256:de13efa65a13473f7b6d0a19e25004373d4fef08df4d9040fbfb47294aeae368",
     "src/routes/api/public/projects.$id.overview.ts": "sha256:cd35bc39ae543caf6117d56eb2b8d375789b163312144bf86021da2f82561a86",
     "src/routes/api/public/projects.$id.ts": "sha256:bc2d8ffc7d887ddbcf834f1c99441b2a0f0af78fb01ca4b4259b62d12ec2869c",
     "src/routes/api/public/projects.ts": "sha256:7c8525880e052c952724b71eb5786514bcbca82e0230cbdc737d8830e7e26b1b",
     "src/routes/api/public/today.ts": "sha256:d86bcc514c5cafc6e8f8b6b1f20b2c48c19711c5a47d858c3870017d84b41020",
-    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/types/organization.ts": "sha256:6f92c9dd72f629104192959cbeeb68cca57cb639348dd1ec856640e8921be249"
   }
 }

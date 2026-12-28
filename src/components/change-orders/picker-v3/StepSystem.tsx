@@ -4,20 +4,12 @@ import type { PickerState, PickerAction } from './types';
 import { allowedSystemIdsForItem } from './types';
 import { Tile, SectionLabel } from './sharedPicker';
 import { SYSTEMS, LOCATION_TYPE_LABELS } from './catalog';
+import { SYSTEM_GROUPS as GROUPS } from '@/lib/coBuilderCatalog';
 
 interface StepSystemProps {
   state: PickerState;
   dispatch: React.Dispatch<PickerAction>;
 }
-
-// Loose grouping for the picker — purely cosmetic, ordering only.
-const GROUPS: { label: string; ids: string[] }[] = [
-  { label: 'Structural / Shell',   ids: ['excavation','footings','foundation_wall','slab','framing_floor','framing_wall','framing_roof','stairs','deck','sheathing'] },
-  { label: 'Envelope',             ids: ['roofing','siding','windows','exterior_doors','waterproofing','insulation'] },
-  { label: 'Interior Finishes',    ids: ['drywall','paint','flooring','tile','interior_doors','trim','cabinets','countertops','appliances'] },
-  { label: 'MEP',                  ids: ['plumbing_rough','plumbing_fix','electrical_rough','electrical_dev','lighting','hvac_duct','hvac_equip','low_voltage','fire_protection'] },
-  { label: 'Site',                 ids: ['sitework','paving','landscape','fencing'] },
-];
 
 const SYSTEM_ICONS: Record<string, string> = {
   excavation:'⛏', footings:'▭', foundation_wall:'▮', slab:'▬',
