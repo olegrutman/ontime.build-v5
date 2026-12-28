@@ -40,7 +40,7 @@ export function PeopleTab({ groupedPeople }: PeopleTabProps) {
             <CardHeader className="px-4 pb-3 sm:px-6">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
                 <TypeIcon className="h-4 w-4 text-muted-foreground" />
-                {config!.label}
+                {config.label}
                 <Badge variant="secondary" className="ml-auto">
                   {typePeople.length}
                 </Badge>
