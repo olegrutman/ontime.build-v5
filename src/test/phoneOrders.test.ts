@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { contractorBlocker, crewBlocker, decisionLabel, ownerBillingError, ownerPrice, reviewMode, sendBackBlocker, statusLabel } from "@/lib/api-schemas/orders";
+import { contractorBlocker, crewBlocker, crewDecisionsError, crewEntryDetail, crewVersionLabel, decisionLabel, ownerBillingError, ownerPrice, reviewMode, sendBackBlocker, statusLabel } from "@/lib/api-schemas/orders";
 
 const GC = "gc-org";
 const SUB = "sub-org";
@@ -67,6 +67,36 @@ describe("phone order review: what must be done on the website", () => {
     expect(crewBlocker({ ...crew, crewBillableEntries: 0 })).toBeNull();
     expect(crewBlocker({ ...crew, hoursReviewed: true, mayApprove: false })).toMatch(/permission/);
     expect(crewBlocker({ ...crew, crewApproved: true })).toMatch(/General Contractor/);
+  });
+  it("says where the crew's hours stand when approval has to wait", () => {
+    const crew = { crewApproved: false, mayApprove: true, crewBillableEntries: 2, hoursReviewed: false };
+    expect(crewBlocker({ ...crew, pendingEntries: 2, reviewHere: true })).toMatch(/below/);
+    expect(crewBlocker({ ...crew, pendingEntries: 2, reviewHere: false })).toMatch(/hasn't sent/);
+    expect(crewBlocker({ ...crew, pendingEntries: 0 })).toMatch(/before hour reviews existed/);
+  });
+});
+
+describe("phone crew-hour review: one decision per waiting entry", () => {
+  const pending = ["a", "b"];
+  it("accepts a complete set, rejections with a reason", () => {
+    expect(crewDecisionsError(pending, [{ entryId: "a", accept: true }, { entryId: "b", accept: false, reason: "Two hours too many" }])).toBeNull();
+  });
+  it("refuses a rejection without a reason the crew can read", () => {
+    expect(crewDecisionsError(pending, [{ entryId: "a", accept: true }, { entryId: "b", accept: false, reason: "  " }])).toMatch(/why/);
+    expect(crewDecisionsError(pending, [{ entryId: "a", accept: true }, { entryId: "b", accept: false }])).toMatch(/why/);
+  });
+  it("refuses a missing, extra or repeated entry", () => {
+    expect(crewDecisionsError(pending, [{ entryId: "a", accept: true }])).toMatch(/changed/);
+    expect(crewDecisionsError(pending, [{ entryId: "a", accept: true }, { entryId: "c", accept: true }])).toMatch(/changed/);
+    expect(crewDecisionsError(pending, [{ entryId: "a", accept: true }, { entryId: "a", accept: true }])).toMatch(/once/);
+  });
+  it("describes an entry and its pricing version in the website's words", () => {
+    expect(crewEntryDetail({ pricing_mode: "hourly", hours: 8, description: " Framing " })).toBe("8.0 hours · Framing");
+    expect(crewEntryDetail({ pricing_mode: "hourly", hours: 1, description: null })).toBe("1.0 hour");
+    expect(crewEntryDetail({ pricing_mode: "lump_sum", hours: null, description: null })).toBe("Lump sum");
+    expect(crewVersionLabel(1, null)).toBe("Original pricing");
+    expect(crewVersionLabel(2, "update")).toBe("Updated pricing · version 2");
+    expect(crewVersionLabel(3, "revision")).toBe("Revised pricing · version 3");
   });
 });
 

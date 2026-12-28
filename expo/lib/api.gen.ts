@@ -74,6 +74,19 @@ export interface ApproveOrderOutput {
     sendBackLabel: string;
     note: string | null;
   };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
   url: string;
 }
 /** Approves an order waiting on the signed-in person's company, through the website's own approval rules. */
@@ -132,6 +145,19 @@ export interface GetOrderOutput {
     sendBackLabel: string;
     note: string | null;
   };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
   url: string;
 }
 /** One change order or work order the signed-in person may see, with what they may do with it. */
@@ -227,6 +253,73 @@ export function markAlertRead(input: MarkAlertReadInput): Promise<MarkAlertReadO
   return api.post<MarkAlertReadOutput>(`/api/public/alerts/${encodeURIComponent(String(id))}/read`, rest);
 }
 
+export interface ReviewCrewHoursInput {
+  id: string;
+  submissionId: string;
+  /**
+   * @minItems 1
+   * @maxItems 500
+   */
+  decisions: {
+    entryId: string;
+    accept: boolean;
+    reason?: string;
+  }[];
+}
+export interface ReviewCrewHoursOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  url: string;
+}
+/** Accepts or rejects every crew entry waiting on the signed-in person's company, in one review, through the website's own rules. */
+export function reviewCrewHours(input: ReviewCrewHoursInput): Promise<ReviewCrewHoursOutput> {
+  const { id, ...rest } = input;
+  return api.post<ReviewCrewHoursOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/crew-hours`, rest);
+}
+
 export interface SendBackOrderInput {
   id: string;
   note: string;
@@ -264,6 +357,19 @@ export interface SendBackOrderOutput {
     sendBackLabel: string;
     note: string | null;
   };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
   url: string;
 }
 /** Rejects an order waiting on the signed-in person's company, or returns a crew's order for correction, with a reason. */

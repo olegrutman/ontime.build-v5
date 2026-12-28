@@ -1,9 +1,11 @@
 import { Stack } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Choice } from "@/components/choice";
+import { CrewHoursReview } from "@/components/crew-hours-review";
 import { LoadFailed, RowSeparator, SectionTitle } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -16,7 +18,6 @@ import { decisionFailure } from "@/lib/order-failure";
 import { formatMoney, parseMarkup, priceWithMarkup } from "@/lib/order-review";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
-import { cn } from "@/lib/utils";
 
 type Order = GetOrderOutput;
 type Step = "idle" | "approving" | "sendingBack";
@@ -33,25 +34,6 @@ const STATUS: Record<string, string> = {
   completed: "Completed",
   withdrawn: "Withdrawn",
 };
-
-/** One of two answers to a yes-or-no question; the chosen one is the stronger of the pair. */
-function Choice({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      className={cn(
-        "min-h-[44px] flex-1 items-center justify-center rounded-control px-3 py-2",
-        selected ? "bg-primary active:bg-primary/90" : "bg-secondary active:bg-muted",
-      )}
-    >
-      <Text className={cn("text-center font-body-semibold text-[15px] leading-[20px]", selected ? "text-primary-foreground" : "text-foreground")}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
 
 /** An order waiting on the person's company: what it is, its price, and the buttons to approve it or send it back. */
 export function OrderScreen({ id }: { id: string }) {
@@ -199,6 +181,10 @@ export function OrderScreen({ id }: { id: string }) {
           ) : null}
         </View>
 
+        {order?.crewReview ? (
+          <CrewHoursReview key={order.crewReview.submissionId} orderId={order.id} review={order.crewReview} onSaved={(saved) => setData(() => saved)} />
+        ) : null}
+
         {order?.sentBackNote ? (
           <View>
             <SectionTitle>Why it was sent back</SectionTitle>
@@ -250,7 +236,7 @@ export function OrderScreen({ id }: { id: string }) {
               Open this order on the website
             </Button>
             <Text variant="caption" className="mt-stack text-center">
-              Hours, materials, equipment and the full history are on the website for now.
+              Materials, equipment, pricing and the full history are on the website for now.
             </Text>
           </View>
         ) : null}

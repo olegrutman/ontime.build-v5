@@ -7,6 +7,8 @@ import { apiError } from "./api-route";
 import {
   contractorBlocker,
   crewBlocker,
+  crewEntryDetail,
+  crewVersionLabel,
   decisionAlert,
   decisionLabel,
   type OrderDetail,
@@ -55,40 +57,90 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
   if (!row) throw apiError(404, "Order not found");
 
   const myOrgIds = roles.data.map((role) => role.organization_id);
-  const companyIds = [...new Set([row.org_id, row.assigned_to_org_id].filter((value): value is string => !!value))];
-  const [project, companies, items, collaborators] = await Promise.all([
+  const [project, items, allCollaborators, submissions, pendingHours, permissions] = await Promise.all([
     supabase.from("projects").select("id, name").eq("id", row.project_id).maybeSingle(),
-    supabase.from("organizations").select("id, name, type").in("id", companyIds),
     supabase
       .from("co_line_items")
       .select("id, item_name, description, location_tag, approval_status, approval_rejection_reason, sort_order")
       .eq("co_id", row.id)
       .order("sort_order", { ascending: true })
       .order("id"),
-    supabase.from("change_order_collaborators").select("organization_id").eq("co_id", row.id).eq("status", "active"),
+    supabase.from("change_order_collaborators").select("organization_id, status").eq("co_id", row.id),
+    supabase
+      .from("co_crew_submissions")
+      .select("id, from_org_id, to_org_id, version, change_kind, state")
+      .eq("co_id", row.id)
+      .order("version", { ascending: false }),
+    supabase
+      .from("co_labor_entries")
+      .select("id, org_id, co_line_item_id, entry_date, pricing_mode, hours, description, line_total")
+      .eq("co_id", row.id)
+      .eq("entered_by_role", "FC")
+      .eq("is_actual_cost", false)
+      .eq("crew_review_status", "pending")
+      .order("entry_date", { ascending: true })
+      .order("id"),
+    roles.data.length
+      ? supabase.from("member_permissions").select("user_org_role_id, can_approve_invoices").in("user_org_role_id", roles.data.map((role) => role.id))
+      : Promise.resolve({ data: [], error: null }),
   ]);
   if (project.error) throw project.error;
-  if (companies.error) throw companies.error;
   if (items.error) throw items.error;
-  if (collaborators.error) throw collaborators.error;
+  if (allCollaborators.error) throw allCollaborators.error;
+  if (submissions.error) throw submissions.error;
+  if (pendingHours.error) throw pendingHours.error;
+  if (permissions.error) throw permissions.error;
+  const collaborators = { data: allCollaborators.data.filter((entry) => entry.status === "active") };
+
+  const companyIds = [
+    ...new Set(
+      [row.org_id, row.assigned_to_org_id, ...submissions.data.flatMap((entry) => [entry.from_org_id, entry.to_org_id])].filter(
+        (value): value is string => !!value,
+      ),
+    ),
+  ];
+  const companies = await supabase.from("organizations").select("id, name, type").in("id", companyIds);
+  if (companies.error) throw companies.error;
+
+  // Approval permission is the company admin's, or one a company admin granted.
+  const granted = new Set((permissions.data ?? []).filter((entry) => entry.can_approve_invoices).map((entry) => entry.user_org_role_id));
+  const mayApproveFor = (orgId: string | null) =>
+    roles.data.some((role) => role.organization_id === orgId && (role.is_admin === true || granted.has(role.id)));
 
   const company = new Map(companies.data.map((entry) => [entry.id, entry]));
   const assigneeType = row.assigned_to_org_id ? (company.get(row.assigned_to_org_id)?.type ?? null) : null;
   const mode = reviewMode(row, assigneeType, myOrgIds);
   const reviewerOrgId = mode === "none" ? null : row.assigned_to_org_id;
-  const reviewerRole = roles.data.find((role) => role.organization_id === reviewerOrgId);
   const pendingItemIds = items.data.filter((item) => (item.approval_status ?? "pending") === "pending").map((item) => item.id);
 
-  // Approval permission is the company admin's, or one a company admin granted.
-  let mayApprove = reviewerRole?.is_admin === true;
-  if (reviewerRole && !mayApprove) {
-    const permission = await supabase
-      .from("member_permissions")
-      .select("can_approve_invoices")
-      .eq("user_org_role_id", reviewerRole.id)
-      .maybeSingle();
-    if (permission.error) throw permission.error;
-    mayApprove = permission.data?.can_approve_invoices === true;
+  const mayApprove = mayApproveFor(reviewerOrgId);
+
+  // The crew pricing this person decides: the newest version each crew sent, still waiting, addressed to a
+  // Subcontractor company where they hold approval permission. One crew at a time.
+  let crewReview: Detail["crewReview"] = null;
+  for (const crewOrgId of [...new Set(pendingHours.data.map((entry) => entry.org_id))]) {
+    const newest = submissions.data.find((entry) => entry.from_org_id === crewOrgId);
+    if (!newest || newest.state !== "pending") continue;
+    if (!myOrgIds.includes(newest.to_org_id) || company.get(newest.to_org_id)?.type !== "TC" || !mayApproveFor(newest.to_org_id)) continue;
+    if (["withdrawn", "rejected"].includes(row.status)) continue;
+    // A fixed-price crew is reviewed once it has handed its pricing in.
+    const handoff = allCollaborators.data.find((entry) => entry.organization_id === crewOrgId);
+    if (row.pricing_type === "fixed" && handoff && handoff.status !== "completed") continue;
+    const entries = pendingHours.data.filter((entry) => entry.org_id === crewOrgId);
+    crewReview = {
+      submissionId: newest.id,
+      crewName: company.get(crewOrgId)?.name ?? "Crew",
+      versionLabel: crewVersionLabel(newest.version, newest.change_kind),
+      total: Math.round(entries.reduce((sum, entry) => sum + Number(entry.line_total ?? 0), 0) * 100) / 100,
+      entries: entries.map((entry) => ({
+        id: entry.id,
+        itemName: items.data.find((item) => item.id === entry.co_line_item_id)?.item_name ?? "Scope item",
+        date: entry.entry_date,
+        detail: crewEntryDetail(entry),
+        amount: Number(entry.line_total ?? 0),
+      })),
+    };
+    break;
   }
 
   let amount: number | null = null;
@@ -112,19 +164,17 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
       mayDecideItems: mayApprove,
     });
   } else if (mode === "crew" && reviewerOrgId) {
-    const [labor, submissions] = await Promise.all([
-      supabase.from("co_labor_entries").select("line_total").eq("co_id", row.id).eq("entered_by_role", "FC").eq("is_actual_cost", false),
-      supabase.from("co_crew_submissions").select("id").eq("co_id", row.id).eq("to_org_id", reviewerOrgId).in("state", ["accepted", "partial"]).limit(1),
-    ]);
+    const labor = await supabase.from("co_labor_entries").select("line_total").eq("co_id", row.id).eq("entered_by_role", "FC").eq("is_actual_cost", false);
     if (labor.error) throw labor.error;
-    if (submissions.error) throw submissions.error;
     amount = Math.round(labor.data.reduce((sum, entry) => sum + Number(entry.line_total ?? 0), 0) * 100) / 100;
     amountLabel = "Crew labor";
     blocker = crewBlocker({
       crewApproved: !!row.crew_approved_at,
       mayApprove,
       crewBillableEntries: labor.data.length,
-      hoursReviewed: submissions.data.length > 0,
+      hoursReviewed: submissions.data.some((entry) => entry.to_org_id === reviewerOrgId && ["accepted", "partial"].includes(entry.state)),
+      pendingEntries: pendingHours.data.length,
+      reviewHere: crewReview != null,
     });
   } else if (assignedToMe && assigneeType === "GC" && row.approved_amount != null && ["approved", "contracted", "completed"].includes(row.status)) {
     amount = Number(row.approved_amount);
@@ -165,6 +215,7 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
       sendBackLabel: mode === "crew" ? "Send back to crew" : "Reject",
       note: [blocker, sendBackBlocker(mode, items.data.length)].filter(Boolean).join(" ") || null,
     },
+    crewReview,
     url: `${siteUrl(request)}/project/${row.project_id}/change-orders/${row.id}`,
   };
 

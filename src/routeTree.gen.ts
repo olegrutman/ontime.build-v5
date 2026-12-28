@@ -86,6 +86,7 @@ import { Route as ProjectIdRfisRfiIdRouteImport } from './routes/project/$id/rfi
 import { Route as ProjectIdRfisNewRouteImport } from './routes/project/$id/rfis/new'
 import { Route as ApiPublicAlertsIdReadRouteImport } from './routes/api/public/alerts.$id.read'
 import { Route as ApiPublicOrdersIdApproveRouteImport } from './routes/api/public/orders.$id.approve'
+import { Route as ApiPublicOrdersIdCrewHoursRouteImport } from './routes/api/public/orders.$id.crew-hours'
 import { Route as ApiPublicOrdersIdSendBackRouteImport } from './routes/api/public/orders.$id.send-back'
 import { Route as ProjectIdChangeOrdersCoIdIndexRouteImport } from './routes/project/$id/change-orders/$coId/index'
 import { Route as ProjectIdChangeOrdersCoIdAddItemsRouteImport } from './routes/project/$id/change-orders/$coId/add-items'
@@ -486,6 +487,12 @@ const ApiPublicOrdersIdApproveRoute =
     path: '/approve',
     getParentRoute: () => ApiPublicOrdersIdRoute,
   } as any)
+const ApiPublicOrdersIdCrewHoursRoute =
+  ApiPublicOrdersIdCrewHoursRouteImport.update({
+    id: '/crew-hours',
+    path: '/crew-hours',
+    getParentRoute: () => ApiPublicOrdersIdRoute,
+  } as any)
 const ApiPublicOrdersIdSendBackRoute =
   ApiPublicOrdersIdSendBackRouteImport.update({
     id: '/send-back',
@@ -607,6 +614,7 @@ export interface FileRoutesByFullPath {
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
   '/api/public/orders/$id/approve': typeof ApiPublicOrdersIdApproveRoute
+  '/api/public/orders/$id/crew-hours': typeof ApiPublicOrdersIdCrewHoursRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/project/$id/change-orders/$coId/add-items': typeof ProjectIdChangeOrdersCoIdAddItemsRoute
   '/project/$id/change-orders/new/manual': typeof ProjectIdChangeOrdersNewManualRoute
@@ -693,6 +701,7 @@ export interface FileRoutesByTo {
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
   '/api/public/orders/$id/approve': typeof ApiPublicOrdersIdApproveRoute
+  '/api/public/orders/$id/crew-hours': typeof ApiPublicOrdersIdCrewHoursRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/project/$id/change-orders/$coId/add-items': typeof ProjectIdChangeOrdersCoIdAddItemsRoute
   '/project/$id/change-orders/new/manual': typeof ProjectIdChangeOrdersNewManualRoute
@@ -780,6 +789,7 @@ export interface FileRoutesById {
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
   '/api/public/orders/$id/approve': typeof ApiPublicOrdersIdApproveRoute
+  '/api/public/orders/$id/crew-hours': typeof ApiPublicOrdersIdCrewHoursRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/project/$id/change-orders/$coId/add-items': typeof ProjectIdChangeOrdersCoIdAddItemsRoute
   '/project/$id/change-orders/new/manual': typeof ProjectIdChangeOrdersNewManualRoute
@@ -868,6 +878,7 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
     | '/api/public/orders/$id/approve'
+    | '/api/public/orders/$id/crew-hours'
     | '/api/public/orders/$id/send-back'
     | '/project/$id/change-orders/$coId/add-items'
     | '/project/$id/change-orders/new/manual'
@@ -954,6 +965,7 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
     | '/api/public/orders/$id/approve'
+    | '/api/public/orders/$id/crew-hours'
     | '/api/public/orders/$id/send-back'
     | '/project/$id/change-orders/$coId/add-items'
     | '/project/$id/change-orders/new/manual'
@@ -1040,6 +1052,7 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
     | '/api/public/orders/$id/approve'
+    | '/api/public/orders/$id/crew-hours'
     | '/api/public/orders/$id/send-back'
     | '/project/$id/change-orders/$coId/add-items'
     | '/project/$id/change-orders/new/manual'
@@ -1673,6 +1686,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOrdersIdApproveRouteImport
       parentRoute: typeof ApiPublicOrdersIdRoute
     }
+    '/api/public/orders/$id/crew-hours': {
+      id: '/api/public/orders/$id/crew-hours'
+      path: '/crew-hours'
+      fullPath: '/api/public/orders/$id/crew-hours'
+      preLoaderRoute: typeof ApiPublicOrdersIdCrewHoursRouteImport
+      parentRoute: typeof ApiPublicOrdersIdRoute
+    }
     '/api/public/orders/$id/send-back': {
       id: '/api/public/orders/$id/send-back'
       path: '/send-back'
@@ -1750,11 +1770,13 @@ const ApiPublicProjectsRouteWithChildren =
 
 interface ApiPublicOrdersIdRouteChildren {
   ApiPublicOrdersIdApproveRoute: typeof ApiPublicOrdersIdApproveRoute
+  ApiPublicOrdersIdCrewHoursRoute: typeof ApiPublicOrdersIdCrewHoursRoute
   ApiPublicOrdersIdSendBackRoute: typeof ApiPublicOrdersIdSendBackRoute
 }
 
 const ApiPublicOrdersIdRouteChildren: ApiPublicOrdersIdRouteChildren = {
   ApiPublicOrdersIdApproveRoute: ApiPublicOrdersIdApproveRoute,
+  ApiPublicOrdersIdCrewHoursRoute: ApiPublicOrdersIdCrewHoursRoute,
   ApiPublicOrdersIdSendBackRoute: ApiPublicOrdersIdSendBackRoute,
 }
 

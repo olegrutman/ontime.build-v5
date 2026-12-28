@@ -25,6 +25,27 @@ export const OrderReview = z.object({
   note: z.string().nullable(),
 });
 
+/** One crew billing entry waiting for the hiring company's decision. */
+export const CrewHourEntry = z.object({
+  id: z.uuid(),
+  itemName: z.string(),
+  // The work date as saved, "2026-06-18".
+  date: z.string().nullable(),
+  // "8.0 hours" or "Lump sum", then the crew's own note when there is one.
+  detail: z.string(),
+  amount: z.number(),
+});
+
+/** The crew pricing the signed-in person's company has to decide, all entries in one go. */
+export const CrewReview = z.object({
+  submissionId: z.uuid(),
+  crewName: z.string(),
+  // "Original pricing", "Updated pricing · version 2", "Revised pricing · version 3".
+  versionLabel: z.string(),
+  total: z.number(),
+  entries: z.array(CrewHourEntry),
+});
+
 export const OrderDetail = z.object({
   id: z.uuid(),
   number: z.string().nullable(),
@@ -46,6 +67,8 @@ export const OrderDetail = z.object({
   sentBackNote: z.string().nullable(),
   items: z.array(OrderItem),
   review: OrderReview,
+  // Crew hours waiting on this person's decision; null when there are none, or they may not decide them.
+  crewReview: CrewReview.nullable().optional(),
   url: z.string(),
 });
 
@@ -54,6 +77,17 @@ export const ApproveOrderInput = z.object({
   billOwner: z.boolean().optional(),
   ownerMarkupPercent: z.number().min(0).max(1000).optional(),
   notBilledReason: z.string().trim().max(500).optional(),
+});
+
+export const CrewHourDecision = z.object({
+  entryId: z.uuid(),
+  accept: z.boolean(),
+  reason: z.string().trim().max(2000).optional(),
+});
+export const ReviewCrewHoursInput = z.object({
+  id: z.uuid(),
+  submissionId: z.uuid(),
+  decisions: z.array(CrewHourDecision).min(1).max(500),
 });
 
 export const SendBackOrderInput = z.object({ id: z.uuid(), note: z.string().trim().min(1).max(2000) });
@@ -146,13 +180,52 @@ export function crewBlocker(order: {
   mayApprove: boolean;
   crewBillableEntries: number;
   hoursReviewed: boolean;
+  /** Crew entries still waiting for a decision. */
+  pendingEntries?: number | undefined;
+  /** Those entries can be decided on this screen. */
+  reviewHere?: boolean | undefined;
 }): string | null {
   if (order.crewApproved) return "Crew work is approved. Send it to the General Contractor from the website.";
   if (!order.mayApprove) return "Your account doesn't have approval permission for this company.";
   if (order.crewBillableEntries > 0 && !order.hoursReviewed) {
-    return "Review the crew's hours on the website first. Then you can approve the crew's work.";
+    if (order.reviewHere) return "Decide the crew's hours below. Accepting any of them approves the crew's work.";
+    if ((order.pendingEntries ?? 0) > 0) return "The crew changed its hours and hasn't sent them again yet.";
+    return "These hours were entered before hour reviews existed, so the crew's work can't be approved yet.";
   }
   return null;
+}
+
+/** What is wrong with a set of crew-hour decisions; null when every waiting entry is decided once, rejections with a reason. */
+export function crewDecisionsError(
+  pendingIds: readonly string[],
+  decisions: readonly { entryId: string; accept: boolean; reason?: string | undefined }[],
+): string | null {
+  const decided = new Set(decisions.map((decision) => decision.entryId));
+  if (decided.size !== decisions.length) return "Decide each entry only once.";
+  if (pendingIds.length !== decided.size || pendingIds.some((id) => !decided.has(id))) {
+    return "These hours changed. Refresh and decide every entry.";
+  }
+  if (decisions.some((decision) => !decision.accept && !decision.reason?.trim())) {
+    return "Write why each rejected entry is rejected. The crew will see it.";
+  }
+  return null;
+}
+
+/** "8.0 hours · Framing east wall" for an hourly entry, "Lump sum" otherwise. */
+export function crewEntryDetail(entry: { pricing_mode: string | null; hours: number | null; description: string | null }): string {
+  const hours = Number(entry.hours ?? 0);
+  const amount =
+    entry.pricing_mode === "hourly"
+      ? `${hours.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${hours === 1 ? "hour" : "hours"}`
+      : "Lump sum";
+  const note = entry.description?.trim();
+  return note ? `${amount} · ${note}` : amount;
+}
+
+/** The website's name for a version of a crew's pricing. */
+export function crewVersionLabel(version: number, kind: string | null): string {
+  if (version <= 1) return "Original pricing";
+  return `${kind === "update" ? "Updated pricing" : "Revised pricing"} · version ${version}`;
 }
 
 /** What is wrong with the owner-billing answer a General Contractor gave; null when it can be saved. */

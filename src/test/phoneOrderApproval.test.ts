@@ -15,10 +15,12 @@ vi.mock("@/lib/phone-orders.server", () => ({
 
 import { Route as ApprovalRoute } from "@/routes/api/public/orders.$id.approve";
 import { Route as SendBackRoute } from "@/routes/api/public/orders.$id.send-back";
+import { Route as CrewHoursRoute } from "@/routes/api/public/orders.$id.crew-hours";
 
 type TestRoute = { server: { handlers: { handler: (context: unknown) => Promise<unknown> } } };
 const approve = (ApprovalRoute as unknown as TestRoute).server.handlers.handler;
 const sendBack = (SendBackRoute as unknown as TestRoute).server.handlers.handler;
+const crewHours = (CrewHoursRoute as unknown as TestRoute).server.handlers.handler;
 const id = "11111111-1111-4111-8111-111111111111";
 const context = (input: Record<string, unknown>) => ({ input: { id, ...input }, supabase: { rpc: mocks.rpc }, userId: "reviewer", request: new Request("http://localhost/api/public/orders/approve") });
 
@@ -49,5 +51,32 @@ describe("phone approval saves all item decisions and final approval in one tran
     await expect(sendBack(context({ note: "Needs correction" }))).rejects.toThrow(/website/);
     expect(mocks.rpc).not.toHaveBeenCalled();
     expect(mocks.recordDecision).not.toHaveBeenCalled();
+  });
+});
+
+describe("phone crew-hour review decides every waiting entry in one call", () => {
+  const submissionId = "22222222-2222-4222-8222-222222222222";
+  const a = "33333333-3333-4333-8333-333333333333";
+  const b = "44444444-4444-4444-8444-444444444444";
+  beforeEach(() => {
+    mocks.loadOrder.mockResolvedValue({ mode: "crew", detail: { id, crewReview: { submissionId, entries: [{ id: a }, { id: b }] } } });
+  });
+  it("sends all decisions together, with the reason on the rejection", async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: null });
+    await crewHours(context({ submissionId, decisions: [{ entryId: a, accept: true }, { entryId: b, accept: false, reason: "Two hours too many" }] }));
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("confirm_crew_pricing_review", {
+      _submission_id: submissionId,
+      _decisions: [{ id: a, decision: "approved", note: null }, { id: b, decision: "rejected", note: "Two hours too many" }],
+    });
+  });
+  it("saves nothing when an entry is undecided or a rejection has no reason", async () => {
+    await expect(crewHours(context({ submissionId, decisions: [{ entryId: a, accept: true }] }))).rejects.toThrow(/changed/);
+    await expect(crewHours(context({ submissionId, decisions: [{ entryId: a, accept: true }, { entryId: b, accept: false }] }))).rejects.toThrow(/why/);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it("refuses hours that are no longer waiting on this person", async () => {
+    mocks.loadOrder.mockResolvedValue({ mode: "none", detail: { id, crewReview: null } });
+    await expect(crewHours(context({ submissionId, decisions: [{ entryId: a, accept: true }] }))).rejects.toThrow(/already reviewed/);
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 });
