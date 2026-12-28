@@ -9,7 +9,7 @@ import { correctionIsUpdate, correctionLabel, correctionSendLabel, type OrderCor
 import { COCorrectionBadge } from './COCorrectionBadge';
 import { useRoleLabelsContext } from '@/contexts/RoleLabelsContext';
 
-export function COCorrectionCard({ corrections, myOrgId, projectId, onRefresh, presentation = 'details' }: { corrections: OrderCorrection[]; myOrgId: string; projectId: string; onRefresh: () => void; presentation?: 'actions' | 'details' }) {
+export function COCorrectionCard({ corrections, myOrgId, projectId, onRefresh, presentation = 'details' }: { corrections: OrderCorrection[]; myOrgId: string; projectId: string; onRefresh: () => void; presentation?: 'actions' | 'details' | undefined }) {
   const qc = useQueryClient();
   const rl = useRoleLabelsContext();
   const canCreate = usePermission('canCreateChangeOrders');
@@ -31,7 +31,7 @@ export function COCorrectionCard({ corrections, myOrgId, projectId, onRefresh, p
       await Promise.all([qc.invalidateQueries({ queryKey: ['co-corrections', projectId] }), qc.invalidateQueries({ queryKey: ['co-price-revisions', c.co_id] })]);
       onRefresh();
       toast.success(approve === undefined ? (correctionIsUpdate(c) ? 'Updated pricing sent for review' : 'Correction submitted for approval') : approve ? 'Correction approved' : 'Correction returned for changes');
-    } catch (error) { toast.error((error as { message?: string }).message ?? 'Could not update correction'); }
+    } catch (error) { toast.error((error as { message?: string | undefined }).message ?? 'Could not update correction'); }
     finally { setSaving(false); }
   }
   return <section className={presentation === 'actions' ? 'border-t border-border pt-3 space-y-3' : 'border border-secondary/40 bg-secondary/5 rounded-2xl p-4 space-y-3'}>

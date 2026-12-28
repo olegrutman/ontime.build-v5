@@ -21,16 +21,16 @@ interface FCInputRequestCardProps {
   collaborators: COCollaborator[];
   acting: boolean;
   /** Set when the crew company itself created this work order (no invite row exists). */
-  creatorCrewName?: string;
+  creatorCrewName?: string | undefined;
   /** Change order status — after submission crew pricing is a private sub↔crew agreement. */
-  coStatus?: string;
+  coStatus?: string | undefined;
   /** Crew's priced total on this change order. */
-  crewTotal?: number;
+  crewTotal?: number | undefined;
   /** What the subcontractor bills the general contractor for labor. */
-  billedUpstream?: number;
+  billedUpstream?: number | undefined;
   /** Set for the active Crew view; this is the company receiving its input. */
-  recipientName?: string;
-  reviewStatuses?: readonly (string | null | undefined)[];
+  recipientName?: string | undefined;
+  reviewStatuses?: readonly (string | null | undefined)[] | undefined;
   onRequest: (orgId: string) => Promise<void>;
   onComplete: () => Promise<void>;
 }

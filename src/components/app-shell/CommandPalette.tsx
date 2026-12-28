@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Search, Folder, FileText, Handshake, Bell, MessageSquareMore, Home, Settings, Users } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -64,7 +64,7 @@ export const CommandPalette = React.forwardRef<HTMLDivElement, CommandPalettePro
 
   const grouped = filtered.reduce<Record<string, SearchItem[]>>((acc, item) => {
     if (!acc[item.group]) acc[item.group] = [];
-    acc[item.group].push(item);
+    acc[item.group]!.push(item);
     return acc;
   }, {});
 
@@ -140,7 +140,7 @@ export const CommandPalette = React.forwardRef<HTMLDivElement, CommandPalettePro
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search projects, pages…"
-            className="flex-1 bg-transparent text-foreground text-sm outline-none placeholder:text-muted-foreground"
+            className="flex-1 bg-transparent text-foreground text-sm outline-hidden placeholder:text-muted-foreground"
           />
           <kbd className="px-1.5 py-0.5 rounded bg-muted/40 text-[10px] text-muted-foreground font-mono">ESC</kbd>
         </div>

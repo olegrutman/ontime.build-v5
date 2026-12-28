@@ -1,3 +1,4 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -12,16 +13,16 @@ import { hasCrewLaborPricing, type ItemLaborPricingFields } from '@/lib/coItemLa
 import { crewHandoffForViewer, type CrewPricingHandoff } from '@/lib/agreementStatus';
 
 export interface ChangeOrderWithMembers extends ChangeOrder {
-  correction?: OrderCorrection | null;
-  pricing_readiness?: COPricingReadiness;
-  collaboratorStatus?: COCollaboratorStatus;
-  collaboratorOrgId?: string;
-  crew_handoff?: CrewPricingHandoff;
-  display_total?: number;
+  correction?: OrderCorrection | null | undefined;
+  pricing_readiness?: COPricingReadiness | undefined;
+  collaboratorStatus?: COCollaboratorStatus | undefined;
+  collaboratorOrgId?: string | undefined;
+  crew_handoff?: CrewPricingHandoff | undefined;
+  display_total?: number | undefined;
   /** What this CO costs the viewer's company */
-  my_cost?: number;
-  billing_state?: 'not_billed' | 'draft' | 'invoiced' | 'partly_paid' | 'paid';
-  billed_amount?: number;
+  my_cost?: number | undefined;
+  billing_state?: 'not_billed' | 'draft' | 'invoiced' | 'partly_paid' | 'paid' | undefined;
+  billed_amount?: number | undefined;
 }
 
 export type BoardColumnKey = 'wip' | 'pending_pricing' | 'gc_review' | 'approved' | 'invoiced';
@@ -320,7 +321,7 @@ export function useChangeOrders(projectId: string | null) {
             .map(item => item.item_name)
             .filter(Boolean) as string[],
           _isDownstreamOrg: downstreamOrgIds.has(c.org_id),
-        })) as (ChangeOrderWithMembers & { _isDownstreamOrg?: boolean })[],
+        })) as (ChangeOrderWithMembers & { _isDownstreamOrg?: boolean | undefined })[],
         isGCOnProject,
       };
     },
@@ -399,7 +400,7 @@ export function useChangeOrders(projectId: string | null) {
     >) => {
       const { data, error } = await supabase
         .from('change_orders')
-        .insert(input)
+        .insert(omitUndefined(input))
         .select()
         .single();
       if (error) throw error;
@@ -412,7 +413,7 @@ export function useChangeOrders(projectId: string | null) {
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<ChangeOrder> }) => {
       const { data, error } = await supabase
         .from('change_orders')
-        .update({ ...updates, updated_at: new Date().toISOString() })
+        .update(omitUndefined({ ...updates, updated_at: new Date().toISOString() }))
         .eq('id', id)
         .select()
         .maybeSingle();

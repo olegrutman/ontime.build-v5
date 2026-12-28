@@ -1,4 +1,4 @@
-type StepDef = string | { title: string; description?: string };
+type StepDef = string | { title: string; description?: string | undefined };
 
 interface WizardProgressProps {
   currentStep: number;

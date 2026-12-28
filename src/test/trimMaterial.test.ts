@@ -104,7 +104,7 @@ describe("project trim matching", () => {
     ], hints, "supplier-1");
 
     expect(matches.map((match) => match.catalogItemId)).toEqual(["exact", "generic"]);
-    expect(matches[0].reasons).toContain("1x4 dimension");
+    expect(matches[0]!.reasons).toContain("1x4 dimension");
   });
 
   it("excludes a product from another supplier", () => {
@@ -141,9 +141,9 @@ describe("project trim matching", () => {
     ], hints, "supplier-1");
 
     expect(matches).toHaveLength(1);
-    expect(matches[0].source).toBe("project_order");
-    expect(matches[0].estimateItemId).toBe("estimate-line-1");
-    expect(matches[0].estimateUnitPrice).toBe(12.5);
-    expect(matches[0].sourceLabel).toContain("Approved project estimate");
+    expect(matches[0]!.source).toBe("project_order");
+    expect(matches[0]!.estimateItemId).toBe("estimate-line-1");
+    expect(matches[0]!.estimateUnitPrice).toBe(12.5);
+    expect(matches[0]!.sourceLabel).toContain("Approved project estimate");
   });
 });

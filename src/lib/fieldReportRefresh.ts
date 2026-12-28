@@ -19,7 +19,7 @@ export function applyFieldItemDecision<T>(
   data: T,
   itemId: string,
   decision: FieldItemDecision,
-  options: { reason?: string | null; userId?: string | null; now?: string } = {},
+  options: { reason?: string | null | undefined; userId?: string | null | undefined; now?: string | undefined } = {},
 ): T {
   const cached = data as any;
   if (!cached || !Array.isArray(cached.items)) return data;
@@ -62,7 +62,7 @@ export async function decideFieldItem(
   qc: QueryClient,
   item: { id: string; project_id: string },
   decision: FieldItemDecision,
-  options: { reason?: string | null; userId?: string | null } = {},
+  options: { reason?: string | null | undefined; userId?: string | null | undefined } = {},
 ) {
   await Promise.all(FIELD_REPORT_VIEW_KEYS.map((key) => qc.cancelQueries({ queryKey: [key] })));
   const snapshots = FIELD_REPORT_VIEW_KEYS.flatMap((key) => qc.getQueriesData({ queryKey: [key] }));

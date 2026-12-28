@@ -17,7 +17,7 @@ interface Props {
   /** Persist the price. Resolves false when the save failed. */
   onSave: (value: number) => Promise<boolean>;
   /** True while another owner-price write is in flight. */
-  busy?: boolean;
+  busy?: boolean | undefined;
 }
 
 /**

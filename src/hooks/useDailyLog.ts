@@ -1,3 +1,4 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -24,13 +25,13 @@ export function useDailyLog(projectId: string, logDate?: string) {
     queryKey: key,
     queryFn: async () => {
       if (isDemoMode) {
-        return getDemoDailyLog(projectId, date) as DailyLog;
+        return getDemoDailyLog(projectId, date!) as DailyLog;
       }
       const { data: existing, error } = await supabase
         .from('daily_logs')
         .select('*')
         .eq('project_id', projectId)
-        .eq('log_date', date)
+        .eq('log_date', date!)
         .maybeSingle();
       if (error) throw error;
       return (existing as unknown as DailyLog) ?? null;
@@ -46,14 +47,14 @@ export function useDailyLog(projectId: string, logDate?: string) {
     if (current?.id) return current.id;
     const { data: created, error } = await supabase
       .from('daily_logs')
-      .insert({
+      .insert(omitUndefined({
         project_id: projectId,
         log_date: date,
         created_by: user?.id ?? '',
         weather_data: {},
         safety_incidents: [],
         notes: '',
-      })
+      }))
       .select()
       .single();
     if (error) {
@@ -140,7 +141,7 @@ export function useDailyLog(projectId: string, logDate?: string) {
   });
 
   const upsertManpower = useMutation({
-    mutationFn: async (entries: { id?: string; org_id?: string | null; trade: string; headcount: number }[]) => {
+    mutationFn: async (entries: { id?: string | undefined; org_id?: string | null | undefined; trade: string; headcount: number }[]) => {
       const id = await ensureLogId();
       // Delete existing then re-insert
       await supabase.from('daily_log_manpower').delete().eq('log_id', id);
@@ -161,7 +162,7 @@ export function useDailyLog(projectId: string, logDate?: string) {
   });
 
   const upsertDelays = useMutation({
-    mutationFn: async (entries: { cause: string; hours_lost: number; notes?: string }[]) => {
+    mutationFn: async (entries: { cause: string; hours_lost: number; notes?: string | undefined }[]) => {
       const id = await ensureLogId();
       await supabase.from('daily_log_delays').delete().eq('log_id', id);
       if (entries.length > 0) {
@@ -180,11 +181,11 @@ export function useDailyLog(projectId: string, logDate?: string) {
   });
 
   const addPhoto = useMutation({
-    mutationFn: async (photo: { storage_path: string; tag: string; caption?: string }) => {
+    mutationFn: async (photo: { storage_path: string; tag: string; caption?: string | undefined }) => {
       const id = await ensureLogId();
       const { error } = await supabase
         .from('daily_log_photos')
-        .insert({ log_id: id, ...photo });
+        .insert(omitUndefined({ log_id: id, ...photo }));
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['daily-log-photos'] }),
@@ -199,7 +200,7 @@ export function useDailyLog(projectId: string, logDate?: string) {
   });
 
   const upsertDeliveries = useMutation({
-    mutationFn: async (entries: { po_id: string; status: string; notes?: string }[]) => {
+    mutationFn: async (entries: { po_id: string; status: string; notes?: string | undefined }[]) => {
       const id = await ensureLogId();
       await supabase.from('daily_log_deliveries').delete().eq('log_id', id);
       if (entries.length > 0) {

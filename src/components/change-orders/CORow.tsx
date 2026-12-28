@@ -13,13 +13,13 @@ interface CORowProps {
   co: ChangeOrderWithMembers;
   onClick: (id: string) => void;
   /** this CO is waiting on the viewer's organization */
-  needsAction?: boolean;
+  needsAction?: boolean | undefined;
   /** show a checkbox instead of navigating on click (proposal bundling) */
-  selectable?: boolean;
-  isSelected?: boolean;
-  onSelect?: (id: string, selected: boolean) => void;
+  selectable?: boolean | undefined;
+  isSelected?: boolean | undefined;
+  onSelect?: ((id: string, selected: boolean) => void) | undefined;
   /** already part of an active proposal */
-  bundledLabel?: string | null;
+  bundledLabel?: string | null | undefined;
 }
 
 const BILL_TAG: Record<string, { label: string; cls: string }> = {
@@ -36,13 +36,13 @@ export function CORow({ co, onClick, needsAction = false, selectable = false, is
 
   const status = co.status as COStatus;
   // Viewer-scoped amount only — never fall back to the upstream submitted price.
-  const amount = (co as { display_total?: number }).display_total ?? 0;
+  const amount = (co as { display_total?: number | undefined }).display_total ?? 0;
   const isApproved = isCOApprovedForViewer(status, co.crew_handoff);
   const isClosed = status === 'withdrawn' || status === 'rejected';
   const days = differenceInDays(new Date(), new Date(co.created_at));
   const stale = !isApproved && !isClosed && days > 14;
-  const summary = (co as { problem_summary?: string | null }).problem_summary;
-  const scopeNames = (co as { scope_item_names?: string[] }).scope_item_names ?? [];
+  const summary = (co as { problem_summary?: string | null | undefined }).problem_summary;
+  const scopeNames = (co as { scope_item_names?: string[] | undefined }).scope_item_names ?? [];
   const normalize = (text?: string | null) => text?.trim().toLocaleLowerCase().replace(/[.]+$/, '') ?? '';
   const showSummary = !!summary && normalize(summary) !== normalize(co.title);
   const distinctScopeNames = scopeNames.filter(name => normalize(name) !== normalize(co.title) && normalize(name) !== normalize(summary));
@@ -83,7 +83,7 @@ export function CORow({ co, onClick, needsAction = false, selectable = false, is
               In {bundledLabel}
             </span>
           )}
-          <EntrySourcePill source={(co as { entry_source?: 'picker_v3' | 'ai_intake' | 'guided_v4' | 'field_pn' | null }).entry_source} />
+          <EntrySourcePill source={(co as { entry_source?: 'picker_v3' | 'ai_intake' | 'guided_v4' | 'field_pn' | null | undefined }).entry_source} />
           <COCorrectionBadge correction={co.correction} />
           <COExternalApprovedBadge co={co} />
 
@@ -126,8 +126,8 @@ export function CORow({ co, onClick, needsAction = false, selectable = false, is
           </p>
         )}
         {isApproved && co.billing_state && (
-          <span className={cn('mt-1 inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider', BILL_TAG[co.billing_state].cls)}>
-            {BILL_TAG[co.billing_state].label}
+          <span className={cn('mt-1 inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider', BILL_TAG[co.billing_state]!.cls)}>
+            {BILL_TAG[co.billing_state]!.label}
             {co.billing_state === 'invoiced' || co.billing_state === 'partly_paid' ? ` · ${money(co.billed_amount ?? 0)}` : ''}
           </span>
         )}

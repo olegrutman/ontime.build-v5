@@ -1,7 +1,7 @@
 import { resolvePoPricingOwner } from '@/lib/poPricingOwner';
 import { fillMissingSkus } from '@/lib/poLineSku';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { AppLayout } from '@/components/layout';
@@ -24,9 +24,9 @@ export default function PurchaseOrders() {
   
   const [orders, setOrders] = useState<PurchaseOrder[]>([]);
   const [selectedPO, setSelectedPO] = useState<PurchaseOrder | null>(null);
-  const [suppliers, setSuppliers] = useState<{ id: string; name: string; supplier_code: string; contact_info?: string | null }[]>([]);
+  const [suppliers, setSuppliers] = useState<{ id: string; name: string; supplier_code: string; contact_info?: string | null | undefined }[]>([]);
   const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
-  const [workItems, setWorkItems] = useState<{ id: string; title: string; item_type: string; project_id?: string | null }[]>([]);
+  const [workItems, setWorkItems] = useState<{ id: string; title: string; item_type: string; project_id?: string | null | undefined }[]>([]);
   const [materialOrders, setMaterialOrders] = useState<{ id: string; work_item: { title: string } | null; ordering_mode: string }[]>([]);
   const [loading, setLoading] = useState(true);
   
@@ -151,13 +151,13 @@ export default function PurchaseOrders() {
     }
 
     // Generate PO number
-    const { data: poNumber } = await supabase.rpc('generate_po_number', { org_id: organizationId });
+    const { data: poNumber } = await supabase.rpc('generate_po_number', { org_id: organizationId! });
 
     const { data: newPO, error } = await supabase
       .from('purchase_orders')
       .insert({
-        organization_id: organizationId,
-        po_number: poNumber,
+        organization_id: organizationId!,
+        po_number: poNumber!,
         po_name: poName.trim(),
         supplier_id: selectedSupplierId,
         project_id: selectedProjectId || null,
@@ -166,7 +166,7 @@ export default function PurchaseOrders() {
         notes: poNotes.trim() || null,
         status: 'ACTIVE',
         created_by_org_id: organizationId,
-        pricing_owner_org_id: await resolvePoPricingOwner(selectedProjectId || null, organizationId),
+        pricing_owner_org_id: await resolvePoPricingOwner(selectedProjectId || null, organizationId!),
       })
       .select()
       .single();

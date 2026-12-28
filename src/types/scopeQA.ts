@@ -13,29 +13,29 @@ export type FlowScenario = 'damage' | 'addition' | 'rework';
 export interface ScopeAnswer {
   id: string;
   label: string;
-  icon?: string;
-  sub?: string;
-  spec?: boolean;  // building-type-specific — render with purple dot highlight
+  icon?: string | undefined;
+  sub?: string | undefined;
+  spec?: boolean | undefined;  // building-type-specific — render with purple dot highlight
 }
 
 export interface ScopeQuestion {
   id: string;
   text: string;
-  hint?: string;
-  grid?: 'cols-3' | 'cols-4' | 'cols-5' | 'cols-6' | 'scale' | 'multiselect';
+  hint?: string | undefined;
+  grid?: 'cols-3' | 'cols-4' | 'cols-5' | 'cols-6' | 'scale' | 'multiselect' | undefined;
   answers: ScopeAnswer[];
   /** Optional context-aware answer resolver. When present, the renderer should
    *  use this instead of the static `answers` array. Lets a single question
    *  ("What member was damaged?") show a roof-specific list when ctx.zone === 'roof',
    *  a wall-specific list when ctx.zone === 'interior_wall', etc. */
-  answersFor?: (ctx: FlowContext) => ScopeAnswer[];
+  answersFor?: ((ctx: FlowContext) => ScopeAnswer[]) | undefined;
   /** Optional context-aware question text. Same idea as `answersFor`. */
-  textFor?: (ctx: FlowContext) => string;
+  textFor?: ((ctx: FlowContext) => string) | undefined;
   /** Optional visibility predicate. When false, the question is skipped
    *  entirely by `useQuestionFlow` (no answer required, not shown). */
-  showFor?: (ctx: FlowContext) => boolean;
-  annotation?: string;
-  why?: string;
+  showFor?: ((ctx: FlowContext) => boolean) | undefined;
+  annotation?: string | undefined;
+  why?: string | undefined;
 }
 
 export interface FlowContext {

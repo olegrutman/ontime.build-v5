@@ -1,7 +1,7 @@
 import { useContext, useMemo, useState } from 'react';
 import { SidebarActionsContext } from '@/components/app-shell/SidebarActionsContext';
 import { NotificationSheet } from '@/components/notifications';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from '@/lib/router-compat';
 import {
   LayoutDashboard,
   BarChart3,
@@ -36,14 +36,14 @@ interface NavItem {
   label: string;
   icon: React.ElementType;
   route: string;
-  featureKey?: string;
-  premium?: boolean;
+  featureKey?: string | undefined;
+  premium?: boolean | undefined;
 }
 
 interface NavGroup {
   key: string;
   /** Empty label = primary block, rendered without a header. */
-  label?: string;
+  label?: string | undefined;
   items: NavItem[];
 }
 
@@ -148,7 +148,7 @@ function NavRow({
   item: NavItem;
   active: boolean;
   projectId: string;
-  attentionCount?: number;
+  attentionCount?: number | undefined;
 }) {
   const navigate = useNavigate();
   const enabled = useFeatureEnabled(item.featureKey as any);
@@ -180,9 +180,9 @@ function NavRow({
 }
 
 interface ProjectSidebarProps {
-  isSupplier?: boolean;
-  isTM?: boolean;
-  isFC?: boolean;
+  isSupplier?: boolean | undefined;
+  isTM?: boolean | undefined;
+  isFC?: boolean | undefined;
 }
 
 export function ProjectSidebar({ isSupplier = false, isTM = false, isFC = false }: ProjectSidebarProps) {
@@ -260,7 +260,7 @@ export function ProjectSidebar({ isSupplier = false, isTM = false, isFC = false 
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Jump to…"
-            className="w-full bg-white/5 focus:bg-white/10 text-[12px] text-white placeholder:text-white/60 rounded-lg pl-7 pr-2 py-1.5 outline-none border border-transparent focus:border-white/15 transition-colors"
+            className="w-full bg-white/5 focus:bg-white/10 text-[12px] text-white placeholder:text-white/60 rounded-lg pl-7 pr-2 py-1.5 outline-hidden border border-transparent focus:border-white/15 transition-colors"
           />
         </div>
 

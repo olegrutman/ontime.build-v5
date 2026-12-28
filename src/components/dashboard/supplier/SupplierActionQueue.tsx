@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { formatCurrency } from '@/lib/utils';
 import type { ActionItem } from '@/hooks/useSupplierDashboardData';
 
@@ -45,17 +45,17 @@ export function SupplierActionQueue({ items }: Props) {
               onClick={() => navigate(item.actionUrl)}
               className={`w-full text-left bg-card border border-border rounded-md border-l-[3px] ${urgencyBorder[item.urgency]} px-3 py-2.5 hover:bg-accent hover:translate-x-px transition-all flex items-center gap-2.5`}
             >
-              <span className="text-base flex-shrink-0">{item.icon}</span>
+              <span className="text-base shrink-0">{item.icon}</span>
               <div className="flex-1 min-w-0">
                 <div className="text-[0.8rem] font-semibold text-foreground truncate">{item.title}</div>
                 <div className="text-[0.7rem] text-muted-foreground truncate">{item.subtitle}</div>
               </div>
               {item.amount != null && (
-                <span className="text-[0.72rem] font-semibold text-foreground flex-shrink-0 mr-2">
+                <span className="text-[0.72rem] font-semibold text-foreground shrink-0 mr-2">
                   {formatCurrency(item.amount)}
                 </span>
               )}
-              <span className={`text-[0.65rem] font-bold px-2 py-0.5 rounded-md flex-shrink-0 ${urgencyBadge[item.urgency]}`}>
+              <span className={`text-[0.65rem] font-bold px-2 py-0.5 rounded-md shrink-0 ${urgencyBadge[item.urgency]}`}>
                 {item.actionLabel}
               </span>
             </button>

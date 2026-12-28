@@ -302,8 +302,8 @@ export function ContractSOVEditor({ projectId }: ContractSOVEditorProps) {
           flex items-center gap-2 p-3
           ${!isEditing && !isEditingPct ? 'cursor-move hover:bg-muted/50' : ''}
         `}>
-          <GripVertical className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-          <span className="text-sm text-muted-foreground w-8 flex-shrink-0">{index + 1}.</span>
+          <GripVertical className="h-4 w-4 text-muted-foreground shrink-0" />
+          <span className="text-sm text-muted-foreground w-8 shrink-0">{index + 1}.</span>
 
           {isEditing ? (
             <div className="flex-1 flex items-center gap-2">
@@ -336,11 +336,11 @@ export function ContractSOVEditor({ projectId }: ContractSOVEditorProps) {
               </div>
 
               {item.source === 'user' && item.line_category !== 'equipment' && (
-                <Badge variant="outline" className="text-xs flex-shrink-0">Custom</Badge>
+                <Badge variant="outline" className="text-xs shrink-0">Custom</Badge>
               )}
 
               {isEditingPct ? (
-                <div className="flex items-center gap-1 flex-shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
                   <Input
                     type="number"
                     step="0.01"
@@ -364,7 +364,7 @@ export function ContractSOVEditor({ projectId }: ContractSOVEditorProps) {
                   </Button>
                 </div>
               ) : isEditingAmt ? (
-                <div className="flex items-center gap-1 flex-shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
               <span className="font-mono text-muted-foreground w-16 text-right tabular-nums text-sm">
                     {item.percent_of_contract?.toFixed(2)}%
                   </span>
@@ -390,7 +390,7 @@ export function ContractSOVEditor({ projectId }: ContractSOVEditorProps) {
                   </Button>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 text-sm flex-shrink-0">
+                <div className="flex items-center gap-2 text-sm shrink-0">
                   <span
                     className={`text-muted-foreground w-16 text-right tabular-nums ${!isLocked && !isFC ? 'cursor-pointer hover:text-primary' : ''}`}
                    

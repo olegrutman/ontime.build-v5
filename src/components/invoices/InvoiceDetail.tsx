@@ -1,3 +1,4 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { CreateInvoiceFromCOs } from './CreateInvoiceFromCOs';
 import { InvoiceLineDescription } from './InvoiceLineDescription';
 import { TypedInvoiceSheet } from './TypedInvoiceSheet';
@@ -48,7 +49,7 @@ import { getInvoiceLineScopeText, hasInvoiceLineScopeText } from '@/lib/invoiceL
 
 interface InvoiceDetailProps {
   invoiceId: string;
-  confirmSubmission?: boolean;
+  confirmSubmission?: boolean | undefined;
   projectId: string;
   onBack: () => void;
   onUpdate: () => void;
@@ -137,13 +138,13 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
     try {
       const patch: Record<string, any> = { description: desc, line_notes: editNotes.trim() || null };
       if (amountEditable && editing) {
-        patch.current_billed = newAmount;
-        patch.total_billed = Number(editing.previous_billed || 0) + newAmount;
-        if (Number(editing.scheduled_value || 0) < patch.total_billed) patch.scheduled_value = patch.total_billed;
+        patch["current_billed"] = newAmount;
+        patch["total_billed"] = Number(editing.previous_billed || 0) + newAmount;
+        if (Number(editing.scheduled_value || 0) < patch["total_billed"]) patch["scheduled_value"] = patch["total_billed"];
       }
       const { error } = await supabase
         .from('invoice_line_items')
-        .update(patch)
+        .update(patch as TablesUpdate<"invoice_line_items">)
         .eq('id', itemId);
       if (error) throw error;
       if (amountEditable && editing && invoice && newAmount !== editing.current_billed) {
@@ -347,7 +348,7 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
       // Every line rejected: return the whole invoice to the sender.
       const reason = lineItems.length === 1
         ? lineRejections[rejectedIds[0]].trim()
-        : rejectedIds.map(id => lineRejections[id].trim()).join('; ');
+        : rejectedIds.map(id => lineRejections[id]!.trim()).join('; ');
       await updateInvoiceStatus('REJECTED', {
         rejected_at: new Date().toISOString(),
         rejected_by: user?.id,
@@ -360,7 +361,7 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
     setActionLoading(true);
     const { data, error } = await supabase.rpc('approve_invoice_with_line_rejections' as any, {
       _invoice_id: invoiceId,
-      _rejections: rejectedIds.map(id => ({ line_id: id, reason: lineRejections[id].trim() })),
+      _rejections: rejectedIds.map(id => ({ line_id: id, reason: lineRejections[id]!.trim() })),
     });
     setActionLoading(false);
     if (error) {
@@ -619,7 +620,7 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
 
           {status === 'SUBMITTED' && canApprove && (
             <>
-              <Button variant="outline" onClick={() => { setLineRejections(lineItems.length === 1 ? { [lineItems[0].id]: '' } : {}); setRejectDialogOpen(true); }} disabled={actionLoading}>
+              <Button variant="outline" onClick={() => { setLineRejections(lineItems.length === 1 ? { [lineItems[0]!.id]: '' } : {}); setRejectDialogOpen(true); }} disabled={actionLoading}>
                 <XCircle className="h-4 w-4 mr-2" />
                 {lineItems.length > 1 ? 'Reject lines' : 'Reject'}
               </Button>

@@ -45,7 +45,7 @@ export function useProjectEstimateRows(projectId: string, supplierOrgId: string 
             if (!orderedPacksByEstimate[po.source_estimate_id]) {
               orderedPacksByEstimate[po.source_estimate_id] = new Set();
             }
-            orderedPacksByEstimate[po.source_estimate_id].add(po.source_pack_name);
+            orderedPacksByEstimate[po.source_estimate_id]!.add(po.source_pack_name);
           }
         }
       });

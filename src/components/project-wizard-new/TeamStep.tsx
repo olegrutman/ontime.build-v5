@@ -14,10 +14,10 @@ interface TeamStepProps {
   team: TeamMember[];
   onChange: (team: TeamMember[]) => void;
   creatorRole: string | null;
-  projectId?: string;
-  creatorOrgType?: OrgType | null;
+  projectId?: string | undefined;
+  creatorOrgType?: OrgType | null | undefined;
   /** Fires after any successful team mutation (add/remove/resend) so parents can refetch related data. */
-  onTeamChange?: () => void;
+  onTeamChange?: (() => void) | undefined;
 }
 
 interface ProjectTeamMember {
@@ -141,7 +141,7 @@ export function TeamStep({ team, onChange, creatorRole, projectId, creatorOrgTyp
           role: member.role,
           trade: member.trade,
           trade_custom: member.trade_custom,
-          invited_email: member.invited_email,
+          invited_email: member.invited_email!,
           invited_name: member.invited_name,
           invited_org_name: member.invited_org_name,
           invited_by_user_id: user.id,

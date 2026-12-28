@@ -15,15 +15,15 @@ export interface DailyLog {
 }
 
 export interface WeatherData {
-  conditions?: string[];  // e.g. ['sunny', 'wind']
-  temp_high?: number;
-  temp_low?: number;
-  auto_fetched?: boolean;
+  conditions?: string[] | undefined;  // e.g. ['sunny', 'wind']
+  temp_high?: number | undefined;
+  temp_low?: number | undefined;
+  auto_fetched?: boolean | undefined;
 }
 
 export interface SafetyIncident {
   type: string;        // 'near_miss' | 'first_aid' | 'recordable' | 'property_damage'
-  notes?: string;
+  notes?: string | undefined;
 }
 
 export interface DailyLogManpower {

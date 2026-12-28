@@ -15,7 +15,7 @@ export interface Supplier {
   organization_id: string;
   supplier_code: string;
   name: string;
-  contact_info?: string;
+  contact_info?: string | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -27,28 +27,28 @@ export interface CatalogItem {
   category: CatalogCategory;
   description: string;
   uom_default: string;
-  size_or_spec?: string;
-  search_keywords?: string[];
+  size_or_spec?: string | undefined;
+  search_keywords?: string[] | undefined;
   created_at: string;
   updated_at: string;
-  supplier?: Supplier;
+  supplier?: Supplier | undefined;
   // Enhanced attributes
-  name?: string;
-  secondary_category?: string;
-  manufacturer?: string;
-  use_type?: string;
-  product_type?: string;
-  dimension?: string;
-  thickness?: string;
-  length?: string;
-  color?: string;
-  finish?: string;
-  wood_species?: string;
-  bundle_type?: string;
-  bundle_qty?: number;
-  min_length?: number;
-  max_length?: number;
-  attributes?: Record<string, unknown>;
+  name?: string | undefined;
+  secondary_category?: string | undefined;
+  manufacturer?: string | undefined;
+  use_type?: string | undefined;
+  product_type?: string | undefined;
+  dimension?: string | undefined;
+  thickness?: string | undefined;
+  length?: string | undefined;
+  color?: string | undefined;
+  finish?: string | undefined;
+  wood_species?: string | undefined;
+  bundle_type?: string | undefined;
+  bundle_qty?: number | undefined;
+  min_length?: number | undefined;
+  max_length?: number | undefined;
+  attributes?: Record<string, unknown> | undefined;
 }
 
 export interface CatalogSearchResult {
@@ -118,20 +118,20 @@ export interface CatalogCSVRow {
   category: string;
   description: string;
   uom_default: string;
-  size_or_spec?: string;
-  search_keywords?: string;
+  size_or_spec?: string | undefined;
+  search_keywords?: string | undefined;
 }
 
 export function parseCSVToItems(csvText: string): CatalogCSVRow[] {
   const lines = csvText.trim().split('\n');
   if (lines.length < 2) return [];
 
-  const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/['"]/g, ''));
+  const headers = lines[0]!.split(',').map(h => h.trim().toLowerCase().replace(/['"]/g, ''));
   
   const items: CatalogCSVRow[] = [];
   
   for (let i = 1; i < lines.length; i++) {
-    const values = parseCSVLine(lines[i]);
+    const values = parseCSVLine(lines[i]!);
     if (values.length < 4) continue;
 
     const row: Record<string, string> = {};
@@ -140,15 +140,15 @@ export function parseCSVToItems(csvText: string): CatalogCSVRow[] {
     });
 
     // Validate required fields
-    if (!row.supplier_sku || !row.description) continue;
+    if (!row["supplier_sku"] || !row["description"]) continue;
 
     items.push({
-      supplier_sku: row.supplier_sku,
-      category: normalizeCategory(row.category || 'Other'),
-      description: row.description,
-      uom_default: row.uom_default || 'EA',
-      size_or_spec: row.size_or_spec || row['size'] || row['spec'] || undefined,
-      search_keywords: row.search_keywords || row['keywords'] || undefined,
+      supplier_sku: row["supplier_sku"],
+      category: normalizeCategory(row["category"] || 'Other'),
+      description: row["description"],
+      uom_default: row["uom_default"] || 'EA',
+      size_or_spec: row["size_or_spec"] || row['size'] || row['spec'] || undefined,
+      search_keywords: row["search_keywords"] || row['keywords'] || undefined,
     });
   }
 
@@ -213,7 +213,7 @@ export interface InventoryCSVRow {
   main_category: string;
   secondary_category: string;
   qty_type: string;
-  attributes_json?: string;
+  attributes_json?: string | undefined;
 }
 
 // Enhanced catalog item for new CSV format
@@ -222,20 +222,20 @@ export interface EnhancedCatalogCSVRow {
   name: string;
   description: string;
   category: string;
-  secondary_category?: string;
-  manufacturer?: string;
-  use_type?: string;
-  product_type?: string;
-  dimension?: string;
-  thickness?: string;
-  length?: string;
-  color?: string;
-  finish?: string;
-  wood_species?: string;
-  bundle_type?: string;
-  bundle_qty?: number;
+  secondary_category?: string | undefined;
+  manufacturer?: string | undefined;
+  use_type?: string | undefined;
+  product_type?: string | undefined;
+  dimension?: string | undefined;
+  thickness?: string | undefined;
+  length?: string | undefined;
+  color?: string | undefined;
+  finish?: string | undefined;
+  wood_species?: string | undefined;
+  bundle_type?: string | undefined;
+  bundle_qty?: number | undefined;
   uom_default: string;
-  size_or_spec?: string;
+  size_or_spec?: string | undefined;
 }
 
 // Parse CSV with enhanced columns format
@@ -243,12 +243,12 @@ export function parseEnhancedInventoryCSV(csvText: string): EnhancedCatalogCSVRo
   const lines = csvText.trim().split('\n');
   if (lines.length < 2) return [];
 
-  const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/['"]/g, '').replace(/ /g, '_'));
+  const headers = lines[0]!.split(',').map(h => h.trim().toLowerCase().replace(/['"]/g, '').replace(/ /g, '_'));
   
   const items: EnhancedCatalogCSVRow[] = [];
   
   for (let i = 1; i < lines.length; i++) {
-    const values = parseCSVLine(lines[i]);
+    const values = parseCSVLine(lines[i]!);
     if (values.length < 2) continue;
 
     const row: Record<string, string> = {};
@@ -257,20 +257,20 @@ export function parseEnhancedInventoryCSV(csvText: string): EnhancedCatalogCSVRo
     });
 
     // Get SKU - try multiple column names
-    const supplierSku = row.sku || row.supplier_sku || row.code || '';
+    const supplierSku = row["sku"] || row["supplier_sku"] || row["code"] || '';
     if (!supplierSku) continue;
 
     // Get name and description
-    const name = row.name || '';
-    const description = row.description || row.name || '';
+    const name = row["name"] || '';
+    const description = row["description"] || row["name"] || '';
     if (!description) continue;
 
     // Map main category to our enum
-    const mainCategory = row.main_category || row.category || '';
+    const mainCategory = row["main_category"] || row["category"] || '';
     const mappedCategory = normalizeCategory(mainCategory);
 
     // Map qtyType to UOM
-    const qtyType = row.qtytype || row.qty_type || 'count';
+    const qtyType = row["qtytype"] || row["qty_type"] || 'count';
     const uomMapping: Record<string, string> = {
       'count': 'EA',
       'each': 'EA',
@@ -281,27 +281,27 @@ export function parseEnhancedInventoryCSV(csvText: string): EnhancedCatalogCSVRo
     const uom = uomMapping[qtyType.toLowerCase()] || 'EA';
 
     // Parse bundle count
-    const bundleQty = row.bundle_count ? parseInt(row.bundle_count, 10) || undefined : undefined;
+    const bundleQty = row["bundle_count"] ? parseInt(row["bundle_count"], 10) || undefined : undefined;
 
     items.push({
       supplier_sku: supplierSku,
       name: name,
       description: description,
       category: mappedCategory,
-      secondary_category: row.secondary_category || undefined,
-      manufacturer: row.manufacture || row.manufacturer || undefined,
-      use_type: row.use || row.use_type || undefined,
-      product_type: row.type || row.product_type || undefined,
-      dimension: row.dimension || undefined,
-      thickness: row.thickness || undefined,
-      length: row.length || undefined,
-      color: row.color || undefined,
-      finish: row.finish || undefined,
-      wood_species: row.wood_species || undefined,
-      bundle_type: row.bundle_name || row.bundle_type || undefined,
+      secondary_category: row["secondary_category"] || undefined,
+      manufacturer: row["manufacture"] || row["manufacturer"] || undefined,
+      use_type: row["use"] || row["use_type"] || undefined,
+      product_type: row["type"] || row["product_type"] || undefined,
+      dimension: row["dimension"] || undefined,
+      thickness: row["thickness"] || undefined,
+      length: row["length"] || undefined,
+      color: row["color"] || undefined,
+      finish: row["finish"] || undefined,
+      wood_species: row["wood_species"] || undefined,
+      bundle_type: row["bundle_name"] || row["bundle_type"] || undefined,
       bundle_qty: bundleQty,
       uom_default: uom,
-      size_or_spec: row.size_or_spec || undefined,
+      size_or_spec: row["size_or_spec"] || undefined,
     });
   }
 
@@ -312,12 +312,12 @@ export function parseInventoryCSV(csvText: string): CatalogCSVRow[] {
   const lines = csvText.trim().split('\n');
   if (lines.length < 2) return [];
 
-  const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/['"]/g, '').replace(/ /g, '_'));
+  const headers = lines[0]!.split(',').map(h => h.trim().toLowerCase().replace(/['"]/g, '').replace(/ /g, '_'));
   
   const items: CatalogCSVRow[] = [];
   
   for (let i = 1; i < lines.length; i++) {
-    const values = parseCSVLine(lines[i]);
+    const values = parseCSVLine(lines[i]!);
     if (values.length < 4) continue;
 
     const row: Record<string, string> = {};
@@ -330,10 +330,10 @@ export function parseInventoryCSV(csvText: string): CatalogCSVRow[] {
 
     if (isInventoryFormat) {
       // Inventory format: sku, code, name, description, Main Category, Secondary Category, qtyType, attributes_json
-      const supplierSku = row.sku || row.code || '';
-      const description = row.name || row.description || '';
-      const mainCategory = row.main_category || '';
-      const secondaryCategory = row.secondary_category || '';
+      const supplierSku = row["sku"] || row["code"] || '';
+      const description = row["name"] || row["description"] || '';
+      const mainCategory = row["main_category"] || '';
+      const secondaryCategory = row["secondary_category"] || '';
       
       if (!supplierSku || !description) continue;
 
@@ -341,10 +341,10 @@ export function parseInventoryCSV(csvText: string): CatalogCSVRow[] {
       let sizeOrSpec = '';
       let searchKeywords: string[] = [];
       
-      if (row.attributes_json) {
+      if (row["attributes_json"]) {
         try {
           // Handle escaped quotes in JSON
-          const jsonStr = row.attributes_json.replace(/""/g, '"');
+          const jsonStr = row["attributes_json"].replace(/""/g, '"');
           const attrs = JSON.parse(jsonStr);
           
           // Extract dimension and length for size_or_spec
@@ -362,7 +362,7 @@ export function parseInventoryCSV(csvText: string): CatalogCSVRow[] {
       }
 
       // Map qtyType to UOM
-      const qtyType = row.qtytype || row.qty_type || 'count';
+      const qtyType = row["qtytype"] || row["qty_type"] || 'count';
       const uomMapping: Record<string, string> = {
         'count': 'EA',
         'each': 'EA',
@@ -386,15 +386,15 @@ export function parseInventoryCSV(csvText: string): CatalogCSVRow[] {
       });
     } else {
       // Standard format: supplier_sku, category, description, uom_default, size_or_spec, search_keywords
-      if (!row.supplier_sku || !row.description) continue;
+      if (!row["supplier_sku"] || !row["description"]) continue;
 
       items.push({
-        supplier_sku: row.supplier_sku,
-        category: normalizeCategory(row.category || 'Other'),
-        description: row.description,
-        uom_default: row.uom_default || 'EA',
-        size_or_spec: row.size_or_spec || row['size'] || row['spec'] || undefined,
-        search_keywords: row.search_keywords || row['keywords'] || undefined,
+        supplier_sku: row["supplier_sku"],
+        category: normalizeCategory(row["category"] || 'Other'),
+        description: row["description"],
+        uom_default: row["uom_default"] || 'EA',
+        size_or_spec: row["size_or_spec"] || row['size'] || row['spec'] || undefined,
+        search_keywords: row["search_keywords"] || row['keywords'] || undefined,
       });
     }
   }

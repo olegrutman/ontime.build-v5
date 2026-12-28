@@ -112,7 +112,7 @@ export function TypedPOSheet({ po, lineItems, showPricing }: Props) {
   );
 }
 
-function Field({ label, value, mono, className = '' }: { label: string; value: string; mono?: boolean; className?: string }) {
+function Field({ label, value, mono, className = '' }: { label: string; value: string; mono?: boolean | undefined; className?: string | undefined }) {
   return (
     <div className={`min-w-0 border-b border-r border-border px-4 py-3 sm:px-5 ${className}`}>
       <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">{label}</dt>

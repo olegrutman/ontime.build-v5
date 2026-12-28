@@ -6,8 +6,8 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 
 interface PlatformLayoutProps {
   children: ReactNode;
-  title?: string;
-  breadcrumbs?: { label: string; href?: string }[];
+  title?: string | undefined;
+  breadcrumbs?: { label: string; href?: string | undefined }[] | undefined;
 }
 
 export function PlatformLayout({ children, title, breadcrumbs }: PlatformLayoutProps) {

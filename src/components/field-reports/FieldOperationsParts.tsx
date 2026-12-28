@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { format } from 'date-fns';
 import { AlertTriangle, ChevronDown, ClipboardList, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -25,7 +25,7 @@ const STATUS_CLASS: Record<FieldOperationsTodayStatus['tone'], string> = {
   quiet: 'border-border bg-muted/50 text-muted-foreground',
 };
 
-export function FieldStatusPill({ status, className }: { status: FieldOperationsTodayStatus; className?: string }) {
+export function FieldStatusPill({ status, className }: { status: FieldOperationsTodayStatus; className?: string | undefined }) {
   return (
     <span className={cn('inline-flex max-w-full shrink-0 items-center gap-1 rounded-md border px-2 py-1 text-xs font-bold', STATUS_CLASS[status.tone], className)}>
       {status.blocker && <AlertTriangle size={13} className="shrink-0" />}
@@ -37,10 +37,10 @@ export function FieldStatusPill({ status, className }: { status: FieldOperations
 interface PulseProps {
   pulse: FieldPulseDay[];
   /** Read before each day's label, e.g. the project name on the dashboard. */
-  prefix?: string;
+  prefix?: string | undefined;
   label: string;
   onOpen: (reportId: string) => void;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function FieldPulseStrip({ pulse, prefix, label, onOpen, className }: PulseProps) {
@@ -62,7 +62,7 @@ export function FieldPulseStrip({ pulse, prefix, label, onOpen, className }: Pul
   );
 }
 
-export function FieldPulseLegend({ className }: { className?: string }) {
+export function FieldPulseLegend({ className }: { className?: string | undefined }) {
   const swatch = 'h-2.5 w-2.5 shrink-0 rounded-sm border';
   return (
     <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground', className)}>
@@ -77,12 +77,12 @@ interface HeaderProps {
   headingId: string;
   subtitle: string;
   /** Omit to render the header without an open/close control (loading and error states). */
-  collapsed?: boolean;
-  onToggle?: () => void;
-  bodyId?: string;
+  collapsed?: boolean | undefined;
+  onToggle?: (() => void) | undefined;
+  bodyId?: string | undefined;
   /** Finishes the control's name: "Expand Field Operations {noun}". */
-  noun?: string;
-  children?: ReactNode;
+  noun?: string | undefined;
+  children?: ReactNode | undefined;
 }
 
 /** The dark blue card header used across operational pages. */

@@ -22,14 +22,14 @@ export function OrganizationsTab({ groupedPartners }: OrganizationsTabProps) {
         if (!typePartners || typePartners.length === 0) return null;
 
         const config = ORG_TYPE_CONFIG[type];
-        const Icon = config.icon;
+        const Icon = config!.icon;
 
         return (
           <Card key={type} data-sasha-card="Partner Organization">
             <CardHeader className="px-4 pb-3 sm:px-6">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
-                <Icon className={`h-4 w-4 ${config.color}`} />
-                {config.label}
+                <Icon className={`h-4 w-4 ${config!.color}`} />
+                {config!.label}
                 <Badge variant="secondary" className="ml-auto">
                   {typePartners.length}
                 </Badge>
@@ -44,7 +44,7 @@ export function OrganizationsTab({ groupedPartners }: OrganizationsTabProps) {
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted shrink-0">
-                        <Icon className={`h-4 w-4 ${config.color}`} />
+                        <Icon className={`h-4 w-4 ${config!.color}`} />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex min-w-0 flex-wrap items-center gap-2">

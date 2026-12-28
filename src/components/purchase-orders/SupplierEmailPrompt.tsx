@@ -16,7 +16,7 @@ interface SupplierEmailPromptProps {
   open: boolean;
   onClose: () => void;
   onSubmit: (email: string) => void;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function SupplierEmailPrompt({ open, onClose, onSubmit, isLoading }: SupplierEmailPromptProps) {

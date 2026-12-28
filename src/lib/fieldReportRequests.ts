@@ -80,7 +80,7 @@ export function formatHour(hhmm: string | null | undefined) {
   if (!hhmm) return '';
   const [h, m] = hhmm.split(':').map(Number);
   if (Number.isNaN(h)) return '';
-  return `${h % 12 === 0 ? 12 : h % 12}:${String(m || 0).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+  return `${h! % 12 === 0 ? 12 : h! % 12}:${String(m || 0).padStart(2, '0')} ${h! < 12 ? 'AM' : 'PM'}`;
 }
 
 /** [1,2,3,4,5] → "Mon–Fri"; scattered days are listed. */
@@ -88,9 +88,9 @@ export function formatDays(days: number[]) {
   const sorted = [...new Set(days)].filter((d) => d >= 1 && d <= 7).sort((a, b) => a - b);
   if (!sorted.length) return 'No days';
   if (sorted.length === 7) return 'Every day';
-  const name = (d: number) => DAY_OPTIONS[d - 1].label;
-  const consecutive = sorted.every((d, i) => i === 0 || d === sorted[i - 1] + 1);
-  if (consecutive && sorted.length >= 3) return `${name(sorted[0])}–${name(sorted[sorted.length - 1])}`;
+  const name = (d: number) => DAY_OPTIONS[d - 1]!.label;
+  const consecutive = sorted.every((d, i) => i === 0 || d === sorted[i - 1]! + 1);
+  if (consecutive && sorted.length >= 3) return `${name(sorted[0]!)}–${name(sorted[sorted.length - 1]!)}`;
   return sorted.map(name).join(', ');
 }
 
@@ -114,7 +114,7 @@ export function ruleStatus(rule: Pick<RequestRule, 'enabled' | 'received_today' 
   if (rule.days.includes(todayDow)) return { label: `Today ${formatHour(rule.send_time)}`, variant: 'neutral' };
   for (let step = 1; step <= 7; step += 1) {
     const day = ((todayDow - 1 + step) % 7) + 1;
-    if (rule.days.includes(day)) return { label: `Next: ${DAY_OPTIONS[day - 1].label}`, variant: 'neutral' };
+    if (rule.days.includes(day)) return { label: `Next: ${DAY_OPTIONS[day - 1]!.label}`, variant: 'neutral' };
   }
   return { label: 'No days', variant: 'neutral' };
 }

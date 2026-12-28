@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import {
   ArrowRight,
   AlertTriangle,
@@ -165,8 +165,8 @@ function KpiTile({
   icon: React.ElementType;
   label: string;
   value: string;
-  subValue?: string;
-  progress?: number;
+  subValue?: string | undefined;
+  progress?: number | undefined;
 }) {
   return (
     <div className="rounded-xl border bg-card p-3 flex-1 min-w-0">
@@ -196,8 +196,8 @@ export function ProjectQuickOverview({ projectId, stats }: ProjectQuickOverviewP
       icon: React.ElementType;
       label: string;
       value: string;
-      subValue?: string;
-      progress?: number;
+      subValue?: string | undefined;
+      progress?: number | undefined;
     }> = [];
 
     if (stats.budgetTotal > 0) {

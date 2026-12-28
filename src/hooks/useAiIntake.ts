@@ -13,7 +13,7 @@ export interface AiIntakeLine {
   unit: string | null;
   group_key: string | null;
   confidence: number;
-  reasoning?: string;
+  reasoning?: string | undefined;
 }
 
 export interface AiIntakeStartResult {
@@ -27,8 +27,8 @@ export function useStartAiIntake() {
     mutationFn: async (input: {
       project_id: string;
       source_kind: 'paste' | 'voice';
-      raw_text?: string;
-      voice_url?: string;
+      raw_text?: string | undefined;
+      voice_url?: string | undefined;
     }): Promise<AiIntakeStartResult> => {
       const { data, error } = await supabase.functions.invoke('co-ai-intake', {
         body: input,
@@ -49,7 +49,7 @@ export function useAiIntake(intakeId: string | null | undefined) {
     queryKey: ['co-ai-intake', intakeId],
     enabled: !!intakeId,
     refetchInterval: (query) => {
-      const row = query.state.data as { status?: string } | undefined;
+      const row = query.state.data as { status?: string | undefined } | undefined;
       if (!row?.status || row.status === 'pending') return 1500;
       return false;
     },

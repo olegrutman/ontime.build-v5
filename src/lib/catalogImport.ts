@@ -112,7 +112,7 @@ export function parseCatalogImport(text: string): CatalogImportResult {
   const records = parseCsvRecords(text);
   if (records.length < 2) return { rows: [], skippedRows: [], missingColumns: ['sku', 'description'] };
 
-  const headers = records[0].map(normHeader);
+  const headers = records[0]!.map(normHeader);
   const idx = (key: string) => {
     for (const alias of ALIASES[key] ?? [key]) {
       const i = headers.indexOf(alias);
@@ -121,7 +121,7 @@ export function parseCatalogImport(text: string): CatalogImportResult {
     return -1;
   };
   const cols = Object.fromEntries(Object.keys(ALIASES).map((k) => [k, idx(k)])) as Record<string, number>;
-  const missingColumns = ['sku', 'description'].filter((k) => cols[k] < 0);
+  const missingColumns = ['sku', 'description'].filter((k) => cols[k]! < 0);
   if (missingColumns.length) return { rows: [], skippedRows: [], missingColumns };
 
   const rows: CatalogImportRow[] = [];
@@ -129,7 +129,7 @@ export function parseCatalogImport(text: string): CatalogImportResult {
 
   records.slice(1).forEach((rec, i) => {
     const line = i + 2;
-    const get = (key: string) => (cols[key] >= 0 ? (rec[cols[key]] ?? '').trim() : '');
+    const get = (key: string) => (cols[key]! >= 0 ? (rec[cols[key]] ?? '').trim() : '');
     const generic = (name: string) => { const j = headers.indexOf(name); return j >= 0 ? (rec[j] ?? '').trim() : ''; };
     const sku = get('sku');
     const description = get('description') || get('name');
@@ -142,7 +142,7 @@ export function parseCatalogImport(text: string): CatalogImportResult {
     const review: Record<string, string> = {};
     REVIEW_COLUMNS.forEach((c) => { const v = generic(c); if (v) review[c] = v; });
     const originalCategory = get('category');
-    if (originalCategory) review.original_category = originalCategory;
+    if (originalCategory) review["original_category"] = originalCategory;
 
     rows.push({
       supplier_sku: sku,

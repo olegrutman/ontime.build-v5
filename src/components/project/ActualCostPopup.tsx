@@ -13,9 +13,9 @@ interface ActualCostPopupProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   projectId: string;
-  changeOrderId?: string;
-  earningsOrRevenue?: number;
-  label?: string;
+  changeOrderId?: string | undefined;
+  earningsOrRevenue?: number | undefined;
+  label?: string | undefined;
 }
 
 export function ActualCostPopup({

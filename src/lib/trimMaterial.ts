@@ -13,9 +13,9 @@ export interface MaterialRequestContext {
 }
 
 export interface StoredMaterialContext {
-  application?: "exterior" | "interior" | null;
-  window_count?: number | null;
-  dimension?: string | null;
+  application?: "exterior" | "interior" | null | undefined;
+  window_count?: number | null | undefined;
+  dimension?: string | null | undefined;
 }
 
 function makeSearchQuery(kind: TrimKind, dimension: string | null) {
@@ -54,14 +54,14 @@ export interface TrimMatchCandidate {
   catalogItemId: string;
   supplierId: string;
   name: string;
-  description?: string | null;
-  sku?: string | null;
+  description?: string | null | undefined;
+  sku?: string | null | undefined;
   source: "project_estimate" | "project_order";
   sourceLabel: string;
-  lastOrderedAt?: string | null;
-  estimateItemId?: string | null;
-  estimateUnitPrice?: number | null;
-  estimatePackName?: string | null;
+  lastOrderedAt?: string | null | undefined;
+  estimateItemId?: string | null | undefined;
+  estimateUnitPrice?: number | null | undefined;
+  estimatePackName?: string | null | undefined;
 }
 
 export interface RankedTrimMatch extends TrimMatchCandidate {
@@ -142,9 +142,9 @@ export function calculateTrimPieces({
   extraBoards = 1,
 }: {
   windowCount: number;
-  linearFeetPerWindow?: number;
+  linearFeetPerWindow?: number | undefined;
   boardLengthFeet: number;
-  extraBoards?: number;
+  extraBoards?: number | undefined;
 }) {
   if (!Number.isInteger(windowCount) || windowCount <= 0) {
     throw new Error("Window count must be a positive whole number.");

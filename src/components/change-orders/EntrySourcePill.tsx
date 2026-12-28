@@ -5,7 +5,7 @@ type EntrySource = 'picker_v3' | 'ai_intake' | 'guided_v4' | 'field_pn' | null |
 
 const META: Record<Exclude<EntrySource, null | undefined>, {
   label: string;
-  Icon: React.ComponentType<{ className?: string }>;
+  Icon: React.ComponentType<{ className?: string | undefined }>;
   bg: string;
   fg: string;
 }> = {
@@ -17,8 +17,8 @@ const META: Record<Exclude<EntrySource, null | undefined>, {
 
 interface EntrySourcePillProps {
   source: EntrySource;
-  size?: 'sm' | 'md';
-  className?: string;
+  size?: 'sm' | 'md' | undefined;
+  className?: string | undefined;
 }
 
 export function EntrySourcePill({ source, size = 'sm', className }: EntrySourcePillProps) {

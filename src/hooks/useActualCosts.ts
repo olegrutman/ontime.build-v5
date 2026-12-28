@@ -6,7 +6,7 @@ import { toast } from '@/hooks/use-toast';
 
 export interface ActualCostEntry {
   id: string;
-  change_order_id?: string | null;
+  change_order_id?: string | null | undefined;
   project_id: string | null;
   entry_date: string;
   cost_type: 'hours' | 'lump_sum';
@@ -22,21 +22,21 @@ export interface ActualCostEntry {
 }
 
 export type NewActualCostEntry = {
-  change_order_id?: string | null;
-  project_id?: string | null;
+  change_order_id?: string | null | undefined;
+  project_id?: string | null | undefined;
   entry_date: string;
   cost_type: 'hours' | 'lump_sum';
   description: string;
-  men_count?: number | null;
-  hours_per_man?: number | null;
-  hourly_rate?: number | null;
-  lump_amount?: number | null;
+  men_count?: number | null | undefined;
+  hours_per_man?: number | null | undefined;
+  hourly_rate?: number | null | undefined;
+  lump_amount?: number | null | undefined;
   total_amount: number;
 };
 
 interface UseActualCostsOptions {
-  changeOrderId?: string;
-  projectId?: string;
+  changeOrderId?: string | undefined;
+  projectId?: string | undefined;
 }
 
 export function useActualCosts({ changeOrderId, projectId }: UseActualCostsOptions) {

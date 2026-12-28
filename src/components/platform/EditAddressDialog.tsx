@@ -7,10 +7,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 
 interface Address {
-  street?: string;
-  city?: string;
-  state?: string;
-  zip?: string;
+  street?: string | undefined;
+  city?: string | undefined;
+  state?: string | undefined;
+  zip?: string | undefined;
 }
 
 interface EditAddressDialogProps {

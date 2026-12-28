@@ -248,7 +248,7 @@ export function useSupplierMaterialsOverview(projectId: string, supplierOrgId: s
         const [y, m] = month.split('-');
         const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         return {
-          month: `${monthNames[parseInt(m) - 1]} ${y}`,
+          month: `${monthNames[parseInt(m!) - 1]} ${y}`,
           budget: estimateTotal,
           ordered: cumOrdered,
           delivered: Math.max(0, cumDelivered - (returns || []).filter(r => r.closed_at && r.closed_at.slice(0, 7) <= month).reduce((sum, r) => sum + (r.net_credit_total || 0), 0)),

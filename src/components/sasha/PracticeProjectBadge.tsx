@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { GraduationCap } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 

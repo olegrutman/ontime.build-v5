@@ -8,9 +8,9 @@ import { FieldCaptureSheet } from './FieldCaptureSheet';
 interface FieldCaptureListProps {
   projectId: string;
   organizationId: string;
-  date?: string;
+  date?: string | undefined;
   /** Called when user wants to convert a capture to a task */
-  onConvert?: (capture: FieldCapture) => void;
+  onConvert?: ((capture: FieldCapture) => void) | undefined;
 }
 
 export function FieldCaptureList({ projectId, organizationId, date, onConvert }: FieldCaptureListProps) {

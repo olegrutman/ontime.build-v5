@@ -8,7 +8,7 @@ import { format, differenceInCalendarDays, parseISO } from 'date-fns';
 interface CriticalScheduleCardProps {
   projectId: string;
   onNavigate: (tab: string) => void;
-  maxItems?: number;
+  maxItems?: number | undefined;
 }
 
 export function CriticalScheduleCard({ projectId, onNavigate, maxItems = 5 }: CriticalScheduleCardProps) {

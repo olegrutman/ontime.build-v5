@@ -314,12 +314,12 @@ export const LOCATION_SYSTEMS: Record<LocationType, string[]> = {
 export const allowedSystemsFor = (loc: LocationType): SystemDef[] =>
   (LOCATION_SYSTEMS[loc] || [])
     .map((id) => SYSTEMS[id])
-    .filter(Boolean);
+    .filter(Boolean)!;
 
 export const allowedScopesFor = (systemId: string): ScopeDef[] =>
   (SYSTEMS[systemId]?.scopes || [])
     .map((id) => SCOPES[id])
-    .filter(Boolean);
+    .filter(Boolean)!;
 
 export const LOCATION_TYPE_LABELS: Record<LocationType, string> = {
   site: 'Site',

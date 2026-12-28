@@ -7,21 +7,21 @@ export function validNarrativeRange(start: string, end: string): boolean {
 }
 
 export function narrativeFacts(summary: Record<string, unknown>) {
-  const orders = summary.orders as Record<string, unknown>;
-  const viewer = summary.viewer as { show_order_amounts: boolean };
-  const field = summary.field as Record<string, unknown>;
-  const site = summary.site as Record<string, unknown>;
+  const orders = summary["orders"] as Record<string, unknown>;
+  const viewer = summary["viewer"] as { show_order_amounts: boolean };
+  const field = summary["field"] as Record<string, unknown>;
+  const site = summary["site"] as Record<string, unknown>;
   // Photos and identifiers cannot help write a paragraph. Defense in depth:
   // never include order prices when this viewer cannot see them.
   return {
-    viewer: summary.viewer,
+    viewer: summary["viewer"],
     field,
     site,
     orders: viewer.show_order_amounts ? orders : {
       ...orders, approved_value: null,
-      orders: (orders.orders as Record<string, unknown>[]).map(({ value: _value, ...order }) => order),
+      orders: (orders["orders"] as Record<string, unknown>[]).map(({ value: _value, ...order }) => order),
     },
-    invoices: summary.invoices,
+    invoices: summary["invoices"],
   };
 }
 

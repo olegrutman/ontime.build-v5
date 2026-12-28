@@ -8,7 +8,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 interface POActionBarProps {
   purchaseOrders: PurchaseOrder[];
   isSupplier: boolean;
-  hidePricing?: boolean;
+  hidePricing?: boolean | undefined;
 }
 
 export function POActionBar({ purchaseOrders, isSupplier, hidePricing = false }: POActionBarProps) {

@@ -43,9 +43,9 @@ interface Contract {
   retainage_percent: number;
   from_org_id: string | null;
   to_org_id: string | null;
-  from_org_name?: string;
-  to_org_name?: string;
-  trade?: string | null;
+  from_org_name?: string | undefined;
+  to_org_name?: string | undefined;
+  trade?: string | null | undefined;
 }
 
 interface SOV {
@@ -54,8 +54,8 @@ interface SOV {
   sov_name: string | null;
   version: number;
   is_locked: boolean;
-  sov_kind?: string | null;
-  source_co_id?: string | null;
+  sov_kind?: string | null | undefined;
+  source_co_id?: string | null | undefined;
 }
 
 interface SOVItem {
@@ -67,7 +67,7 @@ interface SOVItem {
   total_completion_percent: number;
   total_billed_amount: number;
   sort_order: number;
-  line_category?: 'work' | 'equipment';
+  line_category?: 'work' | 'equipment' | undefined;
 }
 
 interface BillingItem extends SOVItem {
@@ -112,12 +112,12 @@ interface CreateInvoiceFromSOVProps {
   onOpenChange: (open: boolean) => void;
   projectId: string;
   onSuccess: () => void;
-  initialMode?: 'single' | 'bulk';
+  initialMode?: 'single' | 'bulk' | undefined;
   /** Work-order (T&M) projects: only multi-select billing, no SOV. */
-  bulkOnly?: boolean;
+  bulkOnly?: boolean | undefined;
   // Revision mode
-  revisionInvoiceId?: string;
-  revisionData?: RevisionData;
+  revisionInvoiceId?: string | undefined;
+  revisionData?: RevisionData | undefined;
 }
 
 function extractScopeOfWork(desc: string | null | undefined): string | null {
@@ -608,8 +608,8 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
           .from('invoices')
           .update({
             status: 'SUBMITTED',
-            billing_period_start: format(periodStart, 'yyyy-MM-dd'),
-            billing_period_end: format(periodEnd, 'yyyy-MM-dd'),
+            billing_period_start: format(periodStart!, 'yyyy-MM-dd'),
+            billing_period_end: format(periodEnd!, 'yyyy-MM-dd'),
             notes: notes || null,
             subtotal: grossAmount,
             retainage_amount: retainageAmount,
@@ -647,8 +647,8 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
             sov_id: selectedSOV ? selectedSOV.id : null,
             co_ids: selectedCOId ? [selectedCOId] : null,
             invoice_number: invoiceNumber,
-            billing_period_start: format(periodStart, 'yyyy-MM-dd'),
-            billing_period_end: format(periodEnd, 'yyyy-MM-dd'),
+            billing_period_start: format(periodStart!, 'yyyy-MM-dd'),
+            billing_period_end: format(periodEnd!, 'yyyy-MM-dd'),
             subtotal: grossAmount,
             retainage_amount: retainageAmount,
             total_amount: netAmount,
@@ -967,7 +967,7 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
                                   Ref: {invoiceOrderReference(selectedCO.co_number)}
                                 </p>
                               </div>
-                              <span className="text-sm text-muted-foreground flex-shrink-0">
+                              <span className="text-sm text-muted-foreground shrink-0">
                                 {formatCurrency(selectedCO.grand_total)}
                               </span>
                             </div>
@@ -1043,7 +1043,7 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
                                   <div className="flex-1">
                                     <Slider
                                       value={[thisPct]}
-                                      onValueChange={([v]) => setPct(v)}
+                                      onValueChange={([v]) => setPct(v!)}
                                       max={maxPct}
                                       step={1}
                                     />
@@ -1169,7 +1169,7 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
                               <div className="flex items-center justify-between">
                                 <span className="font-medium truncate">{item.item_name}</span>
                                 {item.line_category === 'equipment' && <Badge variant="outline" className="shrink-0 text-[10px]">Equipment</Badge>}
-                                <span className="text-sm text-muted-foreground flex-shrink-0 ml-2">
+                                <span className="text-sm text-muted-foreground shrink-0 ml-2">
                                   {formatCurrency(item.value_amount)}
                                 </span>
                               </div>
@@ -1277,7 +1277,7 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
                                           <div className="flex-1">
                                             <Slider
                                               value={[item.thisBillPercent]}
-                                              onValueChange={([value]) => handlePercentChange(item.id, value)}
+                                              onValueChange={([value]) => handlePercentChange(item.id, value!)}
                                               max={item.maxAllowedPercent}
                                               step={1}
                                               disabled={!item.enabled}

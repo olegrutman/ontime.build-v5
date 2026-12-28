@@ -10,13 +10,13 @@ interface CompactAlertBarProps {
   onNavigate: (tab: string) => void;
   financials: ProjectFinancials;
   projectStatus: string;
-  isSupplier?: boolean;
-  supplierOrgId?: string | null;
+  isSupplier?: boolean | undefined;
+  supplierOrgId?: string | null | undefined;
 }
 
 interface AlertChip {
   label: string;
-  tab?: string;
+  tab?: string | undefined;
   variant: 'amber' | 'red';
 }
 

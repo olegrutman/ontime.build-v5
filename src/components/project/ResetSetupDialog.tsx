@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -19,9 +19,9 @@ import { RotateCcw, Loader2 } from 'lucide-react';
 
 interface Props {
   projectId: string;
-  variant?: 'button' | 'link' | 'onDark';
-  size?: 'sm' | 'default';
-  label?: string;
+  variant?: 'button' | 'link' | 'onDark' | undefined;
+  size?: 'sm' | 'default' | undefined;
+  label?: string | undefined;
 }
 
 export function ResetSetupDialog({ projectId, variant = 'button', size = 'sm', label = 'Re-run setup' }: Props) {

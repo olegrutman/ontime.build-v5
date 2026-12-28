@@ -15,10 +15,10 @@ interface LumberCalculatorProps {
   onChange: (data: {
     pieces: number;
     lengthFt: number;
-    widthIn?: number;
-    thicknessIn?: number;
-    computedBf?: number;
-    computedLf?: number;
+    widthIn?: number | undefined;
+    thicknessIn?: number | undefined;
+    computedBf?: number | undefined;
+    computedLf?: number | undefined;
     quantity: number;
     uom: string;
   }) => void;

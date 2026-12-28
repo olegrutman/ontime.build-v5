@@ -40,7 +40,7 @@ interface PSMBrowserProps {
   supplierId: string | null;
   onAddItem: (item: POWizardV2LineItem) => void;
   onSwitchToCatalog: () => void;
-  hidePricing?: boolean;
+  hidePricing?: boolean | undefined;
 }
 
 export function PSMBrowser({
@@ -105,7 +105,7 @@ export function PSMBrowser({
         return;
       }
 
-      const estId = estimates[0].id;
+      const estId = estimates[0]!.id;
       setEstimateId(estId);
 
       // Fetch all estimate items
@@ -277,7 +277,7 @@ export function PSMBrowser({
       };
 
       if (secondary) {
-        filterObj.secondary_category = secondary;
+        filterObj["secondary_category"] = secondary;
       }
 
       let query = supabase
@@ -317,7 +317,7 @@ export function PSMBrowser({
     if (secondaries && secondaries.length > 1) {
       setStep('secondary');
     } else if (secondaries && secondaries.length === 1) {
-      setSelectedSecondary(secondaries[0].secondary_category);
+      setSelectedSecondary(secondaries[0]!.secondary_category);
       setStep('filter-step');
     } else {
       setStep('filter-step');

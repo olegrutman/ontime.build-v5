@@ -14,7 +14,7 @@ import { NotificationItem } from './NotificationItem';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
-export function NotificationSheet({ className }: { className?: string }) {
+export function NotificationSheet({ className }: { className?: string | undefined }) {
   const [open, setOpen] = useState(false);
   const { 
     notifications, 

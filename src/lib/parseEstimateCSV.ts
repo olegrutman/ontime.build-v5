@@ -69,7 +69,7 @@ function cleanDescription(raw: string, sku: string): string {
   // Pattern: description + line_number + qty + price_per + ext_price + alt_sku + uom + uom
   const match = desc.match(/^(.+?)\s+\d+\s+[\d,]+\s+[\d,.]+\s+[\d,.]+\s+\w+/);
   if (match) {
-    desc = match[1].trim();
+    desc = match[1]!.trim();
   }
   
   // If description starts with a dimension that duplicates the SKU, combine them
@@ -110,7 +110,7 @@ export function parseEstimateCSV(csvText: string): ParseResult {
 
   // Parse header row
   const headerLine = lines[0];
-  const headers = parseCSVRow(headerLine).map(h => h.trim().toLowerCase());
+  const headers = parseCSVRow(headerLine!).map(h => h.trim().toLowerCase());
 
   const packIdx = headers.findIndex(h => h.includes('pack'));
   const skuIdx  = headers.findIndex(h => h.includes('sku'));
@@ -133,7 +133,7 @@ export function parseEstimateCSV(csvText: string): ParseResult {
   let discarded = 0;
 
   for (let i = 1; i < lines.length; i++) {
-    const cols = parseCSVRow(lines[i]);
+    const cols = parseCSVRow(lines[i]!);
     
     const rawPack = (cols[packIdx] || '').trim();
     const rawSku  = (cols[skuIdx] || '').trim();

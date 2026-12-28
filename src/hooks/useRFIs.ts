@@ -20,8 +20,8 @@ export type RFIRow = {
   due_date: string | null;
   created_at: string;
   updated_at: string;
-  submitted_by_org?: { name: string } | null;
-  submitted_to_org?: { name: string } | null;
+  submitted_by_org?: { name: string } | null | undefined;
+  submitted_to_org?: { name: string } | null | undefined;
 };
 
 export function isRFIBlocking(status: string | null | undefined) {
@@ -102,11 +102,11 @@ export function useRFIs(projectId: string | undefined) {
       project_id: string;
       title: string;
       question: string;
-      urgency?: string;
+      urgency?: string | undefined;
       submitted_by_user_id: string;
       submitted_by_org_id: string;
       submitted_to_org_id: string;
-      due_date?: string | null;
+      due_date?: string | null | undefined;
     }) => {
       const { data, error } = await supabase
         .from('rfis')

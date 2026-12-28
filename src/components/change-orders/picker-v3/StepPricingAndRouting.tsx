@@ -13,15 +13,15 @@ interface StepPricingAndRoutingProps {
   state: PickerState;
   dispatch: React.Dispatch<PickerAction>;
   projectId: string;
-  gcName?: string;
+  gcName?: string | undefined;
   /** New orders only: adding items to an existing order never changes its work status. */
-  askWorkCompleted?: boolean;
+  askWorkCompleted?: boolean | undefined;
 }
 
 import { PRICING_TYPE_GUIDE } from '@/lib/pricingTypeChoice';
 import { WorkCompletedAfterPricingNote } from '@/components/change-orders/FixedWorkCard';
 
-const PRICING_OPTIONS: { type: COPricingType; tag: string; name: string; desc: string; isDefault?: boolean }[] = [
+const PRICING_OPTIONS: { type: COPricingType; tag: string; name: string; desc: string; isDefault?: boolean | undefined }[] = [
   { type: 'fixed', tag: 'Recommended', name: 'Fixed Price', desc: `${PRICING_TYPE_GUIDE.fixed.what} ${PRICING_TYPE_GUIDE.fixed.bestFor}`, isDefault: true },
   { type: 'tm', tag: 'Track Actuals', name: 'Time & Materials', desc: `${PRICING_TYPE_GUIDE.tm.what} ${PRICING_TYPE_GUIDE.tm.bestFor}` },
   { type: 'nte', tag: 'With Ceiling', name: 'Not To Exceed', desc: `${PRICING_TYPE_GUIDE.nte.what} ${PRICING_TYPE_GUIDE.nte.bestFor}` },
@@ -73,7 +73,7 @@ export function StepPricingAndRouting({ state, dispatch, projectId, gcName, askW
   // pre-toggled state and late-loading fcOrgs list).
   useEffect(() => {
     if (collab.requestFcInput && !collab.assignedFcOrgId && fcOrgs.length > 0) {
-      dispatch({ type: 'SET_ASSIGNED_FC', orgId: fcOrgs[0].id });
+      dispatch({ type: 'SET_ASSIGNED_FC', orgId: fcOrgs[0]!.id });
     }
   }, [collab.requestFcInput, collab.assignedFcOrgId, fcOrgs, dispatch]);
 
@@ -94,7 +94,7 @@ export function StepPricingAndRouting({ state, dispatch, projectId, gcName, askW
 
       <div className="grid grid-cols-3 gap-2.5 max-sm:grid-cols-1">
         {PRICING_OPTIONS.map(opt => {
-          const selected = cur.pricingType === opt.type;
+          const selected = cur!.pricingType === opt.type;
           return (
             <button
               key={opt.type}
@@ -119,7 +119,7 @@ export function StepPricingAndRouting({ state, dispatch, projectId, gcName, askW
         })}
       </div>
 
-      {askWorkCompleted && cur.pricingType === 'fixed' && (
+      {askWorkCompleted && cur!.pricingType === 'fixed' && (
         <>
           <SectionLabel>Work Status</SectionLabel>
           <WorkCompletedAfterPricingNote />
@@ -169,7 +169,7 @@ export function StepPricingAndRouting({ state, dispatch, projectId, gcName, askW
                 onCheckedChange={v => {
                   dispatch({ type: 'SET_REQUEST_FC', value: v });
                   if (v && fcOrgs.length > 0 && !collab.assignedFcOrgId) {
-                    dispatch({ type: 'SET_ASSIGNED_FC', orgId: fcOrgs[0].id });
+                    dispatch({ type: 'SET_ASSIGNED_FC', orgId: fcOrgs[0]!.id });
                   }
                 }}
               />
@@ -229,16 +229,16 @@ export function StepPricingAndRouting({ state, dispatch, projectId, gcName, askW
             </div>
           </div>
           <Switch
-            checked={cur.materialsNeeded}
+            checked={cur!.materialsNeeded}
             onCheckedChange={v => dispatch({ type: 'SET_MATERIALS_NEEDED', value: v })}
           />
         </div>
-        {cur.materialsNeeded && (
+        {cur!.materialsNeeded && (
           <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-state-open-bg border-b animate-fade-in">
             <span className="text-[0.68rem] font-bold text-state-open-foreground uppercase tracking-[0.8px]">Procured by:</span>
             <div className="flex gap-0.5 bg-background border rounded-lg p-0.5 ml-auto">
               {(['TC', 'GC'] as const).map(r => {
-                const active = cur.materialResponsible === r;
+                const active = cur!.materialResponsible === r;
                 return (
                   <button key={r} type="button"
                     onClick={() => dispatch({ type: 'SET_MATERIAL_RESPONSIBLE', value: r })}
@@ -260,16 +260,16 @@ export function StepPricingAndRouting({ state, dispatch, projectId, gcName, askW
             </div>
           </div>
           <Switch
-            checked={cur.equipmentNeeded}
+            checked={cur!.equipmentNeeded}
             onCheckedChange={v => dispatch({ type: 'SET_EQUIPMENT_NEEDED', value: v })}
           />
         </div>
-        {cur.equipmentNeeded && (
+        {cur!.equipmentNeeded && (
           <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-state-open-bg animate-fade-in">
             <span className="text-[0.68rem] font-bold text-state-open-foreground uppercase tracking-[0.8px]">Procured by:</span>
             <div className="flex gap-0.5 bg-background border rounded-lg p-0.5 ml-auto">
               {(['TC', 'GC'] as const).map(r => {
-                const active = cur.equipmentResponsible === r;
+                const active = cur!.equipmentResponsible === r;
                 return (
                   <button key={r} type="button"
                     onClick={() => dispatch({ type: 'SET_EQUIPMENT_RESPONSIBLE', value: r })}

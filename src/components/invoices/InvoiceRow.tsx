@@ -19,12 +19,12 @@ import {
 interface InvoiceRowProps {
   invoice: Invoice;
   onClick: () => void;
-  onEdit?: (invoice: Invoice) => void;
-  onSubmit?: (invoice: Invoice) => Promise<void>;
-  onApprove?: (invoice: Invoice) => Promise<void>;
-  onDelete?: (invoice: Invoice) => Promise<void>;
-  canSubmit?: boolean;
-  canApprove?: boolean;
+  onEdit?: ((invoice: Invoice) => void) | undefined;
+  onSubmit?: ((invoice: Invoice) => Promise<void>) | undefined;
+  onApprove?: ((invoice: Invoice) => Promise<void>) | undefined;
+  onDelete?: ((invoice: Invoice) => Promise<void>) | undefined;
+  canSubmit?: boolean | undefined;
+  canApprove?: boolean | undefined;
 }
 
 function formatCurrency(amount: number): string {

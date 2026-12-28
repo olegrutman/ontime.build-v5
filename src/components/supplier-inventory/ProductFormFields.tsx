@@ -51,7 +51,7 @@ interface Props {
   form: ProductFormData;
   onChange: (form: ProductFormData) => void;
   errors: Record<string, string>;
-  skuDisabled?: boolean;
+  skuDisabled?: boolean | undefined;
 }
 
 export function ProductFormFields({ form, onChange, errors, skuDisabled }: Props) {
@@ -72,7 +72,7 @@ export function ProductFormFields({ form, onChange, errors, skuDisabled }: Props
             className="font-mono"
             disabled={skuDisabled}
           />
-          {errors.supplier_sku && <p className="text-xs text-destructive mt-1">{errors.supplier_sku}</p>}
+          {errors["supplier_sku"] && <p className="text-xs text-destructive mt-1">{errors["supplier_sku"]}</p>}
         </div>
         <div>
           <label className="text-sm font-medium">UOM *</label>
@@ -95,7 +95,7 @@ export function ProductFormFields({ form, onChange, errors, skuDisabled }: Props
       <div>
         <label className="text-sm font-medium">Description *</label>
         <Input value={form.description} onChange={(e) => set('description', e.target.value)} placeholder="Product description" />
-        {errors.description && <p className="text-xs text-destructive mt-1">{errors.description}</p>}
+        {errors["description"] && <p className="text-xs text-destructive mt-1">{errors["description"]}</p>}
       </div>
 
       <div className="grid grid-cols-2 gap-3">

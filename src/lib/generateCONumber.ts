@@ -57,7 +57,7 @@ export async function generateCONumber({
       if (!row.co_number) continue;
       const match = row.co_number.match(pattern);
       if (match) {
-        const num = parseInt(match[1], 10);
+        const num = parseInt(match[1]!, 10);
         if (num > maxSeq) maxSeq = num;
       }
     }

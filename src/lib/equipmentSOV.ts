@@ -8,9 +8,9 @@ export interface EquipmentSOVLineShape {
   suggested_pct: number;
   status: 'draft';
   conditionalKey: string | null;
-  byOthers?: boolean;
-  byOthersReason?: string;
-  line_category?: 'work' | 'equipment';
+  byOthers?: boolean | undefined;
+  byOthersReason?: string | undefined;
+  line_category?: 'work' | 'equipment' | undefined;
 }
 
 export interface EquipmentSOVOptions {

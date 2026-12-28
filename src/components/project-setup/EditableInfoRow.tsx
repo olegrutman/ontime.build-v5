@@ -12,17 +12,17 @@ export type RowFieldType = 'text' | 'number' | 'currency' | 'percent' | 'date' |
 export interface EditableInfoRowProps {
   label: string;
   value: unknown;
-  display?: React.ReactNode;
-  type?: RowFieldType;
-  options?: { value: string; label: string }[];
+  display?: React.ReactNode | undefined;
+  type?: RowFieldType | undefined;
+  options?: { value: string; label: string }[] | undefined;
   /** Async save handler. Throw to surface error. */
-  onSave?: (newValue: any) => Promise<void> | void;
+  onSave?: ((newValue: any) => Promise<void> | void) | undefined;
   /** When true, row is read-only and shows a lock tooltip. */
-  locked?: boolean;
-  lockReason?: string;
-  placeholder?: string;
-  valueClassName?: string;
-  mono?: boolean;
+  locked?: boolean | undefined;
+  lockReason?: string | undefined;
+  placeholder?: string | undefined;
+  valueClassName?: string | undefined;
+  mono?: boolean | undefined;
 }
 
 function formatDisplay(value: unknown, type: RowFieldType, options?: { value: string; label: string }[]): string {

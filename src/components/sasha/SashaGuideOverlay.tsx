@@ -25,9 +25,9 @@ interface SashaGuideOverlayProps {
   onFinish: () => void;
   onRestart: () => void;
   /** The control Sasha is acting on right now, when a step performs several actions. */
-  spotlightSelector?: string | null;
+  spotlightSelector?: string | null | undefined;
   /** Sasha could not find the next control and paused instead of guessing. */
-  stalled?: boolean;
+  stalled?: boolean | undefined;
 }
 
 export function SashaGuideOverlay({

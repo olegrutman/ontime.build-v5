@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { formatCurrency } from '@/lib/utils';
 import type { ReturnRow } from '@/hooks/useSupplierDashboardData';
 
@@ -58,14 +58,14 @@ export function SupplierReturnsQueue({ returns }: Props) {
                     {ret.projectName} · {ret.reason}
                   </div>
                 </div>
-                <span className={`text-[0.6rem] font-bold px-1.5 py-0.5 rounded flex-shrink-0 ${statusStyles[ret.status] || statusStyles.DRAFT}`}>
+                <span className={`text-[0.6rem] font-bold px-1.5 py-0.5 rounded shrink-0 ${statusStyles[ret.status] || statusStyles["DRAFT"]}`}>
                   {ret.status.replace('_', ' ')}
                 </span>
-                <span className="text-[0.72rem] font-semibold text-foreground flex-shrink-0">
+                <span className="text-[0.72rem] font-semibold text-foreground shrink-0">
                   {formatCurrency(ret.creditSubtotal)}
                 </span>
                 {needsAction && (
-                  <span className="text-[0.6rem] font-bold bg-destructive/10 text-destructive px-1.5 py-0.5 rounded flex-shrink-0">
+                  <span className="text-[0.6rem] font-bold bg-destructive/10 text-destructive px-1.5 py-0.5 rounded shrink-0">
                     Respond
                   </span>
                 )}

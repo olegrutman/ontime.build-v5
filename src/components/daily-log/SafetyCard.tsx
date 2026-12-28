@@ -6,7 +6,7 @@ import { SAFETY_INCIDENT_TYPES, type SafetyIncident } from '@/types/dailyLog';
 interface SafetyCardProps {
   incidents: SafetyIncident[];
   onChange: (incidents: SafetyIncident[]) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export function SafetyCard({ incidents, onChange, disabled }: SafetyCardProps) {

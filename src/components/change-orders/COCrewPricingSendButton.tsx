@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 
 export function COCrewPricingSendButton({ recipientName, sending = false, onSend }: {
   recipientName: string;
-  sending?: boolean;
+  sending?: boolean | undefined;
   onSend: () => void;
 }) {
   return (

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from '@/lib/router-compat';
 import { Plus, MessageSquareMore, Search } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
@@ -26,19 +26,19 @@ const URGENCY_COLORS: Record<string, string> = {
 };
 
 function RFIListCard({ rfi, onClick }: { rfi: RFIRow; onClick: () => void }) {
-  const pill = STATUS_PILL_MAP[rfi.status] ?? STATUS_PILL_MAP.open;
+  const pill = STATUS_PILL_MAP[rfi.status] ?? STATUS_PILL_MAP["open"];
   return (
     <div
       className="relative bg-card border border-border rounded-xl cursor-pointer hover:shadow-md transition-all group"
       onClick={onClick}
     >
-      <div className={cn('absolute left-0 top-0 bottom-0 w-[3px] rounded-l-xl', URGENCY_COLORS[rfi.urgency] ?? URGENCY_COLORS.normal)} />
+      <div className={cn('absolute left-0 top-0 bottom-0 w-[3px] rounded-l-xl', URGENCY_COLORS[rfi.urgency] ?? URGENCY_COLORS["normal"])} />
       <div className="pl-4 pr-4 py-3.5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span className="font-mono text-xs text-muted-foreground">{rfi.rfi_number}</span>
-              <StatusPill variant={pill.variant}>{pill.label}</StatusPill>
+              <StatusPill variant={pill!.variant}>{pill!.label}</StatusPill>
               {rfi.urgency !== 'normal' && (
                 <span className="text-[0.65rem] font-bold uppercase tracking-wider text-muted-foreground">
                   {rfi.urgency}

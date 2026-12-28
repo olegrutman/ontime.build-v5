@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Switch } from '@/components/ui/switch';
 import { HourlyRateSetting } from '@/components/change-orders/HourlyRateSetting';
 import { formatPhone } from '@/lib/formatPhone';
@@ -46,7 +46,7 @@ const CONTACT_METHODS = [
 ];
 
 
-function CompanyLogoCard({ organizationId, logoUrl, onUpdated }: { organizationId?: string; logoUrl?: string | null; onUpdated: () => Promise<void> | void }) {
+function CompanyLogoCard({ organizationId, logoUrl, onUpdated }: { organizationId?: string | undefined; logoUrl?: string | null | undefined; onUpdated: () => Promise<void> | void }) {
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [currentUrl, setCurrentUrl] = useState<string | null>(logoUrl || null);

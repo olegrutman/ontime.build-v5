@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { CheckSquare, FileText, Loader2, Plus, X } from 'lucide-react';
 import { useChangeOrders } from '@/hooks/useChangeOrders';
 import { useAuth } from '@/hooks/useAuth';
@@ -26,7 +26,7 @@ import { isCOApprovedForViewer } from '@/lib/coApprovalDisplay';
 
 interface COListPageProps {
   projectId: string;
-  isTM?: boolean;
+  isTM?: boolean | undefined;
 }
 
 type FilterKey = 'all' | 'my_action' | 'in_progress' | 'approved_filter' | 'withdrawn_filter' | 'crew_approved' | 'corrections';
@@ -41,7 +41,7 @@ export function COListPage({ projectId, isTM = false }: COListPageProps) {
   const { data: corrections = [] } = useCOCorrections(projectId);
   const orgType = String(userOrgRoles?.[0]?.organization?.type ?? '').toUpperCase();
   // A submitted order waits on its reviewer, never on the company that sent it.
-  const isSubmittedReviewer = (co: { org_id: string; assigned_to_org_id: string | null; created_by_role?: string | null; crew_approved_at?: string | null }) =>
+  const isSubmittedReviewer = (co: { org_id: string; assigned_to_org_id: string | null; created_by_role?: string | null | undefined; crew_approved_at?: string | null | undefined }) =>
     orgType === 'GC'
       ? co.org_id === orgId || co.assigned_to_org_id === orgId
       : orgType === 'TC' && co.created_by_role === 'FC' && co.assigned_to_org_id === orgId && !co.crew_approved_at;
@@ -91,7 +91,7 @@ export function COListPage({ projectId, isTM = false }: COListPageProps) {
     // Always use the viewer-scoped amount: a crew must only ever total up its own
     // billable rows, never the subcontractor's upstream price.
     const amountOf = (co: typeof changeOrders[number]) =>
-      (co as { display_total?: number }).display_total ?? 0;
+      (co as { display_total?: number | undefined }).display_total ?? 0;
 
     for (const co of changeOrders) {
       if (co.status !== 'draft' && co.status !== 'withdrawn') totalValue += amountOf(co);

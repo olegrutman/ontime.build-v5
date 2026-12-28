@@ -13,7 +13,7 @@ export interface PeriodComparison {
   label: string;
   current: number;
   previous: number;
-  isCurrency?: boolean;
+  isCurrency?: boolean | undefined;
 }
 
 export interface BreakdownItem {
@@ -48,8 +48,8 @@ function groupByMonth(rows: { created_at: string }[], months: Date[]): number[] 
     for (let i = 0; i < months.length; i++) {
       const start = months[i];
       const end = i < months.length - 1 ? months[i + 1] : new Date();
-      if (d >= start && d < end) {
-        counts[i]++;
+      if (d >= start! && d < end!) {
+        counts[i]!++;
         break;
       }
     }
@@ -120,7 +120,7 @@ export function usePlatformMetrics(): PlatformMetrics {
         users: usersByMonth[i],
         organizations: orgsByMonth[i],
         projects: projectsByMonth[i],
-      }));
+      }))!;
 
       // Period comparisons
       const thisMonth = thisMonthStart.toISOString();

@@ -15,8 +15,8 @@ interface COHourEntryInlineProps {
   lineItemId: string;
   orgId: string;
   pricingType: 'fixed' | 'tm' | 'nte';
-  nteCap?: number | null;
-  nteUsed?: number;
+  nteCap?: number | null | undefined;
+  nteUsed?: number | undefined;
   onSaved: () => void;
 }
 

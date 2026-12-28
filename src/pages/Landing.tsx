@@ -8,7 +8,7 @@ import {
   CTASection,
 } from '@/components/landing';
 
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from '@/lib/router-compat';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function Landing() {

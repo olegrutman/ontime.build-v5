@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link } from '@/lib/router-compat';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { authCallbackUrl } from '@/lib/authRedirects';
@@ -129,9 +129,9 @@ export default function Signup() {
           .limit(1);
 
         if (pending && pending.length > 0) {
-          const orgName = (pending[0].organization as any)?.name || 'the organization';
+          const orgName = (pending[0]!.organization as any)?.name || 'the organization';
           setPendingOrg(orgName);
-          setPendingRequestId(pending[0].id);
+          setPendingRequestId(pending[0]!.id);
         }
       })();
     }
@@ -265,7 +265,7 @@ export default function Signup() {
       .eq('status', 'pending');
 
     if (invites && invites.length > 0) {
-      const orgName = (invites[0].organization as any)?.name || 'an organization';
+      const orgName = (invites[0]!.organization as any)?.name || 'an organization';
       setInviteOrgName(orgName);
       setInviteDetected(true);
       setLoading(false);
@@ -308,7 +308,7 @@ export default function Signup() {
     const { data: result, error } = await supabase.rpc('complete_signup', {
       _first_name: data.firstName,
       _last_name: data.lastName,
-      _user_phone: data.phone || null,
+      _user_phone: (data.phone || null)!,
       _org_name: data.orgName,
       _org_type: data.orgType as OrgType,
       _org_address: {
@@ -317,9 +317,9 @@ export default function Signup() {
         state: data.state,
         zip: data.zip,
       },
-      _trade: data.trade || null,
-      _trade_custom: data.tradeCustom || null,
-      _job_title: data.jobTitle || null,
+      _trade: (data.trade || null)!,
+      _trade_custom: (data.tradeCustom || null)!,
+      _job_title: (data.jobTitle || null)!,
     });
 
     if (error) {
@@ -332,7 +332,7 @@ export default function Signup() {
     await refreshUserData();
     setLoading(false);
 
-    const res = result as { org_code?: string };
+    const res = result as { org_code?: string | undefined };
     toast({
       title: 'Account created!',
       description: res.org_code ? `Your organization code is ${res.org_code}` : 'Welcome aboard!',

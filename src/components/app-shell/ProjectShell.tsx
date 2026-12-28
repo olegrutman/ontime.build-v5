@@ -1,7 +1,7 @@
 import { ReactNode, useState } from 'react';
 import { useRoleLabels } from '@/hooks/useRoleLabels';
 import { RoleLabelsContext } from '@/contexts/RoleLabelsContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { ChevronDown, Download, Loader2, Settings } from 'lucide-react';
 import { OntimeLogo } from '@/components/ui/OntimeLogo';
 import { Badge } from '@/components/ui/badge';
@@ -49,7 +49,7 @@ interface ProjectShellProps {
   projectName: string;
   projectId: string;
   projectStatus: string;
-  onStatusChange?: (status: string) => void;
+  onStatusChange?: ((status: string) => void) | undefined;
 }
 
 export function ProjectShell({
@@ -98,7 +98,7 @@ export function ProjectShell({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="h-8 gap-1 px-1.5">
-                <Badge className={`${STATUS_COLORS[projectStatus] || STATUS_COLORS.draft} pointer-events-none text-[10px] px-1.5`}>
+                <Badge className={`${STATUS_COLORS[projectStatus] || STATUS_COLORS["draft"]} pointer-events-none text-[10px] px-1.5`}>
                   {STATUS_LABELS[projectStatus] || projectStatus}
                 </Badge>
                 <ChevronDown className="h-3 w-3 text-muted-foreground" />

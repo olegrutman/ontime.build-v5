@@ -8,7 +8,7 @@ const short = (v: string | null | undefined) => (v ? format(new Date(v), 'MM/dd'
  * Compact submitted → approved → paid trail.
  * Three segments fill as the invoice moves through the lifecycle.
  */
-export function InvoiceMilestoneTrail({ invoice, className }: { invoice: Invoice; className?: string }) {
+export function InvoiceMilestoneTrail({ invoice, className }: { invoice: Invoice; className?: string | undefined }) {
   const rejected = invoice.status === 'REJECTED';
   const voided = invoice.status === 'VOIDED';
 

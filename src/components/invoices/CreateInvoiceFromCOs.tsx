@@ -38,29 +38,29 @@ interface CreateInvoiceFromCOsProps {
   onOpenChange: (open: boolean) => void;
   projectId: string;
   onSuccess: () => void;
-  isTM?: boolean;
+  isTM?: boolean | undefined;
   /** Draft invoice to edit in place; its own lines are released before re-billing. */
-  editInvoice?: EditableWoInvoice;
+  editInvoice?: EditableWoInvoice | undefined;
 }
 
 interface ApprovedCO {
   id: string;
   status: string;
   org_id: string | null;
-  originating_org_id?: string | null;
-  assigned_to_org_id?: string | null;
+  originating_org_id?: string | null | undefined;
+  assigned_to_org_id?: string | null | undefined;
   title: string | null;
   co_number: string | null;
   location_tag: string | null;
   reason: string | null;
   reason_note: string | null;
-  problem_summary?: string | null;
+  problem_summary?: string | null | undefined;
   pricing_type: string;
-  tc_submitted_price?: number | null;
-  approved_amount?: number | null;
-  approved_at?: string | null;
-  nte_cap?: number | null;
-  completion_acknowledged_at?: string | null;
+  tc_submitted_price?: number | null | undefined;
+  approved_amount?: number | null | undefined;
+  approved_at?: string | null | undefined;
+  nte_cap?: number | null | undefined;
+  completion_acknowledged_at?: string | null | undefined;
 }
 
 interface GeneratedLineItem {
@@ -69,10 +69,10 @@ interface GeneratedLineItem {
   coId: string;
   type: 'labor' | 'material' | 'equipment' | 'progress';
   entryIds: string[];
-  percent?: number;
-  itemId?: string;
-  itemValue?: number;
-  itemBilled?: number;
+  percent?: number | undefined;
+  itemId?: string | undefined;
+  itemValue?: number | undefined;
+  itemBilled?: number | undefined;
 }
 
 interface EligibleContract {
@@ -343,7 +343,7 @@ export function CreateInvoiceFromCOs({ open, onOpenChange, projectId, onSuccess,
       const eligible = matching.length > 0 ? matching : rows;
       setEligibleContracts(eligible);
       if (editInvoice?.contractId && eligible.some(c => c.id === editInvoice.contractId)) setSelectedContractId(editInvoice.contractId);
-      else if (eligible.length === 1) setSelectedContractId(eligible[0].id);
+      else if (eligible.length === 1) setSelectedContractId(eligible[0]!.id);
     })();
   }, [open, projectId, currentOrgId, upstreamRole]);
 
@@ -517,7 +517,7 @@ export function CreateInvoiceFromCOs({ open, onOpenChange, projectId, onSuccess,
         if (!legacyCoIds.has(id) && (billItems[id]?.length ?? 0) > 0) {
           const label = co.co_number ?? co.title ?? 'WO';
           let available = Math.max(0, s.remaining - (billedMap.get(id)?.draft ?? 0));
-          for (const item of billItems[id]) {
+          for (const item of billItems[id]!) {
             if (!selectedItems.has(item.id)) continue;
             const pct = itemPct[item.id] ?? 0;
             const amount = Math.min(available, itemProgressAmount(item.value, pct, item.billed));
@@ -607,7 +607,7 @@ export function CreateInvoiceFromCOs({ open, onOpenChange, projectId, onSuccess,
         const progressAmount = untaggedProgressAmount(thisInvoice, available, (info?.billed ?? 0) + (info?.draft ?? 0));
         if (progressAmount !== null) {
           for (let i = generated.length - 1; i >= 0; i--) {
-            if (generated[i].coId === id) generated.splice(i, 1);
+            if (generated[i]!.coId === id) generated.splice(i, 1);
           }
           generated.push({
             description: `${co.co_number ?? co.title ?? 'Work order'} — Remaining approved progress billing`,
@@ -917,12 +917,12 @@ export function CreateInvoiceFromCOs({ open, onOpenChange, projectId, onSuccess,
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-[0.7rem] uppercase tracking-wider font-semibold text-muted-foreground">Items to bill</span>
                                 <button type="button" className="text-xs text-primary hover:underline shrink-0" onClick={() => {
-                                  const keys = [...billItems[co.id].map(i => i.id), EXTRAS_KEY(co.id)];
+                                  const keys = [...billItems[co.id]!.map(i => i.id), EXTRAS_KEY(co.id)];
                                   const all = keys.every(k => selectedItems.has(k));
                                   setSelectedItems(prev => { const n = new Set(prev); keys.forEach(k => all ? n.delete(k) : n.add(k)); return n; });
-                                }}>{[...billItems[co.id].map(i => i.id), EXTRAS_KEY(co.id)].every(k => selectedItems.has(k)) ? 'Clear all' : 'Select all'}</button>
+                                }}>{[...billItems[co.id]!.map(i => i.id), EXTRAS_KEY(co.id)].every(k => selectedItems.has(k)) ? 'Clear all' : 'Select all'}</button>
                               </div>
-                              {billItems[co.id].map(item => {
+                              {billItems[co.id]!.map(item => {
                                 const on = selectedItems.has(item.id);
                                 const perItemPct = isFixedProgress(co) && !legacyCoIds.has(co.id) && !completedCoIds.has(co.id);
                                 const left = Math.max(0, Math.round((item.value - item.billed) * 100) / 100);

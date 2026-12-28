@@ -65,7 +65,7 @@ export function SupplierDeliverySchedule({ days, rows }: Props) {
                   {format(new Date(row.deliveryDate), 'EEE, MMM d')}
                 </div>
               </div>
-              <div className="flex max-w-full items-center gap-2 flex-shrink-0">
+              <div className="flex max-w-full items-center gap-2 shrink-0">
                 {row.poTotal != null && (
                   <span className="text-[0.72rem] font-semibold text-foreground">
                     {formatCurrency(row.poTotal)}

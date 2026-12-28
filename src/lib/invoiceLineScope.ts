@@ -1,6 +1,6 @@
 export interface InvoiceLineScopeSource {
-  description?: string | null;
-  line_notes?: string | null;
+  description?: string | null | undefined;
+  line_notes?: string | null | undefined;
 }
 
 /**

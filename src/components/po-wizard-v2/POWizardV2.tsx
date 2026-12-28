@@ -60,21 +60,21 @@ interface POWizardV2Props {
   projectName: string;
   projectAddress: string;
   onComplete: (data: POWizardV2Data) => Promise<void>;
-  onCreateAndSend?: (data: POWizardV2Data) => Promise<void>;
-  isSubmitting?: boolean;
-  isSending?: boolean;
-  workOrderId?: string;
-  workOrderTitle?: string;
-  onPOCreated?: (poId: string) => Promise<void>;
-  editMode?: boolean;
-  initialData?: Partial<POWizardV2Data>;
-  hidePricing?: boolean;
+  onCreateAndSend?: ((data: POWizardV2Data) => Promise<void>) | undefined;
+  isSubmitting?: boolean | undefined;
+  isSending?: boolean | undefined;
+  workOrderId?: string | undefined;
+  workOrderTitle?: string | undefined;
+  onPOCreated?: ((poId: string) => Promise<void>) | undefined;
+  editMode?: boolean | undefined;
+  initialData?: Partial<POWizardV2Data> | undefined;
+  hidePricing?: boolean | undefined;
   /** Lock the wizard to a single supplier record (supplier-raised POs) */
-  restrictToSupplierId?: string;
+  restrictToSupplierId?: string | undefined;
   /** Label for the primary send action on the review screen */
-  sendLabel?: string;
+  sendLabel?: string | undefined;
   /** Field-request context used to resolve an existing free-text line. */
-  materialRequest?: MaterialRequestContext | null;
+  materialRequest?: MaterialRequestContext | null | undefined;
 }
 
 export function POWizardV2({
@@ -135,7 +135,7 @@ export function POWizardV2({
           const { data: supplierData, error: supplierError } = await supabase
             .from('suppliers')
             .select('id, name, supplier_code, organization_id')
-            .in('organization_id', orgIds);
+            .in('organization_id', orgIds!);
 
           if (supplierError) throw supplierError;
 
@@ -193,8 +193,8 @@ export function POWizardV2({
         if (projectSuppliers.length >= 1) {
           setFormData(prev => ({
             ...prev,
-            supplier_id: prev.supplier_id ?? projectSuppliers[0].id,
-            supplier_name: prev.supplier_id ? prev.supplier_name : projectSuppliers[0].name,
+            supplier_id: prev.supplier_id ?? projectSuppliers[0]!.id,
+            supplier_name: prev.supplier_id ? prev.supplier_name : projectSuppliers[0]!.name,
           }));
         }
       } catch (error) {
@@ -489,7 +489,7 @@ export function POWizardV2({
             }}
             onNext={() => setScreen('review')}
             canAdvance={canAdvanceFromItems}
-            sourcePackName={formData.source_pack_name}
+            sourcePackName={formData.source_pack_name!}
             onClearPack={handleClearPack}
             hidePricing={hidePricing}
           />

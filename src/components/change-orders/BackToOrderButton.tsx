@@ -13,8 +13,8 @@ export function BackToOrderButton({
   className,
 }: {
   onClick: () => void;
-  label?: string;
-  className?: string;
+  label?: string | undefined;
+  className?: string | undefined;
 }) {
   return (
     <Button

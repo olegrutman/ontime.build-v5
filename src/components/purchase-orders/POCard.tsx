@@ -14,20 +14,20 @@ import { useState } from 'react';
 interface POCardProps {
   po: PurchaseOrder;
   onClick: () => void;
-  onEdit?: (po: PurchaseOrder) => void;
-  onDownload?: (po: PurchaseOrder) => void;
-  onSubmit?: (po: PurchaseOrder) => Promise<void>;
-  onApprove?: (po: PurchaseOrder) => Promise<void>;
-  onReject?: (po: PurchaseOrder) => Promise<void>;
-  canEdit?: boolean;
-  canSubmit?: boolean;
-  canViewPricing?: boolean;
-  isSupplier?: boolean;
-  isGC?: boolean;
-  canApprove?: boolean;
-  isInvoiced?: boolean;
-  estimatePackTotal?: number | null;
-  estimatePackItemCount?: number | null;
+  onEdit?: ((po: PurchaseOrder) => void) | undefined;
+  onDownload?: ((po: PurchaseOrder) => void) | undefined;
+  onSubmit?: ((po: PurchaseOrder) => Promise<void>) | undefined;
+  onApprove?: ((po: PurchaseOrder) => Promise<void>) | undefined;
+  onReject?: ((po: PurchaseOrder) => Promise<void>) | undefined;
+  canEdit?: boolean | undefined;
+  canSubmit?: boolean | undefined;
+  canViewPricing?: boolean | undefined;
+  isSupplier?: boolean | undefined;
+  isGC?: boolean | undefined;
+  canApprove?: boolean | undefined;
+  isInvoiced?: boolean | undefined;
+  estimatePackTotal?: number | null | undefined;
+  estimatePackItemCount?: number | null | undefined;
 }
 
 const fmt = (v: number) =>

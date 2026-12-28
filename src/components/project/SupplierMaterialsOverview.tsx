@@ -61,7 +61,7 @@ export function SupplierMaterialsOverview({ projectId, supplierOrgId, onNavigate
         if (po.source_estimate_id && isOrderedPO(po.status)) {
           if (po.source_pack_name) {
             if (!orderedPacksByEst[po.source_estimate_id]) orderedPacksByEst[po.source_estimate_id] = new Set();
-            orderedPacksByEst[po.source_estimate_id].add(po.source_pack_name);
+            orderedPacksByEst[po.source_estimate_id]!.add(po.source_pack_name);
           }
         }
       });

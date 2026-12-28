@@ -33,13 +33,13 @@ export interface LedgerContract {
   from_org_id: string | null;
   to_org_id: string | null;
   contract_sum: number;
-  co_approved_sum?: number | null;
-  original_contract_sum?: number | null;
+  co_approved_sum?: number | null | undefined;
+  original_contract_sum?: number | null | undefined;
   /** Lifecycle status — used to prefer a live contract over a stale invite. */
-  status?: string | null;
+  status?: string | null | undefined;
 
-  retainage_percent?: number | null;
-  trade?: string | null;
+  retainage_percent?: number | null | undefined;
+  trade?: string | null | undefined;
 }
 
 
@@ -49,7 +49,7 @@ export interface LedgerInput {
   myOrgIds: string[];
   contracts: LedgerContract[];
   /** Owner contract value (GC revenue instrument). */
-  ownerContractValue?: number | null;
+  ownerContractValue?: number | null | undefined;
 
   // CO/WO aggregates, already viewer-scoped and responsibility-gated.
   approvedCORevenue: number;
@@ -80,7 +80,7 @@ export interface LedgerInput {
    * internal labor burden. Margin-to-date measures billed revenue against THIS,
    * never against a percentage slice of the forecast cost.
    */
-  actualCostToDate?: number;
+  actualCostToDate?: number | undefined;
 }
 
 
@@ -158,7 +158,7 @@ export function findRevenueContract(
   if (mine.length === 0) return undefined;
   return mine.reduce(
     (best, c) =>
-      rank(c) > rank(best) || (rank(c) === rank(best) && base(c) > base(best)) ? c : best,
+      rank(c) > rank(best!) || (rank(c) === rank(best!) && base(c) > base(best!)) ? c : best,
     mine[0],
   );
 

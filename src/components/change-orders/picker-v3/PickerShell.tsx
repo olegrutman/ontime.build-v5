@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from '@/lib/router-compat';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { BrandLockup } from '@/components/brand/BrandLockup';
 import { useAuth } from '@/hooks/useAuth';
@@ -26,7 +26,7 @@ import type { COCreatedByRole } from '@/types/changeOrder';
 
 interface PickerShellProps {
   projectId: string;
-  addToCoId?: string;
+  addToCoId?: string | undefined;
 }
 
 export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
@@ -122,13 +122,13 @@ export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
   const assignedToOrgId = detectedRole === 'GC' ? state.collaboration.assignedTcOrgId : routing?.defaultId ?? null;
   const hasUpstreamTarget = !!assignedToOrgId;
   const partyName = (type: 'GC' | 'TC' | 'FC') => {
-    const party = parties.find(row => (row.organization as { type?: string } | null)?.type === type);
-    return (party?.organization as { name?: string } | null)?.name;
+    const party = parties.find(row => (row.organization as { type?: string | undefined } | null)?.type === type);
+    return (party?.organization as { name?: string | undefined } | null)?.name;
   };
   const selectedTc = parties.find(row => row.organization_id === state.collaboration.assignedTcOrgId);
   const selectedFc = parties.find(row => row.organization_id === state.collaboration.assignedFcOrgId);
-  const tcName = (selectedTc?.organization as { name?: string } | null)?.name ?? routing?.targets[0]?.name ?? partyName('TC');
-  const fcName = (selectedFc?.organization as { name?: string } | null)?.name ?? partyName('FC');
+  const tcName = (selectedTc?.organization as { name?: string | undefined } | null)?.name ?? routing?.targets[0]?.name ?? partyName('TC');
+  const fcName = (selectedFc?.organization as { name?: string | undefined } | null)?.name ?? partyName('FC');
   const gcName = partyName('GC');
 
   const completedSteps = completedPickerSteps(state, hasUpstreamTarget);
@@ -184,7 +184,7 @@ export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
       queryClient.invalidateQueries({ queryKey: ['co-detail'] });
       queryClient.invalidateQueries({ queryKey: ['change-orders', projectId] });
       const totalItems = state.items.length;
-      toast.success(isAddMode ? `${totalItems} item(s) added` : `${cur.docType === 'WO' ? 'Work Order' : 'Change Order'} created successfully`);
+      toast.success(isAddMode ? `${totalItems} item(s) added` : `${cur!.docType === 'WO' ? 'Work Order' : 'Change Order'} created successfully`);
       const destinationId = isAddMode ? addToCoId : coIds[0];
       navigate(`/project/${projectId}/change-orders/${destinationId}`, { replace: true });
     } catch (err: any) {
@@ -193,7 +193,7 @@ export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
     } finally {
       setIsSubmitting(false);
     }
-  }, [user, orgId, isSubmitting, state, hasUpstreamTarget, projectId, addToCoId, detectedRole, assignedToOrgId, isTM, queryClient, isAddMode, cur.docType, navigate]);
+  }, [user, orgId, isSubmitting, state, hasUpstreamTarget, projectId, addToCoId, detectedRole, assignedToOrgId, isTM, queryClient, isAddMode, cur!.docType, navigate]);
 
   const stepContent = (() => {
     switch (state.step) {
@@ -215,7 +215,7 @@ export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
             ✓
           </div>
           <h1 className="font-heading text-3xl font-extrabold text-foreground mb-2">
-            {isAddMode ? 'Items Added' : `${cur.docType === 'CO' ? 'Change Order' : 'Work Order'} Created`}
+            {isAddMode ? 'Items Added' : `${cur!.docType === 'CO' ? 'Change Order' : 'Work Order'} Created`}
           </h1>
           <p className="text-muted-foreground max-w-md mx-auto mb-6">
             {isAddMode
@@ -224,7 +224,7 @@ export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
           </p>
           {!isAddMode && (
             <div className="font-mono text-sm font-semibold bg-state-open-bg border border-state-open rounded-lg px-4 py-2 inline-block mb-6">
-              {cur.docType}-DRAFT · {projectInfo?.name ?? 'Project'}
+              {cur!.docType}-DRAFT · {projectInfo?.name ?? 'Project'}
             </div>
           )}
           <div className="flex gap-3 justify-center">
@@ -255,10 +255,10 @@ export function PickerShell({ projectId, addToCoId }: PickerShellProps) {
 
   return (
     <OrderBuilderFrame
-      title={isAddMode ? `Add Items to ${existingCO?.co_number ?? 'Order'}` : `New ${cur.docType === 'CO' ? 'Change Order' : 'Work Order'}`}
+      title={isAddMode ? `Add Items to ${existingCO?.co_number ?? 'Order'}` : `New ${cur!.docType === 'CO' ? 'Change Order' : 'Work Order'}`}
       projectName={projectInfo?.name ?? 'Project'}
       method="Step-by-step builder"
-      company={(myParticipant?.organization as { name?: string } | null)?.name ?? rl[detectedRole]}
+      company={(myParticipant?.organization as { name?: string | undefined } | null)?.name ?? rl[detectedRole]}
       steps={PICKER_STEPS}
       currentStep={state.step}
       completedSteps={completedSteps}

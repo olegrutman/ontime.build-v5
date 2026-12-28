@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from '@/lib/router-compat';
 import {
   LayoutDashboard,
   AlertTriangle,
@@ -21,8 +21,8 @@ interface RailItem {
   label: string;
   icon: React.ElementType;
   route: string;
-  featureKey?: string;
-  hideForSupplier?: boolean;
+  featureKey?: string | undefined;
+  hideForSupplier?: boolean | undefined;
 }
 
 const GROUP_1: RailItem[] = [
@@ -151,8 +151,8 @@ function FilteredRailItem({
 }
 
 interface ProjectIconRailProps {
-  isSupplier?: boolean;
-  isTM?: boolean;
+  isSupplier?: boolean | undefined;
+  isTM?: boolean | undefined;
 }
 
 export function ProjectIconRail({ isSupplier = false, isTM = false }: ProjectIconRailProps) {
@@ -178,7 +178,7 @@ export function ProjectIconRail({ isSupplier = false, isTM = false }: ProjectIco
   if (!id) return null;
 
   return (
-    <div className="hidden md:flex flex-col items-center py-3 gap-1.5 flex-shrink-0 w-[44px] bg-muted/30 border-r border-border">
+    <div className="hidden md:flex flex-col items-center py-3 gap-1.5 shrink-0 w-[44px] bg-muted/30 border-r border-border">
       {ALL_GROUPS.map((group, gi) => {
         const items = group.filter(item => {
           if (item.hideForSupplier && isSupplier) return false;

@@ -4,7 +4,7 @@ import type { ProfileDraft } from '@/types/projectProfile';
 
 interface DetailsSummaryPanelProps {
   draft: ProfileDraft;
-  typeName?: string;
+  typeName?: string | undefined;
 }
 
 export function DetailsSummaryPanel({ draft, typeName }: DetailsSummaryPanelProps) {

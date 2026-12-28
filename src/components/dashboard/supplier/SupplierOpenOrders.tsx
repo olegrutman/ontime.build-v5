@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { formatCurrency } from '@/lib/utils';
 import type { OpenPO } from '@/hooks/useSupplierDashboardData';
 
@@ -42,10 +42,10 @@ export function SupplierOpenOrders({ pos }: Props) {
                   {po.projectName} · {po.poName}
                 </div>
               </div>
-              <span className={`text-[0.6rem] font-bold px-1.5 py-0.5 rounded flex-shrink-0 ${statusStyles[po.status] || 'bg-accent text-muted-foreground'}`}>
+              <span className={`text-[0.6rem] font-bold px-1.5 py-0.5 rounded shrink-0 ${statusStyles[po.status] || 'bg-accent text-muted-foreground'}`}>
                 {po.status}
               </span>
-              <span className="text-[0.72rem] font-semibold text-foreground flex-shrink-0">
+              <span className="text-[0.72rem] font-semibold text-foreground shrink-0">
                 {formatCurrency(po.total)}
               </span>
             </button>

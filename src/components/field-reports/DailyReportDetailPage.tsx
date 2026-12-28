@@ -22,7 +22,7 @@ interface Props {
   items: any[];
   photos: FieldReportPhoto[];
   projectName: string;
-  projectAddress?: string;
+  projectAddress?: string | undefined;
   crewName: string;
   reviewerName: string;
   isCrewDraft: boolean;
@@ -31,7 +31,7 @@ interface Props {
   status: string;
   onChange: () => void;
   onBack: () => void;
-  onDeleted?: () => void;
+  onDeleted?: (() => void) | undefined;
 }
 
 export function DailyReportDetailPage({ report, items, photos, projectName, projectAddress, crewName, reviewerName, isCrewDraft, reviewer, privateParty, status, onChange, onBack, onDeleted }: Props) {

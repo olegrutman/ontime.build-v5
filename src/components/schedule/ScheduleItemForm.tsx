@@ -12,9 +12,9 @@ interface ScheduleItemFormProps {
   open: boolean;
   onClose: () => void;
   onSave: (item: Partial<ScheduleItem>) => void;
-  item?: ScheduleItem | null;
-  workOrders?: { id: string; title: string; status: string }[];
-  existingItems?: ScheduleItem[];
+  item?: ScheduleItem | null | undefined;
+  workOrders?: { id: string; title: string; status: string }[] | undefined;
+  existingItems?: ScheduleItem[] | undefined;
   projectId: string;
 }
 
@@ -113,7 +113,7 @@ export function ScheduleItemForm({ open, onClose, onSave, item, workOrders = [],
           {(isSovLinked || itemType !== 'milestone') && (
             <div className="space-y-1.5">
               <Label>Progress: {progress}%</Label>
-              <Slider value={[progress]} onValueChange={v => setProgress(v[0])} max={100} step={5} />
+              <Slider value={[progress]} onValueChange={v => setProgress(v[0]!)} max={100} step={5} />
             </div>
           )}
 

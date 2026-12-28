@@ -1,3 +1,4 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect, useRef } from 'react';
 import { Search, Building2, User, Mail, Loader2, UserPlus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -46,16 +47,16 @@ import { TeamMember } from '@/types/projectWizard';
 interface AddTeamMemberDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  projectId?: string;
+  projectId?: string | undefined;
   creatorOrgType: OrgType | null;
   onMemberAdded: () => void;
   /** 'direct' saves to DB (default). 'collect' returns data via onCollect without DB writes. */
-  mode?: 'direct' | 'collect';
-  onCollect?: (member: TeamMember) => void;
+  mode?: 'direct' | 'collect' | undefined;
+  onCollect?: ((member: TeamMember) => void) | undefined;
   /** Optional narrowing of the selectable roles (e.g. upstream-only or downstream-only zones). */
-  restrictRoles?: readonly TeamRole[];
+  restrictRoles?: readonly TeamRole[] | undefined;
   /** Optional dialog title override. */
-  title?: string;
+  title?: string | undefined;
 }
 
 export function AddTeamMemberDialog({
@@ -137,17 +138,17 @@ export function AddTeamMemberDialog({
     if (availableRoles.length === 0) return;
 
     if (restrictRoles && restrictRoles.length > 0) {
-      const preferred = availableRoles.includes(restrictRoles[0])
+      const preferred = availableRoles.includes(restrictRoles[0]!)
         ? restrictRoles[0]
         : availableRoles[0];
-      setSelectedRole(preferred);
+      setSelectedRole(preferred!);
       setSelectedTrade(undefined);
       setInviteForm((prev) => ({ ...prev, role: preferred, trade: undefined }));
       return;
     }
 
     if (!availableRoles.includes(selectedRole)) {
-      setSelectedRole(availableRoles[0]);
+      setSelectedRole(availableRoles[0]!);
       setSelectedTrade(undefined);
     }
 
@@ -352,7 +353,7 @@ export function AddTeamMemberDialog({
       // Existing orgs should NOT be auto-accepted; they must accept via dashboard invite flow.
       const { data: teamData, error: teamError } = await supabase
         .from('project_team')
-        .insert({
+        .insert(omitUndefined({
           project_id: projectId,
           org_id: selectedResult.org_id,
           user_id: selectedResult.contact_user_id,
@@ -363,23 +364,23 @@ export function AddTeamMemberDialog({
           invited_org_name: selectedResult.org_name,
           invited_by_user_id: user.id,
           status: 'Invited',
-        })
+        }))
         .select('id')
         .single();
 
       if (teamError) throw teamError;
 
       // Create project_invites record for existing orgs too (ensures consistent invite acceptance flow)
-      await supabase.from('project_invites').insert({
+      await supabase.from('project_invites').insert(omitUndefined({
         project_id: projectId,
         project_team_id: teamData.id,
         role: selectedRole,
         trade: requiresTrade(selectedRole) ? selectedTrade : null,
-        invited_email: selectedResult.contact_email,
+        invited_email: selectedResult.contact_email!,
         invited_name: selectedResult.contact_name,
         invited_org_name: selectedResult.org_name,
         invited_by_user_id: user.id,
-      });
+      }));
 
       // Note: project_participants insert is now handled by database trigger
       // (trg_sync_team_to_participants) which also fires the notification
@@ -512,7 +513,7 @@ export function AddTeamMemberDialog({
       // Insert into project_team with status = Invited
       const { data: teamMember, error: teamError } = await supabase
         .from('project_team')
-        .insert({
+        .insert(omitUndefined({
           project_id: projectId,
           role: inviteForm.role,
           trade: requiresTrade(inviteForm.role) ? inviteForm.trade : null,
@@ -521,14 +522,14 @@ export function AddTeamMemberDialog({
           invited_org_name: inviteForm.companyName,
           invited_by_user_id: user.id,
           status: 'Invited',
-        })
+        }))
         .select('id')
         .single();
 
       if (teamError) throw teamError;
 
       // Create project invite
-      await supabase.from('project_invites').insert({
+      await supabase.from('project_invites').insert(omitUndefined({
         project_id: projectId,
         project_team_id: teamMember.id,
         role: inviteForm.role,
@@ -537,7 +538,7 @@ export function AddTeamMemberDialog({
         invited_name: inviteForm.contactName,
         invited_org_name: inviteForm.companyName,
         invited_by_user_id: user.id,
-      });
+      }));
 
       // Create contract if applicable (not for Suppliers)
       // Use the same logic as handleAddExisting to determine contract direction

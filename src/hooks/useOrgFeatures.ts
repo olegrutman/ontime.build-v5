@@ -67,7 +67,7 @@ export function useUpsertOrgOverride(orgId: string) {
     mutationFn: async (override: {
       feature_key: FeatureKey;
       enabled: boolean;
-      limit_value?: number | null;
+      limit_value?: number | null | undefined;
     }) => {
       const { error } = await supabase
         .from('org_feature_overrides' as any)
@@ -150,7 +150,7 @@ export function useUpdatePlanFeature() {
       planId: string;
       featureKey: FeatureKey;
       enabled: boolean;
-      limitValue?: number | null;
+      limitValue?: number | null | undefined;
     }) => {
       const { error } = await supabase
         .from('plan_features' as any)

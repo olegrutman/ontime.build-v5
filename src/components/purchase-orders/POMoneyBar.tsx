@@ -9,12 +9,12 @@ interface POMoneyBarProps {
   /** true when the viewer is the supplier side (prices POs rather than issuing them) */
   isSupplier: boolean;
   /** hide dollar values when another party owns pricing */
-  hidePricing?: boolean;
+  hidePricing?: boolean | undefined;
   /** POs already turned into an invoice */
-  invoicedPOIds?: Set<string>;
-  billedByPO?: Record<string, number>;
+  invoicedPOIds?: Set<string> | undefined;
+  billedByPO?: Record<string, number> | undefined;
   /** days after ordering before a delivery is considered late */
-  lateAfterDays?: number;
+  lateAfterDays?: number | undefined;
 }
 
 /** Value considered committed to a supplier (priced and past the pricing stage). */
@@ -82,8 +82,8 @@ function Tile({
 }: {
   label: string;
   value: string;
-  sub?: string;
-  tone?: 'default' | 'received' | 'dark' | 'alert';
+  sub?: string | undefined;
+  tone?: 'default' | 'received' | 'dark' | 'alert' | undefined;
 }) {
   const isDark = tone === 'dark';
   return (

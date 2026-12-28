@@ -1,9 +1,9 @@
 import { supabase } from '@/integrations/supabase/client';
 
 export interface EntireOrderCompletionState {
-  status?: string | null;
-  completed_at?: string | null;
-  completion_acknowledged_at?: string | null;
+  status?: string | null | undefined;
+  completed_at?: string | null | undefined;
+  completion_acknowledged_at?: string | null | undefined;
 }
 
 /** Pricing is a work-completion boundary, separate from price approval and billing. */
@@ -17,6 +17,6 @@ export function canCompleteEntireOrder(order: EntireOrderCompletionState, pricin
 
 /** Atomically completes the order and every unfinished active scope item. */
 export async function saveEntireOrderCompletion(coId: string, completedOn: string | null = null): Promise<void> {
-  const { error } = await supabase.rpc('complete_co_order', { _co_id: coId, _completed_on: completedOn });
+  const { error } = await supabase.rpc('complete_co_order', { _co_id: coId, _completed_on: completedOn! });
   if (error) throw error;
 }

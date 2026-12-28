@@ -8,7 +8,7 @@ interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onPick: (mode: Mode) => void;
-  docLabel?: string; // e.g. "Change Order" or "Work Order"
+  docLabel?: string | undefined; // e.g. "Change Order" or "Work Order"
 }
 
 const cards: Array<{

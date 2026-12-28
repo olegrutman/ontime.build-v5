@@ -19,8 +19,8 @@ export function useProjectFCOrgs(projectId: string | null) {
       for (const row of data ?? []) {
         const organization = row.organization as { id: string; name: string; type: 'FC' } | null;
         if (!organization || organization.type !== 'FC') continue;
-        unique.set(row.org_id, {
-          id: row.org_id,
+        unique.set(row.org_id!, {
+          id: row.org_id!,
           name: organization.name,
           type: 'FC',
         });

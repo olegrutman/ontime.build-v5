@@ -54,7 +54,7 @@ export function ProblemSolutionSection() {
               {/* Before */}
               <div className="flex items-start gap-3">
                 <div
-                  className="flex-shrink-0 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center text-[0.7rem] font-bold"
+                  className="shrink-0 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center text-[0.7rem] font-bold"
                   style={{ background: '#FEE2E2', color: '#B91C1C' }}
                 >
                   ✕
@@ -68,7 +68,7 @@ export function ProblemSolutionSection() {
               {/* After */}
               <div className="flex items-start gap-3">
                 <div
-                  className="flex-shrink-0 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center text-[0.7rem] font-bold"
+                  className="shrink-0 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center text-[0.7rem] font-bold"
                   style={{ background: 'hsl(var(--amber-pale))', color: 'hsl(var(--amber-d))' }}
                 >
                   ✓

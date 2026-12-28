@@ -172,8 +172,8 @@ const images: Record<string, { url: string }> = {
   'timber_surfaced_rectangular.webp': b2_timber_surfaced_rectangular,
   'timber_surfaced_square.webp': b2_timber_surfaced_square,
 };
-type ImageMapping = { image: string; category?: string; dimension?: string; size?: string; representativeOnly?: boolean; label?: string };
-type CatalogImageProduct = Pick<CatalogProduct, 'supplier_sku' | 'category' | 'dimension'> & { name?: string | null };
+type ImageMapping = { image: string; category?: string | undefined; dimension?: string | undefined; size?: string | undefined; representativeOnly?: boolean | undefined; label?: string | undefined };
+type CatalogImageProduct = Pick<CatalogProduct, 'supplier_sku' | 'category' | 'dimension'> & { name?: string | null | undefined };
 export const STRUCTURAL_STEEL_IMAGE_LABEL = 'Illustration only — actual dimensions and model may differ';
 const productMappings: Record<string, ImageMapping> = {
   ...mappings, ...batch2Mappings, ...batch3Mappings,

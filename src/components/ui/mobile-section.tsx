@@ -5,10 +5,10 @@ import { cn } from '@/lib/utils';
 interface MobileSectionProps {
   title: string;
   children: ReactNode;
-  defaultOpen?: boolean;
-  className?: string;
+  defaultOpen?: boolean | undefined;
+  className?: string | undefined;
   /** Badge content shown next to title */
-  badge?: ReactNode;
+  badge?: ReactNode | undefined;
 }
 
 /**

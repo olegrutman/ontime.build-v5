@@ -2,14 +2,14 @@ import { supabase } from '@/integrations/supabase/client';
 
 interface CONotificationPayload {
   /** Leave null to alert the whole recipient organization. */
-  recipient_user_id?: string | null;
+  recipient_user_id?: string | null | undefined;
   recipient_org_id: string;
   co_id: string;
   project_id: string;
   type: string;
   title: string;
   body: string;
-  amount?: number;
+  amount?: number | undefined;
 }
 
 export async function sendCONotification(payload: CONotificationPayload): Promise<boolean> {

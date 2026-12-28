@@ -47,14 +47,14 @@ export default function PlatformSetup() {
 
   useEffect(() => {
     if (!settings) return;
-    setPlatformName((settings.platform_name as string) ?? '');
-    setSupportEmail((settings.support_email as string) ?? '');
-    setMaintenanceMode((settings.maintenance_mode as boolean) ?? false);
-    setDefaultPlanId((settings.default_plan_id as string) ?? '');
-    setAutoConfirm((settings.auto_confirm_signups as boolean) ?? false);
-    setPublicSignup((settings.allow_public_signup as boolean) ?? true);
-    setPrimaryColor((settings.primary_color as string) ?? '#2563eb');
-    setLogoUrl((settings.logo_url as string) ?? '');
+    setPlatformName((settings["platform_name"] as string) ?? '');
+    setSupportEmail((settings["support_email"] as string) ?? '');
+    setMaintenanceMode((settings["maintenance_mode"] as boolean) ?? false);
+    setDefaultPlanId((settings["default_plan_id"] as string) ?? '');
+    setAutoConfirm((settings["auto_confirm_signups"] as boolean) ?? false);
+    setPublicSignup((settings["allow_public_signup"] as boolean) ?? true);
+    setPrimaryColor((settings["primary_color"] as string) ?? '#2563eb');
+    setLogoUrl((settings["logo_url"] as string) ?? '');
   }, [settings]);
 
   if (isLoading) {

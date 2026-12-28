@@ -42,8 +42,8 @@ interface ItemsScreenProps {
   canAdvance: boolean;
   sourcePackName: string | null;
   onClearPack: () => void;
-  hidePricing?: boolean;
-  hideFooter?: boolean;
+  hidePricing?: boolean | undefined;
+  hideFooter?: boolean | undefined;
 }
 
 export function ItemsScreen({

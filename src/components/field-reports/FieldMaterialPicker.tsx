@@ -33,7 +33,7 @@ interface Props {
   report: any;
   item?: any;
   /** Free-text material item this catalog pick replaces. */
-  replaceItemId?: string;
+  replaceItemId?: string | undefined;
   onSaved: () => void;
 }
 

@@ -15,7 +15,7 @@ const companies = [{ id: 'crew', name: 'Framing Company' }, { id: 'sub', name: '
 // The dashboard card reads the signed-in company and the portfolio hook; the
 // collapse behaviour is what this file checks, so both are stubbed here.
 const portfolio = vi.hoisted(() => ({ rows: [] as any[] }));
-vi.mock('react-router-dom', () => ({
+vi.mock('@/lib/router-compat', () => ({
   useNavigate: () => vi.fn(),
   Link: ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to}>{children}</a>,
 }));
@@ -40,7 +40,7 @@ function emptyModel(): FieldOperationsModel {
   return buildFieldOperationsModel({ reports: [], items: [], companies, orgIds: ['sub'], currentOrgId: 'sub', role: 'TC', canAuthor: false, today });
 }
 
-function modelFor(projectId: string, options: { blocker?: boolean; reviewed?: boolean } = {}): FieldOperationsModel {
+function modelFor(projectId: string, options: { blocker?: boolean | undefined; reviewed?: boolean | undefined } = {}): FieldOperationsModel {
   const report: FieldOperationsReport = {
     id: `report-${projectId}`, project_id: projectId, crew_org_id: 'crew', reviewer_org_id: 'sub',
     report_date: today, status: options.reviewed ? 'released' : 'submitted', created_at: '2026-11-19T08:00:00Z', submitted_at: '2026-11-19T09:00:00Z',
@@ -128,9 +128,9 @@ describe('Field Operations card open/closed rule', () => {
     expect(screen.getByRole('button', { name: 'Collapse Field Operations project list' })).toHaveAttribute('aria-expanded', 'true');
     const rows = screen.getAllByRole('listitem');
     expect(rows.map((row) => row.getAttribute('data-group'))).toEqual(['awaiting', 'reported', 'none']);
-    expect(rows[0].textContent).toContain('Charlie waiting');
-    expect(rows[1].textContent).toContain('Bravo released');
-    expect(rows[2].textContent).toContain('Alpha nothing');
+    expect(rows[0]!.textContent).toContain('Charlie waiting');
+    expect(rows[1]!.textContent).toContain('Bravo released');
+    expect(rows[2]!.textContent).toContain('Alpha nothing');
     expect(screen.getByRole('button', { name: 'Review Charlie waiting' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'View Bravo released report' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Request Field Report: n' })).toBeInTheDocument();

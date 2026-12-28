@@ -27,7 +27,7 @@ export function dateKey(iso: string | null | undefined): string | null {
 /** Rows whose chosen date falls within [from, to] (inclusive, YYYY-MM-DD). Rows without that date are excluded when a range is set. */
 export function filterRows(
   rows: RegisterRow[],
-  opts: { field: RegisterDateField; from?: string; to?: string; projectId?: string; status?: string; direction?: string; search?: string },
+  opts: { field: RegisterDateField; from?: string | undefined; to?: string | undefined; projectId?: string | undefined; status?: string | undefined; direction?: string | undefined; search?: string | undefined },
 ): RegisterRow[] {
   const q = (opts.search || '').trim().toLowerCase();
   return rows.filter((r) => {
@@ -47,7 +47,7 @@ function pad(n: number) { return String(n).padStart(2, '0'); }
 function ymd(d: Date) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
 
 export type DatePreset = 'this-month' | 'last-month' | 'last-30' | 'quarter' | 'year' | 'all';
-export function presetRange(preset: DatePreset, now = new Date()): { from?: string; to?: string } {
+export function presetRange(preset: DatePreset, now = new Date()): { from?: string | undefined; to?: string | undefined } {
   const y = now.getFullYear(), m = now.getMonth();
   switch (preset) {
     case 'this-month': return { from: ymd(new Date(y, m, 1)), to: ymd(new Date(y, m + 1, 0)) };

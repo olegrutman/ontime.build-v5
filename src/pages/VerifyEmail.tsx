@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, Link } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { authCallbackUrl } from '@/lib/authRedirects';
 import { Card } from '@/components/ui/card';

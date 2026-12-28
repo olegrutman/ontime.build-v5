@@ -244,14 +244,14 @@ export function useSetCatalogPrice() {
 }
 
 export interface CatalogBulkPatch {
-  category?: CatalogCategory;
-  secondary_category?: string | null;
-  manufacturer?: string | null;
-  uom_default?: string;
-  lead_time_days?: number | null;
-  min_order_qty?: number | null;
-  is_active?: boolean;
-  discontinued_at?: string | null;
+  category?: CatalogCategory | undefined;
+  secondary_category?: string | null | undefined;
+  manufacturer?: string | null | undefined;
+  uom_default?: string | undefined;
+  lead_time_days?: number | null | undefined;
+  min_order_qty?: number | null | undefined;
+  is_active?: boolean | undefined;
+  discontinued_at?: string | null | undefined;
 }
 
 /** Apply the same field changes to every selected product. */

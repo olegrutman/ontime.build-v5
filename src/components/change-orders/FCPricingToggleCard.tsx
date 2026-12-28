@@ -109,7 +109,7 @@ export function FCPricingToggleCard({
                   onClick={() => !active && void handleToggle(option.value)}
                   className={cn(
                     'min-w-[92px] whitespace-nowrap rounded-md px-3 py-1.5 text-center text-xs font-bold uppercase tracking-wide transition-colors',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
+                    'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
                     active
                       ? 'bg-primary text-primary-foreground shadow-sm'
                       : 'text-muted-foreground hover:bg-muted hover:text-foreground',

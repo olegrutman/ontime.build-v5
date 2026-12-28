@@ -2,12 +2,12 @@ import { toCents } from '@/lib/money';
 import { actualEntryBaseCost, type ActualCostRow } from '@/lib/laborEntryMath';
 
 interface LaborCostRow extends ActualCostRow {
-  id?: string;
+  id?: string | undefined;
   org_id: string;
-  entered_by_role?: string;
-  is_actual_cost?: boolean;
-  source_fc_entry_ids?: string[] | null;
-  line_total?: number | null;
+  entered_by_role?: string | undefined;
+  is_actual_cost?: boolean | undefined;
+  source_fc_entry_ids?: string[] | null | undefined;
+  line_total?: number | null | undefined;
 }
 
 /** Imported crew costs and their original billables are one obligation, independent of pricing mode. */

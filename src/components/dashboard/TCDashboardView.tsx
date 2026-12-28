@@ -1,6 +1,6 @@
 import { invoiceDetailHref } from '@/lib/invoiceNavigation';
 import { useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Handshake, Users, TrendingUp, FileText, CheckCircle, Clock, Package, HelpCircle } from 'lucide-react';
 import { cn, formatCurrencyPrecise } from '@/lib/utils';
 import { OrgInviteBanner } from '@/components/dashboard/OrgInviteBanner';
@@ -26,7 +26,7 @@ interface ProjectWithDetails {
 interface FinancialSummary {
   totalContracts: number; totalRevenue: number; totalCosts: number; profitMargin: number;
   totalBilled: number; paidByYou: number; paidToYou: number; outstandingBilling: number; potentialProfit: number;
-  earnedToDate?: number; incurredToDate?: number; marginToDate?: number; marginToDatePct?: number;
+  earnedToDate?: number | undefined; incurredToDate?: number | undefined; marginToDate?: number | undefined; marginToDatePct?: number | undefined;
 }
 interface AttentionItem { id: string; type: 'invoice' | 'invite' | 'sent_invite'; title: string; projectName: string; projectId: string; }
 interface PendingInvite { id: string; projectId: string; projectName: string; invitedByOrgName: string; role: string; }
@@ -41,7 +41,7 @@ export interface TCDashboardViewProps {
   pendingInvites: PendingInvite[];
   recentDocs: RecentDoc[];
   statusCounts: StatusCounts;
-  profile: { first_name?: string | null; phone?: string | null } | null;
+  profile: { first_name?: string | null | undefined; phone?: string | null | undefined } | null;
   organization: any;
   userSettings: any;
   updateUserSettings: (s: any) => Promise<void>;

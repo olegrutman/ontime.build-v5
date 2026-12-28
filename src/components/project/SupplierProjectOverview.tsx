@@ -20,7 +20,7 @@ import { isCountedEstimate, isPendingEstimate, isOrderedPO, isBilledInvoice, isR
 
 interface Props {
   projectId: string;
-  projectName?: string;
+  projectName?: string | undefined;
   financials: ProjectFinancials;
   onNavigate: (tab: string) => void;
 }
@@ -253,8 +253,8 @@ export default function SupplierProjectOverview({ projectId, projectName = 'Proj
 
   // ─── Snapshot inputs ───
   const projectOverBy = Math.max(0, totalOrdered - totalEstimate);
-  const packsOverCount = packNames.filter(p => (orderedByPack[p] || 0) > packTotals[p]).length;
-  const packOverBy = packNames.reduce((s, p) => s + Math.max(0, (orderedByPack[p] || 0) - packTotals[p]), 0);
+  const packsOverCount = packNames.filter(p => (orderedByPack[p] || 0) > packTotals[p]!).length;
+  const packOverBy = packNames.reduce((s, p) => s + Math.max(0, (orderedByPack[p] || 0) - packTotals[p]!), 0);
   const snapshotOverBy = Math.max(projectOverBy, packOverBy);
 
   const lastPaidAt = paidInvoices
@@ -387,7 +387,7 @@ export default function SupplierProjectOverview({ projectId, projectName = 'Proj
                   <StackedRow
                     key={pack}
                     name={pack}
-                    values={[{ k: 'est', v: fmt(packTotals[pack]) }]}
+                    values={[{ k: 'est', v: fmt(packTotals[pack]!) }]}
                   />
                 ))}
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, fontSize: '0.76rem', fontWeight: 800, color: C.ink }}>
@@ -413,14 +413,14 @@ export default function SupplierProjectOverview({ projectId, projectName = 'Proj
                 {packNames.map(pack => {
                   const est = packTotals[pack];
                   const ord = orderedByPack[pack] || 0;
-                  const delta = ord - est;
+                  const delta = ord - est!;
                   return (
                     <StackedRow
                       key={pack}
                       name={pack}
                       values={[
-                        { k: 'est', v: fmt(est) },
-                        { k: 'ord', v: fmt(ord), color: ord > est ? C.red : C.ink2 },
+                        { k: 'est', v: fmt(est!) },
+                        { k: 'ord', v: fmt(ord), color: ord > est! ? C.red : C.ink2 },
                         { k: 'Δ', v: ord === 0 ? 'open' : delta === 0 ? 'full' : `${delta > 0 ? '+' : '-'}${fmt(Math.abs(delta))}`, color: delta <= 0 ? C.green : C.red },
                       ]}
                     />

@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 import { useAuth } from '@/hooks/useAuth';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from '@/lib/router-compat';
 import { useDemo } from '@/contexts/DemoContext';
 import { useSashaContext } from '@/hooks/useSashaContext';
 import { useSashaGuide } from '@/hooks/useSashaGuide';
@@ -55,10 +55,10 @@ function buildGreeting(pathname: string): SashaChatMessage {
 function sashaPageLabel(pathname: string): string {
   if (pathname === '/dashboard') return 'Dashboard';
   const tab = pathname.match(/\/project\/[^/]+\/([^/?]+)/)?.[1];
-  if (tab) return tab.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+  if (tab) return tab.split('-').map((w) => w[0]!.toUpperCase() + w.slice(1)).join(' ');
   if (pathname.startsWith('/project/')) return 'Project overview';
   const seg = pathname.split('/').filter(Boolean)[0] ?? 'App';
-  return seg.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+  return seg.split('-').map((w) => w[0]!.toUpperCase() + w.slice(1)).join(' ');
 }
 
 export function SashaBubble() {
@@ -85,7 +85,7 @@ export function SashaBubble() {
   // If the user hasn't sent anything, keep greeting fresh as they navigate.
   useEffect(() => {
     setMessages((prev) => {
-      if (prev.length === 1 && prev[0].role === 'assistant') {
+      if (prev.length === 1 && prev[0]!.role === 'assistant') {
         return [buildGreeting(location.pathname)];
       }
       return prev;
@@ -408,7 +408,7 @@ export function SashaBubble() {
 
   const showWelcome = !voiceMode && messages.length === 1 && messages[0]?.role === 'assistant';
   const meta = (user?.user_metadata ?? {}) as Record<string, string | undefined>;
-  const firstName = (profile?.first_name || profile?.full_name || meta.first_name || meta.full_name || '').split(' ')[0];
+  const firstName = (profile?.first_name || profile?.full_name || meta["first_name"] || meta["full_name"] || '').split(' ')[0];
   const pageLabel = sashaPageLabel(location.pathname);
   // Setup checklist: the first four tours for this role, shown until all are finished.
   const setupGuides = availableGuides.slice(0, 4);

@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 export interface CompletableItem {
   id: string;
   approval_status: string;
-  completed_at?: string | null;
+  completed_at?: string | null | undefined;
 }
 
 export function isCompletedBillableItem(item: CompletableItem): boolean {
@@ -34,11 +34,11 @@ export function completedItemClaims(
 /* ─── Item-by-item completion: either company on the order, after the item is priced ─── */
 
 export interface ItemCompletionContext {
-  orderStatus?: string | null;
+  orderStatus?: string | null | undefined;
   /** The whole order's completion was acknowledged (or it is contracted). */
-  orderAcknowledged?: boolean;
+  orderAcknowledged?: boolean | undefined;
   /** The viewer's billing role has saved a non-zero price for this item. */
-  itemPriced?: boolean;
+  itemPriced?: boolean | undefined;
 }
 
 /** A saved price is required, but price approval is not. */
@@ -63,6 +63,6 @@ export function itemCompletionNote(item: CompletableItem, pricingType?: string |
 }
 
 export async function saveItemCompletion(itemId: string, completed: boolean, completedOn: string | null): Promise<void> {
-  const { error } = await supabase.rpc('set_co_item_completion', { _item_id: itemId, _completed: completed, _completed_on: completedOn });
+  const { error } = await supabase.rpc('set_co_item_completion', { _item_id: itemId, _completed: completed, _completed_on: completedOn! });
   if (error) throw error;
 }

@@ -25,7 +25,7 @@ export default function PlatformRoles() {
 
   useEffect(() => {
     if (isLoading) return;
-    const saved = settings?.role_rules as RoleRule[] | undefined;
+    const saved = settings?.["role_rules"] as RoleRule[] | undefined;
     if (saved && Array.isArray(saved) && saved.length > 0) {
       setRules(saved);
     } else {

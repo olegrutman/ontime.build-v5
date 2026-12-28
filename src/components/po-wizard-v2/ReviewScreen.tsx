@@ -36,15 +36,15 @@ interface ReviewScreenProps {
   onEditItems: () => void;
   onBack: () => void;
   onSubmit: () => void;
-  onCreateAndSend?: () => void;
-  sendLabel?: string;
-  submitLabel?: string;
+  onCreateAndSend?: (() => void) | undefined;
+  sendLabel?: string | undefined;
+  submitLabel?: string | undefined;
   isSubmitting: boolean;
-  isSending?: boolean;
-  hidePricing?: boolean;
-  hideFooter?: boolean;
-  onTaxChange?: (tax: number) => void;
-  onDeliveryChange?: (updates: Partial<POWizardV2Data>) => void;
+  isSending?: boolean | undefined;
+  hidePricing?: boolean | undefined;
+  hideFooter?: boolean | undefined;
+  onTaxChange?: ((tax: number) => void) | undefined;
+  onDeliveryChange?: ((updates: Partial<POWizardV2Data>) => void) | undefined;
 }
 
 export function ReviewScreen({

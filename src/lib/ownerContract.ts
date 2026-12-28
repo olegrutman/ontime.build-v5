@@ -10,13 +10,13 @@
  * `resolveOwnerPrice` and every write sets both.
  */
 export interface OwnerContractLike {
-  id?: string;
+  id?: string | undefined;
   from_role: string;
   to_role: string;
-  contract_sum?: number | null;
-  owner_contract_value?: number | null;
-  to_org_id?: string | null;
-  trade?: string | null;
+  contract_sum?: number | null | undefined;
+  owner_contract_value?: number | null | undefined;
+  to_org_id?: string | null | undefined;
+  trade?: string | null | undefined;
 }
 
 /** The primary GC↔Subcontractor row, where older projects stored the owner value. */

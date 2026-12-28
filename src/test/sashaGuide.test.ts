@@ -29,8 +29,8 @@ describe('Sasha live guides', () => {
   it('requires a real project selection before project workflow steps', () => {
     const guide = SASHA_GUIDES.find((candidate) => candidate.id === 'create-work-item')!;
     const withoutProject = resolveGuideSteps(guide, null);
-    expect(withoutProject[0].id).toBe('select-project');
-    expect(withoutProject[0].advanceOn).toBe('route');
+    expect(withoutProject[0]!.id).toBe('select-project');
+    expect(withoutProject[0]!.advanceOn).toBe('route');
     expect(withoutProject).toHaveLength(guide.steps.length + 1);
     expect(resolveGuideSteps(guide, 'project-123')).toHaveLength(guide.steps.length);
   });
@@ -38,10 +38,10 @@ describe('Sasha live guides', () => {
   it('advances project selection only for a project route', () => {
     const guide = SASHA_GUIDES.find((candidate) => candidate.id === 'create-work-item')!;
     const selection = resolveGuideSteps(guide, null)[0];
-    expect(pathMatches(selection.matchPath, '/dashboard')).toBe(false);
-    expect(pathMatches(selection.matchPath, '/project/project-123')).toBe(true);
-    expect(pathMatches(selection.matchPath, '/project/project-123/change-orders')).toBe(true);
-    expect(pathMatches(selection.matchPath, '/supplier/inventory')).toBe(false);
+    expect(pathMatches(selection!.matchPath, '/dashboard')).toBe(false);
+    expect(pathMatches(selection!.matchPath, '/project/project-123')).toBe(true);
+    expect(pathMatches(selection!.matchPath, '/project/project-123/change-orders')).toBe(true);
+    expect(pathMatches(selection!.matchPath, '/supplier/inventory')).toBe(false);
   });
 
   it('remembers completion per user without completing another user’s guide', () => {
@@ -73,7 +73,7 @@ describe('complete Field Report tour', () => {
       'field-report-check-items',
       'field-report-send',
     ]);
-    expect(steps[1].advanceOn).toBe('click');
+    expect(steps[1]!.advanceOn).toBe('click');
     expect(steps.at(-1)?.targetSelector).toBe('[data-sasha-target="field-report-submit"]');
     expect(steps.at(-1)?.advanceOn).toBe('action');
   });

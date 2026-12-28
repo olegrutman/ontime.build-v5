@@ -8,7 +8,7 @@ interface FeatureGateProps {
   feature: FeatureKey;
   children: React.ReactNode;
   /** Fallback when feature is disabled (default: upgrade prompt) */
-  fallback?: React.ReactNode;
+  fallback?: React.ReactNode | undefined;
 }
 
 /**

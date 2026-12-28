@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router-compat';
 import { Loader2, AlertTriangle, CheckCircle2, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -52,13 +52,13 @@ export default function POSupplierPricingPage() {
   const submit = async () => {
     setFormError(null);
     if (!name.trim()) return setFormError('Please enter your name.');
-    const missing = items.find((i) => !rows[i.id].unavailable && !(parseFloat(rows[i.id].price) >= 0));
+    const missing = items.find((i) => !rows[i.id]!.unavailable && !(parseFloat(rows[i.id]!.price) >= 0));
     if (taxPct > 25) return setFormError('Tax rate must be between 0% and 25%.');
     if (missing) return setFormError(`Enter a price for line ${missing.line_number} or mark it out of stock.`);
     setSaving(true);
     const { data, error: e } = await supabase.functions.invoke('po-supplier-access', {
       body: { action: 'submit', token, name, tax_percent: taxPct,
-        items: items.map((i) => ({ id: i.id, unit_price: parseFloat(rows[i.id].price), unavailable: rows[i.id].unavailable, note: rows[i.id].note })) },
+        items: items.map((i) => ({ id: i.id, unit_price: parseFloat(rows[i.id]!.price), unavailable: rows[i.id]!.unavailable, note: rows[i.id]!.note })) },
     });
     setSaving(false);
     if (e || data?.error) return setFormError(data?.error ?? 'Could not submit. Please try again.');
@@ -97,32 +97,32 @@ export default function POSupplierPricingPage() {
         <div className="space-y-2">
           {items.map((i) => {
             const r = rows[i.id];
-            const p = parseFloat(r.price);
-            const line = r.unavailable ? 0 : (isFinite(p) ? p * Number(i.quantity) : 0);
+            const p = parseFloat(r!.price);
+            const line = r!.unavailable ? 0 : (isFinite(p) ? p * Number(i.quantity) : 0);
             return (
-              <div key={i.id} className={`rounded-2xl border bg-card p-4 ${r.unavailable ? 'opacity-70' : ''}`}>
+              <div key={i.id} className={`rounded-2xl border bg-card p-4 ${r!.unavailable ? 'opacity-70' : ''}`}>
                 <div className="flex flex-wrap gap-3 justify-between">
                   <div className="min-w-0 flex-1">
                     <p className="text-xs text-muted-foreground">Line {i.line_number}{i.sku ? ` · ${i.sku}` : ''}</p>
-                    <p className={`font-medium break-words ${r.unavailable ? 'line-through' : ''}`}>{i.description}</p>
+                    <p className={`font-medium break-words ${r!.unavailable ? 'line-through' : ''}`}>{i.description}</p>
                     <p className="text-sm text-muted-foreground">Qty {Number(i.quantity)} {i.uom}</p>
                     {i.notes && <p className="text-xs italic text-muted-foreground mt-1">{i.notes}</p>}
                   </div>
                   <div className="flex items-end gap-3">
                     <div className="w-32">
                       <Label className="text-xs">Unit price</Label>
-                      <Input inputMode="decimal" value={r.price} disabled={locked || r.unavailable} placeholder="0.00"
+                      <Input inputMode="decimal" value={r!.price} disabled={locked || r!.unavailable} placeholder="0.00"
                         onChange={(e) => update(i.id, { price: e.target.value.replace(/[^0-9.]/g, '') })} className="font-mono" />
                     </div>
-                    <div className="w-28 text-right font-mono text-sm pb-2">{r.unavailable ? 'Out of stock' : money(line)}</div>
+                    <div className="w-28 text-right font-mono text-sm pb-2">{r!.unavailable ? 'Out of stock' : money(line)}</div>
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <label className="flex items-center gap-2 text-sm cursor-pointer">
-                    <Checkbox checked={r.unavailable} disabled={locked} onCheckedChange={(v) => update(i.id, { unavailable: !!v })} />
+                    <Checkbox checked={r!.unavailable} disabled={locked} onCheckedChange={(v) => update(i.id, { unavailable: !!v })} />
                     Out of stock / unavailable
                   </label>
-                  <Input value={r.note} disabled={locked} maxLength={500} placeholder="Note (lead time, substitute…)"
+                  <Input value={r!.note} disabled={locked} maxLength={500} placeholder="Note (lead time, substitute…)"
                     onChange={(e) => update(i.id, { note: e.target.value })} className="flex-1 min-w-[200px] h-8 text-sm" />
                 </div>
               </div>

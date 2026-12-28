@@ -14,7 +14,7 @@ const REASONS: { value: ReasonCategory; label: string }[] = [
 interface CaptureReasonChipsProps {
   value: ReasonCategory | null;
   onChange: (v: ReasonCategory) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export function CaptureReasonChips({ value, onChange, disabled }: CaptureReasonChipsProps) {

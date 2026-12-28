@@ -6,11 +6,11 @@ export const CREW_EQUIPMENT_CATEGORY = 'Equipment rental';
 
 export interface EquipmentCostLike {
   total_amount: number;
-  cost_category?: string | null;
-  tracker_category?: string | null;
-  entry_date?: string | null;
-  rental_start?: string | null;
-  rental_end?: string | null;
+  cost_category?: string | null | undefined;
+  tracker_category?: string | null | undefined;
+  entry_date?: string | null | undefined;
+  rental_start?: string | null | undefined;
+  rental_end?: string | null | undefined;
 }
 
 /** One rule for every screen: logged as equipment, or a crew's equipment rental expense. */

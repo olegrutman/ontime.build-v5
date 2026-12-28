@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Search } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { Input } from '@/components/ui/input';

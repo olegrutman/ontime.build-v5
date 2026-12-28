@@ -18,7 +18,7 @@ interface SupportActionDialogProps {
   title: string;
   description: string;
   onConfirm: (reason: string) => void;
-  loading?: boolean;
+  loading?: boolean | undefined;
 }
 
 export function SupportActionDialog({

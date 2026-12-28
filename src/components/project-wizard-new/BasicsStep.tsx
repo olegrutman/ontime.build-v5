@@ -9,9 +9,9 @@ import { OrgType } from '@/types/organization';
 interface BasicsStepProps {
   data: ProjectBasics;
   onChange: (updates: Partial<ProjectBasics>) => void;
-  creatorOrgName?: string;
-  creatorRole?: string | null;
-  creatorOrgType?: OrgType | null;
+  creatorOrgName?: string | undefined;
+  creatorRole?: string | null | undefined;
+  creatorOrgType?: OrgType | null | undefined;
 }
 
 export function BasicsStepNew({ data, onChange, creatorOrgName, creatorRole }: BasicsStepProps) {

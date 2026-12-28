@@ -21,8 +21,8 @@ interface RFIDetailDialogProps {
   currentUserId: string | undefined;
   onAnswer: (id: string, answer: string, userId: string) => Promise<void>;
   onClose: (id: string) => Promise<void>;
-  onConvertToWorkOrder?: (rfi: ProjectRFI) => void;
-  canCreateWorkOrders?: boolean;
+  onConvertToWorkOrder?: ((rfi: ProjectRFI) => void) | undefined;
+  canCreateWorkOrders?: boolean | undefined;
 }
 
 export function RFIDetailDialog({

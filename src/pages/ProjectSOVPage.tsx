@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/hooks/useAuth';
 import { useSOVPage } from '@/hooks/useSOVPage';
 import { AppLayout } from '@/components/layout';
@@ -33,7 +33,7 @@ function SOVContractSection({
 }: {
   projectId: string;
   contractId: string;
-  contract: { from_role: string; to_role: string; contract_sum: number | null; to_org_id: string | null; from_org?: { name: string } | null; to_org?: { name: string } | null };
+  contract: { from_role: string; to_role: string; contract_sum: number | null; to_org_id: string | null; from_org?: { name: string } | null | undefined; to_org?: { name: string } | null | undefined };
   userOrgId: string | null;
 }) {
   const navigate = useNavigate();

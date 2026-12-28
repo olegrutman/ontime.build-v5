@@ -1,3 +1,4 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
@@ -24,9 +25,9 @@ interface SupplierEstimate {
   created_at: string;
   project_id: string;
   supplier_org_id: string;
-  supplier_org?: { id: string; name: string; org_code: string } | null;
-  change_order_id?: string | null;
-  change_order?: { id: string; title: string; co_number?: string | null; document_type?: string | null } | null;
+  supplier_org?: { id: string; name: string; org_code: string } | null | undefined;
+  change_order_id?: string | null | undefined;
+  change_order?: { id: string; title: string; co_number?: string | null | undefined; document_type?: string | null | undefined } | null | undefined;
 
 }
 
@@ -144,7 +145,7 @@ export function ProjectEstimatesReview({ projectId }: ProjectEstimatesReviewProp
         console.error('Error fetching estimates:', error);
         toast.error('Failed to load estimates');
       }
-      setEstimates(data || []);
+      setEstimates((data || [])!);
       setLoading(false);
     };
 
@@ -182,17 +183,17 @@ export function ProjectEstimatesReview({ projectId }: ProjectEstimatesReviewProp
       .eq('project_id', projectId)
       .in('status', ['SUBMITTED', 'APPROVED', 'REJECTED'])
       .order('submitted_at', { ascending: false });
-    setEstimates(data || []);
+    setEstimates((data || [])!);
   };
 
   const handleApprove = async (estimateId: string) => {
     const { data, error } = await supabase
       .from('supplier_estimates')
-      .update({
+      .update(omitUndefined({
         status: 'APPROVED',
         approved_at: new Date().toISOString(),
         approved_by: user?.id,
-      })
+      }))
       .eq('id', estimateId)
       .select();
 

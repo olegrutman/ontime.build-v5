@@ -1,7 +1,7 @@
 import '@fontsource/space-grotesk/600.css';
 import '@fontsource/space-grotesk/700.css';
 import { ArrowRight, Check, FileText, PackageCheck, Smartphone } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import heroImage from '@/assets/landing-photo-jobsite.webp';
 import officePhoto from '@/assets/landing-photo-office.webp';

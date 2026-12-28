@@ -17,7 +17,7 @@ import type { COLaborEntry, COLaborPricingMethod } from '@/types/changeOrder';
 const money = (value: number) => `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const label = 'text-[11px] font-medium uppercase tracking-wide text-muted-foreground';
 const iso = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-const toDate = (value: string | null) => { if (!value) return undefined; const [y, m, d] = value.split('-').map(Number); return new Date(y, m - 1, d); };
+const toDate = (value: string | null) => { if (!value) return undefined; const [y, m, d] = value.split('-').map(Number); return new Date(y!, m! - 1, d); };
 
 function Pill({ tone, children }: { tone: 'blue' | 'soft' | 'muted'; children: ReactNode }) {
   return (
@@ -30,7 +30,7 @@ function Pill({ tone, children }: { tone: 'blue' | 'soft' | 'muted'; children: R
   );
 }
 
-export function TMWorkPill({ status, rejected = false }: { status: TMWorkStatus; rejected?: boolean }) {
+export function TMWorkPill({ status, rejected = false }: { status: TMWorkStatus; rejected?: boolean | undefined }) {
   if (rejected) return <Pill tone="muted">Not approved</Pill>;
   return <Pill tone={status === 'completed' ? 'blue' : status === 'in_progress' ? 'soft' : 'muted'}>{TM_WORK_STATUS_LABEL[status]}</Pill>;
 }
@@ -75,7 +75,7 @@ export function TMDatesBar({ coId, startDate, finishDate, canEdit, workStatus, o
     if (problem) { toast.error(problem); return; }
     setSaving(field);
     try {
-      const { error } = await supabase.rpc('set_co_work_dates', { _co_id: coId, _start: start, _finish: finish });
+      const { error } = await supabase.rpc('set_co_work_dates', { _co_id: coId, _start: start!, _finish: finish! });
       if (error) throw error;
       await onSaved();
     } catch (error: unknown) {
@@ -112,7 +112,7 @@ export function TMKpiRow({ items }: { items: TMKpi[] }) {
 
 /* ─── Scope item cards ─── */
 export interface TMScopeCard { id: string; name: string; status: TMWorkStatus; rejected: boolean; amount: number | null; hours: number }
-export function TMScopeCards({ items, selectedId, onSelect, footer }: { items: TMScopeCard[]; selectedId: string | null; onSelect: (id: string) => void; footer?: ReactNode }) {
+export function TMScopeCards({ items, selectedId, onSelect, footer }: { items: TMScopeCard[]; selectedId: string | null; onSelect: (id: string) => void; footer?: ReactNode | undefined }) {
   return (
     <div className="space-y-2">
       <div role="tablist" aria-label="Scope items" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -151,13 +151,13 @@ export function TMItemPanel({
   tab: TMTab; onTab: (tab: TMTab) => void;
   lines: TMEntryLine[]; entriesHidden: boolean; hideRates: boolean;
   materialsCount: number; photosCount: number; materialsPane: ReactNode; photosPane: ReactNode;
-  crewNote?: string | null;
-  laborMethod?: COLaborPricingMethod; canChangeMethod?: boolean; methodBlockedReason?: string | null;
-  onMethodChange?: (method: COLaborPricingMethod) => Promise<void>;
+  crewNote?: string | null | undefined;
+  laborMethod?: COLaborPricingMethod | undefined; canChangeMethod?: boolean | undefined; methodBlockedReason?: string | null | undefined;
+  onMethodChange?: ((method: COLaborPricingMethod) => Promise<void>) | undefined;
   canAddEntry: boolean; onAddEntry: () => void; showMethodNote: boolean;
 }) {
   const [changing, setChanging] = useState(false);
-  const description = (item.description ?? '').replace(/\*+/g, '').split(/\n\s*Scope\s*:/i)[0].trim();
+  const description = (item.description ?? '').replace(/\*+/g, '').split(/\n\s*Scope\s*:/i)[0]!.trim();
   const totalHours = lines.reduce((sum, line) => sum + Number(line.entry.hours ?? 0), 0);
   const totalLabor = lines.reduce((sum, line) => sum + Number(line.entry.line_total ?? 0), 0);
   const rate = hideRates ? null : tmUniformRate(lines.map(line => line.entry));

@@ -5,9 +5,9 @@ export interface InfoContract {
   from_role: string;
   to_role: string;
   contract_sum: number | null;
-  created_by_user_id?: string | null;
-  status?: string | null;
-  trade?: string | null;
+  created_by_user_id?: string | null | undefined;
+  status?: string | null | undefined;
+  trade?: string | null | undefined;
 }
 
 export function isInfoCreator(creator: string | null | undefined, userId: string | undefined): boolean {

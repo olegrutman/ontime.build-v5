@@ -18,12 +18,12 @@ interface SmsConsentFormProps {
   idPrefix: string;
   /** Saved with the consent record so each sign-up shows where it was given. */
   sourcePage: string;
-  prefillName?: string;
-  prefillPhone?: string;
+  prefillName?: string | undefined;
+  prefillPhone?: string | undefined;
   /** Called after the consent record is saved, with the number as typed and as stored. */
   onSaved: (displayPhone: string, normalizedPhone: string) => void | Promise<void>;
   /** Extra control beside the submit button, such as "Not now". */
-  secondaryAction?: ReactNode;
+  secondaryAction?: ReactNode | undefined;
 }
 
 /**

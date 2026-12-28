@@ -62,14 +62,14 @@ export interface PaymentEntry {
 
 export async function recordPaymentSent(invoiceId: string, entry: PaymentEntry) {
   const { error } = await supabase.rpc('record_invoice_payment_sent', {
-    _invoice_id: invoiceId, _sent_on: entry.date, _method: entry.method, _reference: entry.reference, _note: entry.note,
+    _invoice_id: invoiceId, _sent_on: entry.date, _method: entry.method!, _reference: entry.reference!, _note: entry.note!,
   });
   if (error) throw error;
 }
 
 export async function confirmPaymentReceived(invoiceId: string, entry: PaymentEntry) {
   const { error } = await supabase.rpc('confirm_invoice_payment_received', {
-    _invoice_id: invoiceId, _received_on: entry.date, _method: entry.method, _reference: entry.reference, _note: entry.note,
+    _invoice_id: invoiceId, _received_on: entry.date, _method: entry.method!, _reference: entry.reference!, _note: entry.note!,
   });
   if (error) throw error;
 }

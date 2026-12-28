@@ -5,7 +5,7 @@ export function uniqueInvoices<T extends { id: string }>(invoices: T[]): T[] {
   return [...new Map(invoices.map(invoice => [invoice.id, invoice])).values()];
 }
 
-export function invoiceAmountSum(invoices: { total_amount?: number | null }[]): number {
+export function invoiceAmountSum(invoices: { total_amount?: number | null | undefined }[]): number {
   return toCents(invoices.reduce((sum, invoice) => sum + Number(invoice.total_amount || 0), 0));
 }
 

@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { CheckCircle2, Circle, X, Rocket } from 'lucide-react';
 import { SurfaceCard, SurfaceCardHeader, SurfaceCardBody } from '@/components/ui/surface-card';
 import { Button } from '@/components/ui/button';
@@ -9,10 +9,10 @@ interface OnboardingChecklistProps {
   orgComplete: boolean;
   teamInvited: boolean;
   projectCreated: boolean;
-  orgType?: string | null;
+  orgType?: string | null | undefined;
   onDismiss: () => void;
-  onMarkSoleMember?: () => void;
-  onMarkPartOfTeam?: () => void;
+  onMarkSoleMember?: (() => void) | undefined;
+  onMarkPartOfTeam?: (() => void) | undefined;
 }
 
 export function OnboardingChecklist({

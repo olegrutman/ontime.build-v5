@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { isRFIBlocking, useLinkedRFI } from '@/hooks/useRFIs';

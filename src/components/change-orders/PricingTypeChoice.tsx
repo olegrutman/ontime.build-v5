@@ -7,9 +7,9 @@ const ORDER: COPricingType[] = ['fixed', 'tm', 'nte'];
 interface Props {
   value: COPricingType;
   onChange: (value: COPricingType) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Stack vertically (dialogs / narrow columns). */
-  stacked?: boolean;
+  stacked?: boolean | undefined;
 }
 
 /** Shared Fixed / T&M / NTE picker with plain-language guidance so users don't pick the wrong model. */

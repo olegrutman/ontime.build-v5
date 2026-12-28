@@ -67,7 +67,7 @@ describe('uploaded catalog image assignment', () => {
   it('includes the 88 Batch 3 products that came with a picture', () => {
     expect(Object.keys(batch3)).toHaveLength(88);
   });
-  it.each(Object.entries(batch3 as Record<string, { category: string; image: string; dimension?: string; size?: string }>))('resolves Batch 3 product %s', (supplier_sku, mapping) => {
+  it.each(Object.entries(batch3 as Record<string, { category: string; image: string; dimension?: string | undefined; size?: string | undefined }>))('resolves Batch 3 product %s', (supplier_sku, mapping) => {
     expect(uploadedCatalogImage({ supplier_sku, category: mapping.category, dimension: mapping.dimension ?? null, name: `Product — ${mapping.size ?? ''}` })).toEqual(expect.stringContaining('/__l5e/assets-v1/'));
   });
   it('gives an I-joist the I-joist picture and a ZIP panel the green panel', () => {
@@ -118,7 +118,7 @@ describe('uploaded catalog image assignment', () => {
   it('includes all 807 Batch 6 structural hardware products', () => {
     expect(Object.keys(batch6)).toHaveLength(807);
   });
-  it.each(Object.entries(batch6 as Record<string, { category: string; image: string; dimension?: string }>))('resolves Batch 6 product %s with either an exact photo or its persistent illustration warning', (supplier_sku, mapping) => {
+  it.each(Object.entries(batch6 as Record<string, { category: string; image: string; dimension?: string | undefined }>))('resolves Batch 6 product %s with either an exact photo or its persistent illustration warning', (supplier_sku, mapping) => {
     const product = { supplier_sku, category: mapping.category, dimension: mapping.dimension ?? null };
     expect(uploadedCatalogImage(product)).toEqual(expect.stringContaining('/__l5e/assets-v1/'));
     expect(uploadedCatalogImageLabel(product)).toBe(supplier_sku in exactHardware ? null : REPRESENTATIVE_CATALOG_IMAGE_LABEL);
@@ -126,7 +126,7 @@ describe('uploaded catalog image assignment', () => {
   it('includes exactly 417 exact model-labeled manufacturer photo mappings', () => {
     expect(Object.keys(exactHardware)).toHaveLength(417);
   });
-  it.each(Object.entries(exactHardware as Record<string, { category: string; dimension?: string; sourcePage: string; sourceImage: string }>))('uses the verified manufacturer photo for %s without an illustration warning', (supplier_sku, mapping) => {
+  it.each(Object.entries(exactHardware as Record<string, { category: string; dimension?: string | undefined; sourcePage: string; sourceImage: string }>))('uses the verified manufacturer photo for %s without an illustration warning', (supplier_sku, mapping) => {
     const product = { supplier_sku, category: mapping.category, dimension: mapping.dimension ?? null };
     expect(uploadedCatalogImage(product)).toEqual(expect.stringContaining('/__l5e/assets-v1/'));
     expect(uploadedCatalogImageLabel(product)).toBeNull();
@@ -155,7 +155,7 @@ describe('uploaded catalog image assignment', () => {
   it('includes all 64 Batch 7 structural steel products', () => {
     expect(Object.keys(batch7)).toHaveLength(64);
   });
-  it.each(Object.entries(batch7 as Record<string, { category: string; image: string; dimension?: string; size?: string }>))('shows the Batch 7 illustration for %s with the dimensions warning', (supplier_sku, mapping) => {
+  it.each(Object.entries(batch7 as Record<string, { category: string; image: string; dimension?: string | undefined; size?: string | undefined }>))('shows the Batch 7 illustration for %s with the dimensions warning', (supplier_sku, mapping) => {
     const product = { supplier_sku, category: mapping.category, dimension: mapping.dimension ?? null, name: mapping.size ? `Steel wide-flange beam — ${mapping.size}` : null };
     expect(uploadedCatalogImage(product)).toEqual(expect.stringContaining('/__l5e/assets-v1/'));
     expect(uploadedCatalogImageLabel(product)).toBe(STRUCTURAL_STEEL_IMAGE_LABEL);

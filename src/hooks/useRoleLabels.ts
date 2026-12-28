@@ -4,12 +4,12 @@ import { supabase } from '@/integrations/supabase/client';
 export type RoleCode = 'GC' | 'TC' | 'FC';
 
 interface RoleLabelOverrides {
-  GC?: string;
-  TC?: string;
-  FC?: string;
-  GC_short?: string;
-  TC_short?: string;
-  FC_short?: string;
+  GC?: string | undefined;
+  TC?: string | undefined;
+  FC?: string | undefined;
+  GC_short?: string | undefined;
+  TC_short?: string | undefined;
+  FC_short?: string | undefined;
 }
 
 /** Spelled-out role names — use anywhere there is no project context. NEVER use the bare 2-letter code in UI. */
@@ -112,8 +112,8 @@ function buildLabels(
 export function makeInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return '?';
-  if (words.length === 1) return words[0].substring(0, 2).toUpperCase();
-  return (words[0][0] + words[1][0]).toUpperCase();
+  if (words.length === 1) return words[0]!.substring(0, 2).toUpperCase();
+  return (words[0]![0]! + words[1]![0]!).toUpperCase();
 }
 
 /** First word of a long name, used as the short form when no explicit override is set. */

@@ -10,7 +10,7 @@ interface Props {
   coId: string;
   orgId: string | null | undefined;
   value: number;
-  nteCap?: number | null;
+  nteCap?: number | null | undefined;
   status: string;
 }
 

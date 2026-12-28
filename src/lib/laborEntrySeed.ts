@@ -7,11 +7,11 @@
  */
 
 export interface StoredLaborEntry {
-  hourly_rate?: number | null;
-  base_hourly_rate?: number | null;
-  lump_sum?: number | null;
-  base_lump_sum?: number | null;
-  markup_percent?: number | null;
+  hourly_rate?: number | null | undefined;
+  base_hourly_rate?: number | null | undefined;
+  lump_sum?: number | null | undefined;
+  base_lump_sum?: number | null | undefined;
+  markup_percent?: number | null | undefined;
 }
 
 export interface LaborSeed {
@@ -21,10 +21,10 @@ export interface LaborSeed {
 }
 
 export interface SettingsDefaults {
-  orgRate?: number | null;
-  profileRate?: number | null;
-  orgMarkup?: number | null;
-  isTC?: boolean;
+  orgRate?: number | null | undefined;
+  profileRate?: number | null | undefined;
+  orgMarkup?: number | null | undefined;
+  isTC?: boolean | undefined;
 }
 
 export function seedFromEntry(entry: StoredLaborEntry): LaborSeed {

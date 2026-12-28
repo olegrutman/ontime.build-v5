@@ -27,8 +27,8 @@ export interface BulkBillableCO {
 export interface BulkContract {
   id: string;
   retainage_percent: number | null;
-  from_org_name?: string;
-  to_org_name?: string;
+  from_org_name?: string | undefined;
+  to_org_name?: string | undefined;
 }
 
 interface Props {
@@ -138,11 +138,11 @@ export function BulkCOInvoicePanel({ projectId, userId, cos, contracts, onCancel
     if (co.already_billed > 0.005) throw new Error('Use progress billing for a work order that is already partially billed.');
     const order = orderRes.data;
     const labor = (le.data || []).filter(e => (!billingOrgId || e.org_id === billingOrgId)
-      && (e.entered_by_role !== 'FC' || canBillCrewLaborEntry(e, order)));
+      && (e.entered_by_role !== 'FC' || canBillCrewLaborEntry(e, order!)));
     const approvedLaborItemIds = new Set(labor.filter(e => e.crew_review_status === 'approved').map(e => e.co_line_item_id));
     const lines = (li.data || [])
       .filter(l => l.approval_status === 'approved'
-        || (order.pricing_type === 'tm' && approvedLaborItemIds.has(l.id)))
+        || (order!.pricing_type === 'tm' && approvedLaborItemIds.has(l.id)))
       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
       .map(l => ({
         label: l.item_name || 'Labor',
@@ -150,7 +150,7 @@ export function BulkCOInvoicePanel({ projectId, userId, cos, contracts, onCancel
         entryIds: labor.filter(e => e.co_line_item_id === l.id).map(e => e.id),
       }))
       .filter(r => r.amount > 0.005);
-    const awaitingOverallApproval = order.pricing_type === 'tm' && !['approved', 'contracted'].includes(order.status);
+    const awaitingOverallApproval = order!.pricing_type === 'tm' && !['approved', 'contracted'].includes(order!.status);
     const mats = awaitingOverallApproval ? [] : (mat.data || [])
       .sort((a, b) => a.line_number - b.line_number)
       .map(m => ({ label: `Material: ${m.description}${m.quantity ? ` (${m.quantity} ${m.uom || ''})`.replace(' )', ')') : ''}`, amount: Number(m.billed_amount || 0), entryIds: [m.id] }))
@@ -195,7 +195,7 @@ export function BulkCOInvoicePanel({ projectId, userId, cos, contracts, onCancel
     const contract = contracts.find(c => c.id === contractId);
     const ret = contract?.retainage_percent || 0;
     const { data: pc } = await supabase.from('project_contracts').select('from_org_id').eq('id', contractId).maybeSingle();
-    const billingOrgId = (pc as { from_org_id?: string } | null)?.from_org_id ?? null;
+    const billingOrgId = (pc as { from_org_id?: string | undefined } | null)?.from_org_id ?? null;
     // Validate all items before creating a draft, avoiding orphan invoices on failure.
     const prepared = new Map<string, BillableInvoiceRow[]>();
     for (const co of list) prepared.set(co.co_id, await itemRowsFor(co, billingOrgId));
@@ -204,8 +204,8 @@ export function BulkCOInvoicePanel({ projectId, userId, cos, contracts, onCancel
     const number = await buildInvoiceNumber({
       projectId,
       fromOrgName: contract?.from_org_name,
-      toOrgName: contract?.to_org_name ?? list[0].to_org_name,
-      coNumber: list.length === 1 ? list[0].co_number : null,
+      toOrgName: contract?.to_org_name ?? list[0]!.to_org_name,
+      coNumber: list.length === 1 ? list[0]!.co_number : null,
       multiCoCount: list.length,
     });
     const { data: inv, error } = await supabase

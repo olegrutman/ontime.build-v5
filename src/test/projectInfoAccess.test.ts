@@ -35,8 +35,8 @@ describe('Project Info company relevance', () => {
   });
   it('only the contract creator can edit an unlocked contract', () => {
     const c = { ...contracts[2], created_by_user_id: 'contract-creator', status: 'Draft' };
-    expect(canEditInfoContract(c, 'contract-creator')).toBe(true);
-    expect(canEditInfoContract(c, 'project-creator')).toBe(false);
+    expect(canEditInfoContract(c!, 'contract-creator')).toBe(true);
+    expect(canEditInfoContract(c!, 'project-creator')).toBe(false);
     expect(canEditInfoContract({ ...c, status: 'Approved' }, 'contract-creator')).toBe(false);
   });
 });

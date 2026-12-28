@@ -7,7 +7,7 @@ interface ResponsiveTableProps {
   /** Mobile card/list view */
   cardView: ReactNode;
   /** Breakpoint: hide table below this (default md = 768px) */
-  breakpoint?: 'sm' | 'md' | 'lg';
+  breakpoint?: 'sm' | 'md' | 'lg' | undefined;
 }
 
 /**

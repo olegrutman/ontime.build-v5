@@ -34,7 +34,7 @@ const SYSTEM_ICONS: Record<string, string> = {
 export function StepSystem({ state, dispatch }: StepSystemProps) {
   const cur = state.items[state.currentItemIndex];
 
-  const allowed = useMemo(() => allowedSystemIdsForItem(cur), [cur]);
+  const allowed = useMemo(() => allowedSystemIdsForItem(cur!), [cur]);
 
   const groups = useMemo(
     () =>
@@ -45,8 +45,8 @@ export function StepSystem({ state, dispatch }: StepSystemProps) {
     [allowed],
   );
 
-  const hasLocations = cur.locationTypes.length > 0;
-  const locTypeLabels = [...new Set(cur.locationTypes)].map((t) => LOCATION_TYPE_LABELS[t]);
+  const hasLocations = cur!.locationTypes.length > 0;
+  const locTypeLabels = [...new Set(cur!.locationTypes)].map((t) => LOCATION_TYPE_LABELS[t]);
 
   return (
     <div>
@@ -91,14 +91,14 @@ export function StepSystem({ state, dispatch }: StepSystemProps) {
               <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-2">
                 {g.items.map((sys) => (
                   <Tile
-                    key={sys.id}
-                    selected={cur.system === sys.id}
+                    key={sys!.id}
+                    selected={cur!.system === sys!.id}
                     onClick={() =>
-                      dispatch({ type: 'SET_SYSTEM', systemId: sys.id, systemName: sys.label })
+                      dispatch({ type: 'SET_SYSTEM', systemId: sys!.id, systemName: sys!.label })
                     }
-                    icon={SYSTEM_ICONS[sys.id] ?? '◇'}
-                    label={sys.label}
-                    sub={sys.defaultTrade}
+                    icon={SYSTEM_ICONS[sys!.id] ?? '◇'}
+                    label={sys!.label}
+                    sub={sys!.defaultTrade}
                   />
                 ))}
               </div>

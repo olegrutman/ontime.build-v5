@@ -22,8 +22,8 @@ export function AddProductDialog({ open, onOpenChange, supplierId, onSaved }: Pr
 
   const validate = (): boolean => {
     const e: Record<string, string> = {};
-    if (!form.supplier_sku.trim()) e.supplier_sku = 'Required';
-    if (!form.description.trim()) e.description = 'Required';
+    if (!form.supplier_sku.trim()) e["supplier_sku"] = 'Required';
+    if (!form.description.trim()) e["description"] = 'Required';
     setErrors(e);
     return Object.keys(e).length === 0;
   };

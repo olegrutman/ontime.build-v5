@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { C, fontVal, fontLabel, fmt, Pill, type PillType } from '@/components/shared/KpiCard';
 import type { PackOverDetail, UpcomingDelivery } from '@/hooks/useSupplierDashboardData';
 

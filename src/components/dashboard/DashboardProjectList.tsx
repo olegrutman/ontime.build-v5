@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Plus, MoreVertical, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -47,12 +47,12 @@ interface DashboardProjectListProps {
   statusCounts: { setup: number; active: number; on_hold: number; completed: number; archived: number };
   loading: boolean;
   orgType: string | null;
-  orgId?: string;
+  orgId?: string | undefined;
   onArchive: (projectId: string) => void;
   onUnarchive: (projectId: string) => void;
   onStatusChange: (projectId: string, status: 'active' | 'on_hold' | 'completed') => void;
   /** When true, render `projects` as-is (caller already filtered) and hide the status tabs. */
-  preFiltered?: boolean;
+  preFiltered?: boolean | undefined;
 }
 
 const filters: { key: ProjectStatusFilter; label: string }[] = [

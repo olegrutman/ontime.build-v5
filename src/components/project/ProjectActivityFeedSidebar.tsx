@@ -26,7 +26,7 @@ const chipColors: Record<string, string> = {
 
 function getChipClass(type: string) {
   const key = Object.keys(chipColors).find(k => type.startsWith(k));
-  return key ? chipColors[key] : chipColors.DEFAULT;
+  return key ? chipColors[key] : chipColors["DEFAULT"];
 }
 
 function getInitials(name: string | null) {

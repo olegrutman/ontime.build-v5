@@ -8,7 +8,7 @@ export interface CrewHandoffInput {
   collaboratorStatus: 'active' | 'completed' | null;
   crewCreatedOrder: boolean;
   crewPricedTotal: number;
-  reviewStatuses?: readonly (string | null | undefined)[];
+  reviewStatuses?: readonly (string | null | undefined)[] | undefined;
 }
 
 export function resolveCrewHandoff({ collaboratorStatus, crewCreatedOrder, crewPricedTotal, reviewStatuses = [] }: CrewHandoffInput): CrewHandoffState {

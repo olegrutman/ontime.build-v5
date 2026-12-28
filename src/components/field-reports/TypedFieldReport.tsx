@@ -9,7 +9,7 @@ interface Props {
   items: any[];
   photos: FieldReportPhoto[];
   projectName: string;
-  projectAddress?: string;
+  projectAddress?: string | undefined;
   crewName: string;
   reviewerName: string;
   reviewer: boolean;
@@ -126,7 +126,7 @@ export function TypedFieldReport({ report, items, photos, projectName, projectAd
   );
 }
 
-function SheetField({ label, value, mono = false, className = '' }: { label: string; value: string; mono?: boolean; className?: string }) {
+function SheetField({ label, value, mono = false, className = '' }: { label: string; value: string; mono?: boolean | undefined; className?: string | undefined }) {
   return (
     <div className={`min-w-0 border-b border-r border-border p-4 last:border-r-0 even:border-r-0 sm:even:border-r sm:[&:nth-child(4n)]:border-r-0 ${className}`}>
       <dt className="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</dt>

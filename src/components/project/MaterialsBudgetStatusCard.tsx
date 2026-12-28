@@ -99,7 +99,7 @@ export function MaterialsBudgetStatusCard({ projectId, supplierOrgId, financials
   );
 }
 
-function Row({ label, value, sub, over }: { label: string; value: string; sub?: string; over?: boolean }) {
+function Row({ label, value, sub, over }: { label: string; value: string; sub?: string | undefined; over?: boolean | undefined }) {
   return (
     <div className="flex min-w-0 flex-wrap items-center justify-between gap-1">
       <span className="min-w-0 break-words text-sm text-muted-foreground">{label}</span>

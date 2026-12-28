@@ -8,18 +8,18 @@ interface RoutingNode {
   initials: string;
   roleColor: string;
   sub: string;
-  isYou?: boolean;
+  isYou?: boolean | undefined;
 }
 
 interface RoutingChainProps {
   role: COCreatedByRole;
-  tcName?: string;
-  tcInitials?: string;
-  fcName?: string;
-  fcInitials?: string;
-  gcName?: string;
-  gcInitials?: string;
-  requestFc?: boolean;
+  tcName?: string | undefined;
+  tcInitials?: string | undefined;
+  fcName?: string | undefined;
+  fcInitials?: string | undefined;
+  gcName?: string | undefined;
+  gcInitials?: string | undefined;
+  requestFc?: boolean | undefined;
 }
 
 export function RoutingChain({

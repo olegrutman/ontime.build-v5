@@ -8,11 +8,11 @@ interface RequirePermissionProps {
   /** Single permission or array of permissions to check */
   permission: PermissionKey | PermissionKey[];
   /** If true, requires ALL permissions. If false (default), requires ANY permission */
-  requireAll?: boolean;
+  requireAll?: boolean | undefined;
   /** Content to render when permission is granted */
   children: React.ReactNode;
   /** Fallback content when permission is denied (default: null) */
-  fallback?: React.ReactNode;
+  fallback?: React.ReactNode | undefined;
 }
 
 /**
@@ -72,7 +72,7 @@ export function usePermission(permission: PermissionKey | PermissionKey[], requi
 export function withPermission<P extends object>(
   WrappedComponent: React.ComponentType<P>,
   permission: PermissionKey | PermissionKey[],
-  options?: { requireAll?: boolean; fallback?: React.ReactNode }
+  options?: { requireAll?: boolean | undefined; fallback?: React.ReactNode | undefined }
 ): React.FC<P> {
   const { requireAll = false, fallback = null } = options || {};
 
@@ -91,7 +91,7 @@ export function withPermission<P extends object>(
 interface RequireOrgTypeProps {
   orgTypes: ('GC' | 'TC' | 'FC' | 'SUPPLIER')[];
   children: React.ReactNode;
-  fallback?: React.ReactNode;
+  fallback?: React.ReactNode | undefined;
 }
 
 export function RequireOrgType({ orgTypes, children, fallback = null }: RequireOrgTypeProps) {

@@ -14,8 +14,8 @@ interface TaskDetailDrawerProps {
   item: ScheduleItem | null;
   items: ScheduleItem[];
   onUpdate: (id: string, updates: Partial<ScheduleItem>) => void;
-  onDateChange?: (id: string, newStart: string, newEnd: string) => void;
-  readOnly?: boolean;
+  onDateChange?: ((id: string, newStart: string, newEnd: string) => void) | undefined;
+  readOnly?: boolean | undefined;
 }
 
 export function TaskDetailDrawer({ open, onOpenChange, item, items, onUpdate, onDateChange, readOnly }: TaskDetailDrawerProps) {
@@ -120,7 +120,7 @@ export function TaskDetailDrawer({ open, onOpenChange, item, items, onUpdate, on
             </div>
             <Slider
               value={[localProgress]}
-              onValueChange={v => setLocalProgress(v[0])}
+              onValueChange={v => setLocalProgress(v[0]!)}
               onValueCommit={v => onUpdate(item.id, { progress: v[0] })}
               max={100}
               step={5}

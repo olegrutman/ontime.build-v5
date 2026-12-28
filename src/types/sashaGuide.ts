@@ -22,16 +22,16 @@ export interface SashaGuideStep {
   id: string;
   title: string;
   instruction: string;
-  explanation?: string;
-  targetSelector?: string;
-  route?: (projectId: string | null) => string;
+  explanation?: string | undefined;
+  targetSelector?: string | undefined;
+  route?: ((projectId: string | null) => string) | undefined;
   advanceOn: SashaGuideAdvance;
-  action?: SashaGuideAction;
+  action?: SashaGuideAction | undefined;
   /** Autoplay may activate this navigation-only control; never use it for saves or submissions. */
-  demoAutoNavigate?: boolean;
+  demoAutoNavigate?: boolean | undefined;
   /** What Sasha does on the real page for this step. Allowed only in practice-project demos. */
-  demoOps?: SashaDemoOp[];
-  matchPath?: RegExp;
+  demoOps?: SashaDemoOp[] | undefined;
+  matchPath?: RegExp | undefined;
 }
 
 export interface SashaGuideDefinition {
@@ -40,9 +40,9 @@ export interface SashaGuideDefinition {
   title: string;
   description: string;
   completion: string;
-  requiresProject?: boolean;
+  requiresProject?: boolean | undefined;
   /** Plays on the real pages inside the company's labelled practice project; sample records are saved there only. */
-  practice?: boolean;
+  practice?: boolean | undefined;
   steps: SashaGuideStep[];
 }
 

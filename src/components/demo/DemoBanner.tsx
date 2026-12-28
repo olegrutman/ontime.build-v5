@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useDemo } from '@/contexts/DemoContext';
 import { X, RotateCcw } from 'lucide-react';
 
@@ -53,7 +53,7 @@ export function DemoBanner() {
           aria-label="Switch test company role"
           value={demoRole ?? ''}
           onChange={(event) => handleSwitch(event.target.value as DemoRole)}
-          className="h-6 max-w-36 rounded border border-background/20 bg-background/15 px-1.5 text-[10px] font-semibold text-background outline-none sm:max-w-48 sm:px-2 sm:text-[11px]"
+          className="h-6 max-w-36 rounded border border-background/20 bg-background/15 px-1.5 text-[10px] font-semibold text-background outline-hidden sm:max-w-48 sm:px-2 sm:text-[11px]"
         >
           {DEMO_ROLES.map((role) => (
             <option key={role.value} value={role.value} className="bg-card text-card-foreground">

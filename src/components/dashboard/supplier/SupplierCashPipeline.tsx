@@ -8,7 +8,7 @@ interface Stage {
   value: number;
   sub: string;
   tone: 'neutral' | 'warning' | 'primary' | 'good' | 'danger';
-  flag?: string;
+  flag?: string | undefined;
 }
 
 interface Props {

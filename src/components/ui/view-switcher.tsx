@@ -14,8 +14,8 @@ export type ViewMode = 'list' | 'board' | 'table';
 interface ViewSwitcherProps {
   value: ViewMode;
   onChange: (mode: ViewMode) => void;
-  availableModes?: ViewMode[];
-  className?: string;
+  availableModes?: ViewMode[] | undefined;
+  className?: string | undefined;
 }
 
 const viewModeConfig: Record<ViewMode, { icon: React.ReactNode; label: string }> = {

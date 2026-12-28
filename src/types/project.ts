@@ -14,20 +14,20 @@ export interface Structure {
   id: string;
   name: string;
   type: 'main' | 'detached_garage' | 'adu' | 'amenity' | 'other';
-  description?: string;
+  description?: string | undefined;
 }
 
 export interface PartyInvite {
   org_code: string;
-  org_name?: string;
-  org_id?: string;
+  org_name?: string | undefined;
+  org_id?: string | undefined;
   role: 'GC' | 'TC' | 'FC' | 'SUPPLIER';
-  material_responsibility?: 'GC' | 'TC';
-  po_approval_required?: boolean;
+  material_responsibility?: 'GC' | 'TC' | undefined;
+  po_approval_required?: boolean | undefined;
   // For email invites
-  invitee_email?: string;
-  invitee_first_name?: string;
-  invitee_last_name?: string;
+  invitee_email?: string | undefined;
+  invitee_first_name?: string | undefined;
+  invitee_last_name?: string | undefined;
 }
 
 export interface ProjectScope {
@@ -44,11 +44,11 @@ export interface SOVLineItem {
   id: string;
   code: string;
   title: string;
-  description?: string;
-  amount?: number;
-  structure_id?: string;
-  floor?: string;
-  area?: string;
+  description?: string | undefined;
+  amount?: number | undefined;
+  structure_id?: string | undefined;
+  floor?: string | undefined;
+  area?: string | undefined;
 }
 
 export interface ProjectWizardData {

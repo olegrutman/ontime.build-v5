@@ -41,7 +41,7 @@ const {
   projectContractModeRef: { current: 'fixed' as 'fixed' | 'tm' },
 }));
 
-vi.mock('react-router-dom', () => ({
+vi.mock('@/lib/router-compat', () => ({
   useNavigate: () => navigateMock,
   useParams: () => ({ id: 'proj-1' }),
   useSearchParams: () => [new URLSearchParams(), vi.fn()],
@@ -256,7 +256,7 @@ describe('CO intake — pricing_type prompt & persistence', () => {
     await clickCreateDraft();
 
     expect(changeOrderInsertMock).toHaveBeenCalledTimes(1);
-    const payload = changeOrderInsertMock.mock.calls[0][0];
+    const payload = changeOrderInsertMock.mock.calls[0]![0];
     expect(payload.pricing_type).toBe('fixed');
     expect(payload.document_type).toBe('CO');
   });
@@ -268,7 +268,7 @@ describe('CO intake — pricing_type prompt & persistence', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Time & Materials/i }));
     await clickCreateDraft();
 
-    const payload = changeOrderInsertMock.mock.calls[0][0];
+    const payload = changeOrderInsertMock.mock.calls[0]![0];
     expect(payload.pricing_type).toBe('tm');
   });
 
@@ -279,7 +279,7 @@ describe('CO intake — pricing_type prompt & persistence', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Not to Exceed/i }));
     await clickCreateDraft();
 
-    const payload = changeOrderInsertMock.mock.calls[0][0];
+    const payload = changeOrderInsertMock.mock.calls[0]![0];
     expect(payload.pricing_type).toBe('nte');
   });
 
@@ -289,14 +289,14 @@ describe('CO intake — pricing_type prompt & persistence', () => {
 
     // Flip to Work Order in the review section
     const woButtons = screen.getAllByRole('button', { name: /Work Order/i });
-    fireEvent.click(woButtons[woButtons.length - 1]);
+    fireEvent.click(woButtons[woButtons.length - 1]!);
 
     await waitFor(() =>
       expect(screen.queryByText(/Pricing model/i)).not.toBeInTheDocument(),
     );
 
     await clickCreateDraft();
-    const payload = changeOrderInsertMock.mock.calls[0][0];
+    const payload = changeOrderInsertMock.mock.calls[0]![0];
     expect(payload.document_type).toBe('WO');
     expect(payload.pricing_type).toBe('tm');
   });

@@ -66,7 +66,7 @@ export function floorLabel(n: number): string {
 }
 
 export function Tile({ selected, onClick, icon, label, sub, badge }: {
-  selected: boolean; onClick: () => void; icon: string; label: string; sub: string; badge?: string;
+  selected: boolean; onClick: () => void; icon: string; label: string; sub: string; badge?: string | undefined;
 }) {
   return (
     <button

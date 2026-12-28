@@ -45,8 +45,8 @@ interface JoinRequest {
   user_id: string;
   status: string;
   created_at: string;
-  job_title?: string | null;
-  profile?: { full_name: string | null; email: string } | null;
+  job_title?: string | null | undefined;
+  profile?: { full_name: string | null; email: string } | null | undefined;
 }
 
 export default function OrgTeam() {

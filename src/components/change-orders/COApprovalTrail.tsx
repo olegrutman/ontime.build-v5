@@ -40,13 +40,13 @@ export function coTrailLabel(status: COStatus): string {
 
 interface COApprovalTrailProps {
   status: COStatus;
-  pricingReadiness?: COPricingReadiness;
-  keptInternal?: boolean;
-  className?: string;
+  pricingReadiness?: COPricingReadiness | undefined;
+  keptInternal?: boolean | undefined;
+  className?: string | undefined;
   /** hide the caption line */
-  compact?: boolean;
+  compact?: boolean | undefined;
   /** Crew view: show its own agreement with the hiring company instead of the upstream status. */
-  crewHandoff?: CrewPricingHandoff;
+  crewHandoff?: CrewPricingHandoff | undefined;
 }
 
 export function COApprovalTrail({ status, pricingReadiness, keptInternal, className, compact = false, crewHandoff }: COApprovalTrailProps) {

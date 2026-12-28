@@ -21,7 +21,7 @@ interface ProjectActivitySectionProps {
   projectId: string;
 }
 
-const activityIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+const activityIcons: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   INVITE_SENT: UserPlus,
   INVITE_ACCEPTED: CheckCircle,
   SCOPE_UPDATED: FileEdit,
@@ -141,8 +141,8 @@ export function ProjectActivitySection({ projectId }: ProjectActivitySectionProp
           .in('org_id', userOrgIds);
         
         if (teamMembers && teamMembers.length > 0) {
-          currentRole = teamMembers[0].role;
-          currentOrgId = teamMembers[0].org_id;
+          currentRole = teamMembers[0]!.role;
+          currentOrgId = teamMembers[0]!.org_id;
         }
       }
 
@@ -157,7 +157,7 @@ export function ProjectActivitySection({ projectId }: ProjectActivitySectionProp
         .from('project_activity')
         .select('*')
         .eq('project_id', projectId)
-        .in('activity_type', relevantTypes)
+        .in('activity_type', relevantTypes!)
         .order('created_at', { ascending: false })
         .limit(10);
 
@@ -172,11 +172,11 @@ export function ProjectActivitySection({ projectId }: ProjectActivitySectionProp
             // Show activities where FC's company is mentioned or actor
             const isOwnActivity = activity.actor_user_id === user.id;
             const metadata = activity.metadata as Record<string, unknown> | null;
-            const mentionsOwnCompany = metadata?.organization_id === currentOrgId;
+            const mentionsOwnCompany = metadata?.["organization_id"] === currentOrgId;
             const isInviteToSelf = activity.activity_type === 'INVITE_SENT' && 
-              metadata?.invited_org_id === currentOrgId;
+              metadata?.["invited_org_id"] === currentOrgId;
             const isAcceptedByOrg = activity.activity_type === 'INVITE_ACCEPTED' && 
-              metadata?.organization_id === currentOrgId;
+              metadata?.["organization_id"] === currentOrgId;
             const isFCHoursActivity = ['FC_HOURS_SUBMITTED', 'FC_HOURS_UPDATED'].includes(activity.activity_type);
             const isApproval = activity.activity_type === 'CHANGE_ORDER_APPROVED';
             
@@ -207,7 +207,7 @@ export function ProjectActivitySection({ projectId }: ProjectActivitySectionProp
           const relevantTypes = roleActivityTypes[viewerRole] || roleActivityTypes['Subcontractor'];
           
           // Only add if relevant to this role
-          if (relevantTypes.includes(newActivity.activity_type)) {
+          if (relevantTypes!.includes(newActivity.activity_type)) {
             setActivities((prev) => [newActivity, ...prev].slice(0, 10));
           }
         }

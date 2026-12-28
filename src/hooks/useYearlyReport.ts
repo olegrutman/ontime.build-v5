@@ -8,7 +8,7 @@ export function useYearlyReport(orgId: string | undefined, start: string, end: s
     staleTime: 30_000,
     queryFn: async () => {
       const { data,error }=await supabase.rpc('get_company_yearly_report_with_forecast',{
-        _org_id:orgId!, _start_date:start, _end_date:end, _project_id:projectId || null,
+        _org_id:orgId!, _start_date:start, _end_date:end, _project_id:(projectId || null)!,
       });
       if(error) throw error;
       const report = data as unknown as YearlyReport;

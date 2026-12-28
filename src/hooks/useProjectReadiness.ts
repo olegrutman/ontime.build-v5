@@ -6,7 +6,7 @@ export interface ReadinessItem {
   key: string;
   label: string;
   complete: boolean;
-  informational?: boolean;
+  informational?: boolean | undefined;
 }
 
 export interface ProjectReadiness {
@@ -60,7 +60,7 @@ export function useProjectReadiness(projectId: string | undefined): ProjectReadi
       const participants = participantsRes.data || [];
       const estimates = estimatesRes.data || [];
 
-      setFirstContractId(contracts.length > 0 ? contracts[0].id : null);
+      setFirstContractId(contracts.length > 0 ? contracts[0]!.id : null);
 
       // Determine creator org type
       const creatorOrgId = project.created_by_org_id || project.organization_id;

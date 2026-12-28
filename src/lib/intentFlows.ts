@@ -88,7 +88,7 @@ function tearOutZoneKey(ctx: FlowContext): TearOutZoneKey {
   return 'interior';
 }
 
-const TEAR_OUT_ANSWERS: Record<TearOutZoneKey, { id: string; label: string; icon?: string; sub?: string; spec?: boolean }[]> = {
+const TEAR_OUT_ANSWERS: Record<TearOutZoneKey, { id: string; label: string; icon?: string | undefined; sub?: string | undefined; spec?: boolean | undefined }[]> = {
   roof: [
     { id: 'roof_sheath',   label: 'Roof sheathing / decking', icon: '⟍' },
     { id: 'underlayment',  label: 'Underlayment / felt',      icon: '▤' },
@@ -788,7 +788,7 @@ function trailingComponent(locationTag: string | null | undefined): string {
   // Skip elevation-only suffix (e.g. "East elevation") so "Wall · East elevation"
   // still resolves to "Wall" instead of the elevation.
   for (let i = parts.length - 1; i >= 0; i--) {
-    if (!/elevation|^l\d+$|level\s*\d+/i.test(parts[i])) return parts[i];
+    if (!/elevation|^l\d+$|level\s*\d+/i.test(parts[i]!)) return parts[i];
   }
   return parts[parts.length - 1] ?? '';
 }

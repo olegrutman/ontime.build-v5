@@ -1,10 +1,10 @@
 import { useRef, useCallback, useEffect, useState } from 'react';
 
 interface OTPInputProps {
-  length?: number;
+  length?: number | undefined;
   value: string;
   onChange: (value: string) => void;
-  error?: boolean;
+  error?: boolean | undefined;
 }
 
 export function OTPInput({ length = 6, value, onChange, error }: OTPInputProps) {

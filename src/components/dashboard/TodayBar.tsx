@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -8,9 +8,9 @@ interface TodayBarProps {
   attentionCount: number;
   pendingInviteCount: number;
   activeProjects: number;
-  outstandingToPay?: number;
-  outstandingToCollect?: number;
-  firstName?: string | null;
+  outstandingToPay?: number | undefined;
+  outstandingToCollect?: number | undefined;
+  firstName?: string | null | undefined;
 }
 
 function fmt(n?: number) {

@@ -1,3 +1,4 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -23,10 +24,10 @@ export interface OrganizationData {
   type: string;
   org_code: string;
   address: {
-    street?: string;
-    city?: string;
-    state?: string;
-    zip?: string;
+    street?: string | undefined;
+    city?: string | undefined;
+    state?: string | undefined;
+    zip?: string | undefined;
   } | null;
   phone: string | null;
   trade: string | null;
@@ -37,7 +38,7 @@ export interface OrganizationData {
 }
 
 export interface OrgSettings {
-  id?: string;
+  id?: string | undefined;
   organization_id: string;
   default_hourly_rate: number | null;
   labor_markup_percent: number | null;
@@ -48,7 +49,7 @@ export interface OrgSettings {
 }
 
 export interface UserSettings {
-  id?: string;
+  id?: string | undefined;
   user_id: string;
   notify_email: boolean;
   notify_sms: boolean;
@@ -253,10 +254,10 @@ export function useProfile() {
         // Update existing
         const { error } = await supabase
           .from('org_settings')
-          .update({
+          .update(omitUndefined({
             ...updates,
             updated_at: new Date().toISOString(),
-          })
+          }))
           .eq('id', orgSettings.id);
         
         if (error) throw error;
@@ -264,10 +265,10 @@ export function useProfile() {
         // Insert new
         const { data, error } = await supabase
           .from('org_settings')
-          .insert({
+          .insert(omitUndefined({
             organization_id: currentOrg.id,
             ...updates,
-          })
+          }))
           .select()
           .single();
         
@@ -296,10 +297,10 @@ export function useProfile() {
         // Update existing
         const { error } = await supabase
           .from('user_settings')
-          .update({
+          .update(omitUndefined({
             ...updates,
             updated_at: new Date().toISOString(),
-          })
+          }))
           .eq('id', userSettings.id);
         
         if (error) throw error;
@@ -307,10 +308,10 @@ export function useProfile() {
         // Insert new
         const { data, error } = await supabase
           .from('user_settings')
-          .insert({
+          .insert(omitUndefined({
             user_id: user.id,
             ...updates,
-          })
+          }))
           .select()
           .single();
         

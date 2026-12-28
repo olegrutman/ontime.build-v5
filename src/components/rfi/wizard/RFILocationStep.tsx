@@ -23,7 +23,7 @@ interface RFILocationStepProps {
 function ToggleButton({
   selected, onClick, children, icon: Icon,
 }: {
-  selected: boolean; onClick: () => void; children: React.ReactNode; icon?: React.ElementType;
+  selected: boolean; onClick: () => void; children: React.ReactNode; icon?: React.ElementType | undefined;
 }) {
   return (
     <button

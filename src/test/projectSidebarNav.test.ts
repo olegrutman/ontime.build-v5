@@ -34,9 +34,9 @@ describe('project sidebar nav — all user types', () => {
 
       it('leads with an unlabeled primary block and promotes field reports for non-suppliers', () => {
         const { groups } = getNavGroups(isTM, isSupplier);
-        expect(groups[0].label).toBeUndefined();
-        expect(groups[0].items).toHaveLength(isSupplier ? 3 : 4);
-        expect(groups[0].items[0].key).toBe('overview');
+        expect(groups[0]!.label).toBeUndefined();
+        expect(groups[0]!.items).toHaveLength(isSupplier ? 3 : 4);
+        expect(groups[0]!.items[0]!.key).toBe('overview');
       });
 
       it('uses at most 2 group headers', () => {
@@ -76,7 +76,7 @@ describe('project sidebar nav — all user types', () => {
 
   it('suppliers lead with the estimate → PO loop and never see internal pages', () => {
     const { groups } = getNavGroups(false, true);
-    expect(groups[0].items.map((i) => i.key)).toEqual(['overview', 'estimates', 'purchase-orders']);
+    expect(groups[0]!.items.map((i) => i.key)).toEqual(['overview', 'estimates', 'purchase-orders']);
 
     const keys = flatten(false, true).map((i) => i.key);
     ['change-orders', 'sov', 'backcharges', 'payment-apps', 'rfis', 'schedule', 'daily-log', 'daily-reports'].forEach(

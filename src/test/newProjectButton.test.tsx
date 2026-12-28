@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MyProjectsHero } from '@/components/dashboard/projects/MyProjectsHero';
 
-vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('@/lib/router-compat', () => ({ useNavigate: () => vi.fn() }));
 
 const projects = [
   { id: 'p1', name: 'Strohm Residence', status: 'active', contractValue: 250000 },

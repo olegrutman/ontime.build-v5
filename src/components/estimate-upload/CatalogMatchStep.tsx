@@ -23,7 +23,7 @@ export interface MatchedItem {
   unit_price: number;
   catalog_item_id: string | null;
   match_status: 'EXACT' | 'NONE';
-  catalog_description?: string;
+  catalog_description?: string | undefined;
 }
 
 export interface MatchedPack {

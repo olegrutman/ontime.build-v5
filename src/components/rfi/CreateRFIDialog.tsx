@@ -81,8 +81,8 @@ export function CreateRFIDialog({
     // General free-form
     if (template.id === 'general_freeform') {
       return {
-        subject: data.answers.subject_custom || `${locStr} - General Question`,
-        question: data.answers.question_custom || '',
+        subject: data.answers["subject_custom"] || `${locStr} - General Question`,
+        question: data.answers["question_custom"] || '',
       };
     }
 

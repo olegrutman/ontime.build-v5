@@ -1,6 +1,6 @@
 import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/hooks/useAuth';
 import { useState } from 'react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -30,7 +30,7 @@ export function LandingHeader() {
       >
         <div className="w-full flex items-center justify-between gap-4">
           {/* Logo */}
-          <Link to={user ? '/dashboard' : '/'} className="flex items-center gap-2.5 no-underline flex-shrink-0">
+          <Link to={user ? '/dashboard' : '/'} className="flex items-center gap-2.5 no-underline shrink-0">
             <OntimeLogo />
             <span className="font-heading text-[1.3rem] sm:text-[1.35rem] font-extrabold tracking-[-0.3px] text-white leading-none">
               Ontime<span style={{ color: 'hsl(var(--amber))' }}>.build</span>

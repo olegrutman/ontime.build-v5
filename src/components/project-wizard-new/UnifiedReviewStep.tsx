@@ -18,7 +18,7 @@ interface ProjectBasicsData {
   city: string;
   state: string;
   zip: string;
-  startDate?: string;
+  startDate?: string | undefined;
 }
 
 export interface UnifiedReviewStepProps {
@@ -28,11 +28,11 @@ export interface UnifiedReviewStepProps {
   visibleQuestions: WizardQuestion[];
   sovLines: SOVLine[];
   team: TeamMember[];
-  creatorOrgName?: string;
-  creatorRole?: string | null;
-  creatorOrgType?: OrgType;
-  contractMode?: 'fixed' | 'tm';
-  tmBuildingInfo?: TMBuildingInfo;
+  creatorOrgName?: string | undefined;
+  creatorRole?: string | null | undefined;
+  creatorOrgType?: OrgType | undefined;
+  contractMode?: 'fixed' | 'tm' | undefined;
+  tmBuildingInfo?: TMBuildingInfo | undefined;
 }
 
 export function UnifiedReviewStep({
@@ -50,9 +50,9 @@ export function UnifiedReviewStep({
 }: UnifiedReviewStepProps) {
   const isTC = creatorOrgType === 'TC';
   const isGC = creatorOrgType === 'GC';
-  const contractValue = typeof answers.contract_value === 'number' ? answers.contract_value : 0;
-  const fcContractValue = typeof answers.fc_contract_value === 'number' ? answers.fc_contract_value : 0;
-  const gcTcContractValue = typeof answers.gc_tc_contract_value === 'number' ? answers.gc_tc_contract_value : 0;
+  const contractValue = typeof answers["contract_value"] === 'number' ? answers["contract_value"] : 0;
+  const fcContractValue = typeof answers["fc_contract_value"] === 'number' ? answers["fc_contract_value"] : 0;
+  const gcTcContractValue = typeof answers["gc_tc_contract_value"] === 'number' ? answers["gc_tc_contract_value"] : 0;
   const primaryFromRole = isGC ? 'Owner' : isTC ? 'Subcontractor' : 'Crew';
   const primaryToRole = isGC ? 'General Contractor' : isTC ? 'General Contractor' : 'Subcontractor';
 

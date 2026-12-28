@@ -5,7 +5,7 @@ import { baseContractSum } from '@/lib/contractSums';
 
 interface ProjectFinancialCommandProps {
   financials: ProjectFinancials;
-  isTM?: boolean;
+  isTM?: boolean | undefined;
 }
 
 export function ProjectFinancialCommand({ financials, isTM = false }: ProjectFinancialCommandProps) {

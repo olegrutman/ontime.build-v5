@@ -66,7 +66,7 @@ export function FAQSection() {
                   aria-expanded={isOpen}
                 >
                   <span className="text-[0.98rem] font-semibold" style={{ color: 'hsl(var(--ink))' }}>{f.q}</span>
-                  <span className="flex-shrink-0">
+                  <span className="shrink-0">
                     {isOpen ? (
                       <Minus className="w-4 h-4" style={{ color: 'hsl(var(--amber-d))' }} />
                     ) : (

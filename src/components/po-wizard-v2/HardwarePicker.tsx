@@ -8,7 +8,7 @@ import { advanceHardware, classifyHardware, filterHardware, HARDWARE_FIELDS, har
 import { uploadedCatalogImage, uploadedCatalogImageLabel } from '@/lib/catalogProductImage';
 
 export interface HardwarePickerHandle { goBack: () => void; editField: (field: string) => void }
-interface Props { supplierId: string | null; onSelect: (product: CatalogProduct) => void; onBack: () => void; onSelectionChange?: (filters: Record<string, string>, currentField?: string) => void }
+interface Props { supplierId: string | null; onSelect: (product: CatalogProduct) => void; onBack: () => void; onSelectionChange?: ((filters: Record<string, string>, currentField?: string) => void) | undefined }
 const headings = ['What are you connecting?', 'Application / mount style', 'Member / hardware size'];
 const icons = [Layers, Package, Link, Wrench, Anchor, Hammer];
 

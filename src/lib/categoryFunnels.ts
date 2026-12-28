@@ -26,15 +26,15 @@ export interface CategoryFunnel {
    * Attribute columns to funnel through, in order.
    * Only used when pattern = 'structured' or 'hybrid'.
    */
-  funnelFields?: string[];
+  funnelFields?: string[] | undefined;
   /** For 'hybrid' pattern: which single step runs before search. */
-  hybridStep?: 'secondary_category' | 'manufacturer';
+  hybridStep?: 'secondary_category' | 'manufacturer' | undefined;
   /** Allowed secondary_category values. Optional allowlist. */
-  secondaryAllowlist?: string[];
+  secondaryAllowlist?: string[] | undefined;
   /** Step names for this category when the generic field label would mislead. */
-  fieldLabels?: Record<string, string>;
+  fieldLabels?: Record<string, string> | undefined;
   /** List choices and products in natural size order (W12 before W14, 26 before 100) instead of by count. */
-  naturalOrder?: boolean;
+  naturalOrder?: boolean | undefined;
 }
 
 export const CATEGORY_FUNNELS: Record<string, CategoryFunnel> = {

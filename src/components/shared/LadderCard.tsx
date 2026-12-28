@@ -15,7 +15,7 @@ export interface LadderRow {
   pct: number;
   barColor: string;
   /** true = show in headline KPIs (max 2) */
-  headline?: boolean;
+  headline?: boolean | undefined;
 }
 
 interface Props {
@@ -24,8 +24,8 @@ interface Props {
   totalValue: string;
   rows: LadderRow[];
   /** Segments composing the compact stacked bar (in order). */
-  segments?: { pct: number; color: string }[];
-  defaultExpanded?: boolean;
+  segments?: { pct: number; color: string }[] | undefined;
+  defaultExpanded?: boolean | undefined;
 }
 
 export function LadderCard({ title, totalLabel, totalValue, rows, segments, defaultExpanded = false }: Props) {

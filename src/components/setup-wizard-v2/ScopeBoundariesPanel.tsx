@@ -50,7 +50,7 @@ export function ScopeBoundariesPanel({ buildingType, answers, setAnswer, sovLine
 
   // Resolve story count from earlier wizard answers (mirrors generator logic)
   const storyCount = useMemo(() => {
-    const v = answers?.stories;
+    const v = answers?.["stories"];
     if (typeof v === 'number') return Math.max(1, v);
     if (v === '2-story' || v === '2') return 2;
     if (v === '3') return 3;
@@ -84,7 +84,7 @@ export function ScopeBoundariesPanel({ buildingType, answers, setAnswer, sovLine
   const roofInScope = sb.roof_structure !== 'by_others';
   const showFloorSubset = sb.building_scope !== 'complete' && storyCount > 1;
 
-  const Section = ({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) => (
+  const Section = ({ title, subtitle, children }: { title: string; subtitle?: string | undefined; children: React.ReactNode }) => (
     <div className="space-y-2.5">
       <div>
         <h3 className="font-heading text-sm font-bold text-foreground">{title}</h3>
@@ -96,7 +96,7 @@ export function ScopeBoundariesPanel({ buildingType, answers, setAnswer, sovLine
 
   const Tile = ({
     active, onClick, label, hint,
-  }: { active: boolean; onClick: () => void; label: string; hint?: string }) => (
+  }: { active: boolean; onClick: () => void; label: string; hint?: string | undefined }) => (
     <button
       type="button"
       onClick={onClick}

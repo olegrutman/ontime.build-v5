@@ -87,9 +87,9 @@ export function CreateUserDialog({ open, onOpenChange, onCreated }: CreateUserDi
       full_name: fullName,
     };
     if (selectedOrg && role) {
-      params.organization_id = selectedOrg.id;
-      params.role = role;
-      params.is_admin = isAdmin;
+      params["organization_id"] = selectedOrg.id;
+      params["role"] = role;
+      params["is_admin"] = isAdmin;
     }
     const ok = await execute(params as any);
     if (ok) {

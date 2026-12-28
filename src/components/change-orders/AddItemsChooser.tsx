@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Mic, FileText, Plus, Wand2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -7,8 +7,8 @@ import { cn } from '@/lib/utils';
 interface AddItemsChooserProps {
   projectId: string;
   coId: string;
-  variant?: 'primary' | 'ghost';
-  label?: string;
+  variant?: 'primary' | 'ghost' | undefined;
+  label?: string | undefined;
 }
 
 /**

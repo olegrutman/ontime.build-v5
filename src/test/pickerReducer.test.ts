@@ -29,44 +29,44 @@ describe('pickerReducer', () => {
   describe('SET_LOCATION', () => {
     it('sets locations on current item', () => {
       const s = act(state(), { type: 'SET_LOCATION', locations: ['L1 · Kitchen', 'L2 · Bath'], locationTypes: ['interior-room', 'interior-room'] });
-      expect(s.items[0].locations).toEqual(['L1 · Kitchen', 'L2 · Bath']);
+      expect(s.items[0]!.locations).toEqual(['L1 · Kitchen', 'L2 · Bath']);
     });
   });
 
   describe('TOGGLE_MULTI_LOCATION', () => {
     it('toggles multiLocation flag on', () => {
       const s = act(state(), { type: 'TOGGLE_MULTI_LOCATION' });
-      expect(s.items[0].multiLocation).toBe(true);
+      expect(s.items[0]!.multiLocation).toBe(true);
     });
 
     it('trims to single location when toggling off with multiple locations', () => {
       let s = state();
       s = act(s, { type: 'SET_LOCATION', locations: ['A', 'B', 'C'], locationTypes: ['interior-floor', 'interior-floor', 'interior-floor'] });
       s = act(s, { type: 'TOGGLE_MULTI_LOCATION' }); // on
-      expect(s.items[0].multiLocation).toBe(true);
-      expect(s.items[0].locations).toEqual(['A', 'B', 'C']);
+      expect(s.items[0]!.multiLocation).toBe(true);
+      expect(s.items[0]!.locations).toEqual(['A', 'B', 'C']);
       s = act(s, { type: 'TOGGLE_MULTI_LOCATION' }); // off
-      expect(s.items[0].multiLocation).toBe(false);
-      expect(s.items[0].locations).toEqual(['A']);
+      expect(s.items[0]!.multiLocation).toBe(false);
+      expect(s.items[0]!.locations).toEqual(['A']);
     });
   });
 
   describe('SET_SYSTEM', () => {
     it('sets system id and name', () => {
       const s = act(state(), { type: 'SET_SYSTEM', systemId: 'framing', systemName: 'Framing' });
-      expect(s.items[0].system).toBe('framing');
-      expect(s.items[0].systemName).toBe('Framing');
+      expect(s.items[0]!.system).toBe('framing');
+      expect(s.items[0]!.systemName).toBe('Framing');
     });
 
     it('clears work types and narrative on system change', () => {
       let s = state();
       s = act(s, { type: 'TOGGLE_WORK_TYPE', workTypeId: 'w1', workTypeName: 'Work 1' });
       s = act(s, { type: 'SET_NARRATIVE', narrative: 'Some scope text' });
-      expect(s.items[0].workTypes.size).toBe(1);
-      expect(s.items[0].narrative).toBe('Some scope text');
+      expect(s.items[0]!.workTypes.size).toBe(1);
+      expect(s.items[0]!.narrative).toBe('Some scope text');
       s = act(s, { type: 'SET_SYSTEM', systemId: 'wall', systemName: 'Wall System' });
-      expect(s.items[0].workTypes.size).toBe(0);
-      expect(s.items[0].narrative).toBe('');
+      expect(s.items[0]!.workTypes.size).toBe(0);
+      expect(s.items[0]!.narrative).toBe('');
     });
 
     it('clears an invalid cause when switching to an incompatible system', () => {
@@ -75,8 +75,8 @@ describe('pickerReducer', () => {
       s = act(s, { type: 'SET_CAUSE', causeId: 'plumb', causeName: 'Plumbing Conflict', docType: 'CO', billable: 'yes', reason: 'gc_request' });
       // Switch to roof — should clear the cause
       s = act(s, { type: 'SET_SYSTEM', systemId: 'roof', systemName: 'Roof System' });
-      expect(s.items[0].causeId).toBeNull();
-      expect(s.items[0].reason).toBeNull();
+      expect(s.items[0]!.causeId).toBeNull();
+      expect(s.items[0]!.reason).toBeNull();
     });
 
     it('keeps a valid cause when switching systems', () => {
@@ -84,11 +84,11 @@ describe('pickerReducer', () => {
       // GC Request applies to all systems
       s = act(s, { type: 'SET_CAUSE', causeId: 'gc', causeName: 'GC Request', docType: 'CO', billable: 'yes', reason: 'gc_request' });
       s = act(s, { type: 'SET_SYSTEM', systemId: 'stair', systemName: 'Stair' });
-      expect(s.items[0].causeId).toBe('gc');
+      expect(s.items[0]!.causeId).toBe('gc');
       // Mechanical Conflict allowed on wall
       s = act(s, { type: 'SET_CAUSE', causeId: 'mech', causeName: 'Mechanical Conflict', docType: 'CO', billable: 'yes', reason: 'gc_request' });
       s = act(s, { type: 'SET_SYSTEM', systemId: 'wall', systemName: 'Wall System' });
-      expect(s.items[0].causeId).toBe('mech');
+      expect(s.items[0]!.causeId).toBe('mech');
     });
   });
 
@@ -102,65 +102,65 @@ describe('pickerReducer', () => {
         billable: 'maybe',
         reason: 'rework',
       });
-      expect(s.items[0].causeId).toBe('c1');
-      expect(s.items[0].causeName).toBe('Rework');
-      expect(s.items[0].docType).toBe('WO');
-      expect(s.items[0].billable).toBe('maybe');
-      expect(s.items[0].reason).toBe('rework');
+      expect(s.items[0]!.causeId).toBe('c1');
+      expect(s.items[0]!.causeName).toBe('Rework');
+      expect(s.items[0]!.docType).toBe('WO');
+      expect(s.items[0]!.billable).toBe('maybe');
+      expect(s.items[0]!.reason).toBe('rework');
     });
   });
 
   describe('SET_PRICING', () => {
     it('sets pricing type and name', () => {
       const s = act(state(), { type: 'SET_PRICING', pricingType: 'tm', pricingName: 'Time & Material' });
-      expect(s.items[0].pricingType).toBe('tm');
-      expect(s.items[0].pricingName).toBe('Time & Material');
+      expect(s.items[0]!.pricingType).toBe('tm');
+      expect(s.items[0]!.pricingName).toBe('Time & Material');
     });
   });
 
   describe('TOGGLE_WORK_TYPE', () => {
     it('adds a work type', () => {
       const s = act(state(), { type: 'TOGGLE_WORK_TYPE', workTypeId: 'framing', workTypeName: 'Framing' });
-      expect(s.items[0].workTypes.has('framing')).toBe(true);
-      expect(s.items[0].workNames['framing']).toBe('Framing');
+      expect(s.items[0]!.workTypes.has('framing')).toBe(true);
+      expect(s.items[0]!.workNames['framing']).toBe('Framing');
     });
 
     it('removes an existing work type on second toggle', () => {
       let s = act(state(), { type: 'TOGGLE_WORK_TYPE', workTypeId: 'framing', workTypeName: 'Framing' });
       s = act(s, { type: 'TOGGLE_WORK_TYPE', workTypeId: 'framing', workTypeName: 'Framing' });
-      expect(s.items[0].workTypes.has('framing')).toBe(false);
-      expect(s.items[0].workNames['framing']).toBeUndefined();
+      expect(s.items[0]!.workTypes.has('framing')).toBe(false);
+      expect(s.items[0]!.workNames['framing']).toBeUndefined();
     });
   });
 
   describe('SET_NARRATIVE', () => {
     it('updates narrative', () => {
       const s = act(state(), { type: 'SET_NARRATIVE', narrative: 'Replace damaged header' });
-      expect(s.items[0].narrative).toBe('Replace damaged header');
+      expect(s.items[0]!.narrative).toBe('Replace damaged header');
     });
   });
 
   describe('needs flags', () => {
     it('SET_MATERIALS_NEEDED', () => {
       const s = act(state(), { type: 'SET_MATERIALS_NEEDED', value: true });
-      expect(s.items[0].materialsNeeded).toBe(true);
+      expect(s.items[0]!.materialsNeeded).toBe(true);
     });
 
     it('SET_EQUIPMENT_NEEDED', () => {
       const s = act(state(), { type: 'SET_EQUIPMENT_NEEDED', value: true });
-      expect(s.items[0].equipmentNeeded).toBe(true);
+      expect(s.items[0]!.equipmentNeeded).toBe(true);
     });
   });
 
   describe('responsibility', () => {
     it('SET_MATERIAL_RESPONSIBLE', () => {
       const s = act(state(), { type: 'SET_MATERIAL_RESPONSIBLE', value: 'GC' });
-      expect(s.items[0].materialResponsible).toBe('GC');
+      expect(s.items[0]!.materialResponsible).toBe('GC');
     });
 
     it('SET_EQUIPMENT_RESPONSIBLE', () => {
       const s = act(state(), { type: 'SET_EQUIPMENT_RESPONSIBLE', value: 'GC' });
-      expect(s.items[0].equipmentResponsible).toBe('GC');
+      expect(s.items[0]!.equipmentResponsible).toBe('GC');
     });
   });
 
@@ -190,11 +190,11 @@ describe('pickerReducer', () => {
       expect(s.currentItemIndex).toBe(1);
       expect(s.step).toBe(1);
       // Inherited fields
-      expect(s.items[1].causeId).toBe('c1');
-      expect(s.items[1].reason).toBe('rework');
+      expect(s.items[1]!.causeId).toBe('c1');
+      expect(s.items[1]!.reason).toBe('rework');
       // Non-inherited fields should be blank
-      expect(s.items[1].locations).toEqual([]);
-      expect(s.items[1].narrative).toBe('');
+      expect(s.items[1]!.locations).toEqual([]);
+      expect(s.items[1]!.narrative).toBe('');
     });
 
     it('SWITCH_ITEM changes current index', () => {
@@ -248,12 +248,12 @@ describe('job-site situations in the builder', () => {
     s = pickerReducer(s, { type: 'APPLY_SCENARIO', scenarioName: 'Missing header', lines: [{ id: 'sl:1', name: 'Add double header' }, { id: 'sl:2', name: 'Add jack studs' }] });
     s = pickerReducer(s, { type: 'TOGGLE_WORK_TYPE', workTypeId: 'fr_blocking', workTypeName: 'Blocking' });
     s = pickerReducer(s, { type: 'TOGGLE_WORK_TYPE', workTypeId: 'custom:1', workTypeName: 'Cut in access panel' });
-    expect([...s.items[0].workTypes]).toEqual(['sl:1', 'sl:2', 'fr_blocking', 'custom:1']);
-    expect(itemScenarioNames(s.items[0])).toEqual(['Missing header']);
+    expect([...s.items[0]!.workTypes]).toEqual(['sl:1', 'sl:2', 'fr_blocking', 'custom:1']);
+    expect(itemScenarioNames(s.items[0]!)).toEqual(['Missing header']);
     s = pickerReducer(s, { type: 'TOGGLE_WORK_TYPE', workTypeId: 'sl:2', workTypeName: 'Add jack studs' });
-    expect(s.items[0].workTypes.has('sl:2')).toBe(false);
+    expect(s.items[0]!.workTypes.has('sl:2')).toBe(false);
     s = pickerReducer(s, { type: 'CLEAR_SCENARIO', lineIds: ['sl:1', 'sl:2'] });
-    expect([...s.items[0].workTypes]).toEqual(['fr_blocking', 'custom:1']);
-    expect(itemScenarioNames(s.items[0])).toEqual([]);
+    expect([...s.items[0]!.workTypes]).toEqual(['fr_blocking', 'custom:1']);
+    expect(itemScenarioNames(s.items[0]!)).toEqual([]);
   });
 });

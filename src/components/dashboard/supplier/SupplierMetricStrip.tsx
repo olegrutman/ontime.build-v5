@@ -4,8 +4,8 @@ import { C, KpiCard } from '@/components/shared/KpiCard';
 interface Metric {
   label: string;
   value: string;
-  tone?: 'default' | 'good' | 'warning' | 'danger';
-  hint?: string;
+  tone?: 'default' | 'good' | 'warning' | 'danger' | undefined;
+  hint?: string | undefined;
 }
 
 const TONE: Record<NonNullable<Metric['tone']>, string> = {

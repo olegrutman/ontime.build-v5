@@ -110,8 +110,8 @@ export function DailySummaryPanel({ projectId, onOpenReport }: { projectId: stri
   });
 
   const saveWeather = useDebounced<WeatherData>((weather) => updateLog.mutate({ weather_data: weather as any }, { onError }), 500);
-  const saveManpower = useDebounced<{ org_id?: string | null; trade: string; headcount: number }[]>((entries) => upsertManpower.mutate(entries, { onError }), 500);
-  const saveDelays = useDebounced<{ cause: string; hours_lost: number; notes?: string }[]>((entries) => upsertDelays.mutate(entries, { onError }), 500);
+  const saveManpower = useDebounced<{ org_id?: string | null | undefined; trade: string; headcount: number }[]>((entries) => upsertManpower.mutate(entries, { onError }), 500);
+  const saveDelays = useDebounced<{ cause: string; hours_lost: number; notes?: string | undefined }[]>((entries) => upsertDelays.mutate(entries, { onError }), 500);
   const saveNotes = useDebounced<string>((notes) => updateLog.mutate({ notes }, { onError }), 800);
 
   if (logLoading) {

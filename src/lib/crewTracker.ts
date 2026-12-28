@@ -16,18 +16,18 @@ export function crewDrawBalance(total: number, percent: number, paid: number) {
 }
 
 /** One rule for every card: tracker labor, or legacy hour entries with no category. */
-export function isCrewLabor(e: { tracker_category?: string | null; cost_type?: string | null }) {
+export function isCrewLabor(e: { tracker_category?: string | null | undefined; cost_type?: string | null | undefined }) {
   return e.tracker_category === 'labor' || (!e.tracker_category && e.cost_type === 'hours');
 }
 
-export function crewLaborBreakdown(entries: { total_amount: number; tracker_category?: string | null; cost_type?: string | null; tracker_job_task_id?: string | null; tracker_pay_basis?: string | null }[]) {
+export function crewLaborBreakdown(entries: { total_amount: number; tracker_category?: string | null | undefined; cost_type?: string | null | undefined; tracker_job_task_id?: string | null | undefined; tracker_pay_basis?: string | null | undefined }[]) {
   const labor = entries.filter(isCrewLabor);
   const hired = toCents(labor.filter(e => e.tracker_job_task_id || ['sq_ft','unit'].includes(e.tracker_pay_basis ?? '')).reduce((s,e) => s + Number(e.total_amount),0));
   const total = toCents(labor.reduce((s,e) => s + Number(e.total_amount),0));
   return { workers: toCents(total - hired), hired };
 }
 
-export function crewBudgetComparison(entries: { total_amount: number; tracker_category?: string | null; cost_type?: string | null }[], budget: CrewBudget) {
+export function crewBudgetComparison(entries: { total_amount: number; tracker_category?: string | null | undefined; cost_type?: string | null | undefined }[], budget: CrewBudget) {
   const actual = { ...EMPTY_CREW_BUDGET };
   for (const entry of entries) {
     const category = entry.tracker_category;
@@ -76,7 +76,7 @@ export function crewPay(rate: number, quantity: number): number {
   if (!Number.isFinite(rate) || !Number.isFinite(quantity) || rate <= 0 || quantity <= 0) return 0;
   return toCents(rate * quantity);
 }
-export function spendingTotals(entries: { total_amount: number; tracker_category?: string | null; cost_type?: string | null }[]) {
+export function spendingTotals(entries: { total_amount: number; tracker_category?: string | null | undefined; cost_type?: string | null | undefined }[]) {
   const labor = toCents(entries.filter(isCrewLabor).reduce((s,e) => s + Number(e.total_amount),0));
   const total = toCents(entries.reduce((s,e) => s + Number(e.total_amount),0));
   return { labor, expenses: toCents(total-labor), total };

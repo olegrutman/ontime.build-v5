@@ -3,11 +3,11 @@ import { supabase } from '@/integrations/supabase/client';
 import type { SupportActionLog } from '@/types/platform';
 
 interface LogFilters {
-  dateFrom?: string;
-  dateTo?: string;
-  actionType?: string;
-  targetOrgId?: string;
-  platformUserId?: string;
+  dateFrom?: string | undefined;
+  dateTo?: string | undefined;
+  actionType?: string | undefined;
+  targetOrgId?: string | undefined;
+  platformUserId?: string | undefined;
 }
 
 export function useSupportLogs(filters?: LogFilters) {

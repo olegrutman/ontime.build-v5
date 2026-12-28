@@ -38,7 +38,7 @@ interface Props {
 }
 
 /** Today's counts, shown in the card body and again on the collapsed one-line summary. */
-function CountRow({ model, className }: { model: FieldOperationsModel; className?: string }) {
+function CountRow({ model, className }: { model: FieldOperationsModel; className?: string | undefined }) {
   return (
     <div className={cn('flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground', className)}>
       <span className="inline-flex items-center gap-1.5"><FileText size={13} className="shrink-0" /><span className="font-mono font-semibold text-foreground">{model.todayItems.length}</span> updates</span>

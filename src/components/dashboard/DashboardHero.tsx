@@ -3,8 +3,8 @@ import { cn } from '@/lib/utils';
 
 interface DashboardHeroProps {
   firstName: string | null;
-  orgName?: string | null;
-  orgTypeLabel?: string | null;
+  orgName?: string | null | undefined;
+  orgTypeLabel?: string | null | undefined;
   statusCounts: { setup: number; active: number; on_hold: number; completed: number; archived: number };
   attentionCount: number;
 }

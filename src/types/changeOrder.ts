@@ -66,7 +66,7 @@ export interface ChangeOrder {
   id: string;
   org_id: string;
   project_id: string;
-  blocked_by_rfi_id?: string | null;
+  blocked_by_rfi_id?: string | null | undefined;
   created_by_user_id: string;
   created_by_role: COCreatedByRole;
   co_number: string | null;
@@ -102,23 +102,23 @@ export interface ChangeOrder {
   tc_snapshot_markup_percent: number | null;
   tc_submitted_price: number | null;
   /** Final value after scope-item review; null on legacy whole-order approvals. */
-  approved_amount?: number | null;
+  approved_amount?: number | null | undefined;
   fc_pricing_submitted_at: string | null;
   document_type: CODocumentType;
   withdrawn_at: string | null;
   withdrawn_reason: string | null;
   /** Subcontractor accepted the crew's work; sending upstream is a separate step. */
-  crew_approved_at?: string | null;
-  crew_approved_by_user_id?: string | null;
+  crew_approved_at?: string | null | undefined;
+  crew_approved_by_user_id?: string | null | undefined;
   /** Crew-approved work the subcontractor keeps as its own cost (not billed upstream). Reversible. */
-  kept_internal?: boolean;
+  kept_internal?: boolean | undefined;
   /** Optional schedule for the work itself; never affects pricing or approval. */
-  work_start_date?: string | null;
-  estimated_finish_date?: string | null;
+  work_start_date?: string | null | undefined;
+  estimated_finish_date?: string | null | undefined;
   /** Fixed-price work progress, reported by the companies on the order; separate from price approval. */
-  work_started_at?: string | null;
-  work_completed_on?: string | null;
-  work_progress_checked_at?: string | null;
+  work_started_at?: string | null | undefined;
+  work_completed_on?: string | null | undefined;
+  work_progress_checked_at?: string | null | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -140,14 +140,14 @@ export interface COLineItem {
   description: string | null;
   pricing_type: COPricingType | null;
   /** NULL inherits the order's existing crew/manual default. */
-  labor_pricing_method?: COLaborPricingMethod | null;
+  labor_pricing_method?: COLaborPricingMethod | null | undefined;
   nte_cap: number | null;
   approval_status: 'pending' | 'approved' | 'rejected';
   approval_rejection_reason: string | null;
   approval_decided_by: string | null;
   approval_decided_at: string | null;
-  completed_at?: string | null;
-  completed_by_user_id?: string | null;
+  completed_at?: string | null | undefined;
+  completed_by_user_id?: string | null | undefined;
   created_at: string;
 }
 
@@ -162,13 +162,13 @@ export interface COLaborEntry {
   hours: number | null;
   hourly_rate: number | null;
   lump_sum: number | null;
-  base_hourly_rate?: number | null;
-  base_lump_sum?: number | null;
-  markup_percent?: number | null;
+  base_hourly_rate?: number | null | undefined;
+  base_lump_sum?: number | null | undefined;
+  markup_percent?: number | null | undefined;
   line_total: number;
   description: string | null;
   is_actual_cost: boolean;
-  source_fc_entry_ids?: string[] | null;
+  source_fc_entry_ids?: string[] | null | undefined;
   actual_cost_note: string | null;
   created_at: string;
   /** Crew workload breakdown: crew size × days × hours/day = hours */
@@ -176,12 +176,12 @@ export interface COLaborEntry {
   days: number | null;
   hours_per_day: number | null;
   /** True when this row mirrors approved crew time rather than an independent manual price. */
-  crew_pricing_derived?: boolean;
+  crew_pricing_derived?: boolean | undefined;
   /** NULL means a historical entry that predates crew review. */
-  crew_review_status?: 'pending' | 'approved' | 'rejected' | null;
-  crew_reviewed_by_user_id?: string | null;
-  crew_reviewed_at?: string | null;
-  crew_rejection_note?: string | null;
+  crew_review_status?: 'pending' | 'approved' | 'rejected' | null | undefined;
+  crew_reviewed_by_user_id?: string | null | undefined;
+  crew_reviewed_at?: string | null | undefined;
+  crew_rejection_note?: string | null | undefined;
 }
 
 export interface COMaterialItem {
@@ -337,10 +337,10 @@ export interface ScopeCatalogItem {
   sort_order: number;
   org_id: string | null;
   /** Phase 4 — optional AI provenance, populated when item is suggested via QA */
-  qty?: number | null;
-  quantity_source?: 'ai' | 'manual' | 'photo' | null;
-  ai_confidence?: number | null;
-  ai_reasoning?: string | null;
+  qty?: number | null | undefined;
+  quantity_source?: 'ai' | 'manual' | 'photo' | null | undefined;
+  ai_confidence?: number | null | undefined;
+  ai_reasoning?: string | null | undefined;
 }
 
 /** @deprecated Use ScopeCatalogItem instead */
@@ -362,13 +362,13 @@ export interface NewCOLineItem {
   co_id: string;
   org_id: string;
   created_by_role: COCreatedByRole;
-  catalog_item_id?: string;
+  catalog_item_id?: string | undefined;
   item_name: string;
-  division?: string;
-  category_name?: string;
+  division?: string | undefined;
+  category_name?: string | undefined;
   unit: string;
-  qty?: number;
-  sort_order?: number;
+  qty?: number | undefined;
+  sort_order?: number | undefined;
 }
 
 export interface NewCOLaborEntry {
@@ -378,15 +378,15 @@ export interface NewCOLaborEntry {
   entered_by_role: COLaborRole;
   entry_date: string;
   pricing_mode: COPricingMode;
-  hours?: number;
-  hourly_rate?: number;
-  lump_sum?: number;
-  description?: string;
-  is_actual_cost?: boolean;
-  actual_cost_note?: string;
-  crew_size?: number | null;
-  days?: number | null;
-  hours_per_day?: number | null;
+  hours?: number | undefined;
+  hourly_rate?: number | undefined;
+  lump_sum?: number | undefined;
+  description?: string | undefined;
+  is_actual_cost?: boolean | undefined;
+  actual_cost_note?: string | undefined;
+  crew_size?: number | null | undefined;
+  days?: number | null | undefined;
+  hours_per_day?: number | null | undefined;
 }
 
 export interface NewCOMaterialItem {
@@ -395,13 +395,13 @@ export interface NewCOMaterialItem {
   added_by_role: string;
   line_number: number;
   description: string;
-  supplier_sku?: string;
+  supplier_sku?: string | undefined;
   quantity: number;
   uom: string;
-  unit_cost?: number;
-  markup_percent?: number;
-  notes?: string;
-  is_on_site?: boolean;
+  unit_cost?: number | undefined;
+  markup_percent?: number | undefined;
+  notes?: string | undefined;
+  is_on_site?: boolean | undefined;
 }
 
 export interface NewCOEquipmentItem {
@@ -409,10 +409,10 @@ export interface NewCOEquipmentItem {
   org_id: string;
   added_by_role: string;
   description: string;
-  duration_note?: string;
+  duration_note?: string | undefined;
   cost: number;
-  markup_percent?: number;
-  notes?: string;
+  markup_percent?: number | undefined;
+  notes?: string | undefined;
 }
 
 export type COCollaboratorType = 'FC';
@@ -434,7 +434,7 @@ export interface COCollaborator {
     id: string;
     name: string;
     type: string;
-  } | null;
+  } | null | undefined;
 }
 
 export interface COFCOrgOption {

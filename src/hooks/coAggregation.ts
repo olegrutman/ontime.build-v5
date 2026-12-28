@@ -13,33 +13,33 @@ export interface ContractLike {
   to_role: string;
   from_org_id: string | null;
   to_org_id: string | null;
-  trade?: string | null;
+  trade?: string | null | undefined;
 }
 
 export interface COLike {
   id: string;
-  org_id?: string | null;
-  assigned_to_org_id?: string | null;
-  created_by_role?: string | null;
-  originating_org_id?: string | null;
+  org_id?: string | null | undefined;
+  assigned_to_org_id?: string | null | undefined;
+  created_by_role?: string | null | undefined;
+  originating_org_id?: string | null | undefined;
   status: string;
   document_type: 'CO' | 'WO' | string;
-  tc_submitted_price?: number | null;
+  tc_submitted_price?: number | null | undefined;
   /** Final value after per-line review; rejected scope must not enter financial rollups. */
-  approved_amount?: number | null;
+  approved_amount?: number | null | undefined;
   /** Owner-facing price the GC set for this CO. Null/0 = not priced yet. */
-  gc_budget?: number | null;
+  gc_budget?: number | null | undefined;
   /** GC markup % applied to GC cost to derive the owner price. */
-  gc_owner_markup_percent?: number | null;
+  gc_owner_markup_percent?: number | null | undefined;
   /**
    * Whether the GC passes this CO's cost to the owner.
    * true = billable to owner, false = absorbed by the GC, null = undecided.
    */
-  passed_to_owner?: boolean | null;
-  materials_responsible?: string | null;
-  equipment_responsible?: string | null;
-  co_material_responsible_override?: string | null;
-  co_equipment_responsible_override?: string | null;
+  passed_to_owner?: boolean | null | undefined;
+  materials_responsible?: string | null | undefined;
+  equipment_responsible?: string | null | undefined;
+  co_material_responsible_override?: string | null | undefined;
+  co_equipment_responsible_override?: string | null | undefined;
 }
 
 export interface COLineRow {
@@ -164,7 +164,7 @@ export function aggregateCOTotals(
   equipment: COLineRow[],
   billingOrgId: string | null,
   isGCPerspective: boolean,
-  fallbackResponsibility?: { materials?: string | null; equipment?: string | null },
+  fallbackResponsibility?: { materials?: string | null | undefined; equipment?: string | null | undefined },
   resolveCOBillingOrg?: (co: COLike) => string | null,
 ): AggregatedCOTotals {
   const emptyBreakdown = (): COCostBreakdown => ({
@@ -197,31 +197,31 @@ export function aggregateCOTotals(
 
     // Revenue: the viewer's billable rows only.
     const approvedAmount = c.approved_amount == null ? null : num(c.approved_amount);
-    const scopeApproved = (r: COLineRow) => approvedAmount == null || r.co_line_items?.approval_status !== 'rejected';
+    const scopeApproved = (r: COLineRow) => approvedAmount == null || r["co_line_items"]?.approval_status !== 'rejected';
     const laborRevenue = mine
-      .filter((r) => !r.is_actual_cost && scopeApproved(r))
-      .reduce((s, r) => s + num(r.line_total), 0);
+      .filter((r) => !r["is_actual_cost"] && scopeApproved(r))
+      .reduce((s, r) => s + num(r["line_total"]), 0);
 
     // Own labor cost: the viewer's own actual-cost rows (their crew / internal
     // burden). An outside field-crew company never lands here.
-    const actualRows = mine.filter((r) => r.is_actual_cost);
-    const ownLaborCost = actualRows.reduce((s, r) => s + num(r.line_total), 0);
+    const actualRows = mine.filter((r) => r["is_actual_cost"]);
+    const ownLaborCost = actualRows.reduce((s, r) => s + num(r["line_total"]), 0);
     // Subcontract cost: an EXTERNAL crew's billables that were not
     // already imported into an actual-cost row (imports carry the source ids,
     // so we dedupe on them).
     const importedFCIds = new Set<string>(
-      actualRows.flatMap((r) => (r.source_fc_entry_ids as string[] | null) ?? []),
+      actualRows.flatMap((r) => (r["source_fc_entry_ids"] as string[] | null) ?? []),
     );
     const subcontractCost = rows
       .filter(
         (r) =>
-          r.entered_by_role === 'FC' &&
-          !r.is_actual_cost &&
+          r["entered_by_role"] === 'FC' &&
+          !r["is_actual_cost"] &&
           r.org_id !== scopedOrgId &&
           scopeApproved(r) &&
-          !(r.id && importedFCIds.has(r.id as string)),
+          !(r["id"] && importedFCIds.has(r["id"] as string)),
       )
-      .reduce((s, r) => s + num(r.line_total), 0);
+      .reduce((s, r) => s + num(r["line_total"]), 0);
 
     // A snapshot of 0/null means "never priced" — fall back to the labor sum so
     // UI totals match the DB's co_grand_total (which drives contract_sum).

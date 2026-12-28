@@ -30,7 +30,7 @@ type Stage = 'upload' | 'processing' | 'review';
 
 export function UploadSOVDialog({ open, onOpenChange, contracts, projectId, onCreated }: UploadSOVDialogProps) {
   const [stage, setStage] = useState<Stage>('upload');
-  const [selectedContractId, setSelectedContractId] = useState(contracts.length === 1 ? contracts[0].id : '');
+  const [selectedContractId, setSelectedContractId] = useState(contracts.length === 1 ? contracts[0]!.id : '');
   const [file, setFile] = useState<File | null>(null);
   const [items, setItems] = useState<ParsedItem[]>([]);
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -38,7 +38,7 @@ export function UploadSOVDialog({ open, onOpenChange, contracts, projectId, onCr
 
   useEffect(() => {
     if (!selectedContractId && contracts.length === 1) {
-      setSelectedContractId(contracts[0].id);
+      setSelectedContractId(contracts[0]!.id);
     }
   }, [contracts, selectedContractId]);
 
@@ -55,7 +55,7 @@ export function UploadSOVDialog({ open, onOpenChange, contracts, projectId, onCr
     setFile(null);
     setItems([]);
     setWarnings([]);
-    setSelectedContractId(contracts.length === 1 ? contracts[0].id : '');
+    setSelectedContractId(contracts.length === 1 ? contracts[0]!.id : '');
   };
 
   const handleClose = (open: boolean) => {

@@ -41,8 +41,8 @@ export function useCOPhotos(coId: string) {
       userId: string;
       role: string;
       photoType: COPhoto['photo_type'];
-      caption?: string;
-      lineItemId?: string;
+      caption?: string | undefined;
+      lineItemId?: string | undefined;
     }) => {
       const photoId = crypto.randomUUID();
       const ext = input.file.name?.split('.').pop() || 'jpg';

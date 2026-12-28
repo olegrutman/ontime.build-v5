@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from '@/lib/router-compat';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -34,7 +34,7 @@ function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 }
 
-function Cell({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+function Cell({ label, children, className }: { label: string; children: React.ReactNode; className?: string | undefined }) {
   return (
     <div className={cn('min-w-0', className)}>
       <p className="text-[0.7rem] font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
@@ -165,7 +165,7 @@ export default function FieldReportRequests() {
       onDelete={draft.id ? remove : undefined} onAskNow={draft.id ? askNow : undefined} />
   );
 
-  const tabs: { id: Tab; label: string; count?: number }[] = [
+  const tabs: { id: Tab; label: string; count?: number | undefined }[] = [
     { id: 'sent', label: 'Requests I send', count: sent.length },
     { id: 'received', label: 'Requests I receive', count: received.length },
     { id: 'history', label: 'History' },

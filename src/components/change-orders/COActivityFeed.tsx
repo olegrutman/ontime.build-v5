@@ -7,8 +7,8 @@ import { useRoleLabels } from '@/hooks/useRoleLabels';
 interface COActivityFeedProps {
   activity: COActivityEntry[];
   /** Role of the company reading the feed — drives which amounts are visible. */
-  viewerRole?: 'GC' | 'TC' | 'FC' | null;
-  projectId?: string | null;
+  viewerRole?: 'GC' | 'TC' | 'FC' | null | undefined;
+  projectId?: string | null | undefined;
 }
 
 const ACTION_LABELS: Record<string, string> = {

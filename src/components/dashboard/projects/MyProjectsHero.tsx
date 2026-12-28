@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Plus, FolderOpen } from 'lucide-react';
 import { C, fontLabel, fontVal } from '@/components/shared/KpiCard';
 import { RichProjectCard } from './RichProjectCard';
@@ -27,7 +27,7 @@ interface MyProjectsHeroProps {
   attentionItems: AttentionItem[];
   orgType: 'GC' | 'TC' | 'FC' | string | null;
   /** Roles that may start a project see the one New Project control; crews do not. */
-  canCreate?: boolean;
+  canCreate?: boolean | undefined;
 }
 
 const ROLE_LABELS: Record<string, { contract: string; cost: string }> = {
@@ -46,7 +46,7 @@ export function MyProjectsHero({
 }: MyProjectsHeroProps) {
   const navigate = useNavigate();
   const active = projects.filter((p) => !['archived', 'completed'].includes(p.status));
-  const labels = ROLE_LABELS[orgType || 'TC'] || ROLE_LABELS.TC;
+  const labels = ROLE_LABELS[orgType || 'TC'] || ROLE_LABELS["TC"];
   const hideCost = orgType === 'FC'; // FC shouldn't see upstream pricing
 
   const pfMap = new Map(projectFinancials.map((p) => [p.projectId, p]));
@@ -153,8 +153,8 @@ export function MyProjectsHero({
                 paidToYou={paidToYou}
                 paidByYou={paidByYou}
                 pendingToCollect={pendingToCollect}
-                contractLabel={labels.contract}
-                costLabel={labels.cost}
+                contractLabel={labels!.contract}
+                costLabel={labels!.cost}
                 nextAction={action}
                 hideCost={hideCost}
                 marginKnown={orgType !== 'FC' || costs > 0}

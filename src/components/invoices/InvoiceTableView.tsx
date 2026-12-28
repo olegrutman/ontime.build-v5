@@ -23,10 +23,10 @@ type SortDir = 'asc' | 'desc';
 interface InvoiceTableViewProps {
   invoices: Invoice[];
   onView: (invoice: Invoice) => void;
-  onEdit?: (invoice: Invoice) => void;
-  onSubmit?: (invoice: Invoice) => Promise<void>;
-  onApprove?: (invoice: Invoice) => Promise<void>;
-  onDelete?: (invoice: Invoice) => Promise<void>;
+  onEdit?: ((invoice: Invoice) => void) | undefined;
+  onSubmit?: ((invoice: Invoice) => Promise<void>) | undefined;
+  onApprove?: ((invoice: Invoice) => Promise<void>) | undefined;
+  onDelete?: ((invoice: Invoice) => Promise<void>) | undefined;
   getPermissions: (invoice: Invoice) => { canSubmit: boolean; canApprove: boolean };
 }
 

@@ -74,15 +74,15 @@ export function ReturnSupplierReview({ returnId, items, projectId }: ReturnSuppl
     mutationFn: async () => {
       for (const item of items) {
         const d = decisions[item.id];
-        const isReturnable = d.flag === 'Yes';
+        const isReturnable = d!.flag === 'Yes';
         const { data, error } = await supabase
           .from('return_items')
           .update({
-            returnable_flag: d.flag,
-            nonreturnable_reason: d.flag === 'No' ? d.reason : null,
-            accepted_qty: isReturnable ? d.accepted_qty : 0,
-            credit_unit_price: isReturnable ? d.unit_credit : 0,
-            credit_line_total: isReturnable ? d.accepted_qty * d.unit_credit : 0,
+            returnable_flag: d!.flag,
+            nonreturnable_reason: d!.flag === 'No' ? d!.reason : null,
+            accepted_qty: isReturnable ? d!.accepted_qty : 0,
+            credit_unit_price: isReturnable ? d!.unit_credit : 0,
+            credit_line_total: isReturnable ? d!.accepted_qty * d!.unit_credit : 0,
           })
           .eq('id', item.id)
           .select('id');

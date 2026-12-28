@@ -3,11 +3,11 @@ import { supabase } from '@/integrations/supabase/client';
 import type { TMWorkStatus } from '@/lib/tmWorkspace';
 
 export interface FixedWorkOrder {
-  status?: string | null;
-  completed_at?: string | null;
-  completion_acknowledged_at?: string | null;
-  work_started_at?: string | null;
-  work_completed_on?: string | null;
+  status?: string | null | undefined;
+  completed_at?: string | null | undefined;
+  completion_acknowledged_at?: string | null | undefined;
+  work_started_at?: string | null | undefined;
+  work_completed_on?: string | null | undefined;
 }
 
 export function fixedWorkStatus(co: FixedWorkOrder): TMWorkStatus {
@@ -38,6 +38,6 @@ export function fixedCompletionDateError(date: string | null | undefined, today:
 }
 
 export async function saveFixedWorkStatus(coId: string, status: TMWorkStatus, completedOn: string | null = null): Promise<void> {
-  const { error } = await supabase.rpc('set_co_work_progress', { _co_id: coId, _status: status, _completed_on: completedOn });
+  const { error } = await supabase.rpc('set_co_work_progress', { _co_id: coId, _status: status, _completed_on: completedOn! });
   if (error) throw error;
 }

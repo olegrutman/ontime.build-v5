@@ -13,9 +13,9 @@ interface Props {
   item: COLineItem;
   view: AgreementView;
   crewStatus: CrewAgreementStatus;
-  crewName?: string;
-  upstreamName?: string;
-  className?: string;
+  crewName?: string | undefined;
+  upstreamName?: string | undefined;
+  className?: string | undefined;
 }
 
 /** Item status tags scoped to the agreements the viewer is party to. */

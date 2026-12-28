@@ -96,7 +96,7 @@ export function SupplierMaterialsControlCard({ projectId, supplierOrgId }: Props
     );
   }
 
-  const rows: { label: string; value: string; sub?: string; variant?: 'default' | 'positive' | 'negative' }[] = [
+  const rows: { label: string; value: string; sub?: string | undefined; variant?: 'default' | 'positive' | 'negative' | undefined }[] = [
     { label: 'Estimate Total', value: fmt(data.estimateTotal) },
     { label: 'Committed Total', value: fmt(data.committedTotal), sub: `From Estimate ${fmt(data.committedFromEstimate)} · Additional ${fmt(data.committedAdditional)}` },
     { label: 'Delivered Total', value: fmt(data.deliveredTotal) },

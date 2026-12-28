@@ -1,7 +1,8 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { fillMissingSkus } from '@/lib/poLineSku';
 import { estimateItemAmount } from '@/lib/supplierMetrics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router-compat';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Plus, Package } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -42,9 +43,9 @@ const STATUS_PRIORITY: Record<POStatus, number> = {
 
 interface PurchaseOrdersTabProps {
   projectId: string;
-  projectName?: string;
-  projectAddress?: string;
-  projectStatus?: string;
+  projectName?: string | undefined;
+  projectAddress?: string | undefined;
+  projectStatus?: string | undefined;
 }
 
 export function PurchaseOrdersTab({ projectId, projectName, projectAddress, projectStatus }: PurchaseOrdersTabProps) {
@@ -152,7 +153,7 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
         const { data: supplierLinks, error: supplierError } = await supabase
           .from('suppliers')
           .select('id')
-          .eq('organization_id', currentOrgId);
+          .eq('organization_id', currentOrgId!);
 
         if (supplierError) throw supplierError;
         if (!supplierLinks || supplierLinks.length === 0) {
@@ -250,7 +251,7 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
         .limit(1);
 
       if (contracts && contracts.length > 0) {
-        setMaterialResponsibility(contracts[0].material_responsibility);
+        setMaterialResponsibility(contracts[0]!.material_responsibility);
       }
 
       if (!isTC) return;
@@ -268,11 +269,11 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
         .from('project_relationships')
         .select('po_requires_upstream_approval')
         .eq('project_id', projectId)
-        .eq('downstream_participant_id', participants[0].id)
+        .eq('downstream_participant_id', participants[0]!.id)
         .limit(1);
 
       if (rels?.length) {
-        setPORequiresApproval(rels[0].po_requires_upstream_approval ?? true);
+        setPORequiresApproval(rels[0]!.po_requires_upstream_approval ?? true);
       }
     };
 
@@ -340,7 +341,7 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
         organization_id: currentOrgId,
         po_number: poNumber,
         po_name: `PO for ${data.project_name || 'Materials'}`,
-        supplier_id: data.supplier_id,
+        supplier_id: data.supplier_id!,
         project_id: data.project_id,
         notes: data.notes || null,
         status: 'ACTIVE',
@@ -391,7 +392,7 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
         };
       });
 
-      const { error: lineError } = await supabase.from('po_line_items').insert(lineItems);
+      const { error: lineError } = await supabase.from('po_line_items').insert(omitUndefined(lineItems!));
       if (lineError) throw lineError;
 
       const poSubtotalTotal = estimateSubtotal + additionalSubtotal;
@@ -542,7 +543,7 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
   const isSupplierRaisedPO = useCallback(
     (po: PurchaseOrder) =>
       !!po.created_by_org_id &&
-      (po.supplier as { organization_id?: string } | null)?.organization_id === po.created_by_org_id,
+      (po.supplier as { organization_id?: string | undefined } | null)?.organization_id === po.created_by_org_id,
     [],
   );
 
@@ -716,7 +717,7 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
         ? await supabase.from('catalog_items').select('id,supplier_sku').in('id', pickIds)
         : { data: [] as { id: string; supplier_sku: string }[] };
       const fallbackPick = (lineItems || []).length === 1 && (pickRows || []).length === 1 ? pickRows![0] : null;
-      if (fallbackPick && lineItems && !lineItems[0].supplier_sku) lineItems[0].supplier_sku = fallbackPick.supplier_sku;
+      if (fallbackPick && lineItems && !lineItems[0]!.supplier_sku) lineItems[0]!.supplier_sku = fallbackPick.supplier_sku;
       const skus = Array.from(new Set((lineItems || []).map((line: any) => line.supplier_sku).filter(Boolean)));
       const [{ data: catalogRows }, fieldItemResult] = await Promise.all([
         skus.length
@@ -765,8 +766,8 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
         notes: po.notes || '',
         sales_tax_percent: po.sales_tax_percent ?? 0,
         line_items: wizardItems,
-        requested_delivery_date: (po as PurchaseOrder & { ready_for_delivery_at?: string | null }).ready_for_delivery_at
-          ? new Date((po as PurchaseOrder & { ready_for_delivery_at?: string | null }).ready_for_delivery_at as string)
+        requested_delivery_date: (po as PurchaseOrder & { ready_for_delivery_at?: string | null | undefined }).ready_for_delivery_at
+          ? new Date((po as PurchaseOrder & { ready_for_delivery_at?: string | null | undefined }).ready_for_delivery_at as string)
           : null,
       });
       setEditWizardOpen(true);
@@ -840,7 +841,7 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
           };
         });
 
-        const { error: insertErr } = await supabase.from('po_line_items').insert(lineItems);
+        const { error: insertErr } = await supabase.from('po_line_items').insert(omitUndefined(lineItems!));
         if (insertErr) throw insertErr;
 
         const salesTaxPercent = data.sales_tax_percent ?? editingPO.sales_tax_percent ?? 0;
@@ -906,7 +907,7 @@ export function PurchaseOrdersTab({ projectId, projectName, projectAddress, proj
 
     const isPricingOwner = po.pricing_owner_org_id === currentOrgId;
     const isCreator = po.created_by_org_id === currentOrgId;
-    const isPOSupplier = (po.supplier as { organization_id?: string } | null)?.organization_id === currentOrgId;
+    const isPOSupplier = (po.supplier as { organization_id?: string | undefined } | null)?.organization_id === currentOrgId;
 
     return isPricingOwner || isCreator || isPOSupplier;
   }, [currentOrgId, hidePricing]);

@@ -16,12 +16,12 @@ export interface TMBuildingInfo {
   buildingType: string;
   stories: number;
   foundationType: 'Slab' | 'Crawl Space' | 'Basement' | '';
-  basementType?: 'Walkout' | 'Garden Level' | 'Standard';
-  basementFinish?: 'Finished' | 'Unfinished' | 'Partially Finished';
+  basementType?: 'Walkout' | 'Garden Level' | 'Standard' | undefined;
+  basementFinish?: 'Finished' | 'Unfinished' | 'Partially Finished' | undefined;
   garageType: 'Attached' | 'Detached' | 'None';
   sidingIncluded: boolean;
   sidingMaterials: string[];
-  totalSqft?: number;
+  totalSqft?: number | undefined;
 }
 
 export const initialTMBuildingInfo: TMBuildingInfo = {
@@ -37,9 +37,9 @@ export const initialTMBuildingInfo: TMBuildingInfo = {
 interface Props {
   data: TMBuildingInfo;
   onChange: (updates: Partial<TMBuildingInfo>) => void;
-  hideMaterialResponsibility?: boolean;
-  title?: string;
-  description?: string;
+  hideMaterialResponsibility?: boolean | undefined;
+  title?: string | undefined;
+  description?: string | undefined;
 }
 
 export function TMBuildingInfoStep({ data, onChange, hideMaterialResponsibility, title, description }: Props) {

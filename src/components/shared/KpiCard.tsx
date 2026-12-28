@@ -34,7 +34,7 @@ export function fmtSigned(n: number): string {
 
 /* ─── Pill ─── */
 export type PillType = 'pg' | 'pr' | 'pa' | 'pb' | 'pm' | 'pw' | 'pn';
-const PILL_S: Record<PillType, { bg: string; color: string; border?: string }> = {
+const PILL_S: Record<PillType, { bg: string; color: string; border?: string | undefined }> = {
   pg: { bg: C.greenBg, color: C.green },
   pr: { bg: C.redBg, color: C.red },
   pa: { bg: C.amberPale, color: C.amberD },
@@ -80,8 +80,8 @@ export function BarRow({ label, value, pct, barColor }: { label: string; value: 
 /* ─── KPI Card ─── */
 export function KpiCard({ accent, icon, iconBg, label, value, sub, pills = [], children, idx = 0, spark, headerAction, className, valueClassName }: {
   accent: string; icon: ReactNode; iconBg: string; label: string; value: string; sub: string;
-  pills?: { type: PillType; text: string }[]; children?: ReactNode; idx?: number;
-  spark?: ReactNode; headerAction?: ReactNode; className?: string; valueClassName?: string;
+  pills?: { type: PillType; text: string }[] | undefined; children?: ReactNode | undefined; idx?: number | undefined;
+  spark?: ReactNode | undefined; headerAction?: ReactNode | undefined; className?: string | undefined; valueClassName?: string | undefined;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -158,7 +158,7 @@ export const cellStyle = { padding: '7px 9px', fontSize: '0.74rem', color: C.mut
 export const cellStyleR = { ...cellStyle, textAlign: 'right' as const };
 export const totalRowStyle = { background: C.surface2, fontWeight: 700 };
 
-export const TRow = forwardRef<HTMLTableRowElement, { cells: ReactNode[]; isTotal?: boolean; greenText?: boolean; onClick?: () => void }>(function TRow({ cells, isTotal, greenText, onClick }, ref) {
+export const TRow = forwardRef<HTMLTableRowElement, { cells: ReactNode[]; isTotal?: boolean | undefined; greenText?: boolean | undefined; onClick?: (() => void) | undefined }>(function TRow({ cells, isTotal, greenText, onClick }, ref) {
   return (
     <tr ref={ref} style={{ ...(isTotal ? totalRowStyle : { cursor: 'pointer' }), ...(greenText ? { color: C.green } : {}) }} className={isTotal ? '' : 'hover:bg-primary/5'} onClick={onClick}>
       {cells.map((c, i) => <td key={i} style={i === cells.length - 1 ? cellStyleR : cellStyle}>{c}</td>)}
@@ -168,7 +168,7 @@ export const TRow = forwardRef<HTMLTableRowElement, { cells: ReactNode[]; isTota
 
 /* ─── WarnItem ─── */
 export function WarnItem({ color, icon, title, sub, value, pill, pillType, onClick }: {
-  color: string; icon: string; title: string; sub: string; value: string; pill: string; pillType: PillType; onClick?: () => void;
+  color: string; icon: string; title: string; sub: string; value: string; pill: string; pillType: PillType; onClick?: (() => void) | undefined;
 }) {
   return (
     <div onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', borderLeft: `3px solid ${color}`, borderBottom: `1px solid ${C.border}`, cursor: 'pointer', transition: 'all 0.15s', ...fontLabel }} className="hover:translate-x-[2px] hover:bg-muted">
@@ -197,7 +197,7 @@ const STATUS_PILL_MAP: Record<string, { type: PillType; label: string }> = {
 
 export function ProjectCard({ name, status, budget, costs, labels, onClick }: {
   name: string; status: string; budget: number; costs: number;
-  labels?: { budget: string; costs: string; margin: string };
+  labels?: { budget: string; costs: string; margin: string } | undefined;
   onClick: () => void;
 }) {
   const margin = budget - costs;

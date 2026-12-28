@@ -84,30 +84,30 @@ export interface SmartPickerHandle {
 
 interface SmartPickerProps {
   supplierId: string | null;
-  projectId?: string;
+  projectId?: string | undefined;
   editingItem: POWizardV2LineItem | null;
-  hasApprovedEstimate?: boolean;
-  hidePricing?: boolean;
+  hasApprovedEstimate?: boolean | undefined;
+  hidePricing?: boolean | undefined;
   onAddItem: (item: POWizardV2LineItem) => void;
-  onUpdateItem?: (item: POWizardV2LineItem) => void;
-  onLoadPack?: (items: POWizardV2LineItem[], estimateId: string, packName: string) => void;
-  onAddPSMItem?: (item: POWizardV2LineItem) => void;
+  onUpdateItem?: ((item: POWizardV2LineItem) => void) | undefined;
+  onLoadPack?: ((items: POWizardV2LineItem[], estimateId: string, packName: string) => void) | undefined;
+  onAddPSMItem?: ((item: POWizardV2LineItem) => void) | undefined;
   onClearEdit: () => void;
   onClose: () => void;
   onExitPicker: () => void;
   /** Optional initial step (e.g. 'estimate' to open straight on packs) */
-  initialStep?: 'source' | 'estimate' | 'landing';
+  initialStep?: 'source' | 'estimate' | 'landing' | undefined;
   /**
    * Notifies the parent of the current internal step + computed header title.
    * Use this to keep an outer header in sync (Bug 2 fix).
    */
-  onStateChange?: (step: PickerStep, title: string) => void;
-  libraryMode?: boolean;
-  workspaceMode?: boolean;
-  focusedMode?: boolean;
-  supplierControl?: React.ReactNode;
-  materialRequest?: MaterialRequestContext | null;
-  submitLabel?: string;
+  onStateChange?: ((step: PickerStep, title: string) => void) | undefined;
+  libraryMode?: boolean | undefined;
+  workspaceMode?: boolean | undefined;
+  focusedMode?: boolean | undefined;
+  supplierControl?: React.ReactNode | undefined;
+  materialRequest?: MaterialRequestContext | null | undefined;
+  submitLabel?: string | undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -195,7 +195,7 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
       supabase.rpc('catalog_facets', { p_supplier_id: supplierId }),
       supabase.rpc('recent_catalog_items', {
         p_supplier_id: supplierId,
-        p_project_id: projectId ?? null,
+        p_project_id: (projectId ?? null)!,
         p_days: 90,
         p_limit: 12,
       }),
@@ -203,7 +203,7 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
       .then(([facetsRes, recentRes]) => {
         if (facetsRes.status === 'fulfilled') {
           const fdata = facetsRes.value.data as
-            | { categories?: CategoryFacet[]; secondaries?: SecondaryFacet[] }
+            | { categories?: CategoryFacet[] | undefined; secondaries?: SecondaryFacet[] | undefined }
             | null;
           if (fdata?.categories) setFacets(fdata.categories);
           if (fdata?.secondaries) setSecondaries(fdata.secondaries);
@@ -259,10 +259,10 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
         const { data } = await supabase.rpc('search_catalog_v3', {
           p_query: searchQuery,
           p_supplier_id: supplierId,
-          p_category: (step === 'funnel' || step === 'secondary' || step === 'products' || step === 'hardware')
+          p_category: ((step === 'funnel' || step === 'secondary' || step === 'products' || step === 'hardware')
             ? dbCategoryForSearch
-            : null,
-          p_secondary: secondaryForSearch,
+            : null)!,
+          p_secondary: secondaryForSearch!,
           p_limit: 50,
         });
         const results = (data ?? []) as unknown as (CatalogProduct & { score: number })[];
@@ -277,7 +277,7 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
   // Pressing Enter on a single exact-SKU match jumps to quantity.
   const handleSearchKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter') return;
-    const top = searchResults[0] as (CatalogProduct & { score?: number }) | undefined;
+    const top = searchResults[0] as (CatalogProduct & { score?: number | undefined }) | undefined;
     const exactModels = searchResults.filter(p => isExactHardwareModel(p, searchQuery));
     const exact = top && (top as any).score >= 1000 ? top : exactModels.length === 1 ? exactModels[0] : undefined;
     if (exact) {
@@ -597,7 +597,7 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
                   onSelectPack={(pack, estimateId) => {
                     if (!onLoadPack) return;
                     const lineItems: POWizardV2LineItem[] = pack.items.map((item, idx) => {
-                      const itemAny = item as typeof item & { unit_price?: number | null };
+                      const itemAny = item as typeof item & { unit_price?: number | null | undefined };
                       // Pricing may be hidden in the UI, but must still be persisted
                       const price = itemAny.unit_price ?? null;
                       return {
@@ -709,14 +709,14 @@ export const SmartPicker = forwardRef<SmartPickerHandle, SmartPickerProps>(funct
 
 interface LandingViewProps {
   loading: boolean;
-  libraryMode?: boolean;
+  libraryMode?: boolean | undefined;
   recent: RecentItem[];
   categories: { key: string; cfg: typeof CATEGORY_FUNNELS[string]; count: number }[];
   hasApprovedEstimate: boolean;
   onRecentSelect: (item: RecentItem) => void;
   onCategorySelect: (key: string) => void;
   onOpenEstimate: () => void;
-  materialRequest?: MaterialRequestContext | null;
+  materialRequest?: MaterialRequestContext | null | undefined;
   trimMatches: RankedTrimMatch[];
   trimMatchesLoading: boolean;
   onTrimMatchSelect: (match: RankedTrimMatch) => void;

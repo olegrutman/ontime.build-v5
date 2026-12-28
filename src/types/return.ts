@@ -36,14 +36,14 @@ export interface Return {
   created_by_user_id: string;
   return_number: string;
   reason: ReturnReason;
-  wrong_type?: WrongType | null;
-  reason_notes?: string | null;
-  pickup_type?: PickupType | null;
-  pickup_date?: string | null;
-  contact_name?: string | null;
-  contact_phone?: string | null;
-  instructions?: string | null;
-  urgency?: UrgencyType | null;
+  wrong_type?: WrongType | null | undefined;
+  reason_notes?: string | null | undefined;
+  pickup_type?: PickupType | null | undefined;
+  pickup_date?: string | null | undefined;
+  contact_name?: string | null | undefined;
+  contact_phone?: string | null | undefined;
+  instructions?: string | null | undefined;
+  urgency?: UrgencyType | null | undefined;
   status: ReturnStatus;
   credit_subtotal: number;
   restocking_type: RestockingType;
@@ -51,12 +51,12 @@ export interface Return {
   restocking_total: number;
   net_credit_total: number;
   created_at: string;
-  closed_at?: string | null;
-  pricing_owner_org_id?: string | null;
+  closed_at?: string | null | undefined;
+  pricing_owner_org_id?: string | null | undefined;
   // Relations
-  supplier_org?: { id: string; name: string } | null;
-  created_by_org?: { id: string; name: string } | null;
-  return_items?: ReturnItem[];
+  supplier_org?: { id: string; name: string } | null | undefined;
+  created_by_org?: { id: string; name: string } | null | undefined;
+  return_items?: ReturnItem[] | undefined;
 }
 
 export interface ReturnItem {
@@ -68,15 +68,15 @@ export interface ReturnItem {
   uom: string;
   qty_requested: number;
   condition: ReturnCondition;
-  condition_notes?: string | null;
+  condition_notes?: string | null | undefined;
   returnable_flag: ReturnableFlag;
-  nonreturnable_reason?: string | null;
+  nonreturnable_reason?: string | null | undefined;
   credit_unit_price: number;
   credit_line_total: number;
-  reason?: string | null;
-  reason_notes?: string | null;
-  accepted_qty?: number | null;
-  original_unit_price?: number | null;
+  reason?: string | null | undefined;
+  reason_notes?: string | null | undefined;
+  accepted_qty?: number | null | undefined;
+  original_unit_price?: number | null | undefined;
   created_at: string;
 }
 

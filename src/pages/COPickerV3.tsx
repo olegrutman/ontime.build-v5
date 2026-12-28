@@ -1,4 +1,4 @@
-import { useParams, Navigate } from 'react-router-dom';
+import { useParams, Navigate } from '@/lib/router-compat';
 import { PickerShell } from '@/components/change-orders/picker-v3/PickerShell';
 
 export default function COPickerV3Page() {

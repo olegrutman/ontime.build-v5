@@ -8,7 +8,7 @@ interface PortfolioOverviewHeaderProps {
     totalRevenue: number;
     totalCosts: number;
     paidToYou: number;
-    receivedToDate?: number;
+    receivedToDate?: number | undefined;
     paidByYou: number;
     cashPosition: number;
     pendingInvoiced: number;
@@ -29,7 +29,7 @@ interface PortfolioOverviewHeaderProps {
    * 'compact-hero' — single-row compact health pill + margin + summary
    * 'strip'        — 3-card summary strip only (no hero)
    */
-  variant?: 'full' | 'compact-hero' | 'strip';
+  variant?: 'full' | 'compact-hero' | 'strip' | undefined;
 }
 
 const ROLE_COPY: Record<string, { receivable: string; payable: string; contractLabel: string }> = {
@@ -44,7 +44,7 @@ export function PortfolioOverviewHeader({
   activeProjectCount,
   variant = 'full',
 }: PortfolioOverviewHeaderProps) {
-  const copy = ROLE_COPY[orgType || 'TC'] || ROLE_COPY.TC;
+  const copy = ROLE_COPY[orgType || 'TC'] || ROLE_COPY["TC"];
   const hasContract = financials.revisedRevenue > 0;
   // Crew revenue without a private cost budget is not a 100% profit forecast.
   const marginKnown = orgType !== 'FC' || financials.revisedCosts > 0;
@@ -65,10 +65,10 @@ export function PortfolioOverviewHeader({
         pendingNetAtRisk: 0,
         approvedNet: financials.coApprovedNet,
         hasContract,
-        roleLabel: copy.contractLabel,
+        roleLabel: copy!.contractLabel,
         marginKnown,
       }) + ` Across ${activeProjectCount} active project${activeProjectCount === 1 ? '' : 's'}.`
-    : `Set up your first ${copy.contractLabel} contract to see portfolio health.`;
+    : `Set up your first ${copy!.contractLabel} contract to see portfolio health.`;
 
   const strip = (
     <OverviewSummaryStrip
@@ -94,8 +94,8 @@ export function PortfolioOverviewHeader({
         approvedNet: financials.coApprovedNet,
         pendingNetAtRisk: financials.coPendingNetAtRisk,
       }}
-      receivablePartyLabel={copy.receivable}
-      payablePartyLabel={copy.payable}
+      receivablePartyLabel={copy!.receivable}
+      payablePartyLabel={copy!.payable}
     />
   );
 

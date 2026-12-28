@@ -27,7 +27,7 @@ export default function RFIs() {
       .then(({ data }) => {
         if (data && data.length > 0) {
           setProjects(data);
-          setSelectedProjectId(data[0].id);
+          setSelectedProjectId(data[0]!.id);
         }
       });
   }, [user]);

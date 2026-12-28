@@ -3,7 +3,7 @@ import { C, fontMono } from '@/components/shared/KpiCard';
 export interface StackedValue {
   k: string;
   v: string;
-  color?: string;
+  color?: string | undefined;
 }
 
 /**

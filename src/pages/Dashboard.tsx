@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { useNavigate, Navigate } from 'react-router-dom';
+import { useNavigate, Navigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useDashboardData } from '@/hooks/useDashboardData';
@@ -121,7 +121,7 @@ export default function Dashboard() {
     setProjectToArchive(null);
   };
 
-  const handleAddReminder = async (reminder: { title: string; due_date: string; project_id?: string }) => {
+  const handleAddReminder = async (reminder: { title: string; due_date: string; project_id?: string | undefined }) => {
     if (!user || !currentOrg) return;
     const { error } = await supabase.from('reminders').insert({
       title: reminder.title,

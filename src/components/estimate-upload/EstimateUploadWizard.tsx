@@ -1,3 +1,4 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useState, useRef, useEffect } from 'react';
 import {
   Dialog,
@@ -18,9 +19,9 @@ type WizardStep = 'upload' | 'review' | 'match';
 
 export interface EstimateResumeData {
   packs: ParsedPack[];
-  warnings?: string[];
-  estimateTotal?: number | null;
-  fileName?: string | null;
+  warnings?: string[] | undefined;
+  estimateTotal?: number | null | undefined;
+  fileName?: string | null | undefined;
 }
 
 interface EstimateUploadWizardProps {
@@ -28,11 +29,11 @@ interface EstimateUploadWizardProps {
   onOpenChange: (open: boolean) => void;
   estimateId: string;
   supplierId: string;
-  projectName?: string;
-  estimateName?: string;
+  projectName?: string | undefined;
+  estimateName?: string | undefined;
   onComplete: () => void;
   /** Items already read from a PDF while the supplier was away. */
-  resume?: EstimateResumeData | null;
+  resume?: EstimateResumeData | null | undefined;
 }
 
 export function EstimateUploadWizard({
@@ -145,9 +146,9 @@ export function EstimateUploadWizard({
           : 0;
         await supabase
           .from('supplier_estimates')
-          .update({
+          .update(({
             sales_tax_percent: Math.max(0, calculatedTaxPercent),
-          } as Record<string, unknown>)
+          } as Record<string, unknown>) as TablesUpdate<"supplier_estimates">)
           .eq('id', estimateId);
       }
 

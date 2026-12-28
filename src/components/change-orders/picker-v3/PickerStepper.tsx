@@ -6,8 +6,8 @@ import { PICKER_STEPS } from './types';
 interface PickerStepperProps {
   currentStep: number;
   onStepClick: (step: number) => void;
-  completedSteps?: Set<number>;
-  steps?: ReadonlyArray<{ num: number; key: string; label: string }>;
+  completedSteps?: Set<number> | undefined;
+  steps?: ReadonlyArray<{ num: number; key: string; label: string }> | undefined;
 }
 
 export function PickerStepper({ currentStep, onStepClick, completedSteps, steps = PICKER_STEPS }: PickerStepperProps) {

@@ -28,8 +28,8 @@ interface HeaderScreenProps {
   onChange: (updates: Partial<POWizardV2Data>) => void;
   onNext: () => void;
   canAdvance: boolean;
-  workOrderTitle?: string;
-  hideFooter?: boolean;
+  workOrderTitle?: string | undefined;
+  hideFooter?: boolean | undefined;
 }
 
 export function HeaderScreen({
@@ -95,8 +95,8 @@ export function HeaderScreen({
               Supplier <Lock className="h-3 w-3" />
             </Label>
             <div className="h-11 flex items-center px-3 rounded-md border bg-muted/30 text-sm font-medium">
-              {suppliers[0].name}
-              <span className="ml-2 text-xs text-muted-foreground">{suppliers[0].supplier_code}</span>
+              {suppliers[0]!.name}
+              <span className="ml-2 text-xs text-muted-foreground">{suppliers[0]!.supplier_code}</span>
             </div>
           </div>
         ) : (

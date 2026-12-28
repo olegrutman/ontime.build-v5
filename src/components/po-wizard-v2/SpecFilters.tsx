@@ -53,7 +53,7 @@ export function SpecFilters({
       };
 
       if (secondaryCategory) {
-        filterObj.secondary_category = secondaryCategory;
+        filterObj["secondary_category"] = secondaryCategory;
       }
 
       // Apply current filters

@@ -16,10 +16,10 @@ export interface StatusOption {
 interface StatusColumnProps {
   value: string;
   options: StatusOption[];
-  onChange?: (value: string) => void;
-  disabled?: boolean;
-  size?: 'sm' | 'md' | 'lg';
-  showPulse?: boolean;
+  onChange?: ((value: string) => void) | undefined;
+  disabled?: boolean | undefined;
+  size?: 'sm' | 'md' | 'lg' | undefined;
+  showPulse?: boolean | undefined;
 }
 
 const sizeClasses = {
@@ -52,7 +52,7 @@ export function StatusColumn({
         <button
           className={cn(
             'relative inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-all duration-200',
-            'hover:opacity-90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'hover:opacity-90 hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             sizeClasses[size],
             disabled && 'opacity-50 cursor-not-allowed'
           )}
@@ -79,7 +79,7 @@ export function StatusColumn({
               onClick={() => handleSelect(option.value)}
               className={cn(
                 'flex items-center gap-2 w-full px-2 py-1.5 rounded-md text-sm transition-colors',
-                'hover:bg-accent focus-visible:bg-accent focus-visible:outline-none',
+                'hover:bg-accent focus-visible:bg-accent focus-visible:outline-hidden',
                 value === option.value && 'bg-accent'
               )}
             >

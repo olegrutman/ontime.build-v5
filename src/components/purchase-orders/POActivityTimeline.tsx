@@ -13,7 +13,7 @@ interface POActivityTimelineProps {
 interface TimelineStep {
   label: string;
   timestamp: string | null | undefined;
-  userId?: string | null;
+  userId?: string | null | undefined;
   icon: React.ReactNode;
 }
 

@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export function RemainingCostEditor({row, orgId, end, focus, onSaved}: {row: ReportProject; orgId: string; end: string; focus?: 'cost' | 'pending'; onSaved?: () => void}) {
+export function RemainingCostEditor({row, orgId, end, focus, onSaved}: {row: ReportProject; orgId: string; end: string; focus?: 'cost' | 'pending' | undefined; onSaved?: (() => void) | undefined}) {
   const saved = row.remaining_cost_source === 'saved';
   const parts = row.auto_cost_parts ?? null;
   const [open,setOpen] = useState(saved || !parts || !!focus);

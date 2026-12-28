@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Truck, DollarSign, Wallet, PackageCheck, ChevronRight } from 'lucide-react';
 import { C, fontLabel, fontMono, fontVal, fmt, Pill, type PillType } from '@/components/shared/KpiCard';
 import type { MaterialsPulse } from '@/hooks/useMaterialsPulse';
@@ -229,7 +229,7 @@ export function MaterialsPulseStrip({ pulse, loading }: Props) {
                   {hp.name}
                 </span>
               </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 <span
                   style={{
                     ...fontMono, fontSize: '0.7rem', color: C.muted, fontWeight: 600,

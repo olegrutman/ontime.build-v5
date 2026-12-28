@@ -11,7 +11,7 @@ import type { ChangeOrder, COPricingType } from '@/types/changeOrder';
 import { PRICING_TYPE_GUIDE, pricingTypeChangeMode } from '@/lib/pricingTypeChoice';
 import { PricingTypeChoice } from './PricingTypeChoice';
 
-interface Props { co: ChangeOrder; myOrgId?: string; part: 'button' | 'pending'; isSubcontractor?: boolean }
+interface Props { co: ChangeOrder; myOrgId?: string | undefined; part: 'button' | 'pending'; isSubcontractor?: boolean | undefined }
 
 function refresh(qc: ReturnType<typeof useQueryClient>, co: ChangeOrder) {
   qc.invalidateQueries({ queryKey: ['co-detail', co.id] });
@@ -53,7 +53,7 @@ export function COPricingTypeChange({ co, myOrgId, part, isSubcontractor = false
   async function submit() {
     setBusy(true);
     const { data, error } = await supabase.rpc('change_co_pricing_type', {
-      _co_id: co.id, _to_type: target, _nte_cap: target === 'nte' ? Number(cap) : null, _reason: reason || null,
+      _co_id: co.id, _to_type: target, _nte_cap: (target === 'nte' ? Number(cap) : null)!, _reason: (reason || null)!,
     });
     setBusy(false);
     if (error) { toast({ title: 'Could not change pricing type', description: error.message, variant: 'destructive' }); return; }
@@ -65,7 +65,7 @@ export function COPricingTypeChange({ co, myOrgId, part, isSubcontractor = false
   async function decide(approve: boolean) {
     if (!pending) return;
     setBusy(true);
-    const { error } = await supabase.rpc('decide_co_pricing_type_request', { _request_id: pending.id, _approve: approve, _note: note || null });
+    const { error } = await supabase.rpc('decide_co_pricing_type_request', { _request_id: pending.id, _approve: approve, _note: (note || null)! });
     setBusy(false);
     if (error) { toast({ title: 'Could not save decision', description: error.message, variant: 'destructive' }); return; }
     toast({ title: approve ? 'Pricing type change approved' : isApprover ? 'Pricing type change declined' : 'Request cancelled' });

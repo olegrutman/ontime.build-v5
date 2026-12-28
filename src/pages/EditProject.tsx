@@ -1,5 +1,6 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -145,7 +146,7 @@ export default function EditProject() {
       // Insert into project_team
       const { data: teamMember, error: teamError } = await supabase
         .from('project_team')
-        .insert({
+        .insert(omitUndefined({
           project_id: id,
           role: newMember.role,
           trade: newMember.trade,
@@ -155,14 +156,14 @@ export default function EditProject() {
           invited_org_name: newMember.companyName,
           invited_by_user_id: user.id,
           status: 'Invited',
-        })
+        }))
         .select('*')
         .single();
 
       if (teamError) throw teamError;
 
       // Create invite
-      await supabase.from('project_invites').insert({
+      await supabase.from('project_invites').insert(omitUndefined({
         project_id: id,
         project_team_id: teamMember.id,
         role: newMember.role,
@@ -172,7 +173,7 @@ export default function EditProject() {
         invited_name: newMember.contactName,
         invited_org_name: newMember.companyName,
         invited_by_user_id: user.id,
-      });
+      }));
 
       // Create contract if applicable
       if (newMember.role !== 'Supplier') {
@@ -210,7 +211,7 @@ export default function EditProject() {
           created_by_user_id: user.id,
         };
 
-        await supabase.from('project_contracts').insert(contractPayload);
+        await supabase.from('project_contracts').insert(omitUndefined(contractPayload!));
       }
 
       setExistingTeam([...existingTeam, teamMember as ExistingTeamMember]);
@@ -293,13 +294,13 @@ export default function EditProject() {
     try {
       await supabase
         .from('project_contracts')
-        .update({
+        .update(omitUndefined({
           contract_sum: updates.contract_sum,
           retainage_percent: updates.retainage_percent,
           allow_mobilization_line_item: updates.allow_mobilization_line_item,
           notes: updates.notes,
           material_responsibility: updates.material_responsibility,
-        })
+        }))
         .eq('id', contractId);
 
       // Update local state

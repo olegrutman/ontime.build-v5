@@ -13,7 +13,7 @@ export interface NextAction {
   label: string;
   href: string;
   tone: 'urgent' | 'normal' | 'neutral';
-  orderReview?: 'required' | 'waiting';
+  orderReview?: 'required' | 'waiting' | undefined;
 }
 
 /** Only a saved submission to the viewer's company requires its review. */

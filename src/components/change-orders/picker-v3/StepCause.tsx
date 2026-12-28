@@ -33,7 +33,7 @@ export function StepCause({ state, dispatch }: StepCauseProps) {
             {group.items.map(cause => (
               <Tile
                 key={cause.id}
-                selected={cur.causeId === cause.id}
+                selected={cur!.causeId === cause.id}
                 onClick={() => dispatch({
                   type: 'SET_CAUSE',
                   causeId: cause.id,
@@ -53,18 +53,18 @@ export function StepCause({ state, dispatch }: StepCauseProps) {
       ))}
 
       {/* Inference badges */}
-      {cur.causeId && (
+      {cur!.causeId && (
         <div className="flex flex-wrap gap-2 p-4 bg-gradient-to-br from-amber-50 to-amber-50/50 border border-state-open/30 rounded-xl mt-2 animate-fade-in">
           <p className="w-full text-[0.62rem] font-bold text-state-open-foreground uppercase tracking-[1px] flex items-center gap-1.5">
             ✦ Based on your pick, we'll set this up as:
           </p>
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background border border-state-open/30 text-[0.74rem] font-semibold">
             <span className="text-muted-foreground text-[0.68rem]">Document</span>
-            <span className="text-foreground">{cur.docType === 'CO' ? 'Change Order (CO)' : 'Work Order (WO)'}</span>
+            <span className="text-foreground">{cur!.docType === 'CO' ? 'Change Order (CO)' : 'Work Order (WO)'}</span>
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background border border-state-open/30 text-[0.74rem] font-semibold">
             <span className="text-muted-foreground text-[0.68rem]">Billable</span>
-            <span className="text-foreground">{cur.billable === 'yes' ? 'Yes' : cur.billable === 'maybe' ? 'Maybe' : 'No'}</span>
+            <span className="text-foreground">{cur!.billable === 'yes' ? 'Yes' : cur!.billable === 'maybe' ? 'Maybe' : 'No'}</span>
           </span>
         </div>
       )}

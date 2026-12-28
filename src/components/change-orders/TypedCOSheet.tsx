@@ -1,10 +1,10 @@
 import { TypedSheet, SheetSection, SheetTotal, sheetDate } from '@/components/documents/TypedSheet';
 import type { ChangeOrder } from '@/types/changeOrder';
 
-export interface TypedScopeItem { id: string; name: string; description: string | null; location: string | null; review: string; amount?: number; hours?: number }
+export interface TypedScopeItem { id: string; name: string; description: string | null; location: string | null; review: string; amount?: number | undefined; hours?: number | undefined }
 export function TypedCOSheet({ co, projectName, siteAddress, from, to, status, items, total, totalLabel, materials, equipment, materialResponsible, equipmentResponsible }: {
   co: ChangeOrder; projectName: string; siteAddress: string; from: string; to: string; status: string; items: TypedScopeItem[];
-  total?: number; totalLabel: string; materials: { id: string; description: string; quantity: number; uom: string }[];
+  total?: number | undefined; totalLabel: string; materials: { id: string; description: string; quantity: number; uom: string }[];
   equipment: { id: string; description: string; duration_note: string | null }[]; materialResponsible: string; equipmentResponsible: string;
 }) {
   return <TypedSheet title={co.document_type === 'WO' ? 'Work Order' : 'Change Order'} number={co.co_number || '—'} status={status} signatures={['Requested by', 'Approved by']}

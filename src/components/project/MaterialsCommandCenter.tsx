@@ -8,7 +8,7 @@ import { CollapseToggle } from '@/components/ui/collapse-toggle';
 
 interface MaterialsCommandCenterProps {
   financials: ProjectFinancials;
-  projectId?: string;
+  projectId?: string | undefined;
 }
 
 interface PackBudget {

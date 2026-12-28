@@ -6,7 +6,7 @@ interface CaptureVoiceInputProps {
   onRecord: (blob: Blob) => void;
   hasRecording: boolean;
   onClear: () => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export function CaptureVoiceInput({ onRecord, hasRecording, onClear, disabled }: CaptureVoiceInputProps) {

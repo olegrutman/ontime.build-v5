@@ -44,12 +44,12 @@ export interface TeamMember {
   contactName: string;
   contactEmail: string;
   role: TeamRole;
-  trade?: Trade;
-  tradeCustom?: string;
+  trade?: Trade | undefined;
+  tradeCustom?: string | undefined;
   /** Set when selecting an existing org from search */
-  orgId?: string;
+  orgId?: string | undefined;
   /** Set when selecting an existing user from search */
-  userId?: string;
+  userId?: string | undefined;
 }
 
 export interface ProjectContract {
@@ -57,9 +57,9 @@ export interface ProjectContract {
   contractSum: number;
   retainagePercent: number;
   allowMobilization: boolean;
-  notes?: string;
+  notes?: string | undefined;
   // Who is responsible for material costs (GC or TC)
-  materialResponsibility?: 'GC' | 'TC';
+  materialResponsibility?: 'GC' | 'TC' | undefined;
 }
 
 export interface ProjectBasics {
@@ -69,62 +69,62 @@ export interface ProjectBasics {
   city: string;
   state: string;
   zip: string;
-  startDate?: string;
+  startDate?: string | undefined;
 }
 
 export interface ScopeDetails {
   // Single Family fields
-  homeType?: 'Custom Home' | 'Track Home';
-  floors?: number;
-  foundationType?: 'Slab' | 'Crawl Space' | 'Basement';
-  basementType?: 'Walkout' | 'Garden Level' | 'Standard';
-  basementFinish?: 'Finished' | 'Unfinished' | 'Partially Finished';
-  stairsType?: 'Field Built' | 'Manufactured' | 'Both';
-  hasElevator?: boolean;
-  shaftType?: string;
-  shaftTypeNotes?: string;
-  roofType?: 'Gable' | 'Hip' | 'Flat' | 'Mixed';
-  hasRoofDeck?: boolean;
-  roofDeckType?: 'Framed' | 'Concrete' | 'Other';
-  hasCoveredPorches?: boolean;
-  hasBalconies?: boolean;
-  balconyType?: string;
-  deckingIncluded?: boolean;
-  deckingType?: string;
-  deckingTypeOther?: string;
-  sidingIncluded?: boolean;
-  sidingMaterials?: string[];
-  sidingMaterialOther?: string;
-  decorativeIncluded?: boolean;
-  decorativeItems?: string[];
-  decorativeItemOther?: string;
-  fasciaIncluded?: boolean;
-  soffitIncluded?: boolean;
-  fasciaSoffitMaterial?: string;
-  fasciaSoffitMaterialOther?: string;
-  windowsIncluded?: boolean;
-  wrbIncluded?: boolean;
-  extDoorsIncluded?: boolean;
-  extDoorTypes?: string[];
-  roofDeckFinish?: 'Finished' | 'Unfinished';
-  roofDeckDecking?: string;
+  homeType?: 'Custom Home' | 'Track Home' | undefined;
+  floors?: number | undefined;
+  foundationType?: 'Slab' | 'Crawl Space' | 'Basement' | undefined;
+  basementType?: 'Walkout' | 'Garden Level' | 'Standard' | undefined;
+  basementFinish?: 'Finished' | 'Unfinished' | 'Partially Finished' | undefined;
+  stairsType?: 'Field Built' | 'Manufactured' | 'Both' | undefined;
+  hasElevator?: boolean | undefined;
+  shaftType?: string | undefined;
+  shaftTypeNotes?: string | undefined;
+  roofType?: 'Gable' | 'Hip' | 'Flat' | 'Mixed' | undefined;
+  hasRoofDeck?: boolean | undefined;
+  roofDeckType?: 'Framed' | 'Concrete' | 'Other' | undefined;
+  hasCoveredPorches?: boolean | undefined;
+  hasBalconies?: boolean | undefined;
+  balconyType?: string | undefined;
+  deckingIncluded?: boolean | undefined;
+  deckingType?: string | undefined;
+  deckingTypeOther?: string | undefined;
+  sidingIncluded?: boolean | undefined;
+  sidingMaterials?: string[] | undefined;
+  sidingMaterialOther?: string | undefined;
+  decorativeIncluded?: boolean | undefined;
+  decorativeItems?: string[] | undefined;
+  decorativeItemOther?: string | undefined;
+  fasciaIncluded?: boolean | undefined;
+  soffitIncluded?: boolean | undefined;
+  fasciaSoffitMaterial?: string | undefined;
+  fasciaSoffitMaterialOther?: string | undefined;
+  windowsIncluded?: boolean | undefined;
+  wrbIncluded?: boolean | undefined;
+  extDoorsIncluded?: boolean | undefined;
+  extDoorTypes?: string[] | undefined;
+  roofDeckFinish?: 'Finished' | 'Unfinished' | undefined;
+  roofDeckDecking?: string | undefined;
   // Multi-building fields
-  numBuildings?: number;
-  stories?: number;
-  constructionType?: string;
-  constructionTypeOther?: string;
+  numBuildings?: number | undefined;
+  stories?: number | undefined;
+  constructionType?: string | undefined;
+  constructionTypeOther?: string | undefined;
   // Townhome/Duplex specific
-  numUnits?: number;
-  storiesPerUnit?: number;
-  hasSharedWalls?: boolean;
+  numUnits?: number | undefined;
+  storiesPerUnit?: number | undefined;
+  hasSharedWalls?: boolean | undefined;
   // New sizing & method fields
-  totalSqft?: number;
-  lotSizeAcres?: number;
-  bedrooms?: number;
-  bathrooms?: number;
-  garageType?: 'Attached' | 'Detached' | 'None';
-  garageCars?: number;
-  framingMethod?: 'Stick Frame' | 'Panelized' | 'Hybrid';
+  totalSqft?: number | undefined;
+  lotSizeAcres?: number | undefined;
+  bedrooms?: number | undefined;
+  bathrooms?: number | undefined;
+  garageType?: 'Attached' | 'Detached' | 'None' | undefined;
+  garageCars?: number | undefined;
+  framingMethod?: 'Stick Frame' | 'Panelized' | 'Hybrid' | undefined;
 }
 
 export interface NewProjectWizardData {
@@ -132,7 +132,7 @@ export interface NewProjectWizardData {
   team: TeamMember[];
   scope: ScopeDetails;
   contracts: ProjectContract[];
-  projectId?: string; // Set after basics are saved
+  projectId?: string | undefined; // Set after basics are saved
 }
 
 export const WIZARD_STEPS = [

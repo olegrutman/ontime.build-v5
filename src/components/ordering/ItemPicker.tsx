@@ -20,8 +20,8 @@ interface CatalogSearchResult {
   category: string; // Keep as string to avoid type conflicts with DB enum
   description: string;
   uom_default: string;
-  size_or_spec?: string;
-  search_keywords?: string[];
+  size_or_spec?: string | undefined;
+  search_keywords?: string[] | undefined;
   rank: number;
 }
 
@@ -43,10 +43,10 @@ export function ItemPicker({ onAddItem, onClose }: ItemPickerProps) {
   const [lumberData, setLumberData] = useState<{
     pieces: number;
     lengthFt: number;
-    widthIn?: number;
-    thicknessIn?: number;
-    computedBf?: number;
-    computedLf?: number;
+    widthIn?: number | undefined;
+    thicknessIn?: number | undefined;
+    computedBf?: number | undefined;
+    computedLf?: number | undefined;
     quantity: number;
     uom: string;
   } | null>(null);
@@ -80,7 +80,7 @@ export function ItemPicker({ onAddItem, onClose }: ItemPickerProps) {
     setSearching(true);
     const { data, error } = await supabase.rpc('search_catalog', {
       search_query: searchQuery.trim() || '',
-      category_filter: cat || null,
+      category_filter: (cat || null)!,
       supplier_filter: null,
     });
 

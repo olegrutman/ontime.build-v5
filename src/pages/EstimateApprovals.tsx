@@ -1,5 +1,6 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { AppLayout } from '@/components/layout';
@@ -25,8 +26,8 @@ interface SupplierEstimate {
   created_at: string;
   project_id: string;
   supplier_org_id: string;
-  project?: { id: string; name: string } | null;
-  supplier_org?: { id: string; name: string; org_code: string } | null;
+  project?: { id: string; name: string } | null | undefined;
+  supplier_org?: { id: string; name: string; org_code: string } | null | undefined;
 }
 
 interface EstimateLineItem {
@@ -97,7 +98,7 @@ export default function EstimateApprovals() {
       setLoading(false);
       return;
     }
-    setEstimates(data || []);
+    setEstimates((data || [])!);
     setLoading(false);
   };
 
@@ -123,11 +124,11 @@ export default function EstimateApprovals() {
   const handleApprove = async (estimateId: string) => {
     const { data, error } = await supabase
       .from('supplier_estimates')
-      .update({ 
+      .update(omitUndefined({ 
         status: 'APPROVED',
         approved_at: new Date().toISOString(),
         approved_by: user?.id,
-      })
+      }))
       .eq('id', estimateId)
       .select();
 

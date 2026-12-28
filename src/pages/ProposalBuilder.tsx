@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from '@/lib/router-compat';
 import { ArrowLeft, ArrowDown, ArrowUp, FileText, Loader2, Sparkles, X } from 'lucide-react';
 import { BrandLockup } from '@/components/brand/BrandLockup';
 import { Switch } from '@/components/ui/switch';
@@ -38,7 +38,7 @@ Schedule commences upon written acceptance and access to the work area.
 Permits, engineering, and testing fees are billed at cost unless stated otherwise.`;
 
 export default function ProposalBuilder() {
-  const { id: projectId, proposalId } = useParams<{ id: string; proposalId?: string }>();
+  const { id: projectId, proposalId } = useParams<{ id: string; proposalId?: string | undefined }>();
   const isEdit = !!proposalId;
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -111,7 +111,7 @@ export default function ProposalBuilder() {
         body: { co_ids: orderedIds, scope_type: scopeType ?? 'labor_materials_equipment' },
       });
       if (error) {
-        const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
+        const body = await (error as { context?: Response | undefined }).context?.json?.().catch(() => null);
         throw new Error(body?.error ?? 'Could not write the summary');
       }
       if (data?.summary) { setIntro(data.summary); toast.success('Summary written — review and edit it before saving.'); }
@@ -143,14 +143,14 @@ export default function ProposalBuilder() {
   useEffect(() => {
     if (!parties || partiesHydrated || isEdit) return;
     setSiteAddress(formatProposalAddress(parties.site_address));
-    if (parties.recipients.length === 1) fillRecipient(parties.recipients[0].id);
+    if (parties.recipients.length === 1) fillRecipient(parties.recipients[0]!.id);
     else if (parties.issuer.type === 'GC') {
       const owner = parties.owner;
-      setClientName(String(owner?.name ?? owner?.full_name ?? ''));
-      setClientCompany(String(owner?.company ?? owner?.company_name ?? ''));
-      setClientEmail(String(owner?.email ?? parties.owner_email ?? ''));
-      setClientPhone(String(owner?.phone ?? ''));
-      setClientAddress(formatProposalAddress(owner?.address));
+      setClientName(String(owner?.["name"] ?? owner?.["full_name"] ?? ''));
+      setClientCompany(String(owner?.["company"] ?? owner?.["company_name"] ?? ''));
+      setClientEmail(String(owner?.["email"] ?? parties.owner_email ?? ''));
+      setClientPhone(String(owner?.["phone"] ?? ''));
+      setClientAddress(formatProposalAddress(owner?.["address"]));
     }
     setPartiesHydrated(true);
   }, [parties, partiesHydrated, isEdit]);
@@ -197,10 +197,10 @@ export default function ProposalBuilder() {
       id: co.id,
       number: co.co_number ?? '—',
       title: co.title ?? 'Untitled',
-      description: (co as unknown as { problem_summary?: string }).problem_summary || co.reason_note || '',
+      description: (co as unknown as { problem_summary?: string | undefined }).problem_summary || co.reason_note || '',
       location: co.location_tag,
       scope: scopeItems.filter(item => item.co_id === co.id),
-      amount: (co as { display_total?: number }).display_total ?? 0,
+      amount: (co as { display_total?: number | undefined }).display_total ?? 0,
     }));
 
   const markupPct = Number(markup) || 0;
@@ -227,7 +227,7 @@ export default function ProposalBuilder() {
       payment_terms: paymentTerms.trim() || null,
       markup_percent: markupPct,
       tax_percent: taxPct,
-      recipient_org_id: parties?.issuer.type === 'GC' ? null : recipientId || parties?.recipients.find(p => p.name === clientCompany)?.id || (parties?.recipients.length === 1 ? parties.recipients[0].id : null),
+      recipient_org_id: parties?.issuer.type === 'GC' ? null : recipientId || parties?.recipients.find(p => p.name === clientCompany)?.id || (parties?.recipients.length === 1 ? parties.recipients[0]!.id : null),
       client_name: clientName,
       client_company: clientCompany,
       client_email: clientEmail,
@@ -262,7 +262,7 @@ export default function ProposalBuilder() {
       toast.error('A project contract must identify the company that pays for this work.');
       return;
     }
-    const selectedRecipient = recipientId || parties.recipients.find(p => p.name === clientCompany)?.id || (parties.recipients.length === 1 ? parties.recipients[0].id : undefined);
+    const selectedRecipient = recipientId || parties.recipients.find(p => p.name === clientCompany)?.id || (parties.recipients.length === 1 ? parties.recipients[0]!.id : undefined);
     if (parties.issuer.type !== 'GC' && !selectedRecipient) {
       toast.error('Choose the paying company before creating the proposal.');
       return;

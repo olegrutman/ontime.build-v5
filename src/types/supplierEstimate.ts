@@ -5,36 +5,36 @@ export interface SupplierProjectEstimate {
   id: string;
   supplier_org_id: string;
   project_id: string;
-  change_order_id?: string | null;
-  scope?: SupplierEstimateScope;
+  change_order_id?: string | null | undefined;
+  scope?: SupplierEstimateScope | undefined;
   name: string;
   status: SupplierEstimateStatus;
   total_amount: number;
-  submitted_at?: string | null;
-  approved_at?: string | null;
-  approved_by?: string | null;
-  notes?: string | null;
+  submitted_at?: string | null | undefined;
+  approved_at?: string | null | undefined;
+  approved_by?: string | null | undefined;
+  notes?: string | null | undefined;
   created_at: string;
-  sales_tax_percent?: number | null;
+  sales_tax_percent?: number | null | undefined;
   updated_at: string;
   // Joined data
-  project?: { id: string; name: string } | null;
-  change_order?: { id: string; title: string; co_number?: string | null; document_type?: string | null } | null;
+  project?: { id: string; name: string } | null | undefined;
+  change_order?: { id: string; title: string; co_number?: string | null | undefined; document_type?: string | null | undefined } | null | undefined;
 }
 
 
 export interface SupplierEstimateItem {
   id: string;
   estimate_id: string;
-  supplier_sku?: string | null;
+  supplier_sku?: string | null | undefined;
   description: string;
   quantity: number;
   uom: string;
   unit_price: number;
   line_total: number;
-  notes?: string | null;
-  pack_name?: string | null;
-  catalog_item_id?: string | null;
+  notes?: string | null | undefined;
+  pack_name?: string | null | undefined;
+  catalog_item_id?: string | null | undefined;
   created_at: string;
 }
 

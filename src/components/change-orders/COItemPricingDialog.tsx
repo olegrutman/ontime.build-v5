@@ -40,20 +40,20 @@ function EntryRow({
   crewSent = true,
   waitingLabel = 'Review needed',
 }: {
-  crewSent?: boolean;
-  waitingLabel?: string;
+  crewSent?: boolean | undefined;
+  waitingLabel?: string | undefined;
   entry: COLaborEntry;
-  privateEntry?: boolean;
-  downstream?: boolean;
-  hideRates?: boolean;
+  privateEntry?: boolean | undefined;
+  downstream?: boolean | undefined;
+  hideRates?: boolean | undefined;
   editable: boolean;
   deleting: boolean;
   onEdit: () => void;
   onDelete: () => void;
-  showApproval?: boolean;
-  onApproval?: (approved: boolean) => void;
-  showCrewReview?: boolean;
-  onCrewReview?: (decision: 'approved' | 'rejected', note?: string) => Promise<void>;
+  showApproval?: boolean | undefined;
+  onApproval?: ((approved: boolean) => void) | undefined;
+  showCrewReview?: boolean | undefined;
+  onCrewReview?: ((decision: 'approved' | 'rejected', note?: string) => Promise<void>) | undefined;
 }) {
   const [rejecting, setRejecting] = useState(false);
   const [rejectionNote, setRejectionNote] = useState('');
@@ -189,25 +189,25 @@ function EntryRow({
 
 interface COItemPricingDialogProps {
   /** Agreement-scoped status tags from the item row. */
-  agreementTags?: React.ReactNode;
+  agreementTags?: React.ReactNode | undefined;
   /** Crew view hides the hiring company's upstream decision. */
-  hideUpstreamReview?: boolean;
-  crewPricingSent?: boolean;
-  hirerName?: string;
-  onSendCrewPricing?: () => void;
-  sendingCrewPricing?: boolean;
+  hideUpstreamReview?: boolean | undefined;
+  crewPricingSent?: boolean | undefined;
+  hirerName?: string | undefined;
+  onSendCrewPricing?: (() => void) | undefined;
+  sendingCrewPricing?: boolean | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  openFormOnOpen?: boolean;
+  openFormOnOpen?: boolean | undefined;
   /** Which section the window opens on. */
-  initialTab?: 'billing' | 'private';
+  initialTab?: 'billing' | 'private' | undefined;
   item: COLineItem;
   laborEntries: COLaborEntry[];
   coId: string;
   orgId: string;
   pricingType: COPricingType;
-  nteCap?: number | null;
-  nteUsed?: number;
+  nteCap?: number | null | undefined;
+  nteUsed?: number | undefined;
   isGC: boolean;
   isTC: boolean;
   isFC: boolean;
@@ -217,17 +217,17 @@ interface COItemPricingDialogProps {
   onRefresh: () => void;
   markupVisibility: MarkupVisibility;
   canReview: boolean;
-  provisionalAmount?: number;
-  confirmingCrewPrice?: boolean;
-  onConfirmCrewPrice?: () => void;
-  laborPricingMethod?: COLaborPricingMethod;
-  canChangeLaborPricingMethod?: boolean;
-  crewMethodBlockedReason?: string | null;
-  onLaborPricingMethodChange?: (method: COLaborPricingMethod) => Promise<void>;
-  canCompleteItem?: boolean;
+  provisionalAmount?: number | undefined;
+  confirmingCrewPrice?: boolean | undefined;
+  onConfirmCrewPrice?: (() => void) | undefined;
+  laborPricingMethod?: COLaborPricingMethod | undefined;
+  canChangeLaborPricingMethod?: boolean | undefined;
+  crewMethodBlockedReason?: string | null | undefined;
+  onLaborPricingMethodChange?: ((method: COLaborPricingMethod) => Promise<void>) | undefined;
+  canCompleteItem?: boolean | undefined;
   /** The item's own completed / reopen control. */
-  completionControl?: React.ReactNode;
-  completionNote?: string;
+  completionControl?: React.ReactNode | undefined;
+  completionNote?: string | undefined;
 }
 
 export function COItemPricingDialog({
@@ -328,7 +328,7 @@ export function COItemPricingDialog({
   const gcSummaryOnly = isGC && markupVisibility === 'summary';
   const enteredByRole = isFC ? 'FC' as const : 'TC' as const;
   const showGCApproval = isGC && (pricingType === 'tm' || pricingType === 'nte');
-  const cleanDescription = (item.description ?? '').replace(/\*+/g, '').split(/\n\s*Scope\s*:/i)[0].trim();
+  const cleanDescription = (item.description ?? '').replace(/\*+/g, '').split(/\n\s*Scope\s*:/i)[0]!.trim();
   const friendlyUnit = item.unit?.toUpperCase() === 'EA' ? 'each' : item.unit?.toUpperCase() === 'LF' ? 'linear ft' : item.unit;
 
   function canEditEntry(entry: COLaborEntry) {
@@ -383,7 +383,7 @@ export function COItemPricingDialog({
     const { error } = await supabase.rpc('review_fc_labor_entry', {
       _entry_id: entryId,
       _decision: decision,
-      _note: note?.trim() || null,
+      _note: (note?.trim() || null)!,
     });
     if (error) {
       toast.error(error.message);
@@ -393,7 +393,7 @@ export function COItemPricingDialog({
     onRefresh();
   }
 
-  function renderRows(rows: COLaborEntry[], options: { privateEntry?: boolean; downstream?: boolean; hideRates?: boolean } = {}) {
+  function renderRows(rows: COLaborEntry[], options: { privateEntry?: boolean | undefined; downstream?: boolean | undefined; hideRates?: boolean | undefined } = {}) {
     return (
       <div className="divide-y divide-border/60 rounded-xl border border-border bg-card">
         {rows.map(entry => (

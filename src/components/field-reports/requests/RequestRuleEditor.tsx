@@ -10,7 +10,7 @@ import { DAY_OPTIONS, HOUR_OPTIONS, REQUEST_KINDS, formatHour, validateRuleDraft
 const AUTO = 'auto';
 const NONE = 'none';
 
-function Choice({ on, onClick, children, label, className }: { on: boolean; onClick: () => void; children: React.ReactNode; label?: string; className?: string }) {
+function Choice({ on, onClick, children, label, className }: { on: boolean; onClick: () => void; children: React.ReactNode; label?: string | undefined; className?: string | undefined }) {
   return (
     <button type="button" aria-pressed={on} aria-label={label} onClick={onClick}
       className={cn('min-h-10 shrink-0 rounded-xl border px-3 text-sm font-semibold transition-colors',
@@ -36,8 +36,8 @@ type Props = {
   onChange: (draft: RuleDraft) => void;
   onSave: () => void;
   onCancel: () => void;
-  onDelete?: () => void;
-  onAskNow?: () => void;
+  onDelete?: (() => void) | undefined;
+  onAskNow?: (() => void) | undefined;
 };
 
 /** Who, which job, what, when and how — for one request a company sends to a company it hired. */
@@ -61,7 +61,7 @@ export function RequestRuleEditor({ draft, options, busy, onChange, onSave, onCa
         {isNew ? (
           <Select value={draft.project_id} onValueChange={(project_id) => {
             const first = options.filter((o) => o.project_id === project_id);
-            set({ project_id, target_org_id: first.length === 1 ? first[0].target_org_id : '', recipient_user_id: null });
+            set({ project_id, target_org_id: first.length === 1 ? first[0]!.target_org_id : '', recipient_user_id: null });
           }}>
             <SelectTrigger aria-label="Which job"><SelectValue placeholder="Choose a job" /></SelectTrigger>
             <SelectContent>{projects.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>

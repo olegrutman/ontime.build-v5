@@ -3,7 +3,7 @@ import { Minus, Plus, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ManpowerEntry {
-  org_id?: string | null;
+  org_id?: string | null | undefined;
   trade: string;
   headcount: number;
 }
@@ -12,7 +12,7 @@ interface ManpowerCardProps {
   entries: ManpowerEntry[];
   projectTrades: { org_id: string | null; trade: string }[];
   onChange: (entries: ManpowerEntry[]) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export function ManpowerCard({ entries, projectTrades, onChange, disabled }: ManpowerCardProps) {

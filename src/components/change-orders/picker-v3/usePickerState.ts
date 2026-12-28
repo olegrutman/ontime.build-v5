@@ -27,7 +27,7 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
       for (const t of action.locationTypes) {
         for (const s of LOCATION_SYSTEMS[t] ?? []) allowed.add(s);
       }
-      const keepSystem = cur.system && allowed.has(cur.system);
+      const keepSystem = cur!.system && allowed.has(cur!.system);
       return updateItem({
         locations: action.locations,
         locationTypes: action.locationTypes,
@@ -36,14 +36,14 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
     }
 
     case 'TOGGLE_MULTI_LOCATION': {
-      const multi = !cur.multiLocation;
-      const locs = !multi && cur.locations.length > 1 ? [cur.locations[0]] : cur.locations;
-      const types = !multi && cur.locationTypes.length > 1 ? [cur.locationTypes[0]] : cur.locationTypes;
-      return updateItem({ multiLocation: multi, locations: locs, locationTypes: types });
+      const multi = !cur!.multiLocation;
+      const locs = !multi && cur!.locations.length > 1 ? [cur!.locations[0]] : cur!.locations;
+      const types = !multi && cur!.locationTypes.length > 1 ? [cur!.locationTypes[0]] : cur!.locationTypes;
+      return updateItem({ multiLocation: multi, locations: locs!, locationTypes: types! });
     }
 
     case 'SET_SYSTEM': {
-      const keepCause = isCauseAllowedForSystem(cur.causeId, action.systemId);
+      const keepCause = isCauseAllowedForSystem(cur!.causeId, action.systemId);
       return updateItem({
         system: action.systemId,
         systemName: action.systemName,
@@ -63,7 +63,7 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
       // Like SET_SYSTEM but preserves the user's already-selected work types.
       // Used by the Step 2 mismatch banner when we swap the system label to
       // match the items they picked (instead of throwing the items away).
-      const keepCause = isCauseAllowedForSystem(cur.causeId, action.systemId);
+      const keepCause = isCauseAllowedForSystem(cur!.causeId, action.systemId);
       return updateItem({
         system: action.systemId,
         systemName: action.systemName,
@@ -86,9 +86,9 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
       return updateItem({ pricingType: action.pricingType, pricingName: action.pricingName, pricingConfirmed: true });
 
     case 'TOGGLE_WORK_TYPE': {
-      const wt = new Set(cur.workTypes);
-      const wn = { ...cur.workNames };
-      const ws = { ...(cur.workScenario ?? {}) };
+      const wt = new Set(cur!.workTypes);
+      const wn = { ...cur!.workNames };
+      const ws = { ...(cur!.workScenario ?? {}) };
       if (wt.has(action.workTypeId)) {
         wt.delete(action.workTypeId);
         delete wn[action.workTypeId];
@@ -103,9 +103,9 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
 
     case 'APPLY_SCENARIO': {
       // Choosing a situation ticks every suggested fix; the user unticks what does not apply.
-      const wt = new Set(cur.workTypes);
-      const wn = { ...cur.workNames };
-      const ws = { ...(cur.workScenario ?? {}) };
+      const wt = new Set(cur!.workTypes);
+      const wn = { ...cur!.workNames };
+      const ws = { ...(cur!.workScenario ?? {}) };
       for (const line of action.lines) {
         wt.add(line.id);
         wn[line.id] = line.name;
@@ -115,9 +115,9 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
     }
 
     case 'CLEAR_SCENARIO': {
-      const wt = new Set(cur.workTypes);
-      const wn = { ...cur.workNames };
-      const ws = { ...(cur.workScenario ?? {}) };
+      const wt = new Set(cur!.workTypes);
+      const wn = { ...cur!.workNames };
+      const ws = { ...(cur!.workScenario ?? {}) };
       for (const id of action.lineIds) {
         wt.delete(id);
         delete wn[id];
@@ -159,14 +159,14 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
     case 'ADD_ITEM': {
       const newItem = blankItem();
       // inherit shared fields from current item
-      newItem.causeId = cur.causeId;
-      newItem.causeName = cur.causeName;
-      newItem.docType = cur.docType;
-      newItem.billable = cur.billable;
-      newItem.reason = cur.reason;
-      newItem.pricingType = cur.pricingType;
-      newItem.pricingName = cur.pricingName;
-      newItem.tone = cur.tone;
+      newItem.causeId = cur!.causeId;
+      newItem.causeName = cur!.causeName;
+      newItem.docType = cur!.docType;
+      newItem.billable = cur!.billable;
+      newItem.reason = cur!.reason;
+      newItem.pricingType = cur!.pricingType;
+      newItem.pricingName = cur!.pricingName;
+      newItem.tone = cur!.tone;
       return {
         ...state,
         items: [...state.items, newItem],

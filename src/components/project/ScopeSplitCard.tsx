@@ -16,7 +16,7 @@ interface Props {
   projectId: string;
   tcOrgId: string;
   fcOrgs: { id: string; name: string }[];
-  embedded?: boolean;
+  embedded?: boolean | undefined;
 }
 
 export function ScopeSplitCard({ projectId, tcOrgId, fcOrgs, embedded }: Props) {
@@ -107,7 +107,7 @@ export function ScopeSplitCard({ projectId, tcOrgId, fcOrgs, embedded }: Props) 
         inserts.push({
           project_id: projectId,
           scope_item_id: item.id,
-          assigned_to_org_id: isFc ? fcOrgs[0].id : tcOrgId,
+          assigned_to_org_id: isFc ? fcOrgs[0]!.id : tcOrgId,
           assigned_role: isFc ? 'Crew' : 'Subcontractor',
         });
       }

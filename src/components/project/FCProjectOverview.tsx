@@ -18,10 +18,10 @@ import { crewBudgetComparison, withCrewSpending } from '@/lib/crewTracker';
 
 interface Props {
   projectId: string;
-  projectName?: string;
+  projectName?: string | undefined;
   financials: ProjectFinancials;
   onNavigate: (tab: string) => void;
-  isTM?: boolean;
+  isTM?: boolean | undefined;
 }
 
 const NOT_SET = 'Not set';

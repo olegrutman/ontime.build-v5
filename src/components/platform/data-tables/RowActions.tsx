@@ -14,7 +14,7 @@ import {
 
 interface Props {
   onDelete: () => void;
-  isPending?: boolean;
+  isPending?: boolean | undefined;
 }
 
 export function RowActions({ onDelete, isPending }: Props) {

@@ -6,7 +6,7 @@ import { StickyNote } from 'lucide-react';
 interface QuickNotesCardProps {
   notes: string;
   onChange: (notes: string) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export function QuickNotesCard({ notes, onChange, disabled }: QuickNotesCardProps) {
@@ -43,7 +43,7 @@ export function QuickNotesCard({ notes, onChange, disabled }: QuickNotesCardProp
         disabled={disabled}
         placeholder="Tap chips above or type here..."
         rows={2}
-        className="w-full rounded-lg border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring resize-none disabled:opacity-50"
+        className="w-full rounded-lg border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-ring resize-none disabled:opacity-50"
       />
     </div>
   );

@@ -27,9 +27,9 @@ interface ReviewContext {
   agreement: TMAgreement;
   orderStatus: string | null | undefined;
   /** Crew agreement only: the crew's entries have been handed to its hiring company. */
-  crewSent?: boolean;
+  crewSent?: boolean | undefined;
   /** Crew agreement only: when the crew last sent its pricing while newer entries are still unsent. */
-  sentThrough?: string | null;
+  sentThrough?: string | null | undefined;
 }
 
 /**
@@ -38,7 +38,7 @@ interface ReviewContext {
  * agreement follows the order's own submission and approval.
  */
 export function tmEntryReview(
-  entry: { crew_review_status?: string | null; created_at?: string | null },
+  entry: { crew_review_status?: string | null | undefined; created_at?: string | null | undefined },
   { agreement, orderStatus, crewSent = false, sentThrough = null }: ReviewContext,
 ): TMEntryReview {
   const authorized = orderStatus === 'approved' || orderStatus === 'contracted';
@@ -104,7 +104,7 @@ export function tmSummary(rows: readonly TMRow[]): TMSummary {
 }
 
 /** One shared hourly rate, or null when entries use different rates or lump sums. */
-export function tmUniformRate(entries: readonly { pricing_mode?: string | null; hourly_rate?: number | null }[]): number | null {
+export function tmUniformRate(entries: readonly { pricing_mode?: string | null | undefined; hourly_rate?: number | null | undefined }[]): number | null {
   if (entries.length === 0 || entries.some(entry => entry.pricing_mode !== 'hourly')) return null;
   const rates = new Set(entries.map(entry => Number(entry.hourly_rate ?? 0)));
   return rates.size === 1 ? [...rates][0] : null;

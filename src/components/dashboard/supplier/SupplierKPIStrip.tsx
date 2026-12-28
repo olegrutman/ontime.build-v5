@@ -10,7 +10,7 @@ interface KPICardProps {
   tagColor: 'green' | 'red' | 'amber' | 'neutral';
   subText: string;
   delay: number;
-  raw?: boolean;
+  raw?: boolean | undefined;
 }
 
 function KPICard({ label, value, tag, tagColor, subText, delay, raw }: KPICardProps) {

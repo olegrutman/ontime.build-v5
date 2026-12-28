@@ -28,12 +28,12 @@ export const PRICING_TYPE_GUIDE: Record<COPricingType, { name: string; what: str
 export type PricingTypeChangeMode = 'direct' | 'approval' | 'blocked';
 
 export interface PricingTypeOrderFields {
-  status?: string | null;
-  completed_at?: string | null;
-  org_id?: string | null;
-  assigned_to_org_id?: string | null;
-  created_by_role?: string | null;
-  originating_org_id?: string | null;
+  status?: string | null | undefined;
+  completed_at?: string | null | undefined;
+  org_id?: string | null | undefined;
+  assigned_to_org_id?: string | null | undefined;
+  created_by_role?: string | null | undefined;
+  originating_org_id?: string | null | undefined;
 }
 
 /** A crew-started order its hirer is still pricing: it has not gone to the next company up yet. */

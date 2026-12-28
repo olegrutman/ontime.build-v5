@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router-compat';
 import { format } from 'date-fns';
 import { ArrowLeft, ArrowRight, CalendarDays, Camera, ClipboardList, Clock3, FileText, Loader2, Plus, Search, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -29,7 +29,7 @@ async function allRows(table: string, projectId: string) {
   }
 }
 const labels: Record<string, string> = { draft: 'Draft', submitted: 'Awaiting review', crew_confirmed: 'Awaiting review', reviewed: 'Reviewed', released: 'Released' };
-export function DailyReportsPage({ projectId, projectName = 'Project', projectAddress }: { projectId: string; projectName?: string; projectAddress?: string }) {
+export function DailyReportsPage({ projectId, projectName = 'Project', projectAddress }: { projectId: string; projectName?: string | undefined; projectAddress?: string | undefined }) {
   const { user, userOrgRoles } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();

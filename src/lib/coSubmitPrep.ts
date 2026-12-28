@@ -1,3 +1,4 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { supabase } from '@/integrations/supabase/client';
 import { computeFcPricingBase } from '@/lib/fcPricingBase';
 import { submittedLaborTotal } from '@/lib/coInvoiceRows';
@@ -53,22 +54,22 @@ interface SnapshotArgs {
   projectId: string;
   isTC: boolean;
   currentOrgId: string;
-  useFcPricingBase?: boolean | null;
-  pricingType?: string | null;
+  useFcPricingBase?: boolean | null | undefined;
+  pricingType?: string | null | undefined;
   financials?: {
-    grandTotal?: number;
+    grandTotal?: number | undefined;
     /** grandTotal minus categories the GC procures — what the GC actually owes. */
-    billableGrandTotal?: number;
-    billableMaterialsTotal?: number;
-    billableEquipmentTotal?: number;
-    laborTotal?: number;
-    materialsTotal?: number;
-    equipmentTotal?: number;
-    fcTotalHours?: number;
-    fcLumpSumTotal?: number;
-    approvedFcTotalHours?: number;
-    approvedFcLumpSumTotal?: number;
-  } | null;
+    billableGrandTotal?: number | undefined;
+    billableMaterialsTotal?: number | undefined;
+    billableEquipmentTotal?: number | undefined;
+    laborTotal?: number | undefined;
+    materialsTotal?: number | undefined;
+    equipmentTotal?: number | undefined;
+    fcTotalHours?: number | undefined;
+    fcLumpSumTotal?: number | undefined;
+    approvedFcTotalHours?: number | undefined;
+    approvedFcLumpSumTotal?: number | undefined;
+  } | null | undefined;
 }
 
 /** Re-reads saved rows so stale screen state cannot forward an unpriced order. */
@@ -104,12 +105,12 @@ export async function snapshotCOSubmission({
   const updates: Record<string, any> = {};
   if (projTax) {
     const rate = (projTax.sales_tax_rate ?? 0) / 100;
-    updates.tax_rate_snapshot = projTax.sales_tax_rate ?? 0;
-    updates.labor_taxable_snapshot = projTax.labor_taxable ?? false;
-    updates.materials_tax = (financials?.billableMaterialsTotal ?? financials?.materialsTotal ?? 0) * rate;
-    updates.labor_tax = projTax.labor_taxable ? (financials?.laborTotal ?? 0) * rate : 0;
-    updates.equipment_tax = (financials?.billableEquipmentTotal ?? financials?.equipmentTotal ?? 0) * rate;
-    updates.total_tax = updates.materials_tax + updates.labor_tax + updates.equipment_tax;
+    updates["tax_rate_snapshot"] = projTax.sales_tax_rate ?? 0;
+    updates["labor_taxable_snapshot"] = projTax.labor_taxable ?? false;
+    updates["materials_tax"] = (financials?.billableMaterialsTotal ?? financials?.materialsTotal ?? 0) * rate;
+    updates["labor_tax"] = projTax.labor_taxable ? (financials?.laborTotal ?? 0) * rate : 0;
+    updates["equipment_tax"] = (financials?.billableEquipmentTotal ?? financials?.equipmentTotal ?? 0) * rate;
+    updates["total_tax"] = updates["materials_tax"] + updates["labor_tax"] + updates["equipment_tax"];
   }
 
   let laborPricingItems: ItemLaborPricingFields[] = [];
@@ -131,11 +132,11 @@ export async function snapshotCOSubmission({
       .maybeSingle();
     const rate = settings?.default_hourly_rate ?? 0;
     const markup = settings?.labor_markup_percent ?? 0;
-    updates.tc_snapshot_hourly_rate = rate;
-    updates.tc_snapshot_markup_percent = markup;
+    updates["tc_snapshot_hourly_rate"] = rate;
+    updates["tc_snapshot_markup_percent"] = markup;
     // Same rule as the on-screen calculation: price from what the crew actually
     // submitted (hours first, lump sum fallback), never from the pricing label.
-    updates.tc_submitted_price = computeFcPricingBase({
+    updates["tc_submitted_price"] = computeFcPricingBase({
       fcTotalHours: financials?.approvedFcTotalHours ?? financials?.fcTotalHours ?? 0,
       fcLumpSumTotal: financials?.approvedFcLumpSumTotal ?? financials?.fcLumpSumTotal ?? 0,
       hourlyRate: rate,
@@ -165,18 +166,18 @@ export async function snapshotCOSubmission({
       .eq('entered_by_role', 'TC')
       .eq('is_actual_cost', false);
     if (billableError) throw billableError;
-    updates.tc_submitted_price = submittedLaborTotal(billableRows ?? []);
+    updates["tc_submitted_price"] = submittedLaborTotal(billableRows ?? []);
 
   } else if (isTC) {
     await assertCrewUpstreamPricingReady(coId, currentOrgId, false);
 
     // Never freeze GC-procured materials/equipment into the price billed to the
     // GC — they pay those directly on their own PO.
-    updates.tc_submitted_price = financials?.billableGrandTotal ?? financials?.grandTotal ?? 0;
+    updates["tc_submitted_price"] = financials?.billableGrandTotal ?? financials?.grandTotal ?? 0;
   }
 
   if (Object.keys(updates).length === 0) return;
-  const { error } = await supabase.from('change_orders').update(updates).eq('id', coId);
+  const { error } = await supabase.from('change_orders').update(updates as TablesUpdate<"change_orders">).eq('id', coId);
   if (error) throw error;
 }
 
@@ -185,10 +186,10 @@ interface MaterializeArgs {
   orgId: string;
   hourlyRate: number;
   markupPercent: number;
-  pricingType?: string | null;
+  pricingType?: string | null | undefined;
   /** When omitted, retain the legacy all-items behavior used by existing tests/callers. */
-  items?: ItemLaborPricingFields[];
-  useFcPricingBase?: boolean;
+  items?: ItemLaborPricingFields[] | undefined;
+  useFcPricingBase?: boolean | undefined;
 }
 
 /**
@@ -344,7 +345,7 @@ export async function materializeCrewPricingForOrg({
 }: {
   coId: string;
   orgId: string;
-  pricingType?: string | null;
+  pricingType?: string | null | undefined;
 }): Promise<number> {
   const [settingsResult, itemsResult, coResult] = await Promise.all([
     supabase

@@ -16,7 +16,7 @@ interface OrgResult {
   org_name: string;
   org_type: string;
   org_trade: string | null;
-  org_address: { street?: string; city?: string; state?: string; zip?: string } | null;
+  org_address: { street?: string | undefined; city?: string | undefined; state?: string | undefined; zip?: string | undefined } | null;
   admin_name: string | null;
   allow_join_requests: boolean;
 }
@@ -40,9 +40,9 @@ export function JoinSearchStep({ onSelectOrg, onBack }: JoinSearchStepProps) {
     setHasSearched(true);
 
     const { data, error } = await supabase.rpc('search_organizations_for_join', {
-      _state: (state && state !== '__all__') ? state : null,
-      _trade: (trade && trade !== '__all__') ? trade : null,
-      _query: query || null,
+      _state: ((state && state !== '__all__') ? state : null)!,
+      _trade: ((trade && trade !== '__all__') ? trade : null)!,
+      _query: (query || null)!,
       _limit: 100,
     });
 

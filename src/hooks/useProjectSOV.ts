@@ -38,11 +38,11 @@ interface StaticListRules {
 interface StoryGeneratorRules {
   type: 'story_generator';
   defaults: {
-    include_windows?: boolean;
-    include_wrb?: boolean;
-    include_siding_sides?: string[];
-    include_per_floor_inspection?: boolean;
-    include_per_floor_final_punch?: boolean;
+    include_windows?: boolean | undefined;
+    include_wrb?: boolean | undefined;
+    include_siding_sides?: string[] | undefined;
+    include_per_floor_inspection?: boolean | undefined;
+    include_per_floor_final_punch?: boolean | undefined;
   };
   story_patterns: {
     level_1: string[];
@@ -58,7 +58,7 @@ interface StoryGeneratorRules {
 interface InheritRules {
   type: 'inherit';
   inherit_from: string;
-  add_items_end?: string[];
+  add_items_end?: string[] | undefined;
 }
 
 type GeneratorRules = StaticListRules | StoryGeneratorRules | InheritRules;
@@ -120,7 +120,7 @@ export function getTemplateKeyForProject(
 function getOrdinal(n: number): string {
   const s = ['th', 'st', 'nd', 'rd'];
   const v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  return n + (s[(v - 20) % 10] || s[v] || s[0])!;
 }
 
 // Generate items from story-based template
@@ -431,7 +431,7 @@ export function useProjectSOV(projectId: string | undefined) {
       const homeType = scopeDetails?.home_type || null;
       
       // Determine template
-      const templateKey = getTemplateKeyForProject(project.project_type, homeType);
+      const templateKey = getTemplateKeyForProject(project.project_type!, homeType);
       
       // Generate items
       const itemNames = await generateSOVFromTemplate(templateKey, stories, scopeDetails);

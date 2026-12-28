@@ -37,7 +37,7 @@ const {
   fetchMock: vi.fn(),
 }));
 
-vi.mock('react-router-dom', () => ({
+vi.mock('@/lib/router-compat', () => ({
   useNavigate: () => navigateMock,
 }));
 
@@ -84,7 +84,7 @@ class FakeMediaRecorder {
   ondataavailable: Listener = null;
   onstop: Listener = null;
 
-  constructor(_stream: MediaStream, opts?: { mimeType?: string }) {
+  constructor(_stream: MediaStream, opts?: { mimeType?: string | undefined }) {
     this.mimeType = opts?.mimeType ?? 'audio/webm';
     FakeMediaRecorder.instances.push(this);
   }
@@ -226,7 +226,7 @@ describe('VoicePNRecorder — end-to-end flow', () => {
     fireEvent.click(await screen.findByRole('button', { name: /send to general contractor/i }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    const form = fetchMock.mock.calls[0][1].body as FormData;
+    const form = fetchMock.mock.calls[0]![1].body as FormData;
     expect(form.get('voice_url')).toBeNull();
     // No signed URL attempted on failed upload.
     expect(createSignedUrlMock).not.toHaveBeenCalled();
@@ -287,7 +287,7 @@ describe('VoicePNRecorder — end-to-end flow', () => {
       vi.advanceTimersByTime(121_000);
     });
 
-    expect(FakeMediaRecorder.instances[0].state).toBe('inactive');
+    expect(FakeMediaRecorder.instances[0]!.state).toBe('inactive');
     expect(
       await screen.findByRole('button', { name: /send to general contractor/i }),
     ).toBeInTheDocument();

@@ -22,7 +22,7 @@ export async function attachInvoicePdf(invoiceId: string, submitting = false, sh
       body: { invoice_id: invoiceId, submitting, show_full_scope: showFullScope },
     });
     if (error) throw error;
-    return (data as { url?: string })?.url ?? null;
+    return (data as { url?: string | undefined })?.url ?? null;
   } catch (err) {
     console.error('Could not attach invoice PDF', err);
     return null;
@@ -43,7 +43,7 @@ export async function exportInvoicePdf(invoiceId: string, showFullScope: boolean
     body: { invoice_id: invoiceId, show_full_scope: showFullScope, export_only: true },
   });
   if (error) throw error;
-  const url = (data as { url?: string })?.url;
+  const url = (data as { url?: string | undefined })?.url;
   if (!url) throw new Error('Could not build the PDF');
   return url;
 }

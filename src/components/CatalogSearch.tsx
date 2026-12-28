@@ -8,7 +8,7 @@ import { Search, Package, Loader2, X } from 'lucide-react';
 import { CatalogSearchResult, CATALOG_CATEGORIES, CatalogCategory } from '@/types/supplier';
 
 interface CatalogSearchProps {
-  onSelectItem?: (item: CatalogSearchResult) => void;
+  onSelectItem?: ((item: CatalogSearchResult) => void) | undefined;
 }
 
 // Category chips for quick filtering
@@ -37,8 +37,8 @@ export function CatalogSearch({ onSelectItem }: CatalogSearchProps) {
     setHasSearched(true);
 
     const { data, error } = await supabase.rpc('search_catalog_v2', {
-      search_query: searchQuery || null,
-      category_filter: categoryFilter || null,
+      search_query: (searchQuery || null)!,
+      category_filter: (categoryFilter || null)!,
       secondary_category_filter: null,
       manufacturer_filter: null,
       max_results: 50,

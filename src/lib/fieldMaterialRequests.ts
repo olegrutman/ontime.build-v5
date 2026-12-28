@@ -1,17 +1,17 @@
 import type { POWizardV2LineItem } from '@/types/poWizardV2';
 
 export interface FieldMaterialContext {
-  source?: string;
-  catalog_item_id?: string;
-  supplier_id?: string;
-  sku?: string;
-  unit_mode?: 'EACH' | 'BUNDLE';
-  bundle_count?: number;
-  bundle_name?: string;
-  length_ft?: number;
-  computed_lf?: number;
-  is_engineered?: boolean;
-  item_notes?: string;
+  source?: string | undefined;
+  catalog_item_id?: string | undefined;
+  supplier_id?: string | undefined;
+  sku?: string | undefined;
+  unit_mode?: 'EACH' | 'BUNDLE' | undefined;
+  bundle_count?: number | undefined;
+  bundle_name?: string | undefined;
+  length_ft?: number | undefined;
+  computed_lf?: number | undefined;
+  is_engineered?: boolean | undefined;
+  item_notes?: string | undefined;
 }
 
 export function isStructuredMaterialItem(item: any): boolean {

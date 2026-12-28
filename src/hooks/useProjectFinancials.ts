@@ -23,18 +23,18 @@ interface Contract {
   to_role: string;
   contract_sum: number;
   /** Portion of contract_sum contributed by approved COs. */
-  co_approved_sum?: number | null;
-  original_contract_sum?: number | null;
+  co_approved_sum?: number | null | undefined;
+  original_contract_sum?: number | null | undefined;
   /** GC revenue baseline on an Owner → GC row; see lib/ownerContract. */
-  owner_contract_value?: number | null;
+  owner_contract_value?: number | null | undefined;
   retainage_percent: number;
   trade: string | null;
   from_org_id: string | null;
   to_org_id: string | null;
-  status?: string | null;
+  status?: string | null | undefined;
 
-  from_org_name?: string | null;
-  to_org_name?: string | null;
+  from_org_name?: string | null | undefined;
+  to_org_name?: string | null | undefined;
 }
 
 export interface ProjectFinancials {
@@ -282,7 +282,7 @@ export function useProjectFinancials(projectId: string, isSupplier?: boolean, su
     setGcOrgId(null);
   };
 
-  const fetchData = async ({ reset = false }: { reset?: boolean } = {}) => {
+  const fetchData = async ({ reset = false }: { reset?: boolean | undefined } = {}) => {
     if (reset) {
       resetVolatileFinancialState();
       setLoading(true);
@@ -306,7 +306,7 @@ export function useProjectFinancials(projectId: string, isSupplier?: boolean, su
           .eq('project_id', projectId)
           .in('org_id', orgIds);
         if (teamMembers && teamMembers.length > 0) {
-          detectedRole = teamMembers[0].role as ViewerRole;
+          detectedRole = teamMembers[0]!.role as ViewerRole;
           // Check if TC is self-performing
           const tcRow = teamMembers.find((m: any) => m.role === 'Subcontractor');
           if (tcRow && (tcRow as any).is_self_performing) {
@@ -444,7 +444,7 @@ export function useProjectFinancials(projectId: string, isSupplier?: boolean, su
           supabase.from('co_material_items').select('co_id, org_id, billed_amount, line_cost').in('co_id', allCOIds),
           supabase.from('co_equipment_items').select('co_id, org_id, billed_amount, cost').in('co_id', allCOIds),
         ]);
-        coLabor = l; coMats = m; coEquip = e;
+        coLabor = l!; coMats = m!; coEquip = e!;
       }
 
       // Responsibility fallback must mirror the DB `co_grand_total` exactly:
@@ -764,7 +764,7 @@ export function useProjectFinancials(projectId: string, isSupplier?: boolean, su
     const withTrade = candidates.filter(c => c.trade != null);
     const pool = withTrade.length > 0 ? withTrade : candidates;
     // Prefer the one with the highest contract_sum (the "real" one)
-    return pool.reduce((best, c) => (c.contract_sum || 0) > (best.contract_sum || 0) ? c : best, pool[0]);
+    return pool.reduce((best, c) => (c.contract_sum || 0) > (best!.contract_sum || 0) ? c : best, pool[0]);
   };
 
   const upstreamCandidates = contracts.filter(c =>

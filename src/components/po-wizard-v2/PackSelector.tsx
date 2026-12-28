@@ -92,14 +92,14 @@ export function PackSelector({
     }
 
     const estimate = estimates[0];
-    setEstimateId(estimate.id);
-    setEstimateName(estimate.name);
+    setEstimateId(estimate!.id);
+    setEstimateName(estimate!.name);
 
     // Fetch ALL items for the approved estimate (no pack_name filter)
     const { data: items } = await supabase
       .from('supplier_estimate_items')
       .select('id, supplier_sku, description, quantity, uom, catalog_item_id, pack_name, unit_price')
-      .eq('estimate_id', estimate.id)
+      .eq('estimate_id', estimate!.id)
       .order('created_at');
 
     if (items) {
@@ -124,7 +124,7 @@ export function PackSelector({
     const { data: existingPOs } = await supabase
       .from('purchase_orders')
       .select('source_pack_name')
-      .eq('source_estimate_id', estimate.id)
+      .eq('source_estimate_id', estimate!.id)
       .neq('status', 'ACTIVE');
 
     if (existingPOs) {

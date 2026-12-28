@@ -6,9 +6,9 @@ export interface ActionItem {
   key: string;
   label: string;
   count: number;
-  amount?: number;
+  amount?: number | undefined;
   severity: 'red' | 'amber' | 'blue';
-  tab?: string; // project tab to navigate to
+  tab?: string | undefined; // project tab to navigate to
 }
 
 export interface CriticalScheduleItem {
@@ -36,8 +36,8 @@ export interface ProjectQuickStats {
 }
 
 interface UseProjectQuickStatsOptions {
-  orgType?: OrgType | string | null;
-  orgId?: string | null;
+  orgType?: OrgType | string | null | undefined;
+  orgId?: string | null | undefined;
 }
 
 const EMPTY: ProjectQuickStats = {
@@ -78,24 +78,24 @@ export function useProjectQuickStats(
         supabase
           .from('project_contracts')
           .select('id, contract_sum, from_org_id, to_org_id')
-          .eq('project_id', projectId),
+          .eq('project_id', projectId!),
         // Bug 8 fix: Fetch contract_id so we can filter invoices by relevant contracts
         supabase
           .from('invoices')
           .select('id, status, total_amount, po_id, contract_id')
-          .eq('project_id', projectId)
+          .eq('project_id', projectId!)
           .not('status', 'in', '("DRAFT","VOIDED")'),
         // Bug 1 fix: Filter schedule by item_type = 'task' only
         supabase
           .from('project_schedule_items')
           .select('id, title, progress, start_date, end_date, item_type')
-          .eq('project_id', projectId)
+          .eq('project_id', projectId!)
           .eq('item_type', 'task'),
         // Open RFIs
         supabase
           .from('project_rfis')
           .select('id, status, due_date')
-          .eq('project_id', projectId)
+          .eq('project_id', projectId!)
           .eq('status', 'OPEN'),
         // Work orders removed
         Promise.resolve({ data: [] }),
@@ -103,7 +103,7 @@ export function useProjectQuickStats(
         supabase
           .from('purchase_orders')
           .select('id, status, organization_id, supplier_id, po_total, created_by_org_id, pricing_owner_org_id')
-          .eq('project_id', projectId),
+          .eq('project_id', projectId!),
       ]);
 
       if (cancelled) return;
@@ -219,7 +219,7 @@ export function useProjectQuickStats(
       const totalCriticalCount = allCritical.length;
 
       // Urgent RFIs (universal)
-      const urgentRFIs = rfis.filter((r) => r.due_date && r.due_date <= today);
+      const urgentRFIs = rfis.filter((r) => r.due_date && r.due_date <= today!);
       if (urgentRFIs.length > 0) {
         actionItems.push({
           key: 'urgent-rfis',

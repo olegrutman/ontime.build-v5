@@ -26,20 +26,20 @@ interface COSidebarProps {
   canRequestFCInput: boolean;
   canCompleteFCInput: boolean;
   nteLog: CONTELogEntry[];
-  requestFCInput: { mutateAsync: (orgId: string) => Promise<any>; isPending?: boolean };
-  completeFCInput: { mutateAsync: () => Promise<any>; isPending?: boolean };
+  requestFCInput: { mutateAsync: (orgId: string) => Promise<any>; isPending?: boolean | undefined };
+  completeFCInput: { mutateAsync: () => Promise<any>; isPending?: boolean | undefined };
   requestNTEIncrease: UseMutationResult<any, Error, any, unknown>;
   approveNTEIncrease: UseMutationResult<any, Error, any, unknown>;
   rejectNTEIncrease: UseMutationResult<any, Error, any, unknown>;
   onRefresh: () => void;
-  lineItemCount?: number;
-  lineItems?: COLineItem[];
-  laborEntries?: COLaborEntry[];
-  markupVisibility?: MarkupVisibility;
-  materialResponsible?: 'GC' | 'TC';
-  equipmentResponsible?: 'GC' | 'TC';
-  tcBillableTotal?: number;
-  currentLaborTotal?: number;
+  lineItemCount?: number | undefined;
+  lineItems?: COLineItem[] | undefined;
+  laborEntries?: COLaborEntry[] | undefined;
+  markupVisibility?: MarkupVisibility | undefined;
+  materialResponsible?: 'GC' | 'TC' | undefined;
+  equipmentResponsible?: 'GC' | 'TC' | undefined;
+  tcBillableTotal?: number | undefined;
+  currentLaborTotal?: number | undefined;
 }
 
 export const COSidebar = forwardRef<HTMLDivElement, COSidebarProps>(function COSidebar(props, ref) {

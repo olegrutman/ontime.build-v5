@@ -71,7 +71,7 @@ export function CompanyStep({ data, onChange, onNext, onBack }: Props) {
               className="pl-10"
             />
           </div>
-          {errors.orgName && <p className="text-xs text-destructive mt-1">{errors.orgName}</p>}
+          {errors["orgName"] && <p className="text-xs text-destructive mt-1">{errors["orgName"]}</p>}
         </div>
 
         <div>
@@ -89,7 +89,7 @@ export function CompanyStep({ data, onChange, onNext, onBack }: Props) {
               ))}
             </SelectContent>
           </Select>
-          {errors.orgType && <p className="text-xs text-destructive mt-1">{errors.orgType}</p>}
+          {errors["orgType"] && <p className="text-xs text-destructive mt-1">{errors["orgType"]}</p>}
         </div>
 
         <div>
@@ -103,7 +103,7 @@ export function CompanyStep({ data, onChange, onNext, onBack }: Props) {
               className="pl-10"
             />
           </div>
-          {errors.street && <p className="text-xs text-destructive mt-1">{errors.street}</p>}
+          {errors["street"] && <p className="text-xs text-destructive mt-1">{errors["street"]}</p>}
         </div>
 
         <div className="grid grid-cols-3 gap-3">
@@ -116,7 +116,7 @@ export function CompanyStep({ data, onChange, onNext, onBack }: Props) {
               placeholder="Denver"
               className="mt-1"
             />
-            {errors.city && <p className="text-xs text-destructive mt-1">{errors.city}</p>}
+            {errors["city"] && <p className="text-xs text-destructive mt-1">{errors["city"]}</p>}
           </div>
           <div>
             <Label htmlFor="state">State *</Label>
@@ -130,7 +130,7 @@ export function CompanyStep({ data, onChange, onNext, onBack }: Props) {
                 ))}
               </SelectContent>
             </Select>
-            {errors.state && <p className="text-xs text-destructive mt-1">{errors.state}</p>}
+            {errors["state"] && <p className="text-xs text-destructive mt-1">{errors["state"]}</p>}
           </div>
           <div>
             <Label htmlFor="zip">ZIP *</Label>
@@ -141,7 +141,7 @@ export function CompanyStep({ data, onChange, onNext, onBack }: Props) {
               placeholder="80202"
               className="mt-1"
             />
-            {errors.zip && <p className="text-xs text-destructive mt-1">{errors.zip}</p>}
+            {errors["zip"] && <p className="text-xs text-destructive mt-1">{errors["zip"]}</p>}
           </div>
         </div>
 

@@ -31,7 +31,7 @@ interface Project {
 interface AddReminderDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAdd: (reminder: { title: string; due_date: string; project_id?: string }) => void;
+  onAdd: (reminder: { title: string; due_date: string; project_id?: string | undefined }) => void;
   projects: Project[];
 }
 

@@ -6,13 +6,13 @@ export type WorkItemState = 'OPEN' | 'PRICED' | 'APPROVED' | 'EXECUTED' | 'CLOSE
 export interface WorkItem {
   id: string;
   organization_id: string;
-  parent_work_item_id?: string | null;
-  project_id?: string | null;
+  parent_work_item_id?: string | null | undefined;
+  project_id?: string | null | undefined;
   item_type: string; // Using string to match DB response
   title: string;
-  description?: string | null;
+  description?: string | null | undefined;
   state: string; // Using string to match DB response
-  location_ref?: string | null;
+  location_ref?: string | null | undefined;
   created_by: string;
   created_at: string;
   updated_at: string;
@@ -20,39 +20,39 @@ export interface WorkItem {
 
 export interface MaterialOrder {
   id: string;
-  supplier_id?: string | null;
-  order_number?: string | null;
+  supplier_id?: string | null | undefined;
+  order_number?: string | null | undefined;
   status: string; // Using string to match DB response
   ordering_mode: string; // Using string to match DB response
-  notes?: string | null;
-  submitted_at?: string | null;
-  submitted_by?: string | null;
-  approved_at?: string | null;
-  approved_by?: string | null;
+  notes?: string | null | undefined;
+  submitted_at?: string | null | undefined;
+  submitted_by?: string | null | undefined;
+  approved_at?: string | null | undefined;
+  approved_by?: string | null | undefined;
   created_at: string;
   updated_at: string;
-  work_item?: { id: string; title: string; item_type: string; location_ref?: string | null } | null;
-  supplier?: { id: string; name: string; supplier_code: string } | null;
-  items?: OrderItem[];
+  work_item?: { id: string; title: string; item_type: string; location_ref?: string | null | undefined } | null | undefined;
+  supplier?: { id: string; name: string; supplier_code: string } | null | undefined;
+  items?: OrderItem[] | undefined;
 }
 
 export interface OrderItem {
   id: string;
   order_id: string;
-  pack_id?: string;
-  catalog_item_id?: string;
-  supplier_sku?: string;
+  pack_id?: string | undefined;
+  catalog_item_id?: string | undefined;
+  supplier_sku?: string | undefined;
   description: string;
-  category?: string;
+  category?: string | undefined;
   quantity: number;
   uom: string;
-  pieces?: number;
-  length_ft?: number;
-  width_in?: number;
-  thickness_in?: number;
-  computed_bf?: number;
-  computed_lf?: number;
-  notes?: string;
+  pieces?: number | undefined;
+  length_ft?: number | undefined;
+  width_in?: number | undefined;
+  thickness_in?: number | undefined;
+  computed_bf?: number | undefined;
+  computed_lf?: number | undefined;
+  notes?: string | undefined;
   from_pack: boolean;
   created_at: string;
   updated_at: string;

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from '@/lib/router-compat';
 import { describe, expect, it } from 'vitest';
 import { ProjectReportBreakdown } from '@/components/reporting/ProjectReportBreakdown';
 import { KPICard } from '@/components/ui/kpi-card';

@@ -9,8 +9,8 @@ export interface Reminder {
   id: string;
   title: string;
   due_date: string;
-  project_id?: string | null;
-  project_name?: string | null;
+  project_id?: string | null | undefined;
+  project_name?: string | null | undefined;
   completed: boolean;
 }
 

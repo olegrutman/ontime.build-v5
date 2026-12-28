@@ -5,7 +5,7 @@ export interface Project {
   id: string;
   organization_id: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   status: string;
   created_at: string;
   updated_at: string;
@@ -17,15 +17,15 @@ export interface ProjectEstimate {
   supplier_id: string;
   name: string;
   status: EstimateStatus;
-  submitted_at?: string;
-  approved_at?: string;
-  approved_by?: string;
-  notes?: string;
+  submitted_at?: string | undefined;
+  approved_at?: string | undefined;
+  approved_by?: string | undefined;
+  notes?: string | undefined;
   created_at: string;
   updated_at: string;
-  project?: { id: string; name: string } | null;
-  supplier?: { id: string; name: string; supplier_code: string } | null;
-  packs?: EstimatePack[];
+  project?: { id: string; name: string } | null | undefined;
+  supplier?: { id: string; name: string; supplier_code: string } | null | undefined;
+  packs?: EstimatePack[] | undefined;
 }
 
 export interface EstimatePack {
@@ -36,18 +36,18 @@ export interface EstimatePack {
   sort_order: number;
   created_at: string;
   updated_at: string;
-  items?: PackItem[];
+  items?: PackItem[] | undefined;
 }
 
 export interface PackItem {
   id: string;
   pack_id: string;
-  catalog_item_id?: string;
-  supplier_sku?: string;
+  catalog_item_id?: string | undefined;
+  supplier_sku?: string | undefined;
   description: string;
   quantity: number;
   uom: string;
-  notes?: string;
+  notes?: string | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -55,11 +55,11 @@ export interface PackItem {
 export interface EstimateCSVRow {
   pack_name: string;
   pack_type: PackType;
-  supplier_sku?: string;
+  supplier_sku?: string | undefined;
   description: string;
   quantity: number;
   uom: string;
-  notes?: string;
+  notes?: string | undefined;
 }
 
 export const PACK_TYPE_LABELS: Record<PackType, string> = {
@@ -78,11 +78,11 @@ export function parseEstimateCSV(csvText: string): EstimateCSVRow[] {
   const lines = csvText.trim().split('\n');
   if (lines.length < 2) return [];
 
-  const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().trim());
+  const headers = parseCSVLine(lines[0]!).map(h => h.toLowerCase().trim());
   const rows: EstimateCSVRow[] = [];
 
   for (let i = 1; i < lines.length; i++) {
-    const values = parseCSVLine(lines[i]);
+    const values = parseCSVLine(lines[i]!);
     if (values.length === 0) continue;
 
     const row: Record<string, string> = {};

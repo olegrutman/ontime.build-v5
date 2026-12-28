@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from '@/lib/router-compat';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LandingHeader, Footer } from '@/components/landing';
@@ -9,7 +9,7 @@ import jobsitePhoto from '@/assets/landing-photo-jobsite.webp';
 import officePhoto from '@/assets/landing-photo-office.webp';
 import yardPhoto from '@/assets/landing-photo-yard.webp';
 
-const rolePhotos: Record<string, { src: string; alt: string; position?: string }> = {
+const rolePhotos: Record<string, { src: string; alt: string; position?: string | undefined }> = {
   'general-contractors': { src: jobsitePhoto, alt: 'A superintendent directing his team on an active jobsite', position: 'center right' },
   'trade-contractors': { src: officePhoto, alt: 'A contractor team reviewing a schedule and plans together' },
   'field-crews': { src: jobsitePhoto, alt: 'Crews working on a timber-frame building', position: 'center left' },
@@ -88,10 +88,10 @@ export default function RolePage() {
             </div>
             {rolePhotos[role.slug] && (
               <img
-                src={rolePhotos[role.slug].src}
-                alt={rolePhotos[role.slug].alt}
+                src={rolePhotos[role.slug]!.src}
+                alt={rolePhotos[role.slug]!.alt}
                 className="mt-10 w-full rounded-lg object-cover aspect-[4/3] sm:aspect-[16/7]"
-                style={{ objectPosition: rolePhotos[role.slug].position ?? 'center' }}
+                style={{ objectPosition: rolePhotos[role.slug]!.position ?? 'center' }}
                 width={1672}
                 height={941}
               />

@@ -7,9 +7,9 @@ export interface StatTile {
   /** Numeric value, or a pre-formatted string (e.g. a count). */
   value: number | string;
   /** When true the value is rendered as-is instead of currency-formatted. */
-  raw?: boolean;
-  hint?: string;
-  tab?: string;
+  raw?: boolean | undefined;
+  hint?: string | undefined;
+  tab?: string | undefined;
 }
 
 interface Props {

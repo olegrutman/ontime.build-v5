@@ -1,16 +1,16 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { OntimeLogo } from '@/components/ui/OntimeLogo';
 import { cn } from '@/lib/utils';
 
 interface BrandLockupProps {
   /** Extra classes for the whole lockup (margins, alignment). */
-  className?: string;
+  className?: string | undefined;
   /** Size classes for the logo mark. */
-  logoClassName?: string;
+  logoClassName?: string | undefined;
   /** Size and visibility classes for the wordmark. */
-  wordmarkClassName?: string;
+  wordmarkClassName?: string | undefined;
   /** Where a click goes. Defaults to the dashboard; pass null for a static mark. */
-  to?: string | null;
+  to?: string | null | undefined;
 }
 
 /**

@@ -12,15 +12,15 @@ export interface HoverAction {
   icon: React.ReactNode;
   label: string;
   onClick: (e: React.MouseEvent) => void;
-  variant?: 'default' | 'destructive';
-  disabled?: boolean;
+  variant?: 'default' | 'destructive' | undefined;
+  disabled?: boolean | undefined;
 }
 
 interface HoverActionsProps {
   actions: HoverAction[];
-  className?: string;
-  position?: 'left' | 'right';
-  alwaysVisible?: boolean;
+  className?: string | undefined;
+  position?: 'left' | 'right' | undefined;
+  alwaysVisible?: boolean | undefined;
 }
 
 export function HoverActions({
@@ -75,7 +75,7 @@ export function HoverActionsContainer({
   className,
 }: {
   children: React.ReactNode;
-  className?: string;
+  className?: string | undefined;
 }) {
   return <div className={cn('group', className)}>{children}</div>;
 }

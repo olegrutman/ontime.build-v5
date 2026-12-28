@@ -5,7 +5,7 @@ export interface POWizardV2Data {
   project_name: string;
   delivery_address: string;
   supplier_id: string | null;
-  supplier_name?: string;
+  supplier_name?: string | undefined;
   requested_delivery_date: Date | null;
   delivery_window: 'AM' | 'PM' | 'ANY';
   notes: string;
@@ -14,13 +14,13 @@ export interface POWizardV2Data {
   line_items: POWizardV2LineItem[];
 
   // Change Order context (optional)
-  change_order_id?: string;
-  change_order_title?: string;
+  change_order_id?: string | undefined;
+  change_order_title?: string | undefined;
 
   // Estimate/Pack context (optional)
-  source_estimate_id?: string;
-  source_pack_name?: string;
-  pack_modified?: boolean;
+  source_estimate_id?: string | undefined;
+  source_pack_name?: string | undefined;
+  pack_modified?: boolean | undefined;
 }
 
 export interface POWizardV2LineItem {
@@ -31,24 +31,24 @@ export interface POWizardV2LineItem {
   specs: string; // "1x6 | 12ft | Cedar"
   quantity: number;
   unit_mode: 'EACH' | 'BUNDLE';
-  bundle_count?: number;
-  bundle_name?: string;
-  item_notes?: string;
+  bundle_count?: number | undefined;
+  bundle_name?: string | undefined;
+  item_notes?: string | undefined;
   uom: string;
   
   // For engineered lumber (LVL, LSL, I-Joists, Glulam, Rim Board)
-  length_ft?: number;         // Length per piece in feet
-  computed_lf?: number;       // Total linear feet (quantity * length_ft)
-  is_engineered?: boolean;    // Flag for display purposes
+  length_ft?: number | undefined;         // Length per piece in feet
+  computed_lf?: number | undefined;       // Total linear feet (quantity * length_ft)
+  is_engineered?: boolean | undefined;    // Flag for display purposes
 
   // Pricing traceability
-  unit_price?: number | null;
-  line_total?: number | null;
-  source_estimate_item_id?: string | null;
-  source_pack_name?: string | null;
-  price_source?: 'FROM_ESTIMATE' | 'SUPPLIER_MANUAL' | 'CATALOG_DEFAULT' | null;
-  price_adjusted_by_supplier?: boolean;
-  original_unit_price?: number | null;
+  unit_price?: number | null | undefined;
+  line_total?: number | null | undefined;
+  source_estimate_item_id?: string | null | undefined;
+  source_pack_name?: string | null | undefined;
+  price_source?: 'FROM_ESTIMATE' | 'SUPPLIER_MANUAL' | 'CATALOG_DEFAULT' | null | undefined;
+  price_adjusted_by_supplier?: boolean | undefined;
+  original_unit_price?: number | null | undefined;
 }
 
 export interface ProjectSupplier {
@@ -375,7 +375,7 @@ export function getFilterSequence(category: string, secondary: string | null): s
     if (secondary && categoryPriority[secondary]) {
       return categoryPriority[secondary];
     }
-    return categoryPriority.default || [];
+    return categoryPriority["default"] || [];
   }
   
   return Array.isArray(categoryPriority) ? categoryPriority : [];

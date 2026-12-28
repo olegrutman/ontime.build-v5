@@ -3,8 +3,8 @@ import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 
 interface SupportBadgeProps {
-  editedAt?: string | null;
-  label?: string;
+  editedAt?: string | null | undefined;
+  label?: string | undefined;
 }
 
 export function SupportBadge({ editedAt, label = 'Edited by Ontime Support' }: SupportBadgeProps) {

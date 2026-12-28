@@ -3,8 +3,8 @@ import { cn } from '@/lib/utils';
 interface SOVProgressBarProps {
   scheduledValue: number;
   billedToDate: number;
-  showLabels?: boolean;
-  size?: 'sm' | 'md' | 'lg';
+  showLabels?: boolean | undefined;
+  size?: 'sm' | 'md' | 'lg' | undefined;
 }
 
 export function SOVProgressBar({ 

@@ -5,13 +5,13 @@ export { hasCrewLaborPricing, itemLaborPricingMethod, manualItemPriceBlocksCrew 
 export type { COLaborPricingMethod, ItemLaborPricingFields } from '@/lib/coItemLaborPricingMethod';
 
 export interface MixedLaborEntryFields {
-  co_line_item_id?: string | null;
-  entered_by_role?: string | null;
-  is_actual_cost?: boolean | null;
-  line_total?: number | null;
-  pricing_mode?: string | null;
-  hours?: number | null;
-  crew_review_status?: string | null;
+  co_line_item_id?: string | null | undefined;
+  entered_by_role?: string | null | undefined;
+  is_actual_cost?: boolean | null | undefined;
+  line_total?: number | null | undefined;
+  pricing_mode?: string | null | undefined;
+  hours?: number | null | undefined;
+  crew_review_status?: string | null | undefined;
 }
 
 /**

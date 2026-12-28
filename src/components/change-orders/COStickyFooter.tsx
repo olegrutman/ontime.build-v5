@@ -14,11 +14,11 @@ interface COStickyFooterProps {
   financials: COFinancials;
   fcCollabName: string;
   onAction: (action: string) => void;
-  photoCount?: number;
-  photosBlocked?: boolean;
-  onOpenCamera?: () => void;
+  photoCount?: number | undefined;
+  photosBlocked?: boolean | undefined;
+  onOpenCamera?: (() => void) | undefined;
   /** Order total shown beside the main action. */
-  total?: number;
+  total?: number | undefined;
 }
 
 function fmtCurrency(value: number) {

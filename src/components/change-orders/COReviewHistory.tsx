@@ -5,9 +5,9 @@ import { useRoleLabelsContext } from '@/contexts/RoleLabelsContext';
 import { cn } from '@/lib/utils';
 import { pricingVersionLabel } from '@/lib/coCorrection';
 
-interface VersionEntry { id: string; co_line_item_id: string; description?: string; line_total?: number; }
-interface VersionDecision { id: string; decision: string; note?: string; }
-interface VersionScope { item: string; amount?: number; }
+interface VersionEntry { id: string; co_line_item_id: string; description?: string | undefined; line_total?: number | undefined; }
+interface VersionDecision { id: string; decision: string; note?: string | undefined; }
+interface VersionScope { item: string; amount?: number | undefined; }
 
 interface ReviewEvent {
   id: string;

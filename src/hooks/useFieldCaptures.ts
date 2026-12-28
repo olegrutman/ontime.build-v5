@@ -35,14 +35,14 @@ export interface FieldCapture {
 export interface CreateCaptureInput {
   project_id: string;
   organization_id: string;
-  description?: string;
-  reason_category?: ReasonCategory;
-  location?: Record<string, string>;
-  gps_lat?: number;
-  gps_lng?: number;
-  device_info?: Record<string, string>;
-  photoFile?: File;
-  voiceFile?: Blob;
+  description?: string | undefined;
+  reason_category?: ReasonCategory | undefined;
+  location?: Record<string, string> | undefined;
+  gps_lat?: number | undefined;
+  gps_lng?: number | undefined;
+  device_info?: Record<string, string> | undefined;
+  photoFile?: File | undefined;
+  voiceFile?: Blob | undefined;
 }
 
 async function uploadMedia(bucket: string, path: string, file: File | Blob) {

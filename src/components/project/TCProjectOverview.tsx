@@ -1,3 +1,4 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import { Pencil, X, UserPlus, RotateCw, Loader2, Search, Building2, Package } from 'lucide-react';
 import { toast } from 'sonner';
@@ -28,7 +29,7 @@ import { useFieldOperations } from '@/hooks/useFieldOperations';
 import { parseMoney } from '@/lib/money';
 
 function EditField({ label, value, onSave, type = 'text' }: {
-  label: string; value: string; onSave: (v: string) => void; type?: 'text' | 'number' | 'select' | 'textarea';
+  label: string; value: string; onSave: (v: string) => void; type?: 'text' | 'number' | 'select' | 'textarea' | undefined;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
@@ -69,10 +70,10 @@ function EditField({ label, value, onSave, type = 'text' }: {
 
 interface Props {
   projectId: string;
-  projectName?: string;
+  projectName?: string | undefined;
   financials: ProjectFinancials;
   onNavigate: (tab: string) => void;
-  isTM?: boolean;
+  isTM?: boolean | undefined;
 }
 
 const roleDotColors: Record<string, string> = {
@@ -249,14 +250,14 @@ export function TCProjectOverview({ projectId, projectName = 'Project', financia
         if (!ok) throw new Error('Failed to update contract');
       } else {
         // Create new downstream contract (TC = from, FC = to)
-        const { error: insertErr } = await supabase.from('project_contracts').insert({
+        const { error: insertErr } = await supabase.from('project_contracts').insert(omitUndefined({
           project_id: projectId,
           from_org_id: currentOrgId,
           to_org_id: targetOrg.org_id,
           from_role: 'Subcontractor',
           to_role: 'Crew',
           contract_sum: newVal,
-        });
+        }));
         if (insertErr) throw insertErr;
       }
 

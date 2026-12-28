@@ -11,7 +11,7 @@ import type { SupplierEstimateItem } from '@/types/supplierEstimate';
 interface EstimateSummaryCardProps {
   items: SupplierEstimateItem[];
   totalWithTax: number;
-  estimateId?: string;
+  estimateId?: string | undefined;
 }
 
 interface PackSummary {

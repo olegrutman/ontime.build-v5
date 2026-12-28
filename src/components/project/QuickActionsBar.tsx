@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { FileText, ClipboardList, ClipboardEdit, ShoppingCart, HelpCircle, Hammer, Users, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -7,7 +7,7 @@ type Role = 'GC' | 'TC' | 'FC';
 interface Props {
   projectId: string;
   role: Role;
-  isTM?: boolean;
+  isTM?: boolean | undefined;
   onNavigate: (tab: string) => void;
 }
 

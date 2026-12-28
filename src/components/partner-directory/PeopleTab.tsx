@@ -16,7 +16,7 @@ const ORG_TYPE_CONFIG: Record<string, { label: string; icon: typeof Building2 }>
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/);
   if (parts.length >= 2) {
-    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    return (parts[0]![0]! + parts[parts.length - 1]![0]!).toUpperCase();
   }
   return name.slice(0, 2).toUpperCase();
 }
@@ -38,8 +38,8 @@ export function PeopleTab({ groupedPeople }: PeopleTabProps) {
           <Card key={type} data-sasha-card="Partner Contact">
             <CardHeader className="px-4 pb-3 sm:px-6">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
-                <config.icon className="h-4 w-4 text-muted-foreground" />
-                {config.label}
+                <config!.icon className="h-4 w-4 text-muted-foreground" />
+                {config!.label}
                 <Badge variant="secondary" className="ml-auto">
                   {typePeople.length}
                 </Badge>

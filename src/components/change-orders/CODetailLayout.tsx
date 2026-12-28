@@ -1,5 +1,5 @@
 import { useState, useRef, type RefObject } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from '@/lib/router-compat';
 import { Flag, Users, ArrowLeft, Loader2, Send, Hammer, ShieldCheck, MessageSquare, Clock3, Plus } from 'lucide-react';
 import { VoiceInputButton } from '@/components/VoiceInputButton';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
@@ -129,7 +129,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [openItemRequest, setOpenItemRequest] = useState<{ itemId: string; token: number } | null>(null);
   // One call per change: back-to-back search-param updates overwrite each other.
-  function setWorkspaceParams(values: { item?: string; tab?: string }) {
+  function setWorkspaceParams(values: { item?: string | undefined; tab?: string | undefined }) {
     setSearchParams(previous => {
       const next = new URLSearchParams(previous);
       Object.entries(values).forEach(([key, value]) => { if (value) next.set(key, value); });
@@ -372,8 +372,8 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
           toast.info('No crews found on this project');
         } else if (fcOrgOptions.length === 1) {
           try {
-            await requestFCInput.mutateAsync(fcOrgOptions[0].id);
-            toast.success(`Requested hours from ${fcOrgOptions[0].name}`);
+            await requestFCInput.mutateAsync(fcOrgOptions[0]!.id);
+            toast.success(`Requested hours from ${fcOrgOptions[0]!.name}`);
           } catch { toast.error(`Failed to request ${rl.FC} input`); }
         } else {
           // Multi-FC: prefer scrolling to the dedicated card; if it isn't on screen
@@ -387,8 +387,8 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
             const idx = choice ? parseInt(choice, 10) - 1 : -1;
             if (idx >= 0 && idx < fcOrgOptions.length) {
               try {
-                await requestFCInput.mutateAsync(fcOrgOptions[idx].id);
-                toast.success(`Requested hours from ${fcOrgOptions[idx].name}`);
+                await requestFCInput.mutateAsync(fcOrgOptions[idx]!.id);
+                toast.success(`Requested hours from ${fcOrgOptions[idx]!.name}`);
               } catch { toast.error(`Failed to request ${rl.FC} input`); }
             }
           }
@@ -637,7 +637,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
       const actual = entries.filter(e => e.is_actual_cost && e.entered_by_role === billRole && e.org_id === myOrgId);
       cost = actual.reduce((total, entry) => total + actualEntryBaseCost(entry), 0);
       if (isTC) {
-        const imported = new Set(actual.flatMap(e => ((e as { source_fc_entry_ids?: string[] | null }).source_fc_entry_ids ?? [])));
+        const imported = new Set(actual.flatMap(e => ((e as { source_fc_entry_ids?: string[] | null | undefined }).source_fc_entry_ids ?? [])));
         cost += sum(entries.filter(e => !e.is_actual_cost && e.entered_by_role === 'FC' && !imported.has(e.id)));
       }
     }
@@ -748,7 +748,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
   // Entries the crew added after its last send stay "Not submitted" until it sends updated pricing.
   const myOpenCorrection = corrections.find(c => c.from_org_id === myOrgId && c.version > c.approved_version && c.state === 'needs_correction');
   const tmSentThrough = isFC && myOpenCorrection ? (myOpenCorrection.submitted_at ?? co.submitted_at ?? null) : null;
-  const tmReviewOf = (entry: { crew_review_status?: string | null; created_at?: string | null }) =>
+  const tmReviewOf = (entry: { crew_review_status?: string | null | undefined; created_at?: string | null | undefined }) =>
     tmEntryReview(entry, { agreement: isFC ? 'crew' : 'upstream', orderStatus: status, crewSent: tmCrewSent, sentThrough: tmSentThrough });
   const tmLines = laborEntries
     .filter(e => !e.is_actual_cost && (isGC ? e.entered_by_role === 'TC' : e.entered_by_role === viewerEntryRole && e.org_id === myOrgId))
@@ -806,11 +806,11 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
   ];
   async function notifyWorkCompleted(completedOn: string) {
     // Tell the other company on the agreement; a crew helping on someone else's order alerts nobody directly.
-    const target = co.org_id === myOrgId ? co.assigned_to_org_id : co.assigned_to_org_id === myOrgId ? co.org_id : null;
+    const target = co!.org_id === myOrgId ? co!.assigned_to_org_id : co!.assigned_to_org_id === myOrgId ? co!.org_id : null;
     if (!target) return;
     const authorized = status === 'approved';
     await sendCONotification({
-      recipient_org_id: target, co_id: co.id, project_id: projectId, type: 'CO_COMPLETED',
+      recipient_org_id: target, co_id: co!.id, project_id: projectId, type: 'CO_COMPLETED',
       title: 'Work marked complete',
       body: `${displayTitle} was marked completed on ${tmDateLabel(completedOn)}. ${authorized ? 'Acknowledgment required.' : 'This does not approve its price.'}`,
     });
@@ -1259,7 +1259,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
           <COPhotoNudgeBanner
             status={co.status}
             photos={photos}
-            onTakePhoto={openPhotos}
+            onTakePhoto={openPhotos!}
           />
 
 

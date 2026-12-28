@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Check } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import type { EstimateRow } from '@/hooks/useSupplierDashboardData';
@@ -10,7 +10,7 @@ const statusBadge: Record<string, string> = {
   REJECTED: 'bg-destructive/10 text-destructive',
 };
 
-interface Props { estimates: EstimateRow[]; hidePricing?: boolean; }
+interface Props { estimates: EstimateRow[]; hidePricing?: boolean | undefined; }
 
 export function SupplierEstimateCatalog({ estimates, hidePricing = false }: Props) {
   const navigate = useNavigate();
@@ -43,8 +43,8 @@ export function SupplierEstimateCatalog({ estimates, hidePricing = false }: Prop
                   <div className="text-[0.78rem] font-semibold text-foreground truncate">{est.name}</div>
                   <div className="text-[0.67rem] text-muted-foreground truncate">{est.projectName}</div>
                 </div>
-                <div className="flex items-center gap-2 flex-shrink-0 ml-2">
-                  <span className={`text-[0.6rem] font-bold px-1.5 py-0.5 rounded ${statusBadge[est.status] || statusBadge.DRAFT}`}>
+                <div className="flex items-center gap-2 shrink-0 ml-2">
+                  <span className={`text-[0.6rem] font-bold px-1.5 py-0.5 rounded ${statusBadge[est.status] || statusBadge["DRAFT"]}`}>
                     {est.status}
                   </span>
                   {!hidePricing && (
@@ -88,7 +88,7 @@ export function SupplierEstimateCatalog({ estimates, hidePricing = false }: Prop
                     style={{ width: `${est.orderedPercent}%` }}
                   />
                 </div>
-                <span className="text-[0.65rem] font-semibold text-muted-foreground flex-shrink-0">
+                <span className="text-[0.65rem] font-semibold text-muted-foreground shrink-0">
                   {est.orderedPercent}% ordered
                 </span>
               </div>

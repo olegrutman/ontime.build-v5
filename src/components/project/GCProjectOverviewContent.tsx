@@ -31,7 +31,7 @@ import { baseContractSum } from '@/lib/contractSums';
 import { parseMoney } from '@/lib/money';
 
 function EditField({ label, value, onSave, type = 'text' }: {
-  label: string; value: string; onSave: (v: string) => void; type?: 'text' | 'number' | 'select' | 'textarea';
+  label: string; value: string; onSave: (v: string) => void; type?: 'text' | 'number' | 'select' | 'textarea' | undefined;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
@@ -73,10 +73,10 @@ function EditField({ label, value, onSave, type = 'text' }: {
 
 interface Props {
   projectId: string;
-  projectName?: string;
+  projectName?: string | undefined;
   financials: ProjectFinancials;
   onNavigate: (tab: string) => void;
-  isTM?: boolean;
+  isTM?: boolean | undefined;
 }
 
 const roleDotColors: Record<string, string> = {

@@ -12,8 +12,8 @@ export interface BillingPeriodPickerProps {
   periodEnd: Date | undefined;
   onChange: (start: Date | undefined, end: Date | undefined, confirmed: boolean) => void;
   confirmed: boolean;
-  showRequiredWarning?: boolean;
-  className?: string;
+  showRequiredWarning?: boolean | undefined;
+  className?: string | undefined;
 }
 
 /**

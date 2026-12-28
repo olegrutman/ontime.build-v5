@@ -8,8 +8,8 @@ export interface FieldOperationsReport {
   report_date: string;
   status: string;
   created_at: string;
-  submitted_at?: string | null;
-  updated_at?: string | null;
+  submitted_at?: string | null | undefined;
+  updated_at?: string | null | undefined;
 }
 
 export interface FieldOperationsItem {
@@ -20,13 +20,13 @@ export interface FieldOperationsItem {
   reviewer_org_id: string;
   kind: 'progress' | 'material' | 'extra_work' | 'blocker' | 'hours';
   description: string;
-  quantity?: number | string | null;
-  unit?: string | null;
+  quantity?: number | string | null | undefined;
+  unit?: string | null | undefined;
   status: string;
   created_at: string;
-  updated_at?: string | null;
-  confirmed_at?: string | null;
-  released_at?: string | null;
+  updated_at?: string | null | undefined;
+  confirmed_at?: string | null | undefined;
+  released_at?: string | null | undefined;
 }
 
 export type FieldPulseStatus = 'blocker' | 'pending' | 'released' | 'draft' | 'none';
@@ -75,9 +75,9 @@ export interface FieldOperationsModel {
 interface BuildFieldOperationsInput {
   reports: FieldOperationsReport[];
   items: FieldOperationsItem[];
-  companies?: { id: string; name: string }[];
+  companies?: { id: string; name: string }[] | undefined;
   orgIds: string[];
-  currentOrgId?: string;
+  currentOrgId?: string | undefined;
   role: FieldOperationsRole;
   canAuthor: boolean;
   today: string;
@@ -219,7 +219,7 @@ export function buildFieldOperationsModel({
     headline = plural(pendingReviewReports.length, 'report') + ' awaiting review';
     statusDetail = `${plural(pendingReviewItemCount, 'item')} to release or hold.`;
     actionLabel = `Review ${pendingReviewReports.length === 1 ? 'report' : 'reports'}`;
-    actionTab = `daily-reports?report=${pendingReviewReports[0].id}`;
+    actionTab = `daily-reports?report=${pendingReviewReports[0]!.id}`;
   } else if (role !== 'GC' && ownDraft) {
     headline = 'Today’s Field Report is still a draft';
     statusDetail = 'Finish and submit it for review when the field update is complete.';
@@ -230,7 +230,7 @@ export function buildFieldOperationsModel({
     headline = reviewed ? 'Today’s report reviewed' : 'Submitted · Awaiting review';
     statusDetail = reviewed ? 'The latest decisions and released updates are available.' : 'Your reporting company and reviewer can see the submitted items.';
     actionLabel = 'Open today’s report';
-    actionTab = `daily-reports?report=${ownTodayReports[0].id}`;
+    actionTab = `daily-reports?report=${ownTodayReports[0]!.id}`;
   } else if (role !== 'GC' && canAuthor) {
     headline = 'No report submitted today';
     statusDetail = 'Record progress, hours, materials and blockers for today’s work.';
@@ -282,10 +282,10 @@ export function fieldOperationsAttention(model: FieldOperationsModel): FieldOper
     attention.push({
       tone: 'red',
       title: `${plural(model.todayBlockers.length, 'Field blocker')} reported today`,
-      sub: blocker.description,
+      sub: blocker!.description,
       value: plural(model.todayBlockers.length, 'blocker'),
       pill: 'Action Needed',
-      tab: `daily-reports?report=${blocker.report_id}`,
+      tab: `daily-reports?report=${blocker!.report_id}`,
     });
   }
   if (model.pendingReviewReports.length > 0) {
@@ -295,7 +295,7 @@ export function fieldOperationsAttention(model: FieldOperationsModel): FieldOper
       sub: `${plural(model.pendingReviewItemCount, 'item')} to release or hold`,
       value: plural(model.pendingReviewReports.length, 'report'),
       pill: 'Review',
-      tab: `daily-reports?report=${model.pendingReviewReports[0].id}`,
+      tab: `daily-reports?report=${model.pendingReviewReports[0]!.id}`,
     });
   }
   if (model.ownDraft) {

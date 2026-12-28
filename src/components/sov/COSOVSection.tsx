@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -48,7 +48,7 @@ export function COSOVSection({
 }: {
   projectId: string;
   contractIds: string[];
-  retainagePctByContract?: Record<string, number>;
+  retainagePctByContract?: Record<string, number> | undefined;
 }) {
   const navigate = useNavigate();
 

@@ -29,7 +29,7 @@ export function useSetupTaskSuggestions(projectId: string, enabled: boolean) {
       if (persisted.length) return persisted;
       const answers: Record<string, any> = {};
       for (const row of data ?? []) { let value = row.value; if (typeof value === 'string') { try { value = JSON.parse(value); } catch { } } answers[row.field_key] = value; }
-      const saved = answers.scope_selections_v2;
+      const saved = answers["scope_selections_v2"];
       const merged = saved && typeof saved === 'object' ? { ...answers, ...saved } : answers;
       const building = BUILDING_TYPES.find(b => b.slug === merged.building_type);
       if (!building) return [];
@@ -39,7 +39,7 @@ export function useSetupTaskSuggestions(projectId: string, enabled: boolean) {
 }
 
 /** Shared hired-crew task fields. `inline` renders just the fields (for embedding, e.g. inside the budget setup); otherwise a standalone dialog with its own save button. */
-export function HiredCrewTaskForm({ tracker, projectId, open, onOpenChange, inline = false }: { tracker: Tracker; projectId: string; open: boolean; onOpenChange: (open: boolean) => void; inline?: boolean }) {
+export function HiredCrewTaskForm({ tracker, projectId, open, onOpenChange, inline = false }: { tracker: Tracker; projectId: string; open: boolean; onOpenChange: (open: boolean) => void; inline?: boolean | undefined }) {
   const [crew, setCrew] = useState('');
   const [task, setTask] = useState('');
   const [basis, setBasis] = useState('sq_ft');

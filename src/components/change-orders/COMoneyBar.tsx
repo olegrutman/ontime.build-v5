@@ -9,7 +9,7 @@ interface COMoneyBarProps {
   changeOrders: ChangeOrderWithMembers[];
   /** short doc label, e.g. "CO" or "WO" */
   abbrev: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 const AWAITING_APPROVAL: COStatus[] = ['submitted'];
@@ -18,7 +18,7 @@ const EXCLUDED: COStatus[] = ['withdrawn', 'rejected'];
 
 // Viewer-scoped amount only — never fall back to the upstream submitted price.
 const amountOf = (co: ChangeOrderWithMembers) =>
-  (co as { display_total?: number }).display_total ?? 0;
+  (co as { display_total?: number | undefined }).display_total ?? 0;
 
 export function useCOMoney(changeOrders: ChangeOrderWithMembers[]) {
   return useMemo(() => {
@@ -65,8 +65,8 @@ function Tile({
 }: {
   label: string;
   value: string;
-  sub?: string;
-  tone?: 'default' | 'approved' | 'dark' | 'alert';
+  sub?: string | undefined;
+  tone?: 'default' | 'approved' | 'dark' | 'alert' | undefined;
 }) {
   const isDark = tone === 'dark';
   return (

@@ -21,7 +21,7 @@ export function SheetViewSwitch({ value, onChange }: { value: SheetView; onChang
 export function TypedSheet({ title, number, status, fields, children, signatures, controls }: {
   title: string; number: string; status: string;
   fields: { label: string; value: string }[];
-  children: ReactNode; signatures: string[]; controls?: ReactNode;
+  children: ReactNode; signatures: string[]; controls?: ReactNode | undefined;
 }) {
   return <div className="min-w-0 bg-muted/40 p-2 sm:p-5 lg:p-8">
     <div className="no-print mx-auto mb-4 flex max-w-[900px] flex-wrap justify-between gap-3">

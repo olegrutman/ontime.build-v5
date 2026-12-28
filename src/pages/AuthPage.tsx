@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from '@/lib/router-compat';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable/index';
@@ -159,7 +159,7 @@ export default function AuthPage() {
     setAppleLoading(false);
   };
 
-  const handleMagicLink = async (email: string): Promise<{ ok: boolean; message?: string }> => {
+  const handleMagicLink = async (email: string): Promise<{ ok: boolean; message?: string | undefined }> => {
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {

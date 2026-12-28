@@ -3,12 +3,12 @@ import { AppShell } from '@/components/app-shell/AppShell';
 
 interface AppLayoutProps {
   children: ReactNode;
-  title?: string;
-  subtitle?: string;
-  showNewButton?: boolean;
-  onNewClick?: () => void;
-  newButtonLabel?: string;
-  fullWidth?: boolean;
+  title?: string | undefined;
+  subtitle?: string | undefined;
+  showNewButton?: boolean | undefined;
+  onNewClick?: (() => void) | undefined;
+  newButtonLabel?: string | undefined;
+  fullWidth?: boolean | undefined;
 }
 
 export function AppLayout({

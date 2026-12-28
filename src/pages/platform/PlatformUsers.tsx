@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { PlatformLayout } from '@/components/platform/PlatformLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
 import type { BulkDeleteResult } from '../../../supabase/functions/_shared/bulkUserDeletion';
+import { platformBulkDeleteUsers } from "@/lib/platformBulkDeleteUsers.functions";
 
 interface UserRow {
   user_id: string;
@@ -51,10 +52,10 @@ export default function PlatformUsers() {
     setDeleting(true);
     setFailures([]);
     try {
-      const { data, error } = await supabase.functions.invoke('platform-bulk-delete-users', {
-        body: { user_ids: deleteTargets.map(u => u.user_id), reason },
+      const data = await platformBulkDeleteUsers({
+        data: { user_ids: deleteTargets.map(u => u.user_id), reason },
       });
-      if (error || data?.error || !Array.isArray(data?.results)) throw new Error(data?.error || error?.message || 'Unable to confirm deletion results.');
+      if ('error' in data || !Array.isArray(data.results)) throw new Error(('error' in data && data.error) || 'Unable to confirm deletion results.');
       const results = data.results as BulkDeleteResult[];
       const deleted = results.filter(result => result.deleted).map(result => result.user_id);
       const failed = results.filter(result => !result.deleted);

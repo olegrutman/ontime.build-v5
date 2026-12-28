@@ -1,7 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 
 /** Fills a missing product code from the line's catalog product so a saved line never loses its catalog match. */
-export async function fillMissingSkus<T extends { supplier_sku?: string | null; catalog_item_id?: string | null }>(items: T[]): Promise<T[]> {
+export async function fillMissingSkus<T extends { supplier_sku?: string | null | undefined; catalog_item_id?: string | null | undefined }>(items: T[]): Promise<T[]> {
   const needsCode = (item: T) => !item.supplier_sku?.trim() && !!item.catalog_item_id;
   const ids = Array.from(new Set(items.filter(needsCode).map(i => i.catalog_item_id as string)));
   if (!ids.length) return items;

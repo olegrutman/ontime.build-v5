@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router-compat';
 import { Plus, Receipt, Filter, AlertCircle, Send, Inbox, AlertTriangle, ArrowRight, Package, Layers } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -29,11 +29,11 @@ import { useSOVReadiness } from '@/hooks/useSOVReadiness';
 import { toast } from 'sonner';
 
 interface InvoicesTabProps {
-  refreshKey?: number;
+  refreshKey?: number | undefined;
   projectId: string;
   retainagePercent: number;
-  projectStatus?: string;
-  isTM?: boolean;
+  projectStatus?: string | undefined;
+  isTM?: boolean | undefined;
 }
 
 interface Contract {
@@ -42,8 +42,8 @@ interface Contract {
   to_org_id: string | null;
   from_role: string;
   to_role: string;
-  from_org_name?: string | null;
-  to_org_name?: string | null;
+  from_org_name?: string | null | undefined;
+  to_org_name?: string | null | undefined;
 }
 
 export function InvoicesTab({ projectId, retainagePercent, projectStatus, isTM = false, refreshKey = 0 }: InvoicesTabProps) {

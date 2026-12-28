@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { AddTeamMemberDialog } from '@/components/project/AddTeamMemberDialog';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 
 interface SupplierOperationalSummaryProps {
   projectId: string;
@@ -159,7 +159,7 @@ export function SupplierOperationalSummary({ projectId, supplierOrgId, onNavigat
 
   const teamByRole = team.reduce<Record<string, TeamMember[]>>((acc, m) => {
     if (!acc[m.role]) acc[m.role] = [];
-    acc[m.role].push(m);
+    acc[m.role]!.push(m);
     return acc;
   }, {});
 

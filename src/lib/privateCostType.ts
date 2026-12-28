@@ -22,7 +22,7 @@ export function privateCostTypeFromDescription(description?: string | null): Pri
   const text = (description ?? '').trim().toLowerCase();
   if (!text) return null;
   const legacy = text.match(/^internal cost \((.+)\)$/);
-  const name = (legacy ? legacy[1] : text).replace(/_/g, ' ');
+  const name = (legacy ? legacy[1] : text)!.replace(/_/g, ' ');
   if (name === 'wages' || name === 'labor wages') return 'labor_wages';
   if (name === 'subcontractor' || name === 'sub') return 'subcontractor';
   if (name === 'materials') return 'materials';

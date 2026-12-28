@@ -18,7 +18,7 @@ export function requestTargetNote(state: FieldReportRequestTarget['state']) {
 }
 
 /** Lets a company ask a company it hired on this project for today's Field Report. */
-export function RequestFieldReportButton({ projectId, className }: { projectId: string; className?: string }) {
+export function RequestFieldReportButton({ projectId, className }: { projectId: string; className?: string | undefined }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const key = ['field-report-request-targets', projectId];
@@ -50,11 +50,11 @@ export function RequestFieldReportButton({ projectId, className }: { projectId: 
   const icon = busy ? <Loader2 className="animate-spin" /> : <BellRing />;
   if (targets.length === 1) {
     const only = targets[0];
-    const note = requestTargetNote(only.state);
+    const note = requestTargetNote(only!.state);
     return (
-      <Button variant="outline" disabled={busy || !!note} onClick={() => request(only)} title={`Ask ${only.org_name} for today's Field Report`} className={cn('h-auto min-h-10 max-w-full whitespace-normal text-left', className)}>
+      <Button variant="outline" disabled={busy || !!note} onClick={() => request(only!)} title={`Ask ${only!.org_name} for today's Field Report`} className={cn('h-auto min-h-10 max-w-full whitespace-normal text-left', className)}>
         {note ? <Check /> : icon}
-        <span className="min-w-0 break-words">{note ? `${note} · ${only.org_name}` : 'Request Field Report'}</span>
+        <span className="min-w-0 break-words">{note ? `${note} · ${only!.org_name}` : 'Request Field Report'}</span>
       </Button>
     );
   }

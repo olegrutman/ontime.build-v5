@@ -1,6 +1,6 @@
 import { invoiceDetailHref } from '@/lib/invoiceNavigation';
 import { useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { cn } from '@/lib/utils';
 import { OrgInviteBanner } from '@/components/dashboard/OrgInviteBanner';
 import { PendingInvitesPanel } from '@/components/dashboard/PendingInvitesPanel';
@@ -50,7 +50,7 @@ export interface FCDashboardViewProps {
   pendingInvites: PendingInvite[];
   recentDocs: RecentDoc[];
   statusCounts: StatusCounts;
-  profile: { first_name?: string | null; phone?: string | null } | null;
+  profile: { first_name?: string | null | undefined; phone?: string | null | undefined } | null;
   organization: any;
   userSettings: any;
   updateUserSettings: (s: any) => Promise<void>;

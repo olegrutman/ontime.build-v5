@@ -215,14 +215,14 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        const trade = TRADE_LABELS[a.trade as string] ?? 'another trade';
-        const member = memberLabel(a.member as string, ctx.framingMethod);
-        const action = ACTION_VERBS[a.action as string] ?? 'damaged';
-        const qty = parseScale(a.scale as string);
+        const trade = TRADE_LABELS[a["trade"] as string] ?? 'another trade';
+        const member = memberLabel(a["member"] as string, ctx.framingMethod);
+        const action = ACTION_VERBS[a["action"] as string] ?? 'damaged';
+        const qty = parseScale(a["scale"] as string);
         const loc = locationShort(ctx.locationTag);
-        const bearingNote = a.bearing === 'bearing'
+        const bearingNote = a["bearing"] === 'bearing'
           ? 'Bearing member — may need engineer sign-off per IRC R301.1.3.'
-          : a.bearing === 'non_bearing'
+          : a["bearing"] === 'non_bearing'
           ? 'Non-bearing, so no engineer sign-off needed.'
           : '';
         return `${trade} ${action} a ${member} in the ${loc} (~${qty} affected). ${bearingNote}`.trim();
@@ -285,10 +285,10 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        const what = ADDITION_LABELS[a.what as string] ?? 'new framing';
-        const stud = STUD_LABELS[a.stud_type as string] ?? '2x4 studs';
-        const qty = parseScale(a.length as string);
-        const bearing = a.bearing === 'bearing'
+        const what = ADDITION_LABELS[a["what"] as string] ?? 'new framing';
+        const stud = STUD_LABELS[a["stud_type"] as string] ?? '2x4 studs';
+        const qty = parseScale(a["length"] as string);
+        const bearing = a["bearing"] === 'bearing'
           ? 'Bearing — header required per IRC Table R602.7.'
           : 'Non-bearing — straight partition with standard plate-to-plate framing.';
         return `Owner requested new ${stud} ${what}, ~${qty} long. ${bearing}`.trim();
@@ -340,8 +340,8 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        const issueStr = REWORK_LABELS[a.issue as string] ?? 'rework needed';
-        const qty = parseScale(a.scale as string);
+        const issueStr = REWORK_LABELS[a["issue"] as string] ?? 'rework needed';
+        const qty = parseScale(a["scale"] as string);
         const loc = locationShort(ctx.locationTag);
         return `${issueStr} flagged at ${loc} — ${qty}. Re-call inspection after correction.`;
       },
@@ -417,15 +417,15 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        const trade = TRADE_LABELS[a.trade as string] ?? 'another trade';
-        const member = memberLabel(a.member as string, ctx.framingMethod);
-        const action = ACTION_VERBS[a.action as string] ?? 'damaged';
-        const qty = parseScale(a.scale as string);
+        const trade = TRADE_LABELS[a["trade"] as string] ?? 'another trade';
+        const member = memberLabel(a["member"] as string, ctx.framingMethod);
+        const action = ACTION_VERBS[a["action"] as string] ?? 'damaged';
+        const qty = parseScale(a["scale"] as string);
         const loc = locationShort(ctx.locationTag);
-        const access = a.access === 'both_side'
+        const access = a["access"] === 'both_side'
           ? 'Both-side access needed — coordinate with neighboring unit.'
           : '';
-        const rating = /demising/.test(a.member as string)
+        const rating = /demising/.test(a["member"] as string)
           ? 'Sister stud + re-seal acoustic/fire barrier on both sides, inspect drywall joints for flanking.'
           : '';
         return `${trade} ${action} a ${member} at ${loc}, ~${qty} affected. ${access} ${rating}`.trim();
@@ -474,12 +474,12 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        const what = a.what as string;
-        const qty = parseScale(a.length as string);
+        const what = a["what"] as string;
+        const qty = parseScale(a["length"] as string);
         if (what === 'shear_segment') {
           return `Per revised engineer's drawings, add ~${qty} of shear wall segment. 2x6 studs @ 16" O.C. with 8d nails @ 3" edge nailing on both faces. Holdowns at each end per detail.`;
         }
-        if (a.assembly === 'demising') {
+        if (a["assembly"] === 'demising') {
           return `Add ~${qty} of 1-hr rated demising wall. 2x6 studs @ 16" O.C. with Type X gyp both faces, RC-1 channel for STC, firestop top & bottom.`;
         }
         return `Add ~${qty} of ${ADDITION_LABELS[what] ?? 'new framing'}. Non-rated.`;
@@ -516,11 +516,11 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        if (a.issue === 'shear_nail_fail') {
-          const qty = parseScale(a.scale as string);
+        if (a["issue"] === 'shear_nail_fail') {
+          const qty = parseScale(a["scale"] as string);
           return `Inspector flagged shear nailing spacing at party wall — 6" OC installed, 3" OC required per drawings. Re-nail ~${qty} of edge nailing at panel joints on both faces.`;
         }
-        return `${REWORK_LABELS[a.issue as string]} at ${locationShort(ctx.locationTag)} — ${parseScale(a.scale as string)}.`;
+        return `${REWORK_LABELS[a["issue"] as string]} at ${locationShort(ctx.locationTag)} — ${parseScale(a["scale"] as string)}.`;
       },
     },
   },
@@ -605,12 +605,12 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        const trade = TRADE_LABELS[a.trade as string] ?? 'another trade';
-        const member = MEMBER_LABELS_MF[a.member as string] ?? 'rated member';
-        const breach = BREACH_VERBS[a.breach as string] ?? 'damaged';
-        const qty = parseScale(a.scale as string);
+        const trade = TRADE_LABELS[a["trade"] as string] ?? 'another trade';
+        const member = MEMBER_LABELS_MF[a["member"] as string] ?? 'rated member';
+        const breach = BREACH_VERBS[a["breach"] as string] ?? 'damaged';
+        const qty = parseScale(a["scale"] as string);
         const loc = locationShort(ctx.locationTag);
-        const fixNote = /rated|corridor|demising|shaft|stair/.test(a.member as string)
+        const fixNote = /rated|corridor|demising|shaft|stair/.test(a["member"] as string)
           ? 'Install full-height stud patch + UL-listed through-penetration firestop. Re-call rated-wall inspection.'
           : '';
         return `${trade} ${breach} a ${member} at ${loc} (${qty}). ${fixNote}`.trim();
@@ -659,12 +659,12 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        const qty = parseScale(a.length as string);
-        const rating = a.rating === '1hr' ? '1-hr rated'
-                    : a.rating === '2hr' ? '2-hr rated'
+        const qty = parseScale(a["length"] as string);
+        const rating = a["rating"] === '1hr' ? '1-hr rated'
+                    : a["rating"] === '2hr' ? '2-hr rated'
                     : 'non-rated';
-        const type = a.what === 'corridor' ? 'corridor wall'
-                   : a.what === 'shaft_ext' ? 'shaft wall'
+        const type = a["what"] === 'corridor' ? 'corridor wall'
+                   : a["what"] === 'shaft_ext' ? 'shaft wall'
                    : 'wall';
         return `Add ~${qty} of ${rating} ${type} at ${locationShort(ctx.locationTag)}. 2x4 studs @ 16" O.C., 5/8" Type X gyp both faces, RC-1 channel one side for STC, firestop top & bottom tracks.`;
       },
@@ -702,10 +702,10 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        if (a.issue === 'smoke_fail') {
+        if (a["issue"] === 'smoke_fail') {
           return `Smoke test failed at ${locationShort(ctx.locationTag)} — likely flanking path at floor-ceiling transition. Open top plate, install mineral-wool continuous firestop and acoustic sealant bead, re-test.`;
         }
-        return `${REWORK_LABELS_MF[a.issue as string] ?? a.issue} flagged at ${locationShort(ctx.locationTag)} — ${parseScale(a.scale as string)}. Remediate and re-test.`;
+        return `${REWORK_LABELS_MF[a["issue"] as string] ?? a["issue"]} flagged at ${locationShort(ctx.locationTag)} — ${parseScale(a["scale"] as string)}. Remediate and re-test.`;
       },
     },
   },
@@ -791,15 +791,15 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        const trade = TRADE_LABELS[a.trade as string] ?? 'another trade';
-        const gauge = a.gauge as string;
-        const member = MEMBER_LABELS_COMMERCIAL[a.member as string] ?? 'metal stud';
-        const action = ACTION_VERBS_COMMERCIAL[a.action as string] ?? 'damaged';
-        const qty = parseScale(a.scale as string);
-        const rating = a.rating === '2hr' ? '2-hr shaft wall'
-                     : a.rating === '1hr' ? '1-hr rated wall'
+        const trade = TRADE_LABELS[a["trade"] as string] ?? 'another trade';
+        const gauge = a["gauge"] as string;
+        const member = MEMBER_LABELS_COMMERCIAL[a["member"] as string] ?? 'metal stud';
+        const action = ACTION_VERBS_COMMERCIAL[a["action"] as string] ?? 'damaged';
+        const qty = parseScale(a["scale"] as string);
+        const rating = a["rating"] === '2hr' ? '2-hr shaft wall'
+                     : a["rating"] === '1hr' ? '1-hr rated wall'
                      : 'non-rated wall';
-        const fixNote = a.rating !== 'non_rated'
+        const fixNote = a["rating"] !== 'non_rated'
           ? 'Piece-out damaged stud, install full-height gauge-matched replacement with top-track deflection clip, re-establish firestop per UL assembly.'
           : 'Piece-out and replace with full-height stud.';
         return `${trade} ${action} in ${gauge} ${member} at ${locationShort(ctx.locationTag)} (${rating}), ~${qty}. ${fixNote}`;
@@ -864,9 +864,9 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        const qty = parseScale(a.length as string);
-        const gauge = a.gauge as string;
-        const height = a.height as string;
+        const qty = parseScale(a["length"] as string);
+        const gauge = a["gauge"] as string;
+        const height = a["height"] as string;
         return `New tenant partition, ~${qty} at ${locationShort(ctx.locationTag)}. ${gauge} metal stud @ 16" O.C., ${height} tall. Top track with 3/4" deflection clips, standard slip-track.`;
       },
     },
@@ -901,10 +901,10 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        if (a.issue === 'deflection') {
+        if (a["issue"] === 'deflection') {
           return `Inspector flagged deflection track at top of ${locationShort(ctx.locationTag)} — 1/2" track installed, 3/4" required for building movement. Re-cut top track, install proper slip-clips, re-sheet & re-inspect.`;
         }
-        return `${a.issue} at ${locationShort(ctx.locationTag)} — ${parseScale(a.scale as string)}. Remediate per spec.`;
+        return `${a["issue"]} at ${locationShort(ctx.locationTag)} — ${parseScale(a["scale"] as string)}. Remediate per spec.`;
       },
     },
   },
@@ -973,13 +973,13 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        const element = ELEMENT_LABELS[a.element as string] ?? 'envelope element';
-        const cause = CAUSE_LABELS[a.cause as string] ?? 'damage';
-        const qty = parseScale(a.scale as string);
+        const element = ELEMENT_LABELS[a["element"] as string] ?? 'envelope element';
+        const cause = CAUSE_LABELS[a["cause"] as string] ?? 'damage';
+        const qty = parseScale(a["scale"] as string);
         const loc = locationShort(ctx.locationTag);
-        const exposureNote = a.exposure === 'weeks_plus'
+        const exposureNote = a["exposure"] === 'weeks_plus'
           ? 'Exposed for weeks — inspect rim joist and WRB for rot before re-closing.'
-          : a.exposure === 'days'
+          : a["exposure"] === 'days'
           ? 'Exposed for days — check substrate for moisture.'
           : '';
         return `${cause} to ~${qty} of ${element} at ${loc}. ${exposureNote} Replace, re-tape all seams, inspect WRB behind siding above for flashing integrity.`.trim();
@@ -1030,10 +1030,10 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        const what = a.what as string;
-        const qty = parseScale(a.size as string);
+        const what = a["what"] as string;
+        const qty = parseScale(a["size"] as string);
         if (what === 'deck') {
-          const connNote = a.connection === 'thru_bolt'
+          const connNote = a["connection"] === 'thru_bolt'
             ? 'Thru-bolted ledger to rim board with flashing per IRC R507, 2x10 joists @ 16" O.C., 6x6 posts on new footings.'
             : 'Free-standing on new footings, no ledger connection.';
           return `New ~${qty} pressure-treated deck at ${locationShort(ctx.locationTag)}. ${connNote}`;
@@ -1074,10 +1074,10 @@ export const FLOWS: Record<BuildingType, Record<FlowScenario, ScopeFlow>> = {
         },
       ],
       summarize: (ctx, a) => {
-        if (a.issue === 'flash_miss') {
-          return `Inspector found missing kick-out flashing at roof-to-wall intersection, ${locationShort(ctx.locationTag)}. Water stains behind WRB suggest ~${parseScale(a.scale as string)} of wet sheathing to confirm / replace. Install kick-out + re-run step flashing per SMACNA.`;
+        if (a["issue"] === 'flash_miss') {
+          return `Inspector found missing kick-out flashing at roof-to-wall intersection, ${locationShort(ctx.locationTag)}. Water stains behind WRB suggest ~${parseScale(a["scale"] as string)} of wet sheathing to confirm / replace. Install kick-out + re-run step flashing per SMACNA.`;
         }
-        return `${REWORK_LABELS_EXT[a.issue as string] ?? a.issue} at ${locationShort(ctx.locationTag)} — ${parseScale(a.scale as string)}. Investigate and remediate.`;
+        return `${REWORK_LABELS_EXT[a["issue"] as string] ?? a["issue"]} at ${locationShort(ctx.locationTag)} — ${parseScale(a["scale"] as string)}. Investigate and remediate.`;
       },
     },
   },

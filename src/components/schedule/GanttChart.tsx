@@ -6,13 +6,13 @@ import { Pencil } from 'lucide-react';
 
 interface GanttChartProps {
   items: ScheduleItem[];
-  onSelect?: (id: string) => void;
-  onDragEnd?: (id: string, updates: { start_date: string; end_date: string }) => void;
-  selectedId?: string | null;
+  onSelect?: ((id: string) => void) | undefined;
+  onDragEnd?: ((id: string, updates: { start_date: string; end_date: string }) => void) | undefined;
+  selectedId?: string | null | undefined;
   zoom: ZoomLevel;
   criticalPathIds: Set<string>;
   conflictIds: Set<string>;
-  readOnly?: boolean;
+  readOnly?: boolean | undefined;
 }
 
 const ROW_HEIGHT = 36;
@@ -212,7 +212,7 @@ export function GanttChart({ items, onSelect, onDragEnd, selectedId, zoom, criti
             const depIdx = items.findIndex(i => i.id === depId);
             if (depIdx === -1) return null;
             const dep = items[depIdx];
-            const depEnd = dep.end_date || dep.start_date;
+            const depEnd = dep!.end_date || dep!.start_date;
             const fromX = LEFT_PAD + (differenceInDays(new Date(depEnd), startDate) + 1) * DAY_WIDTH;
             const fromY = HEADER_HEIGHT + depIdx * ROW_HEIGHT + ROW_HEIGHT / 2;
             const toX = LEFT_PAD + differenceInDays(new Date(item.start_date), startDate) * DAY_WIDTH;
@@ -235,7 +235,7 @@ export function GanttChart({ items, onSelect, onDragEnd, selectedId, zoom, criti
         {items.map((item, idx) => {
           const y = HEADER_HEIGHT + idx * ROW_HEIGHT;
           const dayOffset = differenceInDays(new Date(item.start_date), startDate);
-          const colors = TYPE_COLORS[item.item_type] || TYPE_COLORS.task;
+          const colors = TYPE_COLORS[item.item_type] || TYPE_COLORS["task"];
           const isSelected = selectedId === item.id;
           const isCritical = criticalPathIds.has(item.id);
           const isConflict = conflictIds.has(item.id);
@@ -250,7 +250,7 @@ export function GanttChart({ items, onSelect, onDragEnd, selectedId, zoom, criti
                 <rect x={0} y={y} width={svgWidth} height={ROW_HEIGHT} fill={isSelected ? 'hsl(var(--accent) / 0.3)' : 'transparent'} />
                 <polygon
                   points={`${cx},${cy - s} ${cx + s},${cy} ${cx},${cy + s} ${cx - s},${cy}`}
-                  fill={isCritical ? 'hsl(45 93% 47%)' : colors.progress}
+                  fill={isCritical ? 'hsl(45 93% 47%)' : colors!.progress}
                   stroke={isSelected ? 'hsl(var(--primary))' : 'none'}
                   strokeWidth={2}
                 />
@@ -272,12 +272,12 @@ export function GanttChart({ items, onSelect, onDragEnd, selectedId, zoom, criti
             ? 'hsl(var(--destructive) / 0.25)'
             : isCritical
               ? 'hsl(45 93% 47% / 0.3)'
-              : colors.bar;
+              : colors!.bar;
           const progFill = isConflict
             ? 'hsl(var(--destructive) / 0.7)'
             : isCritical
               ? 'hsl(45 93% 47% / 0.8)'
-              : colors.progress;
+              : colors!.progress;
 
           return (
             <g key={item.id} className="cursor-pointer">

@@ -9,7 +9,7 @@ interface TrimQuantityCalculatorProps {
   initialWindowCount: number;
   boardLengthFeet: number;
   onApply: (pieces: number) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export function TrimQuantityCalculator({

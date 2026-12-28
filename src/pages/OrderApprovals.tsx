@@ -1,5 +1,6 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { AppLayout } from '@/components/layout';
@@ -81,18 +82,18 @@ export default function OrderApprovals() {
 
     const order = orders.find(o => o.id === orderId);
     if (order) {
-      setSelectedOrder({ ...order, items: items || [] });
+      setSelectedOrder({ ...order, items: (items || [])! });
     }
   };
 
   const handleApprove = async (orderId: string) => {
     const { error } = await supabase
       .from('material_orders')
-      .update({ 
+      .update(omitUndefined({ 
         status: 'APPROVED',
         approved_at: new Date().toISOString(),
         approved_by: user?.id,
-      })
+      }))
       .eq('id', orderId);
 
     if (error) {

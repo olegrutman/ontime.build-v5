@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 
 const AMOUNTS = [
   { label: 'Labor — 3 carpenters × 14 hrs', val: '$3,780.00' },
@@ -32,7 +32,7 @@ export function HeroSection() {
             color: 'hsl(var(--amber-d))',
           }}
         >
-          <div className="w-[7px] h-[7px] rounded-full animate-pulse-dot flex-shrink-0" style={{ background: 'hsl(var(--amber))' }} />
+          <div className="w-[7px] h-[7px] rounded-full animate-pulse-dot shrink-0" style={{ background: 'hsl(var(--amber))' }} />
           <span>No credit card · Cancel anytime · Export your data</span>
         </div>
 
@@ -118,7 +118,7 @@ export function HeroSection() {
                   </div>
                 </div>
                 <span
-                  className="flex-shrink-0 px-2.5 py-1 rounded-full text-[0.6rem] font-bold uppercase tracking-[0.7px] whitespace-nowrap"
+                  className="shrink-0 px-2.5 py-1 rounded-full text-[0.6rem] font-bold uppercase tracking-[0.7px] whitespace-nowrap"
                   style={{ background: 'hsl(var(--amber-pale))', color: 'hsl(var(--amber-d))', border: '1px solid hsl(var(--amber) / 0.3)' }}
                 >
                   Awaiting GC
@@ -131,7 +131,7 @@ export function HeroSection() {
               {AMOUNTS.map((row) => (
                 <div key={row.label} className="flex items-center justify-between gap-3 py-2" style={{ borderBottom: '1px solid hsl(var(--border) / 0.55)' }}>
                   <span className="text-[0.8rem] truncate" style={{ color: 'hsl(var(--ink2))' }}>{row.label}</span>
-                  <span className="font-mono text-[0.82rem] font-medium tabular-nums flex-shrink-0" style={{ color: 'hsl(var(--ink))' }}>{row.val}</span>
+                  <span className="font-mono text-[0.82rem] font-medium tabular-nums shrink-0" style={{ color: 'hsl(var(--ink))' }}>{row.val}</span>
                 </div>
               ))}
               <div className="flex items-center justify-between gap-3 pt-3.5 pb-1">

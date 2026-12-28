@@ -18,8 +18,8 @@ interface Props {
   lineItems: COLineItem[];
   laborEntries: COLaborEntry[];
   submitted: boolean;
-  collaborators?: COCollaborator[];
-  pricingType?: string;
+  collaborators?: COCollaborator[] | undefined;
+  pricingType?: string | undefined;
   onRefresh: () => void;
 }
 

@@ -8,7 +8,7 @@ interface CollapseToggleProps {
   expanded: boolean;
   totalCount: number;
   onToggle: () => void;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function CollapseToggle({ expanded, totalCount, onToggle, className }: CollapseToggleProps) {

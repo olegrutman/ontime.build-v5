@@ -17,7 +17,7 @@ export interface FcPricingBaseInput {
   fcLumpSumTotal: number;
   hourlyRate: number;
   markupPercent: number;
-  pricingType?: string | null;
+  pricingType?: string | null | undefined;
 }
 
 export interface FcPricingBaseResult {
@@ -30,9 +30,9 @@ export interface FcPricingBaseResult {
 export function canChangeCrewPricingBase(co: {
   status: string;
   org_id: string;
-  assigned_to_org_id?: string | null;
-  created_by_role?: string | null;
-  originating_org_id?: string | null;
+  assigned_to_org_id?: string | null | undefined;
+  created_by_role?: string | null | undefined;
+  originating_org_id?: string | null | undefined;
 }, orgId: string): boolean {
   if (!orgId || ['approved', 'contracted', 'rejected', 'withdrawn'].includes(co.status)) return false;
   if (co.status === 'submitted') {
@@ -69,10 +69,10 @@ export function computeFcPricingBase({
  * subcontractor instead.
  */
 export function resolveUpstreamBillerOrgId(co: {
-  org_id?: string | null;
-  assigned_to_org_id?: string | null;
-  created_by_role?: string | null;
-  originating_org_id?: string | null;
+  org_id?: string | null | undefined;
+  assigned_to_org_id?: string | null | undefined;
+  created_by_role?: string | null | undefined;
+  originating_org_id?: string | null | undefined;
 } | null | undefined): string | null {
   if (!co) return null;
   // Once the row has been forwarded upstream, the owning org (the

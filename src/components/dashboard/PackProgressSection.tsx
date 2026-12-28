@@ -40,21 +40,21 @@ export function PackProgressSection({ packs }: PackProgressSectionProps) {
       <p className="text-sm text-muted-foreground">Ordered packs are also your schedule signal</p>
       <div className="mt-4 space-y-3">
         {visiblePacks.map((pack) => {
-          const config = STATUS_CONFIG[pack.status] || STATUS_CONFIG.partial;
-          const badge = STATUS_BADGE[pack.status] || STATUS_BADGE.partial;
+          const config = STATUS_CONFIG[pack.status] || STATUS_CONFIG["partial"];
+          const badge = STATUS_BADGE[pack.status] || STATUS_BADGE["partial"];
           return (
             <div key={pack.name} className="rounded-2xl border border-border/60 p-4 bg-accent/20">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm font-medium truncate">{pack.name}</p>
                 <span className={cn('text-xs font-semibold px-2.5 py-1 rounded-full shrink-0', badge)}>
-                  {config.label}
+                  {config!.label}
                 </span>
               </div>
               <div className="mt-2 h-2 rounded-full bg-accent overflow-hidden">
-                <div className={cn('h-full rounded-full transition-all duration-700', config.color, config.width)} />
+                <div className={cn('h-full rounded-full transition-all duration-700', config!.color, config!.width)} />
               </div>
               <div className="mt-2 flex justify-between text-xs text-muted-foreground">
-                <span>{config.label}</span>
+                <span>{config!.label}</span>
                 <span>{pack.date}</span>
               </div>
             </div>

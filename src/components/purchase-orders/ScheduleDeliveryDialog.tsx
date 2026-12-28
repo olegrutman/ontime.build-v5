@@ -18,8 +18,8 @@ interface ScheduleDeliveryDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   poNumber: string;
-  initialDate?: string | null;
-  saving?: boolean;
+  initialDate?: string | null | undefined;
+  saving?: boolean | undefined;
   onConfirm: (date: Date) => Promise<void> | void;
 }
 

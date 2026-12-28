@@ -3,10 +3,10 @@ export type OrgType = 'GC' | 'TC' | 'FC' | 'SUPPLIER';
 export type AppRole = 'GC_PM' | 'TC_PM' | 'FC_PM' | 'FS' | 'SUPPLIER';
 
 export interface OrgAddress {
-  street?: string;
-  city?: string;
-  state?: string;
-  zip?: string;
+  street?: string | undefined;
+  city?: string | undefined;
+  state?: string | undefined;
+  zip?: string | undefined;
 }
 
 export interface Organization {
@@ -14,10 +14,10 @@ export interface Organization {
   org_code: string;
   name: string;
   type: OrgType;
-  address?: OrgAddress | null;
-  phone?: string | null;
-  logo_url?: string | null;
-  created_by?: string | null;
+  address?: OrgAddress | null | undefined;
+  phone?: string | null | undefined;
+  logo_url?: string | null | undefined;
+  created_by?: string | null | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -27,10 +27,10 @@ export interface Profile {
   user_id: string;
   email: string;
   full_name: string | null;
-  first_name?: string | null;
-  last_name?: string | null;
-  phone?: string | null;
-  job_title?: string | null;
+  first_name?: string | null | undefined;
+  last_name?: string | null | undefined;
+  phone?: string | null | undefined;
+  job_title?: string | null | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -42,7 +42,7 @@ export interface UserOrgRole {
   role: AppRole;
   is_admin: boolean;
   created_at: string;
-  organization?: Organization;
+  organization?: Organization | undefined;
 }
 
 export interface MemberPermissions {

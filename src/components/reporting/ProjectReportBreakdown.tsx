@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { AlertTriangle, ChevronDown } from 'lucide-react';
 import { isWorkOrderBaseline, projectReportComparison, reportForecast, reportKpiProjectValue, remainingProfitGap, remainingProfitGapLabel, workOrderBaselineParts, workOrderAgreementDifference, type ReportProject } from '@/lib/yearlyReporting';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: '
 const money = (value: number | null) => value === null ? 'Not recorded' : currency.format(value);
 const difference = (value: number | null) => value === null ? 'Not recorded' : `${value > 0 ? '+' : ''}${money(value)}`;
 
-export function ProjectReportBreakdown({ row, cash, pending, search, orgId, end }: { row: ReportProject; cash: boolean; pending: boolean; search: string; orgId?: string; end?: string }) {
+export function ProjectReportBreakdown({ row, cash, pending, search, orgId, end }: { row: ReportProject; cash: boolean; pending: boolean; search: string; orgId?: string | undefined; end?: string | undefined }) {
   const [expanded, setExpanded] = useState(false);
   const [focus, setFocus] = useState<'cost' | 'pending' | undefined>();
   const gap = remainingProfitGap(row, pending);

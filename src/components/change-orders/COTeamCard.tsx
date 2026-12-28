@@ -207,7 +207,7 @@ export function COTeamCard({ co, collaborators }: COTeamCardProps) {
                   <span
                     className={cn(
                       'inline-flex items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold text-white shrink-0',
-                      ROLE_COLORS[member.roleCode] ?? ROLE_COLORS.OTHER,
+                      ROLE_COLORS[member.roleCode] ?? ROLE_COLORS["OTHER"],
                     )}
                     title={member.orgName}
                   >

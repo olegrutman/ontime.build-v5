@@ -1,9 +1,9 @@
-import { useParams, Navigate } from 'react-router-dom';
+import { useParams, Navigate } from '@/lib/router-compat';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { QuickCaptureFlow } from '@/components/quick-capture/QuickCaptureFlow';
 import { Monitor, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 
 export default function QuickCapture() {
   const { projectId } = useParams<{ projectId: string }>();

@@ -27,7 +27,7 @@ export interface ScheduleItem {
     value_amount: number;
     total_billed_amount: number;
     billing_progress: number;
-  };
+  } | undefined;
 }
 
 export type ScheduleItemInsert = Omit<ScheduleItem, 'id' | 'created_at' | 'updated_at'>;
@@ -64,8 +64,8 @@ export function useProjectSchedule(projectId: string) {
         ...item,
         sov_item: item.sov_item ? {
           ...item.sov_item,
-          billing_progress: item.sov_item.value_amount > 0 
-            ? Math.round((item.sov_item.total_billed_amount / item.sov_item.value_amount) * 100)
+          billing_progress: item.sov_item.value_amount! > 0 
+            ? Math.round((item.sov_item.total_billed_amount! / item.sov_item.value_amount!) * 100)
             : 0
         } : null
       })) as ScheduleItem[];

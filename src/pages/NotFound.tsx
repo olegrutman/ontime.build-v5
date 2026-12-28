@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Home, LayoutDashboard, LifeBuoy } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";

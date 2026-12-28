@@ -3,9 +3,9 @@ import { cn } from '@/lib/utils';
 
 interface StickyActionBarProps {
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
   /** Position from bottom to clear bottom nav (default 60px) */
-  bottomOffset?: number;
+  bottomOffset?: number | undefined;
 }
 
 /**

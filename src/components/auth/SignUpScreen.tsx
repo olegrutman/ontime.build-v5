@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 
 import { PasswordStrength } from './PasswordStrength';
 import { StepIndicator } from './StepIndicator';
@@ -27,7 +27,7 @@ interface JoinOrg {
   org_name: string;
   org_type: string;
   org_trade: string | null;
-  org_address: { city?: string; state?: string } | null;
+  org_address: { city?: string | undefined; state?: string | undefined } | null;
   admin_name: string | null;
   allow_join_requests: boolean;
 }
@@ -41,7 +41,7 @@ interface JoinOrg {
 // const INVITE_CODES = { APEX01: 'apex', KC2024: 'kc', MESA55: 'mesa' };
 
 interface SignUpScreenProps {
-  onSignUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null; emailSent?: boolean; message?: string }>;
+  onSignUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null; emailSent?: boolean | undefined; message?: string | undefined }>;
   onGoogleSignIn: () => Promise<void>;
   onGoToSignIn: () => void;
   onSuccess: (data: { name: string; email: string; role: string; company: string }) => void;
@@ -116,7 +116,7 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
     const saved = localStorage.getItem(PENDING_KEY);
     if (saved) {
       try {
-        const data = JSON.parse(saved) as { name?: string; email?: string; step?: number };
+        const data = JSON.parse(saved) as { name?: string | undefined; email?: string | undefined; step?: number | undefined };
         if (data.name && !name) setName(data.name);
         if (data.email && !email) setEmail(data.email);
       } catch { /* ignore */ }
@@ -140,7 +140,7 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
         .eq('status', 'pending')
         .limit(1);
       if (active && data && data.length > 0) {
-        setPendingOrgName((data[0].organization as { name?: string } | null)?.name || 'the organization');
+        setPendingOrgName((data[0]!.organization as { name?: string | undefined } | null)?.name || 'the organization');
       }
     })();
     return () => { active = false; };
@@ -347,7 +347,7 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
     const { data, error } = await supabase.rpc('search_organizations_for_join', {
       _state: null,
       _trade: null,
-      _query: joinQuery || null,
+      _query: (joinQuery || null)!,
       _limit: 25,
     });
     setJoinResults(!error && data ? (data as unknown as JoinOrg[]) : []);
@@ -443,10 +443,10 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
 
 
             {/* Form error */}
-            {fieldErrors.form && (
+            {fieldErrors["form"] && (
               <div className="auth-alert err" style={{ marginBottom: 16 }}>
                 <span style={{ fontSize: '1rem', flexShrink: 0 }}>⚠</span>
-                <span>{fieldErrors.form}</span>
+                <span>{fieldErrors["form"]}</span>
               </div>
             )}
 
@@ -456,14 +456,14 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
               <div className="auth-field-wrap">
                 <input
                   type="text"
-                  className={`auth-input-field${fieldErrors.name ? ' error' : ''}`}
+                  className={`auth-input-field${fieldErrors["name"] ? ' error' : ''}`}
                   placeholder="Derek Kowalski"
                   value={name}
                   onChange={e => { setName(e.target.value); setFieldErrors({}); }}
                   autoComplete="name"
                 />
               </div>
-              {fieldErrors.name && <div className="auth-field-error">{fieldErrors.name}</div>}
+              {fieldErrors["name"] && <div className="auth-field-error">{fieldErrors["name"]}</div>}
             </div>
 
             {/* Email fields */}
@@ -473,14 +473,14 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
                 <div className="auth-field-wrap">
                   <input
                     type="email"
-                    className={`auth-input-field${fieldErrors.email ? ' error' : ''}`}
+                    className={`auth-input-field${fieldErrors["email"] ? ' error' : ''}`}
                     placeholder="you@company.com"
                     value={email}
                     onChange={e => { setEmail(e.target.value); setFieldErrors({}); }}
                     autoComplete="email"
                   />
                 </div>
-                {fieldErrors.email && <div className="auth-field-error">{fieldErrors.email}</div>}
+                {fieldErrors["email"] && <div className="auth-field-error">{fieldErrors["email"]}</div>}
               </div>
             )}
 
@@ -494,14 +494,14 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
                   <div className="auth-phone-prefix">🇺🇸 +1</div>
                   <input
                     type="tel"
-                    className={`auth-input-field phone-pad${fieldErrors.phone ? ' error' : ''}`}
+                    className={`auth-input-field phone-pad${fieldErrors["phone"] ? ' error' : ''}`}
                     placeholder="(555) 000-0000"
                     value={phone}
                     onChange={e => { setPhone(formatPhoneInput(e.target.value)); setFieldErrors({}); }}
                     autoComplete="tel"
                   />
                 </div>
-                {fieldErrors.phone && <div className="auth-field-error">{fieldErrors.phone}</div>}
+                {fieldErrors["phone"] && <div className="auth-field-error">{fieldErrors["phone"]}</div>}
               </div>
             )}
 
@@ -513,7 +513,7 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
               <div className="auth-field-wrap">
                 <input
                   type={showPw ? 'text' : 'password'}
-                  className={`auth-input-field${fieldErrors.password ? ' error' : ''}`}
+                  className={`auth-input-field${fieldErrors["password"] ? ' error' : ''}`}
                   placeholder="Create a strong password"
                   value={password}
                   onChange={e => { setPassword(e.target.value); setFieldErrors({}); }}
@@ -524,7 +524,7 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
                 </button>
               </div>
               <PasswordStrength password={password} />
-              {fieldErrors.password && <div className="auth-field-error">{fieldErrors.password}</div>}
+              {fieldErrors["password"] && <div className="auth-field-error">{fieldErrors["password"]}</div>}
             </div>
 
             {/* Terms */}
@@ -533,7 +533,7 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
                 type="checkbox"
                 checked={terms}
                 onChange={e => { setTerms(e.target.checked); setFieldErrors({}); }}
-                style={fieldErrors.terms ? { outline: '2px solid var(--auth-red)' } : {}}
+                style={fieldErrors["terms"] ? { outline: '2px solid var(--auth-red)' } : {}}
               />
               <span className="auth-cb-label">
                 I agree to the <a>Terms of Service</a> and <a>Privacy Policy</a>
@@ -621,10 +621,10 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
         {/* ── STEP 3: New company or join a team ── */}
         {step === 3 && (
           <div>
-            {fieldErrors.form && (
+            {fieldErrors["form"] && (
               <div className="auth-alert err" style={{ marginBottom: 16 }}>
                 <span style={{ fontSize: '1rem', flexShrink: 0 }}>⚠</span>
-                <span>{fieldErrors.form}</span>
+                <span>{fieldErrors["form"]}</span>
               </div>
             )}
 
@@ -663,13 +663,13 @@ export function SignUpScreen({ onSignUp, onGoogleSignIn, onGoToSignIn, onSuccess
                   <div className="auth-field-wrap">
                     <input
                       type="text"
-                      className={`auth-input-field${fieldErrors.company ? ' error' : ''}`}
+                      className={`auth-input-field${fieldErrors["company"] ? ' error' : ''}`}
                       placeholder="e.g. Kowalski Construction"
                       value={company}
                       onChange={e => { setCompany(e.target.value); setFieldErrors({}); }}
                     />
                   </div>
-                  {fieldErrors.company && <div className="auth-field-error">{fieldErrors.company}</div>}
+                  {fieldErrors["company"] && <div className="auth-field-error">{fieldErrors["company"]}</div>}
                 </div>
 
                 <button className="auth-cta-btn amber" onClick={handleFinish} disabled={loading}>

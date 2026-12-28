@@ -1,7 +1,7 @@
 import { useRoleLabelsContext } from '@/contexts/RoleLabelsContext';
 import { VoiceInputButton } from '@/components/VoiceInputButton';
 import { useState, useEffect, useRef, useCallback, useMemo, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -37,20 +37,20 @@ interface COMaterialsPanelProps {
   coId: string;
   orgId: string;
   projectId: string;
-  coTitle?: string;
+  coTitle?: string | undefined;
   materials: COMaterialItem[];
   isTC: boolean;
   isGC: boolean;
   isFC: boolean;
   materialsOnSite: boolean;
-  materialsResponsible?: string | null;
+  materialsResponsible?: string | null | undefined;
   canEdit: boolean;
   /** Inline-edit window for already-saved rows; locks once CO is submitted upstream. */
-  canEditExternal?: boolean;
-  responsibilityControl?: ReactNode;
+  canEditExternal?: boolean | undefined;
+  responsibilityControl?: ReactNode | undefined;
   onRefresh: () => void;
-  nteCap?: number | null;
-  nteUsed?: number;
+  nteCap?: number | null | undefined;
+  nteUsed?: number | undefined;
 }
 
 interface DraftRow {
@@ -87,7 +87,7 @@ function MarkupEditor({ materialId, initialValue, onRefresh, validateNext }: {
   materialId: string;
   initialValue: number;
   onRefresh: () => void;
-  validateNext?: (markup: number) => string | null;
+  validateNext?: ((markup: number) => string | null) | undefined;
 }) {
   const [value, setValue] = useState(String(initialValue ?? 0));
   const [saving, setSaving] = useState(false);
@@ -590,9 +590,9 @@ export function COMaterialsPanel({
         co_id: coId,
         org_id: orgId,
         added_by_role: addedByRole,
-        description: resolvedItem.name,
-        supplier_sku: resolvedItem.supplier_sku || null,
-        quantity: resolvedItem.quantity,
+        description: resolvedItem!.name,
+        supplier_sku: resolvedItem!.supplier_sku || null,
+        quantity: resolvedItem!.quantity,
         uom: item.uom || 'ea',
         unit_cost: item.unit_price ?? null,
         markup_percent: 0,

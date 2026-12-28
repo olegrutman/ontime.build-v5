@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from '@/lib/router-compat';
 import { format } from 'date-fns';
 import {
   ArrowRight,
@@ -54,31 +54,31 @@ interface CompanyRollup {
 interface FieldItem {
   id: string;
   report_id: string;
-  kind?: string;
+  kind?: string | undefined;
   description: string;
-  location?: string | null;
+  location?: string | null | undefined;
   date: string;
   company_name: string;
-  status?: string;
-  quantity?: number | null;
-  unit?: string | null;
+  status?: string | undefined;
+  quantity?: number | null | undefined;
+  unit?: string | null | undefined;
 }
 
 interface OrderRow {
   id: string;
-  number?: string | null;
-  title?: string | null;
+  number?: string | null | undefined;
+  title?: string | null | undefined;
   status: string;
   document_type: 'CO' | 'WO';
-  pricing_type?: string | null;
+  pricing_type?: string | null | undefined;
   activity_date: string;
-  value?: number | null;
+  value?: number | null | undefined;
   counterparty: string;
 }
 
 interface InvoiceRow {
   id: string;
-  number?: string | null;
+  number?: string | null | undefined;
   status: string;
   direction: 'Sent' | 'Received';
   total: number;
@@ -90,8 +90,8 @@ interface PeriodPhoto {
   id: string;
   source: 'field_report' | 'site_notes';
   storage_path: string;
-  caption?: string | null;
-  tag?: string | null;
+  caption?: string | null | undefined;
+  tag?: string | null | undefined;
   date: string;
   company_name: string;
 }
@@ -122,8 +122,8 @@ interface PeriodSummaryData {
     average_headcount: number;
     weather: { condition: string; days: number }[];
     delays: { cause: string; hours: number; entries: number }[];
-    safety_incidents: { date: string; type: string; notes?: string | null }[];
-    deliveries: { id: string; date: string; status: string; notes?: string | null; po_number?: string | null }[];
+    safety_incidents: { date: string; type: string; notes?: string | null | undefined }[];
+    deliveries: { id: string; date: string; status: string; notes?: string | null | undefined; po_number?: string | null | undefined }[];
     notes: { date: string; notes: string }[];
   };
   orders: {
@@ -146,7 +146,7 @@ interface PeriodSummaryData {
   photos: PeriodPhoto[];
 }
 
-function ReportMetric({ label, value, note }: { label: string; value: string; note?: string }) {
+function ReportMetric({ label, value, note }: { label: string; value: string; note?: string | undefined }) {
   return (
     <div className="min-w-0 rounded-2xl border border-border bg-accent/50 p-4">
       <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
@@ -213,7 +213,7 @@ export function PeriodSummaryPanel({
 }: {
   projectId: string;
   projectName: string;
-  projectAddress?: string;
+  projectAddress?: string | undefined;
   onOpenReport: (reportId: string) => void;
 }) {
   const { user } = useAuth();

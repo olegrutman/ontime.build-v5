@@ -30,7 +30,7 @@ function cleanMarkdown(input: string): string {
 export interface SashaChatMessage {
   role: 'user' | 'assistant';
   content: string;
-  actions?: string[];
+  actions?: string[] | undefined;
 }
 
 interface SashaMessageProps {

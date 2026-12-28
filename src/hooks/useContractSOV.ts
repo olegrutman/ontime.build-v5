@@ -1,3 +1,4 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
@@ -25,7 +26,7 @@ export async function createScheduleItemsFromSOVItems(
     color: null,
     created_by: null,
   }));
-  const { error } = await supabase.from('project_schedule_items').insert(scheduleItems);
+  const { error } = await supabase.from('project_schedule_items').insert(omitUndefined(scheduleItems!));
   if (error) throw error;
 }
 
@@ -42,17 +43,17 @@ export interface ProjectContract {
   trade: string | null;
   contract_sum: number;
   /** Portion of contract_sum contributed by approved change orders (billed on their own CO SOVs). */
-  co_approved_sum?: number | null;
-  original_contract_sum?: number | null;
+  co_approved_sum?: number | null | undefined;
+  original_contract_sum?: number | null | undefined;
   retainage_percent: number;
   allow_mobilization_line_item: boolean;
   status: string;
   to_project_team_id: string | null;
-  from_org_id?: string | null;
-  to_org_id?: string | null;
-  from_org_name?: string | null;
-  to_org_name?: string | null;
-  equipment_responsibility?: 'GC' | 'TC' | 'FC' | null;
+  from_org_id?: string | null | undefined;
+  to_org_id?: string | null | undefined;
+  from_org_name?: string | null | undefined;
+  to_org_name?: string | null | undefined;
+  equipment_responsibility?: 'GC' | 'TC' | 'FC' | null | undefined;
 }
 
 // SOV types
@@ -101,11 +102,11 @@ interface StaticListRules {
 interface StoryGeneratorRules {
   type: 'story_generator';
   defaults: {
-    include_windows?: boolean;
-    include_wrb?: boolean;
-    include_siding_sides?: string[];
-    include_per_floor_inspection?: boolean;
-    include_per_floor_final_punch?: boolean;
+    include_windows?: boolean | undefined;
+    include_wrb?: boolean | undefined;
+    include_siding_sides?: string[] | undefined;
+    include_per_floor_inspection?: boolean | undefined;
+    include_per_floor_final_punch?: boolean | undefined;
   };
   story_patterns: {
     level_1: string[];
@@ -121,7 +122,7 @@ interface StoryGeneratorRules {
 interface InheritRules {
   type: 'inherit';
   inherit_from: string;
-  add_items_end?: string[];
+  add_items_end?: string[] | undefined;
 }
 
 type GeneratorRules = StaticListRules | StoryGeneratorRules | InheritRules;
@@ -184,7 +185,7 @@ export function getTemplateKeyForProject(
 function getOrdinal(n: number): string {
   const s = ['th', 'st', 'nd', 'rd'];
   const v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  return n + (s[(v - 20) % 10] || s[v] || s[0])!;
 }
 
 // Industry-standard percentage weights for SOV items
@@ -477,7 +478,7 @@ export function useContractSOV(projectId: string | undefined) {
           if (!itemsBySov[item.sov_id]) {
             itemsBySov[item.sov_id] = [];
           }
-          itemsBySov[item.sov_id].push(item);
+          itemsBySov[item.sov_id]!.push(item);
         }
         setSovItems(itemsBySov);
         
@@ -615,7 +616,7 @@ export function useContractSOV(projectId: string | undefined) {
         const scopeDetails = scope as ProjectScopeDetails | null;
         const stories = scopeDetails?.stories || scopeDetails?.floors || 2;
         const homeType = scopeDetails?.home_type || null;
-        templateKey = getTemplateKeyForProject(project.project_type, homeType);
+        templateKey = getTemplateKeyForProject(project.project_type!, homeType);
         
         itemNames = await generateItemsFromTemplate(templateKey, stories, scopeDetails);
         
@@ -628,7 +629,7 @@ export function useContractSOV(projectId: string | undefined) {
             const sumSoFar = normalizedPercents.reduce((a, b) => a + b, 0);
             normalizedPercents.push(parseFloat((100 - sumSoFar).toFixed(2)));
           } else {
-            normalizedPercents.push(parseFloat(((rawPercents[i] / totalRaw) * 100).toFixed(2)));
+            normalizedPercents.push(parseFloat(((rawPercents[i]! / totalRaw) * 100).toFixed(2)));
           }
         }
       }
@@ -636,7 +637,7 @@ export function useContractSOV(projectId: string | undefined) {
       // Delete only PRIMARY contract SOVs for this project (not work order SOVs)
       // Work order SOVs are managed separately by the work order finalization process
       const primaryContractIds = contractsWithValue.map(c => c.id);
-      const existingPrimarySovs = sovs.filter(s => primaryContractIds.includes(s.contract_id));
+      const existingPrimarySovs = sovs.filter(s => primaryContractIds.includes(s.contract_id!));
       const existingSovIds = existingPrimarySovs.map(s => s.id);
       
       if (existingSovIds.length > 0) {
@@ -676,7 +677,7 @@ export function useContractSOV(projectId: string | undefined) {
         // Create SOV items with industry-standard percentages
         const itemsToInsert = itemNames.map((name, index) => {
           const percent = normalizedPercents[index];
-          const value = Math.round((baseContractSum(contract) * percent / 100) * 100) / 100;
+          const value = Math.round((baseContractSum(contract) * percent! / 100) * 100) / 100;
           
           return {
             project_id: projectId,
@@ -697,7 +698,7 @@ export function useContractSOV(projectId: string | undefined) {
 
         const { data: insertedItems, error: itemsError } = await supabase
           .from('project_sov_items')
-          .insert(itemsToInsert)
+          .insert(omitUndefined(itemsToInsert!))
           .select('id, item_name, sort_order');
         
         if (itemsError) throw itemsError;
@@ -781,7 +782,7 @@ export function useContractSOV(projectId: string | undefined) {
         const scopeDetails = scope as ProjectScopeDetails | null;
         const stories = scopeDetails?.stories || scopeDetails?.floors || 2;
         const homeType = scopeDetails?.home_type || null;
-        templateKey = getTemplateKeyForProject(project.project_type, homeType);
+        templateKey = getTemplateKeyForProject(project.project_type!, homeType);
         
         itemNames = await generateItemsFromTemplate(templateKey, stories, scopeDetails);
         
@@ -794,7 +795,7 @@ export function useContractSOV(projectId: string | undefined) {
             const sumSoFar = normalizedPercents.reduce((a, b) => a + b, 0);
             normalizedPercents.push(parseFloat((100 - sumSoFar).toFixed(2)));
           } else {
-            normalizedPercents.push(parseFloat(((rawPercents[i] / totalRaw) * 100).toFixed(2)));
+            normalizedPercents.push(parseFloat(((rawPercents[i]! / totalRaw) * 100).toFixed(2)));
           }
         }
       }
@@ -818,7 +819,7 @@ export function useContractSOV(projectId: string | undefined) {
       // Create SOV items with industry-standard percentages
       const itemsToInsert = itemNames.map((name, index) => {
         const percent = normalizedPercents[index];
-        const value = Math.round((baseContractSum(contract) * percent / 100) * 100) / 100;
+        const value = Math.round((baseContractSum(contract) * percent! / 100) * 100) / 100;
         
         return {
           project_id: projectId,
@@ -834,7 +835,7 @@ export function useContractSOV(projectId: string | undefined) {
       
       const { data: insertedItems, error: itemsError } = await supabase
         .from('project_sov_items')
-        .insert(itemsToInsert)
+        .insert(omitUndefined(itemsToInsert!))
         .select('id, item_name, sort_order');
       
       if (itemsError) throw itemsError;
@@ -875,7 +876,7 @@ export function useContractSOV(projectId: string | undefined) {
     const idx = items.findIndex(i => i.id === itemId);
     if (idx === -1) return;
 
-    const oldPct = items[idx].percent_of_contract || 0;
+    const oldPct = items[idx]!.percent_of_contract || 0;
     const delta = newPercent - oldPct;
     if (Math.abs(delta) < 0.001) return;
 
@@ -919,7 +920,7 @@ export function useContractSOV(projectId: string | undefined) {
     const lockedTotal = locked.reduce((s, i) => s + (i.percent_of_contract || 0), 0);
     const runningTotal = lockedTotal + updates.slice(0, -1).reduce((s, u) => s + u.pct, 0);
     if (updates.length > 0) {
-      updates[updates.length - 1].pct = Math.round((100 - runningTotal) * 100) / 100;
+      updates[updates.length - 1]!.pct = Math.round((100 - runningTotal) * 100) / 100;
     }
 
     setSaving(true);
@@ -941,10 +942,10 @@ export function useContractSOV(projectId: string | undefined) {
         if (i === updates.length - 1) {
           val = Math.round((contractValue - runTotal) * 100) / 100;
         } else {
-          val = Math.round((contractValue * u.pct / 100) * 100) / 100;
+          val = Math.round((contractValue * u!.pct / 100) * 100) / 100;
           runTotal += val;
         }
-        resultMap.set(u.id, { pct: u.pct, val });
+        resultMap.set(u!.id, { pct: u!.pct, val });
       }
 
       setSovItems(prev => ({
@@ -958,7 +959,7 @@ export function useContractSOV(projectId: string | undefined) {
       // Mirror to sibling SOV
       const sibling = await findSiblingSov(sovId, sovs, sovItems, contracts);
       if (sibling) {
-        const sibItem = sibling.sibItems.find(i => i.sort_order === items[idx].sort_order);
+        const sibItem = sibling.sibItems.find(i => i.sort_order === items[idx]!.sort_order);
         if (sibItem) {
           // Build same percentage updates for sibling
           const sibItems_arr = sibling.sibItems;
@@ -996,7 +997,7 @@ export function useContractSOV(projectId: string | undefined) {
           const sibLockedTotal = sibLocked.reduce((s, i) => s + (i.percent_of_contract || 0), 0);
           const sibRunning = sibLockedTotal + sibUpdates.slice(0, -1).reduce((s, u) => s + u.pct, 0);
           if (sibUpdates.length > 0) {
-            sibUpdates[sibUpdates.length - 1].pct = Math.round((100 - sibRunning) * 100) / 100;
+            sibUpdates[sibUpdates.length - 1]!.pct = Math.round((100 - sibRunning) * 100) / 100;
           }
 
           const sibContract = contracts.find(c => c.id === sovs.find(s => s.id === sibling.sibSovId)?.contract_id);
@@ -1017,10 +1018,10 @@ export function useContractSOV(projectId: string | undefined) {
             if (i === sibUpdates.length - 1) {
               val = Math.round((sibling.sibContractValue - sibRunTotal) * 100) / 100;
             } else {
-              val = Math.round((sibling.sibContractValue * u.pct / 100) * 100) / 100;
+              val = Math.round((sibling.sibContractValue * u!.pct / 100) * 100) / 100;
               sibRunTotal += val;
             }
-            sibResultMap.set(u.id, { pct: u.pct, val });
+            sibResultMap.set(u!.id, { pct: u!.pct, val });
           }
 
           setSovItems(prev => ({
@@ -1142,7 +1143,7 @@ export function useContractSOV(projectId: string | undefined) {
       const { data, error } = await supabase
         .from('project_sov_items')
         .insert({
-          project_id: projectId,
+          project_id: projectId!,
           sov_id: sovId,
           sort_order: sortOrder,
           item_name: itemName,
@@ -1166,7 +1167,7 @@ export function useContractSOV(projectId: string | undefined) {
         const { data: sibData } = await supabase
           .from('project_sov_items')
           .insert({
-            project_id: projectId,
+            project_id: projectId!,
             sov_id: sibling.sibSovId,
             sort_order: sortOrder,
             item_name: itemName,
@@ -1249,7 +1250,7 @@ export function useContractSOV(projectId: string | undefined) {
     const items = sovItems[sovId] || [];
     const orderMap = new Map<number, number>(); // oldSortOrder → newSortOrder
     for (let i = 0; i < reorderedItems.length; i++) {
-      const original = items.find(it => it.id === reorderedItems[i].id);
+      const original = items.find(it => it.id === reorderedItems[i]!.id);
       if (original) {
         orderMap.set(original.sort_order, i);
       }
@@ -1261,7 +1262,7 @@ export function useContractSOV(projectId: string | undefined) {
         await supabase
           .from('project_sov_items')
           .update({ sort_order: i })
-          .eq('id', reorderedItems[i].id);
+          .eq('id', reorderedItems[i]!.id);
       }
       
       setSovItems(prev => ({
@@ -1283,7 +1284,7 @@ export function useContractSOV(projectId: string | undefined) {
           await supabase
             .from('project_sov_items')
             .update({ sort_order: i })
-            .eq('id', sibReordered[i].id);
+            .eq('id', sibReordered[i]!.id);
         }
 
         setSovItems(prev => ({
@@ -1389,11 +1390,11 @@ export function useContractSOV(projectId: string | undefined) {
     try {
       const { error, count } = await supabase
         .from('project_sov')
-        .update({
+        .update(omitUndefined({
           is_locked: lock,
           locked_at: lock ? new Date().toISOString() : null,
           locked_by: lock ? (await supabase.auth.getUser()).data.user?.id : null
-        })
+        }))
         .eq('id', sovId)
         .select();
       

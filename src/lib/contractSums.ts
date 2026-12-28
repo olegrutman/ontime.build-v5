@@ -11,10 +11,10 @@
  * twice.
  */
 export interface ContractSumShape {
-  contract_sum?: number | null;
-  co_approved_sum?: number | null;
+  contract_sum?: number | null | undefined;
+  co_approved_sum?: number | null | undefined;
   /** Original signed value, never touched by CO approvals. */
-  original_contract_sum?: number | null;
+  original_contract_sum?: number | null | undefined;
 }
 
 /**

@@ -3,9 +3,9 @@ import { itemLaborPricingMethod, type ItemLaborPricingFields } from '@/lib/coIte
 export type CrewReviewStatus = 'pending' | 'approved' | 'rejected';
 
 export interface CrewHourReviewFields {
-  entered_by_role?: string | null;
-  is_actual_cost?: boolean | null;
-  crew_review_status?: string | null;
+  entered_by_role?: string | null | undefined;
+  is_actual_cost?: boolean | null | undefined;
+  crew_review_status?: string | null | undefined;
 }
 
 /**
@@ -24,9 +24,9 @@ export function crewPricingEntries<T extends CrewHourReviewFields>(entries: T[])
 }
 
 export interface CrewUpstreamPricingEntry extends CrewHourReviewFields {
-  co_line_item_id?: string | null;
-  org_id?: string | null;
-  line_total?: number | null;
+  co_line_item_id?: string | null | undefined;
+  org_id?: string | null | undefined;
+  line_total?: number | null | undefined;
 }
 
 /** Overall crew approval is separate from upstream pricing readiness. */
@@ -65,8 +65,8 @@ export function crewReviewDecisionError(decision: 'approved' | 'rejected', note?
 }
 
 export interface CrewBillingOrderFields {
-  pricing_type?: string | null;
-  status?: string | null;
+  pricing_type?: string | null | undefined;
+  status?: string | null | undefined;
 }
 
 /** Overall approval preserves existing billing; hour approval opens T&M billing earlier. */
@@ -83,7 +83,7 @@ export function canBillCrewLaborEntry(entry: CrewHourReviewFields, order: CrewBi
   return entry.crew_review_status == null && (order.status === 'approved' || order.status === 'contracted');
 }
 
-export type CrewReviewChoice = { decision: 'approved' | 'rejected'; note?: string };
+export type CrewReviewChoice = { decision: 'approved' | 'rejected'; note?: string | undefined };
 
 /**
  * One crew pricing review: every pending entry needs a choice and every

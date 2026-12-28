@@ -11,9 +11,9 @@ export interface OrgMember {
   role: AppRole;
   is_admin: boolean;
   /** 'org' = sees every company project, 'assigned' = only projects they are assigned to */
-  project_scope?: 'org' | 'assigned';
+  project_scope?: 'org' | 'assigned' | undefined;
   /** True for the person who registered the organization (organizations.created_by) */
-  is_owner?: boolean;
+  is_owner?: boolean | undefined;
   created_at: string;
   profile: {
     full_name: string | null;
@@ -32,7 +32,7 @@ export interface OrgInvite {
   expires_at: string;
   organization?: {
     name: string;
-  } | null;
+  } | null | undefined;
 }
 
 export function useOrgTeam() {
@@ -180,12 +180,12 @@ export function useOrgTeam() {
   const updateMemberPermissions = async (targetRoleId: string, perms: Partial<MemberPermissions>) => {
     const { error } = await supabase.rpc('update_member_permissions', {
       _target_role_id: targetRoleId,
-      _can_approve_invoices: perms.can_approve_invoices ?? null,
-      _can_create_work_orders: perms.can_create_work_orders ?? null,
-      _can_create_pos: perms.can_create_pos ?? null,
-      _can_manage_team: perms.can_manage_team ?? null,
-      _can_view_financials: perms.can_view_financials ?? null,
-      _can_submit_time: perms.can_submit_time ?? null,
+      _can_approve_invoices: (perms.can_approve_invoices ?? null)!,
+      _can_create_work_orders: (perms.can_create_work_orders ?? null)!,
+      _can_create_pos: (perms.can_create_pos ?? null)!,
+      _can_manage_team: (perms.can_manage_team ?? null)!,
+      _can_view_financials: (perms.can_view_financials ?? null)!,
+      _can_submit_time: (perms.can_submit_time ?? null)!,
     });
 
     if (error) {

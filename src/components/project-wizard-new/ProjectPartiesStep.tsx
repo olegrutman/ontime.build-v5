@@ -14,9 +14,9 @@ interface ProjectPartiesStepProps {
   onTeamChange: (team: TeamMember[]) => void;
   selfPerform: boolean;
   onSelfPerformChange: (value: boolean) => void;
-  creatorOrgName?: string;
-  creatorRole?: string | null;
-  creatorOrgType?: OrgType | null;
+  creatorOrgName?: string | undefined;
+  creatorRole?: string | null | undefined;
+  creatorOrgType?: OrgType | null | undefined;
 }
 
 /** Roles that sit above the creator in the billing chain (creator bills them). */

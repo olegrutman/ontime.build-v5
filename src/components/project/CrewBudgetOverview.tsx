@@ -184,7 +184,7 @@ export function CrewBudgetOverview({ tracker, onNavigate }: { tracker: ReturnTyp
         <form id="crew-budget-form" className="space-y-4" onSubmit={async e => {
           e.preventDefault();
           const values = Object.fromEntries(CREW_BUDGET_GROUPS.map(g => [g.key, Number(draft[g.key] || 0)])) as CrewBudget;
-          const worker_labor=Number(draft.worker_labor||0), hired_labor=Number(draft.hired_labor||0);
+          const worker_labor=Number(draft["worker_labor"]||0), hired_labor=Number(draft["hired_labor"]||0);
           try { await tracker.saveBudget.mutateAsync({...values,labor:worker_labor+hired_labor,worker_labor,hired_labor}); setEditing(false); } catch { /* keep edits */ }
         }}>
           <fieldset className="space-y-3 rounded-xl border p-3">
@@ -226,10 +226,10 @@ export function CrewBudgetOverview({ tracker, onNavigate }: { tracker: ReturnTyp
               <div className="relative">
                 <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
                 <Input id="crew-budget-hired_labor" className="h-11 pl-7 font-mono" type="number" inputMode="decimal" min="0" step="0.01" placeholder="0"
-                  value={draft.hired_labor ?? ''} onChange={e => { setHiredTouched(true); setDraft({ ...draft, hired_labor: e.target.value }); }} />
+                  value={draft["hired_labor"] ?? ''} onChange={e => { setHiredTouched(true); setDraft({ ...draft, hired_labor: e.target.value }); }} />
               </div>
-              {taskSum > 0 && <p className="text-xs text-muted-foreground">Tasks add up to <span className="font-mono font-medium">{formatCurrency(taskSum)}</span>{Number(draft.hired_labor) > taskSum ? ` — includes ${formatCurrency(Number(draft.hired_labor) - taskSum)} buffer` : ''}.</p>}
-              {taskSum > Number(draft.hired_labor || 0) && <p role="alert" className="text-xs font-medium text-destructive">Assigned tasks exceed this budget by {formatCurrency(taskSum - Number(draft.hired_labor || 0))}.</p>}
+              {taskSum > 0 && <p className="text-xs text-muted-foreground">Tasks add up to <span className="font-mono font-medium">{formatCurrency(taskSum)}</span>{Number(draft["hired_labor"]) > taskSum ? ` — includes ${formatCurrency(Number(draft["hired_labor"]) - taskSum)} buffer` : ''}.</p>}
+              {taskSum > Number(draft["hired_labor"] || 0) && <p role="alert" className="text-xs font-medium text-destructive">Assigned tasks exceed this budget by {formatCurrency(taskSum - Number(draft["hired_labor"] || 0))}.</p>}
             </div>
           </fieldset>
 
@@ -261,7 +261,7 @@ export function CrewBudgetOverview({ tracker, onNavigate }: { tracker: ReturnTyp
   </section>;
 }
 
-function Stat({ icon: Icon, label, value, pill, tone = 'none' }: { icon: typeof Wallet; label: string; value: string; pill?: React.ReactNode; tone?: Health }) {
+function Stat({ icon: Icon, label, value, pill, tone = 'none' }: { icon: typeof Wallet; label: string; value: string; pill?: React.ReactNode | undefined; tone?: Health | undefined }) {
   return <div className={cn('min-w-0 rounded-xl border p-3.5', tone === 'over' && 'border-destructive/40 bg-destructive/5', tone === 'tight' && 'border-budget-tight/40 bg-budget-tight/5', tone === 'healthy' && 'border-budget-healthy/30 bg-budget-healthy/5')}>
     <dt className="flex flex-wrap items-center justify-between gap-2 text-[0.7rem] font-medium uppercase tracking-wide text-muted-foreground">
       <span className="flex items-center gap-1.5"><Icon className="h-3.5 w-3.5 shrink-0" />{label}</span>{pill}

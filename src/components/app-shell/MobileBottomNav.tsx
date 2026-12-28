@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from '@/lib/router-compat';
 import { Home, Handshake, Bell, MessageSquareMore, MoreHorizontal, BarChart3, Users, Package, ClipboardList } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
@@ -8,7 +8,7 @@ import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 interface NavItem {
   label: string;
   icon: React.ElementType;
-  path?: string;
+  path?: string | undefined;
 }
 
 export function MobileBottomNav() {

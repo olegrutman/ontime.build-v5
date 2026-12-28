@@ -17,14 +17,14 @@ import { filterLevelsForConstraint } from '@/lib/scenarioLocationRules';
 interface VisualLocationPickerProps {
   projectId: string;
   onConfirm: (tag: string) => void;
-  savedLocation?: string | null;
-  compact?: boolean;
+  savedLocation?: string | null | undefined;
+  compact?: boolean | undefined;
   /** Pre-lock the component group (e.g. "Wall", "Roof system") so the user doesn't re-pick what the scenario already implies. */
-  lockedComponent?: string | null;
+  lockedComponent?: string | null | undefined;
   /** Pre-lock Interior/Exterior when the scenario makes it unambiguous. */
-  lockedInsideOutside?: 'inside' | 'outside' | null;
+  lockedInsideOutside?: 'inside' | 'outside' | null | undefined;
   /** Restrict which levels are pickable based on the scenario (top_only for trusses/fascia, stair_run for stairs, etc.). */
-  levelConstraint?: import('@/lib/scenarioLocationRules').LevelConstraint;
+  levelConstraint?: import('@/lib/scenarioLocationRules').LevelConstraint | undefined;
 }
 
 type InsideOutside = 'inside' | 'outside' | null;
@@ -193,7 +193,7 @@ export function VisualLocationPicker({
   // If the constraint narrows it to exactly one level, auto-select it.
   useEffect(() => {
     if (levelOptions.length === 1 && !selectedLevel) {
-      setSelectedLevel(levelOptions[0]);
+      setSelectedLevel(levelOptions[0]!);
     }
   }, [levelOptions, selectedLevel]);
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { RemainingCostEditor } from './RemainingCostEditor';
 import { remainingProfitGap, remainingProfitGapLabel, reportKpiProjectValue, type ReportKpiMetric, type ReportProject } from '@/lib/yearlyReporting';
@@ -13,8 +13,8 @@ interface ReportKpiBreakdownProps {
   cash: boolean;
   pending: boolean;
   search: string;
-  orgId?: string;
-  end?: string;
+  orgId?: string | undefined;
+  end?: string | undefined;
 }
 
 /** Per-project evidence behind a Reports headline, using the headline's own basis and pending setting. */

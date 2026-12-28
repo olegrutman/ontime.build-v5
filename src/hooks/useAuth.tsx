@@ -83,7 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { data: permsData } = await supabase
           .from('member_permissions')
           .select('*')
-          .eq('user_org_role_id', sortedRoles[0].id)
+          .eq('user_org_role_id', sortedRoles[0]!.id)
           .maybeSingle();
         if (activeUserId.current !== userId || version !== dataVersion.current) return;
         setMemberPermissions(permsData as MemberPermissions | null);
@@ -230,8 +230,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   // Get current role (first role for now, can be enhanced to allow switching)
-  const currentRole = userOrgRoles.length > 0 ? userOrgRoles[0].role : null;
-  const isAdmin = userOrgRoles.length > 0 ? (userOrgRoles[0].is_admin ?? false) : false;
+  const currentRole = userOrgRoles.length > 0 ? userOrgRoles[0]!.role : null;
+  const isAdmin = userOrgRoles.length > 0 ? (userOrgRoles[0]!.is_admin ?? false) : false;
   const permissions = getEffectivePermissions(currentRole, memberPermissions, isAdmin);
   const isPlatformUser = !!platformRole && platformRole !== 'NONE';
   const needsOrgSetup = !loading && !!user && userOrgRoles.length === 0 && !isPlatformUser;

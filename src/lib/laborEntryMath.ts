@@ -2,12 +2,12 @@ import { toCents } from '@/lib/money';
 
 export interface LaborEntryMathInput {
   mode: 'hourly' | 'lump_sum';
-  hours?: number | null;
-  rate?: number | null;
-  lumpSum?: number | null;
+  hours?: number | null | undefined;
+  rate?: number | null | undefined;
+  lumpSum?: number | null | undefined;
   isTC: boolean;
   isActualCost: boolean;
-  markupPercent?: number | null;
+  markupPercent?: number | null | undefined;
 }
 
 /**
@@ -36,11 +36,11 @@ export function calculateLaborEntryAmount({
 }
 
 export interface ActualCostRow {
-  pricing_mode?: string | null;
-  hours?: number | null;
-  base_hourly_rate?: number | null;
-  base_lump_sum?: number | null;
-  line_total?: number | null;
+  pricing_mode?: string | null | undefined;
+  hours?: number | null | undefined;
+  base_hourly_rate?: number | null | undefined;
+  base_lump_sum?: number | null | undefined;
+  line_total?: number | null | undefined;
 }
 
 /** Historical marked-up rows still read as their true base cost before normalization. */

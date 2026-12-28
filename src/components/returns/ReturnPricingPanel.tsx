@@ -44,7 +44,7 @@ export function ReturnPricingPanel({ returnId, items, projectId }: ReturnPricing
 
   const netCredit = creditSubtotal - restockingTotal;
 
-  const canSubmit = returnableItems.every(i => prices[i.id] > 0);
+  const canSubmit = returnableItems.every(i => prices[i.id]! > 0);
 
   const priceMutation = useMutation({
     mutationFn: async () => {

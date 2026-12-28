@@ -34,7 +34,7 @@ export interface MaterialsPulse {
 interface Args {
   buyerOrgId: string | undefined;
   projectIds: string[];
-  enabled?: boolean;
+  enabled?: boolean | undefined;
 }
 
 const EMPTY: MaterialsPulse = {

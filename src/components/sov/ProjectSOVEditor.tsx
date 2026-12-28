@@ -270,9 +270,9 @@ export function ProjectSOVEditor({ projectId }: ProjectSOVEditorProps) {
                     flex items-center gap-2 p-3
                     ${editingId === item.id || editingValueId === item.id ? '' : 'cursor-move hover:bg-muted/50'}
                   `}>
-                    <GripVertical className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                    <GripVertical className="h-4 w-4 text-muted-foreground shrink-0" />
                     
-                    <span className="text-sm text-muted-foreground w-8 flex-shrink-0">
+                    <span className="text-sm text-muted-foreground w-8 shrink-0">
                       {index + 1}.
                     </span>
 
@@ -313,14 +313,14 @@ export function ProjectSOVEditor({ projectId }: ProjectSOVEditorProps) {
                         </div>
                         
                         {item.source === 'user' && (
-                          <Badge variant="outline" className="text-xs flex-shrink-0">
+                          <Badge variant="outline" className="text-xs shrink-0">
                             Custom
                           </Badge>
                         )}
 
                         {/* Scheduled Value */}
                         {editingValueId === item.id ? (
-                          <div className="flex items-center gap-1 flex-shrink-0">
+                          <div className="flex items-center gap-1 shrink-0">
                             <DollarSign className="h-4 w-4 text-muted-foreground" />
                             <Input
                               type="number"
@@ -353,7 +353,7 @@ export function ProjectSOVEditor({ projectId }: ProjectSOVEditorProps) {
                           </div>
                         ) : (
                           isFC ? (
-                            <span className="flex items-center gap-1 text-sm text-muted-foreground flex-shrink-0 min-w-[80px] justify-end">
+                            <span className="flex items-center gap-1 text-sm text-muted-foreground shrink-0 min-w-[80px] justify-end">
                               {hasValue ? (
                                 <span className="font-medium">{formatCurrency(item.scheduled_value)}</span>
                               ) : (
@@ -363,7 +363,7 @@ export function ProjectSOVEditor({ projectId }: ProjectSOVEditorProps) {
                           ) : (
                             <button
                               onClick={() => handleStartValueEdit(item)}
-                              className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors flex-shrink-0 min-w-[80px] justify-end"
+                              className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors shrink-0 min-w-[80px] justify-end"
                             >
                               {hasValue ? (
                                 <span className="font-medium">{formatCurrency(item.scheduled_value)}</span>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { 
   FileText, 
   Upload, 
@@ -164,7 +164,7 @@ export default function SupplierProjectEstimates() {
     const { data: participations } = await supabase
       .from('project_participants')
       .select('project_id')
-      .eq('organization_id', currentOrg?.id)
+      .eq('organization_id', currentOrg?.id!)
       .eq('invite_status', 'ACCEPTED');
 
     if (!participations || participations.length === 0) {
@@ -213,7 +213,7 @@ export default function SupplierProjectEstimates() {
         project:projects(id, name),
         change_order:change_orders(id, co_number, title, document_type)
       `)
-      .eq('supplier_org_id', currentOrg?.id)
+      .eq('supplier_org_id', currentOrg?.id!)
       .order('created_at', { ascending: false });
 
 
@@ -325,7 +325,7 @@ export default function SupplierProjectEstimates() {
       const { data: suppliers } = await supabase
         .from('suppliers')
         .select('id')
-        .eq('organization_id', currentOrg?.id)
+        .eq('organization_id', currentOrg?.id!)
         .limit(1);
       const sid = suppliers?.[0]?.id || '';
       const projectName = projects.find(p => p.id === data.project_id)?.name || '';
@@ -401,7 +401,7 @@ export default function SupplierProjectEstimates() {
       return;
     }
 
-    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+    const headers = lines[0]!.split(',').map(h => h.trim().toLowerCase());
     const skuIdx = headers.findIndex(h => h.includes('sku'));
     const descIdx = headers.findIndex(h => h.includes('desc'));
     const qtyIdx = headers.findIndex(h => h.includes('qty') || h.includes('quantity'));
@@ -417,14 +417,14 @@ export default function SupplierProjectEstimates() {
 
     const rows: CSVLineItem[] = [];
     for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(',').map(c => c.trim());
+      const cols = lines[i]!.split(',').map(c => c.trim());
       if (cols[descIdx]) {
         rows.push({
           sku: skuIdx >= 0 ? cols[skuIdx] || '' : '',
           description: cols[descIdx] || '',
-          quantity: qtyIdx >= 0 ? parseFloat(cols[qtyIdx]) || 1 : 1,
+          quantity: qtyIdx >= 0 ? parseFloat(cols[qtyIdx]!) || 1 : 1,
           uom: uomIdx >= 0 ? cols[uomIdx] || 'EA' : 'EA',
-          unit_price: priceIdx >= 0 ? parseFloat(cols[priceIdx]) || 0 : 0,
+          unit_price: priceIdx >= 0 ? parseFloat(cols[priceIdx]!) || 0 : 0,
           notes: notesIdx >= 0 ? cols[notesIdx] || '' : '',
           pack_name: packIdx >= 0 ? cols[packIdx] || '' : '',
         });
@@ -698,7 +698,7 @@ export default function SupplierProjectEstimates() {
                       const { data: suppliers } = await supabase
                         .from('suppliers')
                         .select('id')
-                        .eq('organization_id', currentOrg?.id)
+                        .eq('organization_id', currentOrg?.id!)
                         .limit(1);
                       const sid = suppliers?.[0]?.id || '';
                       setUploadWizard({

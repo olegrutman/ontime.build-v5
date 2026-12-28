@@ -5,7 +5,7 @@ export interface CascadeItem {
   start_date: string;
   end_date: string | null;
   dependency_ids: string[];
-  buffer_days?: number;
+  buffer_days?: number | undefined;
 }
 
 export interface CascadeResult {

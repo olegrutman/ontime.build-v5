@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from '@/lib/router-compat';
 import {
   LayoutDashboard,
   BarChart3,
@@ -46,10 +46,10 @@ interface MoreItem {
   label: string;
   icon: React.ElementType;
   route: string;
-  featureKey?: string;
-  hideForSupplier?: boolean;
-  hideForFC?: boolean;
-  crewOnly?: boolean;
+  featureKey?: string | undefined;
+  hideForSupplier?: boolean | undefined;
+  hideForFC?: boolean | undefined;
+  crewOnly?: boolean | undefined;
 }
 
 interface MoreGroup {
@@ -144,9 +144,9 @@ function MoreItemRow({
 }
 
 interface ProjectBottomNavProps {
-  isSupplier?: boolean;
-  isTM?: boolean;
-  isFC?: boolean;
+  isSupplier?: boolean | undefined;
+  isTM?: boolean | undefined;
+  isFC?: boolean | undefined;
 }
 
 export function ProjectBottomNav({ isSupplier = false, isTM = false, isFC = false }: ProjectBottomNavProps) {

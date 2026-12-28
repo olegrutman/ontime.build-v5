@@ -1,3 +1,4 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -100,7 +101,7 @@ export function MaterialOrderWizard({ workItem, onComplete, onCancel }: Material
       return;
     }
 
-    setSelectedPack({ ...pack, items: items || [] });
+    setSelectedPack({ ...pack, items: (items || [])! });
     
     // Convert pack items to order items
     const orderItemsFromPack = (items || []).map(item => ({
@@ -114,7 +115,7 @@ export function MaterialOrderWizard({ workItem, onComplete, onCancel }: Material
       from_pack: true,
     }));
     
-    setOrderItems(orderItemsFromPack);
+    setOrderItems(orderItemsFromPack!);
     setStep('items');
   };
 
@@ -127,7 +128,7 @@ export function MaterialOrderWizard({ workItem, onComplete, onCancel }: Material
     const item = orderItems[index];
     
     // Check if removing from locked pack
-    if (item.from_pack && selectedPack?.pack_type === 'ENGINEERED_LOCKED') {
+    if (item!.from_pack && selectedPack?.pack_type === 'ENGINEERED_LOCKED') {
       toast.error('Cannot remove items from locked packs');
       return;
     }
@@ -147,7 +148,7 @@ export function MaterialOrderWizard({ workItem, onComplete, onCancel }: Material
       .from('material_orders')
       .insert({
         work_item_id: workItem.id,
-        ordering_mode: orderingMode,
+        ordering_mode: orderingMode!,
         status: 'SUBMITTED',
         notes,
         submitted_at: new Date().toISOString(),
@@ -185,7 +186,7 @@ export function MaterialOrderWizard({ workItem, onComplete, onCancel }: Material
 
     const { error: itemsError } = await supabase
       .from('order_items')
-      .insert(itemsToInsert);
+      .insert(omitUndefined(itemsToInsert!));
 
     if (itemsError) {
       toast.error('Failed to add order items: ' + itemsError.message);

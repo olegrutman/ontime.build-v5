@@ -18,7 +18,7 @@ type Billing = {
 interface Props {
   projectId: string;
   gcOrgId: string;
-  onChanged?: () => void;
+  onChanged?: (() => void) | undefined;
 }
 
 /**

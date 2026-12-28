@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Package } from 'lucide-react';
@@ -34,7 +34,7 @@ export interface SupplierDashboardViewProps {
   attentionItems: AttentionItem[];
   pendingInvites: PendingInvite[];
   statusCounts: StatusCounts;
-  profile: { first_name?: string | null; phone?: string | null } | null;
+  profile: { first_name?: string | null | undefined; phone?: string | null | undefined } | null;
   organization: any;
   userSettings: any;
   updateUserSettings: (s: any) => Promise<void>;
@@ -400,7 +400,7 @@ export function SupplierDashboardView({
             idx={0}
             headerAction={dp.length > 0 ? (
               <button
-                onClick={(e) => { e.stopPropagation(); navigate(`/project/${dp[0].projectId}`); }}
+                onClick={(e) => { e.stopPropagation(); navigate(`/project/${dp[0]!.projectId}`); }}
                 style={{
                   fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.4px',
                   color: C.amber, background: 'none', border: 'none', cursor: 'pointer', padding: 0, whiteSpace: 'nowrap',

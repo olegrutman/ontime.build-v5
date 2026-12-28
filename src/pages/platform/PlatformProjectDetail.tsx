@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { PlatformLayout } from '@/components/platform/PlatformLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -63,8 +63,8 @@ interface ContractRow {
   labor_budget: number | null;
   status: string | null;
   trade: string | null;
-  from_org?: { id: string; name: string } | null;
-  to_org?: { id: string; name: string } | null;
+  from_org?: { id: string; name: string } | null | undefined;
+  to_org?: { id: string; name: string } | null | undefined;
 }
 
 interface InvoiceRow {
@@ -86,7 +86,7 @@ interface PORow {
   status: string;
   po_total: number | null;
   created_at: string;
-  supplier_org?: { name: string } | null;
+  supplier_org?: { name: string } | null | undefined;
 }
 
 interface StatusCounts {
@@ -101,7 +101,7 @@ interface PlatformSOV {
   is_locked: boolean;
   locked_at: string | null;
   version: number;
-  contract?: { from_org: { name: string } | null; to_org: { name: string } | null } | null;
+  contract?: { from_org: { name: string } | null; to_org: { name: string } | null } | null | undefined;
   items: PlatformSOVItem[];
 }
 
@@ -296,7 +296,7 @@ export default function PlatformProjectDetail() {
 
       const itemsBySov = (itemsData || []).reduce((acc: Record<string, PlatformSOVItem[]>, item: any) => {
         if (!acc[item.sov_id]) acc[item.sov_id] = [];
-        acc[item.sov_id].push(item);
+        acc[item.sov_id]!.push(item);
         return acc;
       }, {});
 

@@ -9,15 +9,15 @@ interface ProjectHealthHeroProps {
   projectedMargin: number;
   projectedMarginPct: number;
   /** Headline noun for the value, e.g. "Projected Margin". */
-  label?: string;
+  label?: string | undefined;
   /** One-sentence health summary shown next to status pill. */
   summary: string;
   /** Optional supporting line under the big number. */
-  detail?: ReactNode;
+  detail?: ReactNode | undefined;
   /** Optional mini stats (label + value pairs). */
-  miniStats?: { label: string; value: string; tone?: 'pos' | 'neg' | 'neutral' }[];
+  miniStats?: { label: string; value: string; tone?: 'pos' | 'neg' | 'neutral' | undefined }[] | undefined;
   /** When true the upstream contract is unset, so margin numbers are meaningless. */
-  awaitingUpstream?: boolean;
+  awaitingUpstream?: boolean | undefined;
 }
 
 const STATUS_STYLE: Record<HealthStatus, { color: string; label: string }> = {
@@ -164,8 +164,8 @@ export function buildHealthSummary(opts: {
   approvedNet: number;
   hasContract: boolean;
   roleLabel: string;
-  marginKnown?: boolean;
-  isTM?: boolean;
+  marginKnown?: boolean | undefined;
+  isTM?: boolean | undefined;
 }): string {
   const { projectedMarginPct, cashPosition, pendingNetAtRisk, hasContract, roleLabel, marginKnown = true, isTM = false } = opts;
   if (!hasContract && isTM) {

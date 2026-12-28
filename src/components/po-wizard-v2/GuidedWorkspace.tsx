@@ -23,12 +23,12 @@ interface Props {
   category: string;
   fields: string[];
   filters: Record<string, string>;
-  currentField?: string;
-  secondary?: string | null;
-  product?: CatalogProduct | null;
+  currentField?: string | undefined;
+  secondary?: string | null | undefined;
+  product?: CatalogProduct | null | undefined;
   onEdit: (field: string) => void;
   onCategories: () => void;
-  labels?: Record<string, string>;
+  labels?: Record<string, string> | undefined;
 }
 
 export function SelectionRail({ category, fields, filters, currentField, secondary, product, onEdit, onCategories, labels }: Props) {
@@ -36,7 +36,7 @@ export function SelectionRail({ category, fields, filters, currentField, seconda
   return <aside aria-label="Your material selections" className="shrink-0 border-b md:border-b-0 md:border-r bg-muted/50 md:w-56 lg:w-60 flex flex-col">
     <div className="px-4 py-4 md:px-5 md:py-6">
       <h3 className="font-heading text-lg font-semibold uppercase break-words">{category}</h3>
-      {secondary && !filters.secondary_category && <p className="text-xs text-muted-foreground mt-1 break-words">{secondary}</p>}
+      {secondary && !filters["secondary_category"] && <p className="text-xs text-muted-foreground mt-1 break-words">{secondary}</p>}
     </div>
     <div className="flex flex-wrap md:flex-col gap-1 px-3 pb-3 md:gap-2">
       {fields.map((field, index) => {
@@ -64,7 +64,7 @@ export function SelectionRail({ category, fields, filters, currentField, seconda
 }
 
 interface ProductsProps {
-  focused?: boolean;
+  focused?: boolean | undefined;
   products: CatalogProduct[];
   selected: CatalogProduct | null;
   onSelect: (product: CatalogProduct) => void;

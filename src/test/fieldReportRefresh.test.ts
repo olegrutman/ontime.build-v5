@@ -16,15 +16,15 @@ describe('field item decisions on screen', () => {
   it('moves a released item out of Awaiting review but keeps the report waiting while another item is undecided', () => {
     const next = applyFieldItemDecision(seed(), 'a', 'release', { userId: 'u1', now: '2026-12-27T10:00:00Z' });
     expect(next.items[0]).toMatchObject({ status: 'released', released_at: '2026-12-27T10:00:00Z', released_by: 'u1' });
-    expect(next.items[1].status).toBe('crew_confirmed');
-    expect(next.reports[0].status).toBe('submitted');
+    expect(next.items[1]!.status).toBe('crew_confirmed');
+    expect(next.reports[0]!.status).toBe('submitted');
   });
 
   it('marks the report reviewed once the last waiting item is held, keeping the reason', () => {
     const once = applyFieldItemDecision(seed(), 'a', 'release');
     const twice = applyFieldItemDecision(once, 'b', 'hold', { reason: 'Wrong floor' });
     expect(twice.items[1]).toMatchObject({ status: 'held', hold_reason: 'Wrong floor' });
-    expect(twice.reports[0].status).toBe('reviewed');
+    expect(twice.reports[0]!.status).toBe('reviewed');
   });
 
   it('updates the Dashboard, Overview and report list together and marks them for refresh', async () => {

@@ -10,9 +10,9 @@ interface BottomSheetProps {
   open: boolean;
   onClose: () => void;
   title: string;
-  amount?: string;
-  meta?: MetaTile[];
-  actions?: { label: string; variant: 'primary' | 'secondary' | 'ghost'; onClick: () => void }[];
+  amount?: string | undefined;
+  meta?: MetaTile[] | undefined;
+  actions?: { label: string; variant: 'primary' | 'secondary' | 'ghost'; onClick: () => void }[] | undefined;
 }
 
 export function BottomSheet({ open, onClose, title, amount, meta = [], actions = [] }: BottomSheetProps) {

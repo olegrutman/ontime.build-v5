@@ -3,77 +3,77 @@ export type POStatus = 'DRAFT' | 'SENT' | 'ACTIVE' | 'PENDING_APPROVAL' | 'SUBMI
 export interface PurchaseOrder {
   id: string;
   organization_id: string;
-  project_id?: string | null;
-  work_item_id?: string | null;
-  material_order_id?: string | null;
+  project_id?: string | null | undefined;
+  work_item_id?: string | null | undefined;
+  material_order_id?: string | null | undefined;
   supplier_id: string;
   po_number: string;
   po_name: string;
   status: POStatus;
-  notes?: string | null;
-  sent_at?: string | null;
-  sent_by?: string | null;
-  submitted_at?: string | null;
-  submitted_by?: string | null;
-  priced_at?: string | null;
-  priced_by?: string | null;
-  ordered_at?: string | null;
-  delivered_at?: string | null;
-  ready_for_delivery_at?: string | null;
-  download_token?: string;
-  sales_tax_percent?: number | null;
+  notes?: string | null | undefined;
+  sent_at?: string | null | undefined;
+  sent_by?: string | null | undefined;
+  submitted_at?: string | null | undefined;
+  submitted_by?: string | null | undefined;
+  priced_at?: string | null | undefined;
+  priced_by?: string | null | undefined;
+  ordered_at?: string | null | undefined;
+  delivered_at?: string | null | undefined;
+  ready_for_delivery_at?: string | null | undefined;
+  download_token?: string | undefined;
+  sales_tax_percent?: number | null | undefined;
   // Estimate/pack origin
-  source_estimate_id?: string | null;
-  source_pack_name?: string | null;
-  pack_modified?: boolean | null;
+  source_estimate_id?: string | null | undefined;
+  source_pack_name?: string | null | undefined;
+  pack_modified?: boolean | null | undefined;
   created_at: string;
-  approved_by?: string | null;
-  approved_at?: string | null;
+  approved_by?: string | null | undefined;
+  approved_at?: string | null | undefined;
   updated_at: string;
   // Pricing visibility
-  created_by_org_id?: string | null;
-  pricing_owner_org_id?: string | null;
+  created_by_org_id?: string | null | undefined;
+  pricing_owner_org_id?: string | null | undefined;
   // PO-level totals
-  po_subtotal_estimate_items?: number | null;
-  po_subtotal_non_estimate_items?: number | null;
-  po_subtotal_total?: number | null;
-  po_tax_total?: number | null;
-  po_total?: number | null;
-  tax_percent_applied?: number | null;
+  po_subtotal_estimate_items?: number | null | undefined;
+  po_subtotal_non_estimate_items?: number | null | undefined;
+  po_subtotal_total?: number | null | undefined;
+  po_tax_total?: number | null | undefined;
+  po_total?: number | null | undefined;
+  tax_percent_applied?: number | null | undefined;
   // Relations
-  organization?: { name: string; org_code: string } | null;
-  supplier?: { id: string; name: string; supplier_code: string; contact_info?: string | null; organization_id?: string } | null;
-  project?: { id: string; name: string } | null;
-  work_item?: { id: string; title: string } | null;
-  line_items?: POLineItem[];
+  organization?: { name: string; org_code: string } | null | undefined;
+  supplier?: { id: string; name: string; supplier_code: string; contact_info?: string | null | undefined; organization_id?: string | undefined } | null | undefined;
+  project?: { id: string; name: string } | null | undefined;
+  work_item?: { id: string; title: string } | null | undefined;
+  line_items?: POLineItem[] | undefined;
 }
 
 export interface POLineItem {
   id: string;
   po_id: string;
   line_number: number;
-  supplier_sku?: string | null;
+  supplier_sku?: string | null | undefined;
   description: string;
   quantity: number;
   uom: string;
-  pieces?: number | null;
-  length_ft?: number | null;
-  computed_bf?: number | null;
-  computed_lf?: number | null;
-  unit_price?: number | null;
-  line_total?: number | null;
-  notes?: string | null;
+  pieces?: number | null | undefined;
+  length_ft?: number | null | undefined;
+  computed_bf?: number | null | undefined;
+  computed_lf?: number | null | undefined;
+  unit_price?: number | null | undefined;
+  line_total?: number | null | undefined;
+  notes?: string | null | undefined;
   // Supplier pricing
-  lead_time_days?: number | null;
-  supplier_notes?: string | null;
-  is_unavailable?: boolean;
+  lead_time_days?: number | null | undefined;
+  supplier_notes?: string | null | undefined;
+  is_unavailable?: boolean | undefined;
   // Pricing traceability
-  source_estimate_item_id?: string | null;
-  source_pack_name?: string | null;
-  price_source?: string | null;
-  original_unit_price?: number | null;
-  price_adjusted_by_supplier?: boolean;
-  adjustment_reason?: string | null;
+  source_estimate_item_id?: string | null | undefined;
+  source_pack_name?: string | null | undefined;
+  price_source?: string | null | undefined;
+  original_unit_price?: number | null | undefined;
+  price_adjusted_by_supplier?: boolean | undefined;
+  adjustment_reason?: string | null | undefined;
   created_at: string;
 }
 

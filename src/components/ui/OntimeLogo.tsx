@@ -2,8 +2,8 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 interface OntimeLogoProps {
-  className?: string;
-  variant?: 'full' | 'icon';
+  className?: string | undefined;
+  variant?: 'full' | 'icon' | undefined;
 }
 
 export const OntimeLogo = React.forwardRef<SVGSVGElement, OntimeLogoProps>(

@@ -42,11 +42,11 @@ export function crewPricingSent(pricingType: string | null | undefined, collabor
 export type CrewPricingHandoff = 'not_sent' | 'sent' | 'accepted';
 
 interface CrewHandoffViewerInput {
-  collaboratorStatus?: string | null;
-  collaboratorOrgId?: string | null;
-  orderOrgId?: string | null;
-  pricingType?: string | null;
-  orderStatus?: string | null;
+  collaboratorStatus?: string | null | undefined;
+  collaboratorOrgId?: string | null | undefined;
+  orderOrgId?: string | null | undefined;
+  pricingType?: string | null | undefined;
+  orderStatus?: string | null | undefined;
   ownEntries: readonly Pick<COLaborEntry, 'entered_by_role' | 'is_actual_cost' | 'crew_review_status'>[];
 }
 

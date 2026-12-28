@@ -1,16 +1,16 @@
 /** Finishing costs worked out from saved records; a Crew's come from its private job budget. */
 export interface AutoCostParts { labor: number; materials: number; other: number; basis: 'agreements' | 'crew_budget' }
 export interface ReportProject {
-  remaining_cost?: number | null; pending_cost?: number | null;
+  remaining_cost?: number | null | undefined; pending_cost?: number | null | undefined;
   /** Calculated by the report; null when the records cannot support a figure (a Crew without a job budget, a Supplier). */
-  auto_remaining_cost?: number | null; auto_cost_parts?: AutoCostParts | null; auto_pending_cost?: number | null;
+  auto_remaining_cost?: number | null | undefined; auto_cost_parts?: AutoCostParts | null | undefined; auto_pending_cost?: number | null | undefined;
   /** Where remaining_cost came from: the company's own saved number, or the calculation. */
-  remaining_cost_source?: 'saved' | 'calculated' | null;
+  remaining_cost_source?: 'saved' | 'calculated' | null | undefined;
   /** Report end date the applied finishing-cost estimate was saved for. */
-  remaining_cost_as_of?: string | null;
-  id: string; name: string; original_value?: number | null; original_cost?: number | null;
+  remaining_cost_as_of?: string | null | undefined;
+  id: string; name: string; original_value?: number | null | undefined; original_cost?: number | null | undefined;
   /** 'work_orders' for remodel / T&M projects: the plan is any fixed contract plus approved work orders. */
-  baseline_kind?: 'contract' | 'work_orders'; work_order_count?: number; work_order_value?: number; work_order_cost?: number; approved_value: number | null; pending_value: number;
+  baseline_kind?: 'contract' | 'work_orders' | undefined; work_order_count?: number | undefined; work_order_value?: number | undefined; work_order_cost?: number | undefined; approved_value: number | null; pending_value: number;
   billed: number; costs: number; collected: number; paid: number; equipment: number;
   private_cost: number; billed_to_date: number; unpaid: number; remaining: number | null;
 }
@@ -134,8 +134,8 @@ export function workOrderAgreementDifference(row: ReportProject) {
   const values = [row.approved_value, row.original_value, row.work_order_value];
   if (!values.every(Number.isFinite)) return null;
   const [agreement, expected, orders] = values.map(value => Math.round(value * 100));
-  const delta = agreement - expected;
+  const delta = agreement! - expected!;
   if (delta === 0) return null;
-  return { agreement: agreement / 100, orders: orders / 100, fixed: (expected - orders) / 100,
-    expected: expected / 100, difference: delta / 100, direction: delta > 0 ? 'higher' as const : 'lower' as const };
+  return { agreement: agreement! / 100, orders: orders! / 100, fixed: (expected! - orders!) / 100,
+    expected: expected! / 100, difference: delta / 100, direction: delta > 0 ? 'higher' as const : 'lower' as const };
 }

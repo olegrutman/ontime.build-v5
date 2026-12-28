@@ -3,7 +3,7 @@ import { Children, type ReactNode } from 'react';
 interface KpiGridProps {
   children: ReactNode;
   /** Optional cap for lg+ columns. Defaults to auto-balance based on child count. */
-  columns?: 3 | 4 | 5;
+  columns?: 3 | 4 | 5 | undefined;
 }
 
 // Pick a lg column count that produces a full final row whenever possible.

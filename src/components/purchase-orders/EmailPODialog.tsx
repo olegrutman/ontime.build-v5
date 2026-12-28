@@ -20,7 +20,7 @@ interface EmailPODialogProps {
   poNumber: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  defaultRecipient?: string | null;
+  defaultRecipient?: string | null | undefined;
 }
 
 export function EmailPODialog({

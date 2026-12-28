@@ -9,7 +9,7 @@ import type { FeatureKey, OrgFeature } from '@/types/subscription';
  */
 export function useOrgFeaturesForCurrentOrg() {
   const { userOrgRoles } = useAuth();
-  const orgId = userOrgRoles.length > 0 ? userOrgRoles[0].organization_id : null;
+  const orgId = userOrgRoles.length > 0 ? userOrgRoles[0]!.organization_id : null;
 
   return useQuery({
     queryKey: ['org-features', orgId],

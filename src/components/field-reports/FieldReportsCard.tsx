@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Mic, Square, Plus, Trash2, Send, Check, Pause, Loader2, ClipboardList, Sparkles, FileText, Package, CheckCircle2, TriangleAlert, Clock3, MapPin, Truck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { conversionFor, createWorkOrderFromItem, createMaterialOrderFromItem } from '@/lib/fieldItemConversion';
 import { trimRequestFromMaterialContext } from '@/lib/trimMaterial';
 import { useAuth } from '@/hooks/useAuth';
@@ -21,6 +21,7 @@ import { FieldMaterialMatch } from './FieldMaterialMatch';
 import { fieldMaterialOrderStatusLabel, isStructuredMaterialItem } from '@/lib/fieldMaterialRequests';
 import { cn } from '@/lib/utils';
 import { decideFieldItem, refreshFieldReportViews } from '@/lib/fieldReportRefresh';
+import { deleteFieldReport } from "@/lib/deleteFieldReport.functions";
 
 const db = supabase as any;
 type Kind = 'progress' | 'material' | 'extra_work' | 'blocker' | 'hours';
@@ -131,7 +132,7 @@ export function FieldReportsCard({ projectId, date }: Props) {
   );
 }
 
-function ItemRow({ item, children, reviewDesk, itemStyle = 'card' }: { item: any; children?: React.ReactNode; reviewDesk?: boolean; itemStyle?: 'card' | 'document' | 'focus' | 'typed' }) {
+function ItemRow({ item, children, reviewDesk, itemStyle = 'card' }: { item: any; children?: React.ReactNode | undefined; reviewDesk?: boolean | undefined; itemStyle?: 'card' | 'document' | 'focus' | 'typed' | undefined }) {
   if (reviewDesk) {
     const Icon = item.kind === 'progress' ? CheckCircle2 : item.kind === 'material' ? Package : item.kind === 'blocker' ? TriangleAlert : item.kind === 'hours' ? Clock3 : Plus;
     const tone = item.kind === 'blocker' ? 'bg-destructive/10 text-destructive' : item.kind === 'progress' ? 'bg-state-approved-bg text-state-approved' : item.kind === 'material' || item.kind === 'hours' ? 'bg-type-sov/10 text-type-sov' : 'bg-state-open-bg text-state-open-foreground';
@@ -165,7 +166,7 @@ function ItemRow({ item, children, reviewDesk, itemStyle = 'card' }: { item: any
   );
 }
 
-export function ReportBlock({ title, report, items, photos, reviewer, onChange, reviewDesk, itemStyle = 'card' }: { title: string; report: any; items: any[]; photos: FieldReportPhoto[]; reviewer?: boolean; onChange?: () => void; reviewDesk?: boolean; itemStyle?: 'card' | 'document' | 'focus' | 'typed' }) {
+export function ReportBlock({ title, report, items, photos, reviewer, onChange, reviewDesk, itemStyle = 'card' }: { title: string; report: any; items: any[]; photos: FieldReportPhoto[]; reviewer?: boolean | undefined; onChange?: (() => void) | undefined; reviewDesk?: boolean | undefined; itemStyle?: 'card' | 'document' | 'focus' | 'typed' | undefined }) {
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const loadAudio = async () => {
     const { data } = await supabase.storage.from('field-audio').createSignedUrl(report.audio_path, 600);
@@ -261,7 +262,7 @@ function MaterialOrderLink({ item }: { item: any }) {
 
 const SENT_STATUSES = ['ORDERED', 'READY_FOR_DELIVERY', 'DELIVERED', 'FINALIZED'];
 
-function MaterialReceipt({ item, orderStatus }: { item: any; orderStatus?: string }) {
+function MaterialReceipt({ item, orderStatus }: { item: any; orderStatus?: string | undefined }) {
   const { toast } = useToast();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -333,7 +334,7 @@ function ReviewActions({ item, onChange }: { item: any; onChange: () => void }) 
   );
 }
 
-export function DraftEditor({ report, items, photos, onChange, onDeleted }: { report: any; items: any[]; photos: FieldReportPhoto[]; onChange: () => void; onDeleted?: () => void }) {
+export function DraftEditor({ report, items, photos, onChange, onDeleted }: { report: any; items: any[]; photos: FieldReportPhoto[]; onChange: () => void; onDeleted?: (() => void) | undefined }) {
   const { toast } = useToast();
   const [text, setText] = useState(report.raw_text || '');
   const [kind, setKind] = useState<Kind>('progress');
@@ -379,7 +380,7 @@ export function DraftEditor({ report, items, photos, onChange, onDeleted }: { re
       let serverMsg: string | undefined = data?.error;
       if (error && !serverMsg) { try { serverMsg = (await (error as any).context?.json?.())?.error; } catch { /* ignore */ } }
       if (error || serverMsg) throw new Error(serverMsg || 'Could not sort the update');
-      const found = (data?.items || []) as Array<{ kind: Kind; description: string; location: string | null; quantity: number | null; unit: string | null; material_context?: { application: 'exterior' | 'interior' | null; window_count: number | null; dimension: string | null } | null }>;
+      const found = (data?.items || []) as Array<{ kind: Kind; description: string; location: string | null; quantity: number | null; unit: string | null; material_context?: { application: 'exterior' | 'interior' | null; window_count: number | null; dimension: string | null } | null | undefined }>;
       if (data?.transcript && !report.transcript) await db.from('field_reports').update({ transcript: data.transcript }).eq('id', report.id);
       if (found.length) {
         // A new sort replaces earlier automatic drafts; items the crew typed by hand stay.
@@ -446,14 +447,16 @@ export function DraftEditor({ report, items, photos, onChange, onDeleted }: { re
 
   const deleteDraft = async () => {
     setDeleting(true);
-    const { data, error } = await supabase.functions.invoke('delete-field-report', { body: { report_id: report.id } });
-    let serverMessage: string | undefined = data?.error;
-    if (error && !serverMessage) {
-      try { serverMessage = (await (error as any).context?.json?.())?.error; } catch { /* use the generic message */ }
+    let failure: string | null = null;
+    try {
+      const result = await deleteFieldReport({ data: { report_id: report.id } });
+      if (!result.ok) failure = result.error;
+    } catch (error) {
+      failure = error instanceof Error ? error.message : 'Could not delete this draft.';
     }
-    if (error || serverMessage) {
+    if (failure) {
       setDeleting(false);
-      toast({ title: 'Could not delete draft', description: serverMessage || error?.message, variant: 'destructive' });
+      toast({ title: 'Could not delete draft', description: failure, variant: 'destructive' });
       return;
     }
     toast({ title: 'Draft deleted', description: 'Its draft items and attached media were removed.' });

@@ -44,19 +44,19 @@ export interface ProductPickerHandle {
 interface ProductPickerContentProps {
   supplierId: string | null;
   onAddItem: (item: POWizardV2LineItem) => void;
-  onUpdateItem?: (item: POWizardV2LineItem) => void;
+  onUpdateItem?: ((item: POWizardV2LineItem) => void) | undefined;
   editingItem: POWizardV2LineItem | null;
   onClearEdit: () => void;
-  hasApprovedEstimate?: boolean;
-  projectId?: string;
-  onLoadPack?: (items: POWizardV2LineItem[], estimateId: string, packName: string) => void;
-  onAddPSMItem?: (item: POWizardV2LineItem) => void;
-  hidePricing?: boolean;
+  hasApprovedEstimate?: boolean | undefined;
+  projectId?: string | undefined;
+  onLoadPack?: ((items: POWizardV2LineItem[], estimateId: string, packName: string) => void) | undefined;
+  onAddPSMItem?: ((item: POWizardV2LineItem) => void) | undefined;
+  hidePricing?: boolean | undefined;
   onClose: () => void;
   /** Called when picker wants to fully exit back to items screen */
   onExitPicker: () => void;
   /** Optional initial step to open the picker on (e.g. 'estimate' to go straight to pack list) */
-  initialStep?: PickerStep;
+  initialStep?: PickerStep | undefined;
 }
 
 export const ProductPickerContent = forwardRef<ProductPickerHandle, ProductPickerContentProps>(({
@@ -216,7 +216,7 @@ export const ProductPickerContent = forwardRef<ProductPickerHandle, ProductPicke
         supplier_id: supplierId,
         category: virtual.dbCategory,
       };
-      if (secondary) filterObj.secondary_category = secondary;
+      if (secondary) filterObj["secondary_category"] = secondary;
       Object.entries(specFilters).forEach(([key, value]) => {
         if (value) filterObj[key] = value;
       });
@@ -253,7 +253,7 @@ export const ProductPickerContent = forwardRef<ProductPickerHandle, ProductPicke
     if (secondaries && secondaries.length > 1) {
       setStep('secondary');
     } else if (secondaries && secondaries.length === 1) {
-      setSelectedSecondary(secondaries[0].secondary_category);
+      setSelectedSecondary(secondaries[0]!.secondary_category);
       setStep('filter-step');
     } else {
       setStep('filter-step');

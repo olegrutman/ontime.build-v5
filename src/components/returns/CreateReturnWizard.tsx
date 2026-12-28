@@ -123,7 +123,7 @@ export function CreateReturnWizard({ projectId, open, onOpenChange }: CreateRetu
       });
       const result = Array.from(map.entries()).map(([orgId, name]) => ({ orgId, supplierName: name }));
       if (result.length === 1 && !supplierOrgId) {
-        setSupplierOrgId(result[0].orgId);
+        setSupplierOrgId(result[0]!.orgId);
       }
       return result;
     },
@@ -406,7 +406,7 @@ export function CreateReturnWizard({ projectId, open, onOpenChange }: CreateRetu
             )}
 
             {suppliers.length === 1 && (
-              <p className="text-sm text-muted-foreground">Supplier: <span className="font-medium text-foreground">{suppliers[0].supplierName}</span></p>
+              <p className="text-sm text-muted-foreground">Supplier: <span className="font-medium text-foreground">{suppliers[0]!.supplierName}</span></p>
             )}
 
             {selectedItems.length > 0 && (

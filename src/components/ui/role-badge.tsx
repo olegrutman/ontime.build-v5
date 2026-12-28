@@ -2,11 +2,11 @@ import { cn } from '@/lib/utils';
 import { OrgType, AppRole, ORG_TYPE_LABELS, ROLE_LABELS } from '@/types/organization';
 
 interface RoleBadgeProps {
-  role?: AppRole;
-  orgType?: OrgType;
-  size?: 'sm' | 'md' | 'lg';
-  showLabel?: boolean;
-  className?: string;
+  role?: AppRole | undefined;
+  orgType?: OrgType | undefined;
+  size?: 'sm' | 'md' | 'lg' | undefined;
+  showLabel?: boolean | undefined;
+  className?: string | undefined;
 }
 
 const orgTypeColors: Record<OrgType, string> = {

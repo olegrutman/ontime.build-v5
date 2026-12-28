@@ -11,7 +11,7 @@ import { ActualCostPopup } from './ActualCostPopup';
 interface BudgetTrackingProps {
   financials: ProjectFinancials;
   projectId: string;
-  onNavigate?: (tab: string) => void;
+  onNavigate?: ((tab: string) => void) | undefined;
 }
 
 export function BudgetTracking({ financials, projectId, onNavigate }: BudgetTrackingProps) {

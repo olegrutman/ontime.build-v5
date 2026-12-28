@@ -14,11 +14,11 @@ import type { ChangeOrder } from '@/types/changeOrder';
 interface Props {
   co: ChangeOrder;
   /** Viewer's role — drives who the external approver is called. */
-  role?: 'GC' | 'TC' | 'FC';
+  role?: 'GC' | 'TC' | 'FC' | undefined;
   projectId: string;
-  projectName?: string;
+  projectName?: string | undefined;
   coTotal: number;
-  onRefresh?: () => void;
+  onRefresh?: (() => void) | undefined;
 }
 
 type ApprovalType = 'owner' | 'architect';

@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { Building2, Home, Castle, Factory, Store, Layers, Hotel, Check, ChevronRight, ChevronLeft, Minus, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -88,7 +88,7 @@ function ChipSelect({ options, selected, onToggle, multi = false }: {
   options: readonly string[];
   selected: string | string[] | null;
   onToggle: (val: string) => void;
-  multi?: boolean;
+  multi?: boolean | undefined;
 }) {
   const isSelected = (o: string) =>
     multi ? (Array.isArray(selected) && selected.includes(o)) : selected === o;
@@ -114,7 +114,7 @@ function ChipSelect({ options, selected, onToggle, multi = false }: {
 }
 
 /* ─── Section wrapper ──────────────────────────────────────── */
-function FieldSection({ label, subtitle, children }: { label: string; subtitle?: string; children: React.ReactNode }) {
+function FieldSection({ label, subtitle, children }: { label: string; subtitle?: string | undefined; children: React.ReactNode }) {
   return (
     <Card>
       <CardContent className="p-4 space-y-3">

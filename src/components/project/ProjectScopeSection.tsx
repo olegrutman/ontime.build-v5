@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { ClipboardList, Edit, Home, Building2, ArrowUpDown, Layers, ChevronDown, ChevronRight, Check, X, Hammer } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -58,7 +58,7 @@ interface ProjectScopeSectionProps {
 
 /* ─── Small helper components ─── */
 
-function ScopeChip({ label, value, icon }: { label: string; value: string | number; icon?: React.ReactNode }) {
+function ScopeChip({ label, value, icon }: { label: string; value: string | number; icon?: React.ReactNode | undefined }) {
   return (
     <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-muted/50 border border-border/60">
       {icon && <span className="text-muted-foreground">{icon}</span>}
@@ -102,7 +102,7 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
 
 export function ProjectScopeSection({ projectId, projectType }: ProjectScopeSectionProps) {
   const navigate = useNavigate();
-  const [scope, setScope] = useState<(ScopeDetails & { scope_description?: string | null }) | null>(null);
+  const [scope, setScope] = useState<(ScopeDetails & { scope_description?: string | null | undefined }) | null>(null);
   const [loading, setLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
 

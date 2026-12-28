@@ -1,5 +1,5 @@
 import { ReactNode, useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from '@/lib/router-compat';
 import { ChevronLeft, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -10,12 +10,12 @@ import { DashboardSidebar } from './DashboardSidebar';
 
 interface AppShellProps {
   children: ReactNode;
-  title?: string;
-  subtitle?: string;
-  showNewButton?: boolean;
-  onNewClick?: () => void;
-  newButtonLabel?: string;
-  fullWidth?: boolean;
+  title?: string | undefined;
+  subtitle?: string | undefined;
+  showNewButton?: boolean | undefined;
+  onNewClick?: (() => void) | undefined;
+  newButtonLabel?: string | undefined;
+  fullWidth?: boolean | undefined;
 }
 
 export function AppShell({
@@ -48,7 +48,7 @@ export function AppShell({
   }, []);
 
   // Build breadcrumbs from title + route
-  const breadcrumbs: { label: string; onClick?: () => void }[] = [
+  const breadcrumbs: { label: string; onClick?: (() => void) | undefined }[] = [
     { label: 'Home', onClick: () => window.location.assign('/dashboard') },
   ];
 

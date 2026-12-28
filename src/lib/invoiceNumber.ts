@@ -23,14 +23,14 @@ export function invoiceOrderReference(coNumber: string | null | undefined): stri
 
 interface Args {
   projectId: string;
-  projectName?: string | null;
-  fromOrgName?: string | null;
-  toOrgName?: string | null;
+  projectName?: string | null | undefined;
+  fromOrgName?: string | null | undefined;
+  toOrgName?: string | null | undefined;
   /** Single CO/WO being billed — tags the number so it can't be confused with contract billing. */
-  coNumber?: string | null;
+  coNumber?: string | null | undefined;
   /** Multiple CO/WOs on one invoice. */
-  multiCoCount?: number;
-  isTM?: boolean;
+  multiCoCount?: number | undefined;
+  isTM?: boolean | undefined;
 }
 
 /**

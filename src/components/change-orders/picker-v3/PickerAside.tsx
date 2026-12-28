@@ -24,10 +24,10 @@ export function PickerAside({
       {/* Header */}
       <div className="px-[18px] py-3.5 border-b bg-muted/30">
         <p className="text-[0.58rem] font-bold text-muted-foreground uppercase tracking-[1.5px] mb-0.5">
-          {cur.docType === 'CO' ? 'CO' : 'WO'}-DRAFT
+          {cur!.docType === 'CO' ? 'CO' : 'WO'}-DRAFT
         </p>
         <p className="font-heading text-[1.15rem] font-extrabold text-foreground leading-tight">
-          Items in this {cur.docType === 'CO' ? 'CO' : 'WO'}
+          Items in this {cur!.docType === 'CO' ? 'CO' : 'WO'}
         </p>
       </div>
 
@@ -124,11 +124,11 @@ export function PickerAside({
               Item Completeness
             </p>
             <div className="space-y-2">
-              <CompletenessRow icon={<MapPin className="h-3 w-3" />} label="Location" done={cur.locations.length > 0} detail={cur.locations.length > 0 ? locationShort(cur) : undefined} />
-              <CompletenessRow icon={<FileText className="h-3 w-3" />} label="Cause" done={!!cur.causeId} detail={cur.causeName ?? undefined} />
-              <CompletenessRow icon={<Wrench className="h-3 w-3" />} label="Building part" done={!!cur.system} detail={cur.systemName ?? undefined} />
-              <CompletenessRow icon={<Wrench className="h-3 w-3" />} label="Scope items" done={cur.workTypes.size > 0} detail={cur.workTypes.size > 0 ? `${cur.workTypes.size} selected` : undefined} />
-              <CompletenessRow icon={<FileText className="h-3 w-3" />} label="Narrative" done={!!cur.narrative} />
+              <CompletenessRow icon={<MapPin className="h-3 w-3" />} label="Location" done={cur!.locations.length > 0} detail={cur!.locations.length > 0 ? locationShort(cur!) : undefined} />
+              <CompletenessRow icon={<FileText className="h-3 w-3" />} label="Cause" done={!!cur!.causeId} detail={cur!.causeName ?? undefined} />
+              <CompletenessRow icon={<Wrench className="h-3 w-3" />} label="Building part" done={!!cur!.system} detail={cur!.systemName ?? undefined} />
+              <CompletenessRow icon={<Wrench className="h-3 w-3" />} label="Scope items" done={cur!.workTypes.size > 0} detail={cur!.workTypes.size > 0 ? `${cur!.workTypes.size} selected` : undefined} />
+              <CompletenessRow icon={<FileText className="h-3 w-3" />} label="Narrative" done={!!cur!.narrative} />
             </div>
             <p className="text-[0.6rem] text-white/40 mt-2.5 pt-2.5 border-t border-white/10">
               {state.items.length} item{state.items.length !== 1 ? 's' : ''} in draft
@@ -143,7 +143,7 @@ export function PickerAside({
             <div className="space-y-2">
               <div className="flex justify-between text-[0.7rem]">
                 <span className="text-white/70">Pricing Model</span>
-                <span className="font-semibold text-white">{cur.pricingName}</span>
+                <span className="font-semibold text-white">{cur!.pricingName}</span>
               </div>
               {state.collaboration.assignedTcOrgId && (
                 <div className="flex justify-between text-[0.7rem]">
@@ -161,19 +161,19 @@ export function PickerAside({
                 <div className="flex justify-between text-[0.7rem]">
                   <span className="text-white/70">Materials</span>
                   <span className="font-semibold text-white">
-                    {cur.materialsNeeded ? `Needed · ${rl.label(cur.materialResponsible as 'GC' | 'TC' | 'FC')}` : 'None'}
+                    {cur!.materialsNeeded ? `Needed · ${rl.label(cur!.materialResponsible as 'GC' | 'TC' | 'FC')}` : 'None'}
                   </span>
                 </div>
                 <div className="flex justify-between text-[0.7rem]">
                   <span className="text-white/70">Equipment</span>
                   <span className="font-semibold text-white">
-                    {cur.equipmentNeeded ? `Needed · ${rl.label(cur.equipmentResponsible as 'GC' | 'TC' | 'FC')}` : 'None'}
+                    {cur!.equipmentNeeded ? `Needed · ${rl.label(cur!.equipmentResponsible as 'GC' | 'TC' | 'FC')}` : 'None'}
                   </span>
                 </div>
               </div>
             </div>
             <p className="text-[0.6rem] text-white/40 mt-2.5 pt-2.5 border-t border-white/10">
-              {state.items.length} item{state.items.length !== 1 ? 's' : ''} · {cur.pricingName}
+              {state.items.length} item{state.items.length !== 1 ? 's' : ''} · {cur!.pricingName}
             </p>
           </div>
         )}
@@ -183,7 +183,7 @@ export function PickerAside({
   );
 }
 
-function CompletenessRow({ icon, label, done, detail }: { icon: React.ReactNode; label: string; done: boolean; detail?: string }) {
+function CompletenessRow({ icon, label, done, detail }: { icon: React.ReactNode; label: string; done: boolean; detail?: string | undefined }) {
   return (
     <div className="flex items-center gap-2">
       <span className={cn('shrink-0', done ? 'text-state-approved' : 'text-white/30')}>

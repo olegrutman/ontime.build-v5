@@ -1,6 +1,6 @@
 import { Plus, User, Users, Settings, LogOut } from 'lucide-react';
 import { OntimeLogo } from '@/components/ui/OntimeLogo';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/hooks/useAuth';
 import { NotificationSheet } from '@/components/notifications';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -14,9 +14,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 interface ContextBarProps {
-  showNewButton?: boolean;
-  onNewClick?: () => void;
-  newButtonLabel?: string;
+  showNewButton?: boolean | undefined;
+  onNewClick?: (() => void) | undefined;
+  newButtonLabel?: string | undefined;
 }
 
 export function ContextBar({ showNewButton, onNewClick, newButtonLabel = 'New' }: ContextBarProps) {

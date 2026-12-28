@@ -456,7 +456,7 @@ export function useSupplierDashboardData(): SupplierDashboardData {
         const approvedDate = new Date(inv.approved_at);
         const key = `${approvedDate.getFullYear()}-${String(approvedDate.getMonth() + 1).padStart(2, '0')}`;
         if (key in velocityByMonth) {
-          velocityByMonth[key].push(differenceInDays(approvedDate, new Date(inv.submitted_at)));
+          velocityByMonth[key]!.push(differenceInDays(approvedDate, new Date(inv.submitted_at)));
         }
       });
       setVelocityTrend(Object.entries(velocityByMonth).map(([month, days]) => ({
@@ -487,7 +487,7 @@ export function useSupplierDashboardData(): SupplierDashboardData {
             if (!orderedPacksByEstimate[po.source_estimate_id]) {
               orderedPacksByEstimate[po.source_estimate_id] = new Set();
             }
-            orderedPacksByEstimate[po.source_estimate_id].add(po.source_pack_name);
+            orderedPacksByEstimate[po.source_estimate_id]!.add(po.source_pack_name);
           }
         }
       });
@@ -525,7 +525,7 @@ export function useSupplierDashboardData(): SupplierDashboardData {
           };
         }
         if (isDeliveredPO(po.status)) {
-          projectMap[po.project_id].delivered += poOrderedAmount(po);
+          projectMap[po.project_id]!.delivered += poOrderedAmount(po);
         }
       });
 
@@ -534,11 +534,11 @@ export function useSupplierDashboardData(): SupplierDashboardData {
       allInvoices.filter((inv: any) => ['APPROVED', 'PAID'].includes(inv.status)).forEach((inv: any) => {
         if (!inv.project_id) return;
         if (!approvedByProject[inv.project_id]) approvedByProject[inv.project_id] = { total: 0, count: 0, totalDays: 0, samples: 0 };
-        approvedByProject[inv.project_id].total += inv.total_amount || 0;
-        approvedByProject[inv.project_id].count++;
+        approvedByProject[inv.project_id]!.total += inv.total_amount || 0;
+        approvedByProject[inv.project_id]!.count++;
         if (inv.submitted_at && inv.approved_at) {
-          approvedByProject[inv.project_id].samples++;
-          approvedByProject[inv.project_id].totalDays += differenceInDays(new Date(inv.approved_at), new Date(inv.submitted_at));
+          approvedByProject[inv.project_id]!.samples++;
+          approvedByProject[inv.project_id]!.totalDays += differenceInDays(new Date(inv.approved_at), new Date(inv.submitted_at));
         }
       });
 
@@ -634,7 +634,7 @@ export function useSupplierDashboardData(): SupplierDashboardData {
           row.received += inv.total_amount || 0;
           if (inv.paid_at) {
             const d = new Date(inv.paid_at);
-            if (!lastPaidByProject[inv.project_id] || d > lastPaidByProject[inv.project_id]) {
+            if (!lastPaidByProject[inv.project_id] || d > lastPaidByProject[inv.project_id]!) {
               lastPaidByProject[inv.project_id] = d;
             }
           }
@@ -702,7 +702,7 @@ export function useSupplierDashboardData(): SupplierDashboardData {
         return {
           ...p,
           overBy: Math.max(0, p.ordered - p.estimate),
-          daysSinceLastPayment: lastPaidByProject[p.projectId] ? differenceInDays(now, lastPaidByProject[p.projectId]) : null,
+          daysSinceLastPayment: lastPaidByProject[p.projectId] ? differenceInDays(now, lastPaidByProject[p.projectId]!) : null,
           packsOverCount: pack.count,
           packOverBy: pack.overBy,
           worstPackPct: pack.worstPct,

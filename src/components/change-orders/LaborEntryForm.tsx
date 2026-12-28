@@ -27,19 +27,19 @@ interface LaborEntryFormProps {
   orgId: string;
   enteredByRole: COLaborRole;
   pricingType: 'fixed' | 'tm' | 'nte';
-  isTC?: boolean;
-  isFC?: boolean;
-  isActualCost?: boolean;
+  isTC?: boolean | undefined;
+  isFC?: boolean | undefined;
+  isActualCost?: boolean | undefined;
   /** When provided, the form edits this existing entry instead of inserting a new one. */
-  editingEntry?: COLaborEntry;
+  editingEntry?: COLaborEntry | undefined;
   onSaved: () => void;
-  onCancel?: () => void;
+  onCancel?: (() => void) | undefined;
   /** When provided and editing, shows a "Remove entry" action. */
-  onDelete?: () => void | Promise<void>;
-  nteCap?: number | null;
-  nteUsed?: number;
+  onDelete?: (() => void | Promise<void>) | undefined;
+  nteCap?: number | null | undefined;
+  nteUsed?: number | undefined;
   /** Effective choice for this item, independent of other items on the order. */
-  useCrewPricingBase?: boolean;
+  useCrewPricingBase?: boolean | undefined;
 }
 
 const QUICK_HOURS = [2, 4, 8, 10];
@@ -342,7 +342,7 @@ export function LaborEntryForm({
     } finally { setSaving(false); }
   }
 
-  const fieldInput = 'w-full h-10 rounded-lg px-3 text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:border-[hsl(var(--amber))] focus:ring-2 focus:ring-[hsl(var(--amber)/0.25)] transition-colors';
+  const fieldInput = 'w-full h-10 rounded-lg px-3 text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/70 focus:outline-hidden focus:border-[hsl(var(--amber))] focus:ring-2 focus:ring-[hsl(var(--amber)/0.25)] transition-colors';
   const microLabel = 'text-[10px] uppercase tracking-wider font-bold text-muted-foreground';
   const mono = { fontFamily: "'IBM Plex Mono', monospace" };
   const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;

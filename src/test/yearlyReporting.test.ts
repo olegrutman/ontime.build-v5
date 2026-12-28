@@ -59,7 +59,7 @@ describe('original plan comparisons', () => {
  });
  it('preserves missing cost and profit baselines instead of inventing zero budgets', () => {
   const r=projectReportComparison({...planned,original_cost:null},false);
-  expect(r[1].original).toBeNull();expect(r[1].variance).toBeNull();expect(r[2].original).toBeNull();expect(r[2].actual).toBe(12000);
+  expect(r[1]!.original).toBeNull();expect(r[1]!.variance).toBeNull();expect(r[2]!.original).toBeNull();expect(r[2]!.actual).toBe(12000);
  });
  it('preserves explicit zero originals and over-budget positive variances', () => {
   expect(projectReportComparison({...planned,original_value:0,original_cost:0},false).map(r=>r.variance)).toEqual([30000,18000,12000]);
@@ -73,9 +73,9 @@ describe('original plan comparisons', () => {
   const wo={...planned,baseline_kind:'work_orders' as const,work_order_count:3,work_order_value:90000,work_order_cost:55000};
   const r=projectReportComparison(wo,false);
   expect(r.map(x=>x.originalLabel)).toEqual(['Approved work order value','Approved work order cost','Potential profit']);
-  expect(r[2].original).toBe(40000);
+  expect(r[2]!.original).toBe(40000);
   expect(workOrderBaselineParts(wo)).toEqual({count:3,value:90000,cost:55000,contractValue:10000,contractCost:5000});
-  expect(projectReportComparison(planned,false)[0].originalLabel).toBe('Original contract value');
+  expect(projectReportComparison(planned,false)[0]!.originalLabel).toBe('Original contract value');
  });
 });
 

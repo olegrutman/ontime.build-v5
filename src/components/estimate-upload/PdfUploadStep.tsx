@@ -61,11 +61,11 @@ export function PdfUploadStep({ estimateId, onParsed, onCancel }: PdfUploadStepP
     doneRef.current = true;
     if (pollingRef.current) clearInterval(pollingRef.current);
     clearInFlight();
-    const packs = (result.packs as ParsedPack[]) || [];
-    const warnings = (result.warnings as string[]) || [];
+    const packs = (result["packs"] as ParsedPack[]) || [];
+    const warnings = (result["warnings"] as string[]) || [];
     setUploadProgress(100);
-    toast.success(`Extracted ${result.totalItems ?? packs.length} items from ${packs.length} packs`);
-    onParsed(packs, warnings, (result.estimate_total as number) ?? null);
+    toast.success(`Extracted ${result["totalItems"] ?? packs.length} items from ${packs.length} packs`);
+    onParsed(packs, warnings, (result["estimate_total"] as number) ?? null);
   }, [clearInFlight, onParsed]);
 
   const startPolling = useCallback((uploadId: string) => {

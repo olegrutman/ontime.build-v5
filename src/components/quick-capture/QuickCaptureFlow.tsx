@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Camera, ChevronLeft, ImagePlus, MapPin, Plus, X, Check, Loader2 } from 'lucide-react';
 import { VoiceInputButton } from '@/components/VoiceInputButton';
 import { cn } from '@/lib/utils';
@@ -126,7 +126,7 @@ export function QuickCaptureFlow({ projectId }: QuickCaptureFlowProps) {
 
   const removePhoto = useCallback((idx: number) => {
     setPhotos(prev => {
-      URL.revokeObjectURL(prev[idx].preview);
+      URL.revokeObjectURL(prev[idx]!.preview);
       return prev.filter((_, i) => i !== idx);
     });
   }, []);
@@ -199,12 +199,12 @@ export function QuickCaptureFlow({ projectId }: QuickCaptureFlowProps) {
       for (let i = 0; i < photos.length; i++) {
         const photo = photos[i];
         const photoId = crypto.randomUUID();
-        const ext = photo.file.name?.split('.').pop() || 'jpg';
+        const ext = photo!.file.name?.split('.').pop() || 'jpg';
         const path = `${co.id}/${photoId}.${ext}`;
 
         const { error: uploadErr } = await supabase.storage
           .from('co-photos')
-          .upload(path, photo.file, { cacheControl: '3600', upsert: false });
+          .upload(path, photo!.file, { cacheControl: '3600', upsert: false });
 
         if (uploadErr) {
           console.error('Photo upload error:', uploadErr);
@@ -315,7 +315,7 @@ export function QuickCaptureFlow({ projectId }: QuickCaptureFlowProps) {
             <div className="space-y-3">
               <div className="rounded-2xl overflow-hidden border border-border">
                 <img
-                  src={photos[0].preview}
+                  src={photos[0]!.preview}
                   alt="Captured"
                   className="w-full aspect-[4/3] object-cover"
                 />
@@ -323,7 +323,7 @@ export function QuickCaptureFlow({ projectId }: QuickCaptureFlowProps) {
               {/* Thumbnail strip */}
               <div className="flex gap-2 items-center">
                 {photos.map((p, i) => (
-                  <div key={i} className="relative w-14 h-14 rounded-lg overflow-hidden border border-border flex-shrink-0">
+                  <div key={i} className="relative w-14 h-14 rounded-lg overflow-hidden border border-border shrink-0">
                     <img src={p.preview} alt="" className="w-full h-full object-cover" />
                     <button
                       onClick={() => removePhoto(i)}
@@ -336,7 +336,7 @@ export function QuickCaptureFlow({ projectId }: QuickCaptureFlowProps) {
                 {photos.length < 5 && (
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-14 h-14 rounded-lg border-2 border-dashed border-muted-foreground/30 flex items-center justify-center flex-shrink-0"
+                    className="w-14 h-14 rounded-lg border-2 border-dashed border-muted-foreground/30 flex items-center justify-center shrink-0"
                   >
                     <Plus className="h-5 w-5 text-muted-foreground" />
                   </button>
@@ -363,7 +363,7 @@ export function QuickCaptureFlow({ projectId }: QuickCaptureFlowProps) {
               value={description}
               onChange={e => setDescription(e.target.value)}
               placeholder="What happened? e.g. plumber cut 3 joists in master bath"
-              className="w-full rounded-xl border border-border bg-card px-4 py-3 pr-12 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              className="w-full rounded-xl border border-border bg-card px-4 py-3 pr-12 text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/40"
             />
             <div className="absolute right-3 top-1/2 -translate-y-1/2">
               <VoiceInputButton onTranscript={(text) => setDescription(prev => prev ? prev + ' ' + text : text)} />
@@ -382,7 +382,7 @@ export function QuickCaptureFlow({ projectId }: QuickCaptureFlowProps) {
               onChange={e => setDetail(e.target.value)}
               placeholder="More detail…"
               rows={3}
-              className="mt-2 w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
+              className="mt-2 w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/40 resize-none"
             />
           )}
         </div>
@@ -391,7 +391,7 @@ export function QuickCaptureFlow({ projectId }: QuickCaptureFlowProps) {
         <div className="px-4 pb-4">
           {locationTag ? (
             <div className="flex items-center gap-3 bg-card rounded-xl border border-border px-4 py-3">
-              <MapPin className="h-5 w-5 text-primary flex-shrink-0" />
+              <MapPin className="h-5 w-5 text-primary shrink-0" />
               <span className="text-sm font-medium text-foreground flex-1">📍 {locationTag}</span>
               <button
                 onClick={() => setLocationOpen(true)}

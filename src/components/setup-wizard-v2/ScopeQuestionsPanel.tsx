@@ -33,8 +33,8 @@ interface ScopeQuestionsPanelProps {
   sovLines: SOVLine[];
   contractValue: number;
   fcContractValue: number;
-  creatorOrgType?: OrgType;
-  isNonStandard?: boolean;
+  creatorOrgType?: OrgType | undefined;
+  isNonStandard?: boolean | undefined;
 }
 
 export function ScopeQuestionsPanel({
@@ -54,10 +54,10 @@ export function ScopeQuestionsPanel({
   const primarySovLines = useMemo(() => withEquipmentSOVLine(sovLines, {
     fromRole: primaryFromRole,
     toRole: primaryToRole,
-    responsibility: answers.equipment_responsibility,
+    responsibility: answers["equipment_responsibility"],
     contractValue,
-    equipmentBudget: answers.equipment_budget,
-  }), [sovLines, primaryFromRole, primaryToRole, answers.equipment_responsibility, answers.equipment_budget, contractValue]);
+    equipmentBudget: answers["equipment_budget"],
+  }), [sovLines, primaryFromRole, primaryToRole, answers["equipment_responsibility"], answers["equipment_budget"], contractValue]);
 
   const scopeQuestions = useMemo(
     () => visibleQuestions.filter(q => !CONTRACT_FIELD_KEYS.includes(q.fieldKey)),
@@ -93,7 +93,7 @@ export function ScopeQuestionsPanel({
   // Initialize default open: first non-empty section
   useEffect(() => {
     if (!initRef.current && nonEmptySteps.length > 0) {
-      setOpenSection(nonEmptySteps[0].key);
+      setOpenSection(nonEmptySteps[0]!.key);
       initRef.current = true;
     }
   }, [nonEmptySteps]);
@@ -158,7 +158,7 @@ export function ScopeQuestionsPanel({
                 </AccordionTrigger>
                 <AccordionContent className="px-3 pb-3 pt-1">
                   <div className="space-y-3">
-                    {qs.map((q) => (
+                    {qs!.map((q) => (
                       <WizardQuestionComponent
                         key={q.id}
                         question={q}

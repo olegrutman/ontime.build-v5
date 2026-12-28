@@ -39,8 +39,8 @@ interface Props {
   projectId: string;
   isTCMaterialResponsible: boolean;
   isGCMaterialResponsible: boolean;
-  onResponsibilityChange?: (value: string | null) => void;
-  onTeamChanged?: () => void;
+  onResponsibilityChange?: ((value: string | null) => void) | undefined;
+  onTeamChanged?: (() => void) | undefined;
 }
 
 export function OverviewTeamCard({ projectId, isTCMaterialResponsible, isGCMaterialResponsible, onResponsibilityChange, onTeamChanged }: Props) {

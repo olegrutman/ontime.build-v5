@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { PlatformLayout } from '@/components/platform/PlatformLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -27,7 +27,7 @@ interface MemberRow {
   user_id: string;
   role: AppRole;
   is_admin: boolean;
-  profile?: { email: string; full_name: string | null } | null;
+  profile?: { email: string; full_name: string | null } | null | undefined;
 }
 
 interface ProjectRow {
@@ -38,10 +38,10 @@ interface ProjectRow {
 }
 
 interface OrgAddress {
-  street?: string;
-  city?: string;
-  state?: string;
-  zip?: string;
+  street?: string | undefined;
+  city?: string | undefined;
+  state?: string | undefined;
+  zip?: string | undefined;
 }
 
 function formatAddress(addr: any): string {
@@ -224,16 +224,16 @@ export default function PlatformOrgDetail() {
     if (editZip) address.zip = editZip;
 
     const fields: Record<string, any> = {};
-    if (editName) fields.name = editName;
-    if (editPhone !== ((org as any)?.phone || '')) fields.phone = editPhone || null;
-    if (Object.keys(address).length > 0 || ((org as any)?.address)) fields.address = Object.keys(address).length > 0 ? address : null;
-    if (editTrade !== ((org as any)?.trade || '')) fields.trade = editTrade || null;
-    if (editLicense !== ((org as any)?.license_number || '')) fields.license_number = editLicense || null;
-    if (editInsurance !== ((org as any)?.insurance_expiration_date || '')) fields.insurance_expiration_date = editInsurance || null;
+    if (editName) fields["name"] = editName;
+    if (editPhone !== ((org as any)?.phone || '')) fields["phone"] = editPhone || null;
+    if (Object.keys(address).length > 0 || ((org as any)?.address)) fields["address"] = Object.keys(address).length > 0 ? address : null;
+    if (editTrade !== ((org as any)?.trade || '')) fields["trade"] = editTrade || null;
+    if (editLicense !== ((org as any)?.license_number || '')) fields["license_number"] = editLicense || null;
+    if (editInsurance !== ((org as any)?.insurance_expiration_date || '')) fields["insurance_expiration_date"] = editInsurance || null;
 
     // Always send at minimum name + address so the update is meaningful
-    if (!fields.name) fields.name = editName || org?.name;
-    fields.address = Object.keys(address).length > 0 ? address : null;
+    if (!fields["name"]) fields["name"] = editName || org?.name;
+    fields["address"] = Object.keys(address).length > 0 ? address : null;
 
     const ok = await execute({
       action_type: 'EDIT_ORGANIZATION',

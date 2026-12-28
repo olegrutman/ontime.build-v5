@@ -19,10 +19,10 @@ describe('catalog package quantities', () => {
     const add = vi.fn();
     render(<QuantityPanel product={{ ...product, id: 'lvl', category: 'Engineered', uom_default: 'LF', bundle_type: null, bundle_qty: null }} workspaceMode focusedMode onAdd={add} onClose={() => {}} />);
     const fields = screen.getAllByRole('spinbutton');
-    fireEvent.change(fields[0], { target: { value: '2' } });
-    fireEvent.change(fields[1], { target: { value: '14' } });
+    fireEvent.change(fields[0]!, { target: { value: '2' } });
+    fireEvent.change(fields[1]!, { target: { value: '14' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add to PO' }));
-    expect(add.mock.calls[0][0]).toMatchObject({ catalog_item_id: 'lvl', quantity: 2, length_ft: 14, computed_lf: 28, unit_price: null, is_engineered: true });
+    expect(add.mock.calls[0]![0]).toMatchObject({ catalog_item_id: 'lvl', quantity: 2, length_ft: 14, computed_lf: 28, unit_price: null, is_engineered: true });
   });
   it('starts at 294 pieces and steps one entire bundle to 588 and back', () => {
     const add = vi.fn();
@@ -34,21 +34,21 @@ describe('catalog package quantities', () => {
     expect((screen.getByRole('spinbutton') as HTMLInputElement).value).toBe('294');
     expect(screen.getByRole('button', { name: 'Remove one package' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Add to PO' }));
-    expect(add.mock.calls[0][0]).toMatchObject({ quantity: 294, bundle_count: 294, unit_mode: 'BUNDLE' });
+    expect(add.mock.calls[0]![0]).toMatchObject({ quantity: 294, bundle_count: 294, unit_mode: 'BUNDLE' });
   });
   it('adds two boxes of 25 as 50 base units, without losing package mode', () => {
     const add = vi.fn();
     render(<QuantityPanel product={product} onAdd={add} onClose={() => {}} />);
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '50' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add to PO' }));
-    expect(add.mock.calls[0][0]).toMatchObject({ quantity: 50, uom: 'EA', unit_mode: 'BUNDLE', bundle_count: 25 });
+    expect(add.mock.calls[0]![0]).toMatchObject({ quantity: 50, uom: 'EA', unit_mode: 'BUNDLE', bundle_count: 25 });
   });
   it('preserves two boxes when reopening an existing 50-unit line', () => {
     const update = vi.fn();
     render(<QuantityPanel product={product} onAdd={() => {}} onUpdate={update} onClose={() => {}}
       editingItem={{ id: 'line', catalog_item_id: 'box', supplier_sku: 'OTB-00689', name: 'Connector', specs: '', quantity: 50, unit_mode: 'BUNDLE', uom: 'EA', unit_price: 2 }} />);
     fireEvent.click(screen.getByRole('button', { name: 'Update Item' }));
-    expect(update.mock.calls[0][0]).toMatchObject({ quantity: 50, line_total: 100, unit_mode: 'BUNDLE' });
+    expect(update.mock.calls[0]![0]).toMatchObject({ quantity: 50, line_total: 100, unit_mode: 'BUNDLE' });
   });
   it('orders individual units without package multiplication', () => {
     const add = vi.fn();
@@ -56,7 +56,7 @@ describe('catalog package quantities', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Individual' }));
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add to PO' }));
-    expect(add.mock.calls[0][0]).toMatchObject({ quantity: 2, unit_mode: 'EACH' });
+    expect(add.mock.calls[0]![0]).toMatchObject({ quantity: 2, unit_mode: 'EACH' });
   });
 });
 
@@ -97,7 +97,7 @@ describe('single-option funnel steps', () => {
     expect(complete).toHaveBeenCalledTimes(2);
   });
   it('asks lumber type first and carries that raw type through size, length and species', async () => {
-    expect(CATEGORY_FUNNELS.FRAMING_LUMBER.funnelFields).toEqual(['secondary_category', 'dimension', 'length', 'wood_species']);
+    expect(CATEGORY_FUNNELS["FRAMING_LUMBER"]!.funnelFields).toEqual(['secondary_category', 'dimension', 'length', 'wood_species']);
     const complete = vi.fn();
     query.select.mockReturnValue(query);
     query.eq.mockReturnValue(query);
@@ -106,7 +106,7 @@ describe('single-option funnel steps', () => {
       : !scope.dimension ? [{ dimension: '6×6' }, { dimension: '8×8' }]
       : !scope.length ? [{ length: '12 ft' }] : [{ wood_species: 'Doug Fir' }], count: 2 }));
     render(<StepByStepFilter supplierId="master" category="FramingLumber" secondaryCategory={null}
-      onComplete={complete} onBack={() => {}} onClose={() => {}} fixedSequence={CATEGORY_FUNNELS.FRAMING_LUMBER.funnelFields} />);
+      onComplete={complete} onBack={() => {}} onClose={() => {}} fixedSequence={CATEGORY_FUNNELS["FRAMING_LUMBER"]!.funnelFields} />);
     fireEvent.click(await screen.findByRole('button', { name: /Structural Timbers & Posts/ }));
     fireEvent.click(await screen.findByRole('button', { name: /6×6/ }));
     await waitFor(() => expect(complete).toHaveBeenCalledWith({ secondary_category: 'Posts & Timbers', dimension: '6×6', length: '12 ft', wood_species: 'Doug Fir' }));
@@ -168,21 +168,21 @@ describe('single-option funnel steps', () => {
 });
 
 describe('structural steel steps', () => {
-  const steel = CATEGORY_FUNNELS.STRUCTURAL;
+  const steel = CATEGORY_FUNNELS["STRUCTURAL"];
   const mockSteel = () => {
     let field = '';
     query.select.mockImplementation((f: string) => { field = f; return query; });
     query.eq.mockReturnValue(query);
     query.match.mockImplementation(async (filters: Record<string, string>) => {
       if (field === 'secondary_category') return { data: [{ secondary_category: 'I-BEAM' }, { secondary_category: 'I-BEAM' }, { secondary_category: 'COLUMN' }], count: 3 };
-      const beam = filters.secondary_category === 'I-BEAM';
+      const beam = filters["secondary_category"] === 'I-BEAM';
       if (field === 'dimension') return { data: beam ? [{ dimension: null }, { dimension: null }] : [{ dimension: '5"' }, { dimension: '3"' }, { dimension: '3.5"' }] };
       if (field === 'depth') return { data: beam ? [{ depth: 'W16' }, { depth: 'W14' }, { depth: 'W14' }, { depth: 'W12' }] : [{ depth: null }] };
       return { data: [], count: 64 };
     });
   };
   const renderSteel = (complete: (f: Record<string, string>) => void) => render(<StepByStepFilter supplierId="master" category="Structural" secondaryCategory={null}
-    onComplete={complete} onBack={() => {}} onClose={() => {}} fixedSequence={steel.funnelFields} fieldLabels={steel.fieldLabels} naturalOrder={steel.naturalOrder} />);
+    onComplete={complete} onBack={() => {}} onClose={() => {}} fixedSequence={steel!.funnelFields} fieldLabels={steel!.fieldLabels} naturalOrder={steel!.naturalOrder} />);
 
   it('asks steel type, then beam depth in size order, skipping the size step beams do not have', async () => {
     const complete = vi.fn();
@@ -225,7 +225,7 @@ describe('window trim quantities', () => {
     render(<QuantityPanel product={trimProduct} trimWindowCount={5} onAdd={add} onClose={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Use 7 pieces' }));
     fireEvent.click(screen.getByRole('button', { name: 'Add to PO' }));
-    expect(add.mock.calls[0][0]).toMatchObject({ quantity: 7, unit_mode: 'EACH', uom: 'EA' });
+    expect(add.mock.calls[0]![0]).toMatchObject({ quantity: 7, unit_mode: 'EACH', uom: 'EA' });
   });
 
   it('rounds seven calculated pieces up to one whole ten-piece bundle and explains the overage', () => {
@@ -234,7 +234,7 @@ describe('window trim quantities', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Use 7 pieces' }));
     expect(screen.getByRole('status')).toHaveTextContent('Calculator requested 7 pieces. Ordering 10 pieces (1 bundle × 10)');
     fireEvent.click(screen.getByRole('button', { name: 'Add to PO' }));
-    expect(add.mock.calls[0][0]).toMatchObject({ quantity: 10, unit_mode: 'BUNDLE', bundle_count: 10 });
+    expect(add.mock.calls[0]![0]).toMatchObject({ quantity: 10, unit_mode: 'BUNDLE', bundle_count: 10 });
   });
 
   it('does not show the calculator for non-trim products', () => {

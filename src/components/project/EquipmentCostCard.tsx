@@ -27,7 +27,7 @@ const blank = () => ({ vendor: '', description: '', invoiceNumber: '', entryDate
  * logged for rented equipment on this project; the pop-up lists every invoice
  * and is where a new one is added. Nothing here is visible to another company.
  */
-export function EquipmentCostCard({ equipment, idx = 6 }: { equipment: ReturnType<typeof useEquipmentCosts>; idx?: number }) {
+export function EquipmentCostCard({ equipment, idx = 6 }: { equipment: ReturnType<typeof useEquipmentCosts>; idx?: number | undefined }) {
   const today = todayIso();
   const summary = equipmentSummary(equipment.entries, today);
   const [adding, setAdding] = useState(false);

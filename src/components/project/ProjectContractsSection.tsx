@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { FileText, DollarSign, ClipboardList, Receipt, Settings, ChevronDown, ChevronRight, Package, Pencil, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,8 +26,8 @@ interface Contract {
   to_project_team_id: string | null;
   from_org_id: string | null;
   to_org_id: string | null;
-  from_org_name?: string | null;
-  to_org_name?: string | null;
+  from_org_name?: string | null | undefined;
+  to_org_name?: string | null | undefined;
   material_responsibility: string | null;
 }
 

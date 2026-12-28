@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 
 interface ContractStatusBadgeProps {
   status: string | null;
-  className?: string;
+  className?: string | undefined;
 }
 
 const STATUS_CONFIG: Record<string, { label: string; classes: string }> = {
@@ -14,17 +14,17 @@ const STATUS_CONFIG: Record<string, { label: string; classes: string }> = {
 };
 
 export function ContractStatusBadge({ status, className }: ContractStatusBadgeProps) {
-  const config = STATUS_CONFIG[status ?? 'draft'] ?? STATUS_CONFIG.draft;
+  const config = STATUS_CONFIG[status ?? 'draft'] ?? STATUS_CONFIG["draft"];
 
   return (
     <span
       className={cn(
         'inline-flex items-center px-2 py-0.5 text-[10px] font-semibold rounded-full border',
-        config.classes,
+        config!.classes,
         className,
       )}
     >
-      {config.label}
+      {config!.label}
     </span>
   );
 }

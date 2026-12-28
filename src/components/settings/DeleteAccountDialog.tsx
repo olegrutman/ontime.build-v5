@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,6 +18,7 @@ import { Loader2, AlertTriangle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
+import { deleteAccount } from "@/lib/deleteAccount.functions";
 
 const REMOVED = [
   'Your sign-in and profile (name, email, phone)',
@@ -51,10 +52,10 @@ export function DeleteAccountDialog() {
     setDeleting(true);
     setError(null);
     try {
-      const { data, error: fnError } = await supabase.functions.invoke('delete-account', { body: {} });
+      const data = await deleteAccount().catch(() => null);
 
-      const code = (data as { code?: string } | null)?.code;
-      if (fnError || !(data as { ok?: boolean } | null)?.ok) {
+      const code = data?.code;
+      if (!data?.ok) {
         setError(
           (code && ERROR_COPY[code]) ||
             'We could not delete your account right now. Please try again or contact support@ontime.build.'

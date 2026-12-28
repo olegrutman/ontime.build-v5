@@ -5,10 +5,10 @@ import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
 
 interface VoiceInputButtonProps {
   onTranscript: (text: string) => void;
-  className?: string;
-  size?: 'sm' | 'md';
+  className?: string | undefined;
+  size?: 'sm' | 'md' | undefined;
   /** Automatically start listening once on mount (requires a recent user gesture). */
-  autoStart?: boolean;
+  autoStart?: boolean | undefined;
 }
 
 export function VoiceInputButton({ onTranscript, className, size = 'sm', autoStart = false }: VoiceInputButtonProps) {

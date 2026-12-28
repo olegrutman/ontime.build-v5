@@ -33,9 +33,9 @@ export interface WizardQuestion {
   phase: SOVPhase;
   label: string;
   inputType: InputType;
-  options?: string[];
+  options?: string[] | undefined;
   tag: QuestionTag;
-  conditionalOn?: string; // field_key = value, e.g. "has_balcony=yes"
+  conditionalOn?: string | undefined; // field_key = value, e.g. "has_balcony=yes"
   buildingTypes: BuildingType[] | 'all';
   fieldKey: string;
 }
@@ -78,14 +78,14 @@ export interface SOVLine {
   status: 'draft';
   conditionalKey: string | null;
   /** True when the line is intentionally out-of-scope (ghost row). */
-  byOthers?: boolean;
+  byOthers?: boolean | undefined;
   /** Short reason shown in the SOV preview when byOthers is true. */
-  byOthersReason?: string;
-  line_category?: 'work' | 'equipment';
+  byOthersReason?: string | undefined;
+  line_category?: 'work' | 'equipment' | undefined;
 }
 
 export interface SOVValidationWarning {
-  lineNumber?: number;
+  lineNumber?: number | undefined;
   message: string;
   severity: 'soft' | 'hard';
 }
@@ -138,7 +138,7 @@ export type UpperFloorScope =
 export interface ScopeBoundaries {
   building_scope: BuildingScopeType;
   exterior_walls: ExteriorWallsScope;
-  exterior_wall_material?: string;
+  exterior_wall_material?: string | undefined;
   interior_partitions: InteriorPartitionsScope;
   roof_structure: RoofStructureScope;
   roof_covering: boolean;
@@ -276,7 +276,7 @@ export function presetForBuildingScope(scope: BuildingScopeType): Partial<ScopeB
 }
 
 export function resolveScopeBoundaries(answers: Answers): ScopeBoundaries {
-  const raw = (answers?.scope_boundaries ?? {}) as Partial<ScopeBoundaries>;
+  const raw = (answers?.["scope_boundaries"] ?? {}) as Partial<ScopeBoundaries>;
   return {
     ...DEFAULT_SCOPE_BOUNDARIES,
     ...raw,
@@ -860,7 +860,7 @@ function evaluateCondition(cond: string | undefined, answers: Answers): boolean 
   const m = cond.match(/^(\w+)=(.+)$/);
   if (!m) return true;
   const [, key, val] = m;
-  return String(answers[key] ?? '').toLowerCase() === val.toLowerCase();
+  return String(answers[key] ?? '').toLowerCase() === val!.toLowerCase();
 }
 
 export function getVisibleQuestions(bt: BuildingType, answers: Answers): WizardQuestion[] {
@@ -964,8 +964,8 @@ const LABOR_ONLY_REDUCTIONS: Partial<Record<WeightKey, number>> = {
 
 export function generateSOVLines(bt: BuildingType, answers: Answers): SOVLine[] {
   const a = answers;
-  const contractValue = typeof a.contract_value === 'number' ? a.contract_value : 0;
-  const isLaborOnly = a.material_responsibility === 'GC supplies materials';
+  const contractValue = typeof a["contract_value"] === 'number' ? a["contract_value"] : 0;
+  const isLaborOnly = a["material_responsibility"] === 'GC supplies materials';
   const sb = resolveScopeBoundaries(a);
 
   // Excluded phases (all lines skipped -> ghost)
@@ -1012,25 +1012,25 @@ export function generateSOVLines(bt: BuildingType, answers: Answers): SOVLine[] 
     ghostLines.push({ desc, phase, reason, key });
   };
 
-  const floorSystem = a.floor_system || 'TJI I-joists';
+  const floorSystem = a["floor_system"] || 'TJI I-joists';
 
   let storyCount = 1;
-  if (typeof a.stories === 'number') storyCount = Math.max(1, a.stories);
-  else if (a.stories === '2-story' || a.stories === '2') storyCount = 2;
-  else if (a.stories === '3') storyCount = 3;
-  else if (a.stories === 'Mix of both') storyCount = 2;
-  else if (a.stories === '1-story') storyCount = 1;
+  if (typeof a["stories"] === 'number') storyCount = Math.max(1, a["stories"]);
+  else if (a["stories"] === '2-story' || a["stories"] === '2') storyCount = 2;
+  else if (a["stories"] === '3') storyCount = 3;
+  else if (a["stories"] === 'Mix of both') storyCount = 2;
+  else if (a["stories"] === '1-story') storyCount = 1;
 
   // ─── Phase 1: Mobilization & Steel ──────────────────────────
-  if (a.mobilization === 'yes' || (typeof a.mobilization === 'object' && a.mobilization?.enabled)) {
-    const pct = typeof a.mobilization === 'object' ? a.mobilization.percent : '';
+  if (a["mobilization"] === 'yes' || (typeof a["mobilization"] === 'object' && a["mobilization"]?.enabled)) {
+    const pct = typeof a["mobilization"] === 'object' ? a["mobilization"].percent : '';
     const mobWeight = pct ? parseFloat(pct) : w('mobilization');
     push('mobilization_steel', `Mobilization${pct ? ` (${pct}% of contract)` : ''}`, mobWeight, 'mobilization');
   }
 
-  if (a.structural_steel === 'yes' || (typeof a.structural_steel === 'object' && a.structural_steel?.enabled)) {
-    const floors: string[] = (typeof a.structural_steel === 'object' && Array.isArray(a.structural_steel?.floors))
-      ? a.structural_steel.floors
+  if (a["structural_steel"] === 'yes' || (typeof a["structural_steel"] === 'object' && a["structural_steel"]?.enabled)) {
+    const floors: string[] = (typeof a["structural_steel"] === 'object' && Array.isArray(a["structural_steel"]?.floors))
+      ? a["structural_steel"].floors
       : ['L1'];
     const perFloorWeight = w('structural_steel') / Math.max(1, floors.length);
     for (const f of floors) {
@@ -1039,20 +1039,20 @@ export function generateSOVLines(bt: BuildingType, answers: Answers): SOVLine[] 
   }
 
   // Basement level
-  if (a.has_basement === 'yes') {
+  if (a["has_basement"] === 'yes') {
     // Only add floor system line if basement has its own floor system (not slab on grade)
-    if (a.basement_floor_system !== 'Slab on grade') {
+    if (a["basement_floor_system"] !== 'Slab on grade') {
       push('per_floor', `Floor system (${floorSystem}) — Basement`, w('basement_floor'), 'has_basement');
     }
     push('per_floor', 'Hardware & connectors — Basement', w('basement_hw'), 'has_basement');
-    if (a.basement_walkout === 'yes') {
+    if (a["basement_walkout"] === 'yes') {
       if (extWallsByOthers) {
         pushGhost('per_floor', 'Exterior wall framing — Basement', byOthersReason('ext_walls'), 'basement_walkout');
       } else {
         push('per_floor', 'Exterior wall framing — Basement', w('basement_wall'), 'basement_walkout');
       }
     }
-    if (a.basement_type === 'Finished' || a.basement_type === 'Partially finished') {
+    if (a["basement_type"] === 'Finished' || a["basement_type"] === 'Partially finished') {
       if (noInteriorWalls) {
         pushGhost('per_floor', 'Interior wall framing — Basement', byOthersReason('interior'), 'basement_type');
       } else {
@@ -1123,19 +1123,19 @@ export function generateSOVLines(bt: BuildingType, answers: Answers): SOVLine[] 
       push('per_floor', `Hardware & connectors — ${label}`, hwW);
     }
 
-    if (a.has_elevator === 'yes' && floorInScope) {
+    if (a["has_elevator"] === 'yes' && floorInScope) {
       push('per_floor', `Elevator hoistway framing — ${label}`, perFloorAllocation * fi.elevator / 100, 'has_elevator');
     }
-    if ((a.stair_towers ?? 0) > 0 && floorInScope) {
+    if ((a["stair_towers"] ?? 0) > 0 && floorInScope) {
       if (sb.stair_framing) {
-        push('per_floor', `Stair tower framing — ${label} (×${a.stair_towers})`, perFloorAllocation * fi.stairs / 100, 'stair_towers');
+        push('per_floor', `Stair tower framing — ${label} (×${a["stair_towers"]})`, perFloorAllocation * fi.stairs / 100, 'stair_towers');
       } else {
         pushGhost('per_floor', `Stair tower framing — ${label}`, 'Stair framing by others', 'stair_towers');
       }
     }
 
-    if (i === 1 && (a.has_garage === 'yes' || (a.has_garage as any)?.enabled === true || (a.garage_type && a.garage_type !== 'No garage'))) {
-      const gType = a.garage_type || (typeof a.has_garage === 'object' ? a.has_garage.subtype : 'Attached');
+    if (i === 1 && (a["has_garage"] === 'yes' || (a["has_garage"] as any)?.enabled === true || (a["garage_type"] && a["garage_type"] !== 'No garage'))) {
+      const gType = a["garage_type"] || (typeof a["has_garage"] === 'object' ? a["has_garage"].subtype : 'Attached');
       push('per_floor', `Garage framing — ${gType || 'Attached'}`, w('garage'), 'has_garage');
       if (bt === 'townhome') {
         push('per_floor', 'Fire wall framing', w('fire_wall'), 'has_garage');
@@ -1148,16 +1148,16 @@ export function generateSOVLines(bt: BuildingType, answers: Answers): SOVLine[] 
   if (excludedPhases.has('roof')) {
     pushGhost('roof', 'Roof framing', byOthersReason('roof'));
     pushGhost('roof', 'Roof sheathing', byOthersReason('roof'));
-    if (a.has_parapet === 'yes') pushGhost('roof', 'Parapet wall framing', byOthersReason('roof'), 'has_parapet');
-    if (a.has_roof_deck === 'yes') pushGhost('roof', 'Roof deck framing', byOthersReason('roof'), 'has_roof_deck');
+    if (a["has_parapet"] === 'yes') pushGhost('roof', 'Parapet wall framing', byOthersReason('roof'), 'has_parapet');
+    if (a["has_roof_deck"] === 'yes') pushGhost('roof', 'Roof deck framing', byOthersReason('roof'), 'has_roof_deck');
   } else {
     const roofLabel = sb.roof_structure === 'rafters' ? 'Roof framing (rafters)'
       : sb.roof_structure === 'steel_joist' ? 'Roof framing (steel joists / deck)'
       : 'Roof framing (trusses)';
     push('roof', roofLabel, w('roof_framing'));
     push('roof', 'Roof sheathing', w('roof_sheathing'));
-    if (a.has_parapet === 'yes') push('roof', 'Parapet wall framing', w('parapet'), 'has_parapet');
-    if (a.has_roof_deck === 'yes') push('roof', 'Roof deck framing', w('roof_deck_struct'), 'has_roof_deck');
+    if (a["has_parapet"] === 'yes') push('roof', 'Parapet wall framing', w('parapet'), 'has_parapet');
+    if (a["has_roof_deck"] === 'yes') push('roof', 'Roof deck framing', w('roof_deck_struct'), 'has_roof_deck');
   }
 
   // ─── Phase 4: Envelope ──────────────────────────────────────
@@ -1166,49 +1166,49 @@ export function generateSOVLines(bt: BuildingType, answers: Answers): SOVLine[] 
   } else {
     pushGhost('envelope', 'WRB (weather-resistive barrier)', byOthersReason('envelope'));
   }
-  if (a.windows_in_scope === 'yes') {
-    const mode = a.window_install_mode || 'Install only';
+  if (a["windows_in_scope"] === 'yes') {
+    const mode = a["window_install_mode"] || 'Install only';
     const winKey: WeightKey = mode === 'RO only' ? 'windows_ro'
       : mode === 'Furnish & install' ? 'windows_fi' : 'windows_install';
     push('envelope', `Windows & doors — ${mode}`, w(winKey), 'windows_in_scope');
   }
 
   // ─── Phase 5: Backout & Interior ────────────────────────────
-  if (a.has_backout === 'yes' && !excludedPhases.has('backout')) {
+  if (a["has_backout"] === 'yes' && !excludedPhases.has('backout')) {
     push('backout', 'MEP backout', w('mep_backout'), 'has_backout');
     push('backout', 'Blocking', w('blocking'), 'has_backout');
     push('backout', 'Fire blocking', w('fire_blocking'), 'has_backout');
     push('backout', 'Shim & shave', w('shim_shave'), 'has_backout');
 
     if (bt === 'senior_living') {
-      const adaScope = a.ada_blocking || 'Standard package';
+      const adaScope = a["ada_blocking"] || 'Standard package';
       const adaKey: WeightKey = adaScope.includes('Full') ? 'ada_full' : 'ada_std';
       push('backout', `ADA blocking — ${adaScope}`, w(adaKey), 'ada_blocking');
     }
-  } else if (a.has_backout === 'yes' && excludedPhases.has('backout')) {
+  } else if (a["has_backout"] === 'yes' && excludedPhases.has('backout')) {
     pushGhost('backout', 'MEP backout & interior blocking',
       noInteriorWalls ? byOthersReason('interior') : byOthersReason('backout'), 'has_backout');
   }
 
   // ─── Phase 6: Exterior Finish ───────────────────────────────
-  if (a.siding_in_scope === 'yes' && !excludeExteriorFinishBulk) {
-    if (a.siding_coverage === 'Per elevation (Front · Left · Right · Rear)') {
+  if (a["siding_in_scope"] === 'yes' && !excludeExteriorFinishBulk) {
+    if (a["siding_coverage"] === 'Per elevation (Front · Left · Right · Rear)') {
       for (const elev of ['Front', 'Left', 'Right', 'Rear']) {
         push('exterior_finish', `Siding — ${elev} elevation`, w('siding_elev'), 'siding_in_scope');
       }
     } else {
       push('exterior_finish', 'Siding — whole building', w('siding_whole'), 'siding_in_scope');
     }
-  } else if (a.siding_in_scope === 'yes' && excludeExteriorFinishBulk) {
+  } else if (a["siding_in_scope"] === 'yes' && excludeExteriorFinishBulk) {
     pushGhost('exterior_finish', 'Siding', byOthersReason('ext_walls'), 'siding_in_scope');
   }
 
   // Fascia & soffit — split so users control each independently. Defaults
   // to included when unanswered (backward compat with older drafts).
-  const fasciaIncluded = a.fascia_in_scope === undefined ? true : a.fascia_in_scope === 'yes';
-  const soffitIncluded = a.soffit_in_scope === undefined ? true : a.soffit_in_scope === 'yes';
-  const fasciaLabel = a.fascia_material ? `Fascia — ${a.fascia_material}` : 'Fascia';
-  const soffitLabel = a.soffit_material ? `Soffit — ${a.soffit_material}` : 'Soffit';
+  const fasciaIncluded = a["fascia_in_scope"] === undefined ? true : a["fascia_in_scope"] === 'yes';
+  const soffitIncluded = a["soffit_in_scope"] === undefined ? true : a["soffit_in_scope"] === 'yes';
+  const fasciaLabel = a["fascia_material"] ? `Fascia — ${a["fascia_material"]}` : 'Fascia';
+  const soffitLabel = a["soffit_material"] ? `Soffit — ${a["soffit_material"]}` : 'Soffit';
 
   if (excludeExteriorFinishBulk) {
     pushGhost('exterior_finish', 'Fascia', byOthersReason('ext_walls'), 'fascia_in_scope');
@@ -1223,36 +1223,36 @@ export function generateSOVLines(bt: BuildingType, answers: Answers): SOVLine[] 
   }
 
 
-  if (a.has_balcony === 'yes') {
+  if (a["has_balcony"] === 'yes') {
     const deckLabel = bt === 'senior_living' ? 'Porch / screened entry framing'
       : bt === 'track_home' ? 'Porch / entry framing'
       : bt === 'apartments_mf' || bt === 'hotel' ? 'Balcony framing'
       : 'Balcony / deck / porch framing';
     push('exterior_finish', deckLabel, w('balcony_framing'), 'has_balcony');
 
-    if (a.decking_in_scope === 'yes') {
-      const mat = a.decking_material || 'Composite (Trex)';
+    if (a["decking_in_scope"] === 'yes') {
+      const mat = a["decking_material"] || 'Composite (Trex)';
       const deckKey: WeightKey = mat.includes('Composite') ? 'decking_composite'
         : mat.includes('Concrete') ? 'decking_concrete' : 'decking_pt';
       push('exterior_finish', `Decking finish — ${mat}`, w(deckKey), 'decking_in_scope');
     }
   }
 
-  if (a.has_rooftop_deck === 'yes') {
+  if (a["has_rooftop_deck"] === 'yes') {
     push('exterior_finish', 'Rooftop deck framing', w('rooftop_deck_framing'), 'has_rooftop_deck');
-    if (a.rooftop_decking_in_scope === 'yes') {
+    if (a["rooftop_decking_in_scope"] === 'yes') {
       push('exterior_finish', 'Rooftop decking finish', w('rooftop_decking'), 'rooftop_decking_in_scope');
     }
   }
 
 
 
-  if (a.has_decorative === 'yes') push('exterior_finish', 'Decorative exterior (columns, corbels, shutters)', w('decorative'), 'has_decorative');
-  if (a.has_covered_entry === 'yes') push('exterior_finish', 'Covered entry framing', w('covered_entry'), 'has_covered_entry');
-  if (a.has_porte_cochere === 'yes') push('exterior_finish', 'Porte-cochère / entry canopy framing', w('porte_cochere'), 'has_porte_cochere');
-  if (a.has_pool_deck === 'yes') push('exterior_finish', 'Pool deck / amenity framing', w('pool_deck'), 'has_pool_deck');
-  if (a.has_breezeways === 'yes') push('exterior_finish', 'Breezeway / open corridor framing', w('breezeways'), 'has_breezeways');
-  if (a.has_amenity_building === 'yes') push('exterior_finish', 'Amenity / clubhouse building framing', w('amenity_building'), 'has_amenity_building');
+  if (a["has_decorative"] === 'yes') push('exterior_finish', 'Decorative exterior (columns, corbels, shutters)', w('decorative'), 'has_decorative');
+  if (a["has_covered_entry"] === 'yes') push('exterior_finish', 'Covered entry framing', w('covered_entry'), 'has_covered_entry');
+  if (a["has_porte_cochere"] === 'yes') push('exterior_finish', 'Porte-cochère / entry canopy framing', w('porte_cochere'), 'has_porte_cochere');
+  if (a["has_pool_deck"] === 'yes') push('exterior_finish', 'Pool deck / amenity framing', w('pool_deck'), 'has_pool_deck');
+  if (a["has_breezeways"] === 'yes') push('exterior_finish', 'Breezeway / open corridor framing', w('breezeways'), 'has_breezeways');
+  if (a["has_amenity_building"] === 'yes') push('exterior_finish', 'Amenity / clubhouse building framing', w('amenity_building'), 'has_amenity_building');
 
   // ─── Phase 7: Closeout ──────────────────────────────────────
   push('closeout', 'Frame walk', w('frame_walk'));
@@ -1264,8 +1264,8 @@ export function generateSOVLines(bt: BuildingType, answers: Answers): SOVLine[] 
   if (rawTotal <= 0) return [];
 
   // Check if user entered a fixed mobilization %
-  const userMobPct = (typeof a.mobilization === 'object' && a.mobilization?.percent)
-    ? parseFloat(a.mobilization.percent) : 0;
+  const userMobPct = (typeof a["mobilization"] === 'object' && a["mobilization"]?.percent)
+    ? parseFloat(a["mobilization"].percent) : 0;
   const mobIdx = userMobPct > 0 ? rawLines.findIndex(r => r.key === 'mobilization') : -1;
 
   const scale = 100 / rawTotal;
@@ -1292,7 +1292,7 @@ export function generateSOVLines(bt: BuildingType, answers: Answers): SOVLine[] 
       pctSum += pct;
     } else {
       const sc = mobIdx >= 0 ? nonMobScale : scale;
-      pct = Math.round(r.weight * sc * 100) / 100;
+      pct = Math.round(r!.weight * sc * 100) / 100;
       pctSum += pct;
     }
 
@@ -1303,19 +1303,19 @@ export function generateSOVLines(bt: BuildingType, answers: Answers): SOVLine[] 
 
     lines.push({
       lineNumber: i + 1,
-      description: r.desc,
-      phase: r.phase,
+      description: r!.desc,
+      phase: r!.phase,
       amount,
       suggested_pct: pct,
       status: 'draft',
-      conditionalKey: r.key,
+      conditionalKey: r!.key,
     });
   }
 
   // Fix dollar rounding — last line absorbs remainder
   if (contractValue > 0 && lines.length > 0) {
     const allocated = lines.slice(0, -1).reduce((s, l) => s + l.amount, 0);
-    lines[lines.length - 1].amount = Math.round((contractValue - allocated) * 100) / 100;
+    lines[lines.length - 1]!.amount = Math.round((contractValue - allocated) * 100) / 100;
   }
 
   // Append ghost lines (by-others) at the end — no dollars, no % impact
@@ -1343,13 +1343,13 @@ export function generateContractSOVLines(
   fromRole: string,
   toRole: string,
 ): SOVLine[] {
-  const contractValue = typeof answers.contract_value === 'number' ? answers.contract_value : 0;
+  const contractValue = typeof answers["contract_value"] === 'number' ? answers["contract_value"] : 0;
   return withEquipmentSOVLine(generateSOVLines(bt, answers), {
     fromRole,
     toRole,
-    responsibility: answers.equipment_responsibility,
+    responsibility: answers["equipment_responsibility"],
     contractValue,
-    equipmentBudget: answers.equipment_budget,
+    equipmentBudget: answers["equipment_budget"],
   });
 }
 
@@ -1447,12 +1447,12 @@ export function useSetupWizardV2(
     setBuildingType(bt);
     // Preserve contract values when resetting scope answers
     setAnswers(prev => ({
-      contract_value: prev.contract_value,
-      fc_contract_value: prev.fc_contract_value,
-      gc_tc_contract_value: prev.gc_tc_contract_value,
-      material_responsibility: prev.material_responsibility,
-      equipment_responsibility: prev.equipment_responsibility,
-      equipment_budget: prev.equipment_budget,
+      contract_value: prev["contract_value"],
+      fc_contract_value: prev["fc_contract_value"],
+      gc_tc_contract_value: prev["gc_tc_contract_value"],
+      material_responsibility: prev["material_responsibility"],
+      equipment_responsibility: prev["equipment_responsibility"],
+      equipment_budget: prev["equipment_budget"],
     }));
   }, []);
 
@@ -1486,10 +1486,10 @@ export function useSetupWizardV2(
       from_org_id: fromOrgId,
       from_role: fromRole,
       to_org_id: toOrgId,
-      to_role: toRole,
+      to_role: toRole!,
       trade: null,
-      material_responsibility: normalizeMaterialResponsibility(sovLineAnswers.material_responsibility) || null,
-      equipment_responsibility: normalizeEquipmentResponsibility(sovLineAnswers.equipment_responsibility),
+      material_responsibility: normalizeMaterialResponsibility(sovLineAnswers["material_responsibility"]) || null,
+      equipment_responsibility: normalizeEquipmentResponsibility(sovLineAnswers["equipment_responsibility"]),
       status: 'Active',
       created_by_user_id: createdByUserId || null,
     }).select('id').single();
@@ -1537,9 +1537,9 @@ export function useSetupWizardV2(
   const _saveToDb = useCallback(async (pid: string, creatorOrgId?: string, creatorOrgType?: string, userId?: string) => {
     if (!buildingType) throw new Error('No building type selected');
     const isSupplier = creatorOrgType === 'SUPPLIER';
-    const contractValue = typeof answers.contract_value === 'number' ? answers.contract_value : 0;
-    const fcContractValue = typeof answers.fc_contract_value === 'number' ? answers.fc_contract_value : 0;
-    const gcTcContractValue = typeof answers.gc_tc_contract_value === 'number' ? answers.gc_tc_contract_value : 0;
+    const contractValue = typeof answers["contract_value"] === 'number' ? answers["contract_value"] : 0;
+    const fcContractValue = typeof answers["fc_contract_value"] === 'number' ? answers["fc_contract_value"] : 0;
+    const gcTcContractValue = typeof answers["gc_tc_contract_value"] === 'number' ? answers["gc_tc_contract_value"] : 0;
     const isTC = creatorOrgType === 'TC';
 
     // Suppliers don't have a setup-time contract value — strip those fields so no
@@ -1583,30 +1583,30 @@ export function useSetupWizardV2(
 
     // ── Upsert project_scope_details so location picker has real data ──
     let storyNum = 1;
-    if (typeof answers.stories === 'number') storyNum = Math.max(1, answers.stories);
-    else if (answers.stories === '2-story' || answers.stories === '2') storyNum = 2;
-    else if (answers.stories === '3') storyNum = 3;
-    else if (answers.stories === 'Mix of both') storyNum = 2;
+    if (typeof answers["stories"] === 'number') storyNum = Math.max(1, answers["stories"]);
+    else if (answers["stories"] === '2-story' || answers["stories"] === '2') storyNum = 2;
+    else if (answers["stories"] === '3') storyNum = 3;
+    else if (answers["stories"] === 'Mix of both') storyNum = 2;
 
     const scopeRow: Record<string, unknown> = {
       project_id: pid,
       home_type: buildingType,
       floors: storyNum,
       stories: storyNum,
-      foundation_type: answers.has_basement === 'yes' ? 'Basement' : null,
-      basement_type: answers.has_basement === 'yes' ? (answers.basement_type as string || null) : null,
-      basement_finish: answers.has_basement === 'yes' ? (answers.basement_type as string || null) : null,
-      garage_type: typeof answers.garage_type === 'string' ? answers.garage_type : null,
-      has_elevator: answers.has_elevator === 'yes' || answers.has_elevator === true,
-      has_balconies: answers.has_balconies === 'yes' || answers.has_balconies === true,
-      has_covered_porches: answers.has_covered_porches === 'yes' || answers.has_covered_porches === true,
-      decking_included: answers.decking === 'yes' || answers.decking === true,
-      siding_included: answers.siding === 'yes' || answers.siding === true,
-      fascia_included: answers.fascia_in_scope === undefined ? true : answers.fascia_in_scope === 'yes',
-      soffit_included: answers.soffit_in_scope === undefined ? true : answers.soffit_in_scope === 'yes',
-      has_roof_deck: answers.roof_deck === 'yes' || answers.roof_deck === true,
-      bedrooms: typeof answers.bedrooms === 'number' ? answers.bedrooms : null,
-      bathrooms: typeof answers.bathrooms === 'number' ? answers.bathrooms : null,
+      foundation_type: answers["has_basement"] === 'yes' ? 'Basement' : null,
+      basement_type: answers["has_basement"] === 'yes' ? (answers["basement_type"] as string || null) : null,
+      basement_finish: answers["has_basement"] === 'yes' ? (answers["basement_type"] as string || null) : null,
+      garage_type: typeof answers["garage_type"] === 'string' ? answers["garage_type"] : null,
+      has_elevator: answers["has_elevator"] === 'yes' || answers["has_elevator"] === true,
+      has_balconies: answers["has_balconies"] === 'yes' || answers["has_balconies"] === true,
+      has_covered_porches: answers["has_covered_porches"] === 'yes' || answers["has_covered_porches"] === true,
+      decking_included: answers["decking"] === 'yes' || answers["decking"] === true,
+      siding_included: answers["siding"] === 'yes' || answers["siding"] === true,
+      fascia_included: answers["fascia_in_scope"] === undefined ? true : answers["fascia_in_scope"] === 'yes',
+      soffit_included: answers["soffit_in_scope"] === undefined ? true : answers["soffit_in_scope"] === 'yes',
+      has_roof_deck: answers["roof_deck"] === 'yes' || answers["roof_deck"] === true,
+      bedrooms: typeof answers["bedrooms"] === 'number' ? answers["bedrooms"] : null,
+      bathrooms: typeof answers["bathrooms"] === 'number' ? answers["bathrooms"] : null,
     };
 
     await supabase.from('project_scope_details').upsert(scopeRow as any, { onConflict: 'project_id' });
@@ -1640,7 +1640,7 @@ export function useSetupWizardV2(
           .from('project_contracts')
           .update({
             owner_contract_value: contractValue,
-            equipment_responsibility: normalizeEquipmentResponsibility(answers.equipment_responsibility),
+            equipment_responsibility: normalizeEquipmentResponsibility(answers["equipment_responsibility"]),
           })
           .eq('id', ownerLeg.id);
 

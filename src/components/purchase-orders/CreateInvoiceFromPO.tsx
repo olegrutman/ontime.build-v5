@@ -34,8 +34,8 @@ interface Contract {
   retainage_percent: number;
   from_org_id: string | null;
   to_org_id: string | null;
-  from_org_name?: string;
-  to_org_name?: string;
+  from_org_name?: string | undefined;
+  to_org_name?: string | undefined;
 }
 
 interface CreateInvoiceFromPOProps {
@@ -128,7 +128,7 @@ export function CreateInvoiceFromPO({
           to_org:organizations!project_contracts_to_org_id_fkey(name)
         `)
         .eq('project_id', projectId)
-        .eq('from_org_id', currentOrgId)
+        .eq('from_org_id', currentOrgId!)
         .eq('to_role', 'General Contractor');
 
       const mapped: Contract[] = (contractsData || []).map((c: any) => ({
@@ -147,7 +147,7 @@ export function CreateInvoiceFromPO({
 
       // Auto-select if only one contract
       if (mapped.length === 1) {
-        setSelectedContractId(mapped[0].id);
+        setSelectedContractId(mapped[0]!.id);
       }
 
       // Markup defaults to 0 (no CO pre-fill)
@@ -201,7 +201,7 @@ export function CreateInvoiceFromPO({
         data.forEach((inv) => {
           const match = inv.invoice_number.match(prefixPattern);
           if (match) {
-            const num = parseInt(match[1], 10);
+            const num = parseInt(match[1]!, 10);
             if (num > maxNumber) maxNumber = num;
           }
         });

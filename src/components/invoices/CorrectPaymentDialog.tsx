@@ -12,8 +12,8 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   kind: 'sent' | 'received';
   invoiceNumber: string;
-  otherCompany?: string | null;
-  loading?: boolean;
+  otherCompany?: string | null | undefined;
+  loading?: boolean | undefined;
   onConfirm: (reason: string) => void;
 }
 

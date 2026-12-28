@@ -7,8 +7,8 @@ import { cn } from '@/lib/utils';
 interface UrgentTasksCardProps {
   projectId: string;
   onNavigate: (tab: string) => void;
-  isSupplier?: boolean;
-  supplierOrgId?: string | null;
+  isSupplier?: boolean | undefined;
+  supplierOrgId?: string | null | undefined;
 }
 
 interface AttentionItem {

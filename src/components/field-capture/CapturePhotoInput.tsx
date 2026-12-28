@@ -5,7 +5,7 @@ interface CapturePhotoInputProps {
   onCapture: (file: File) => void;
   preview: string | null;
   onClear: () => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export function CapturePhotoInput({ onCapture, preview, onClear, disabled }: CapturePhotoInputProps) {

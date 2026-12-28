@@ -15,31 +15,31 @@ import { unbilledActuals } from '@/lib/coPricingPresentation';
 
 interface COKPIStripProps {
   /** Crew view: price label follows the crew's own agreement, not the upstream approval. */
-  crewHandoff?: 'not_sent' | 'sent' | 'accepted';
+  crewHandoff?: 'not_sent' | 'sent' | 'accepted' | undefined;
   co: ChangeOrder;
   isGC: boolean;
   isTC: boolean;
   isFC: boolean;
   financials: COFinancials;
-  hasMaterials?: boolean;
-  hasEquipment?: boolean;
-  materialResponsible?: 'GC' | 'TC';
-  equipmentResponsible?: 'GC' | 'TC';
-  tcBillableTotal?: number;
-  onRefresh?: () => void;
-  markupVisibility?: MarkupVisibility;
-  pricedCount?: number;
-  itemCount?: number;
+  hasMaterials?: boolean | undefined;
+  hasEquipment?: boolean | undefined;
+  materialResponsible?: 'GC' | 'TC' | undefined;
+  equipmentResponsible?: 'GC' | 'TC' | undefined;
+  tcBillableTotal?: number | undefined;
+  onRefresh?: (() => void) | undefined;
+  markupVisibility?: MarkupVisibility | undefined;
+  pricedCount?: number | undefined;
+  itemCount?: number | undefined;
   /** Viewer-scoped per-item amounts so every card can show how its total is made. */
-  itemBreakdown?: COKPIItemBreakdown[];
+  itemBreakdown?: COKPIItemBreakdown[] | undefined;
   /** Small tappable chips (phones) instead of full cards. */
-  compact?: boolean;
-  billedToDate?: number;
-  draftBilling?: number;
-  billingLoaded?: boolean;
-  loggedHours?: number;
-  completedItemCount?: number;
-  activeItemCount?: number;
+  compact?: boolean | undefined;
+  billedToDate?: number | undefined;
+  draftBilling?: number | undefined;
+  billingLoaded?: boolean | undefined;
+  loggedHours?: number | undefined;
+  completedItemCount?: number | undefined;
+  activeItemCount?: number | undefined;
 }
 
 export interface COKPIItemBreakdown {
@@ -61,17 +61,17 @@ interface KPITile {
   label: string;
   value: string;
   color: string;
-  sub?: string;
-  badge?: { text: string; variant: 'healthy' | 'watch' | 'neutral' };
-  editable?: boolean;
-  editValue?: number | null;
+  sub?: string | undefined;
+  badge?: { text: string; variant: 'healthy' | 'watch' | 'neutral' } | undefined;
+  editable?: boolean | undefined;
+  editValue?: number | null | undefined;
   /** GC's own cost on this CO — the base a markup % is applied to. */
-  gcCost?: number;
-  markupPercent?: number | null;
-  passedToOwner?: boolean | null;
-  kind?: 'revenue' | 'cost' | 'margin' | 'progress' | 'hours' | 'other';
-  primary?: boolean;
-  meter?: { percent: number; color: string };
+  gcCost?: number | undefined;
+  markupPercent?: number | null | undefined;
+  passedToOwner?: boolean | null | undefined;
+  kind?: 'revenue' | 'cost' | 'margin' | 'progress' | 'hours' | 'other' | undefined;
+  primary?: boolean | undefined;
+  meter?: { percent: number; color: string } | undefined;
 }
 
 function tilePills(tile: KPITile) {
@@ -415,7 +415,7 @@ function DesktopTileButton({ tile, onClick }: { tile: KPITile; onClick: () => vo
   );
 }
 
-function EditableBudgetTile({ tile, coId, onRefresh, compact = false }: { tile: KPITile; coId: string; onRefresh?: () => void; compact?: boolean }) {
+function EditableBudgetTile({ tile, coId, onRefresh, compact = false }: { tile: KPITile; coId: string; onRefresh?: (() => void) | undefined; compact?: boolean | undefined }) {
   const [editing, setEditing] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [priceDraft, setPriceDraft] = useState(tile.editValue?.toString() ?? '');

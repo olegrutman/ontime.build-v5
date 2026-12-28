@@ -31,7 +31,7 @@ import {
 
 interface SupplierEstimatesSectionProps {
   projectId: string;
-  projectName?: string;
+  projectName?: string | undefined;
   supplierOrgId: string;
 }
 
@@ -165,7 +165,7 @@ export function SupplierEstimatesSection({ projectId, projectName, supplierOrgId
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async ({ estimateId }: { estimateId: string; replace?: boolean }) => {
+    mutationFn: async ({ estimateId }: { estimateId: string; replace?: boolean | undefined }) => {
       // Block deletion once orders were raised from this estimate
       const { count } = await supabase
         .from('purchase_orders')

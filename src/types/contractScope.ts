@@ -33,8 +33,8 @@ export interface DetailField {
   key: string;
   label: string;
   type: 'select' | 'toggle';
-  options?: string[];
-  showWhen?: (details: Record<string, string>) => boolean;
+  options?: string[] | undefined;
+  showWhen?: ((details: Record<string, string>) => boolean) | undefined;
 }
 
 export const CATEGORY_DETAILS: Record<string, DetailField[]> = {
@@ -51,7 +51,7 @@ export const CATEGORY_DETAILS: Record<string, DetailField[]> = {
     { key: 'install_included', label: 'Install Included', type: 'toggle' },
     { key: 'window_type', label: 'Window Type', type: 'select', options: ['Vinyl', 'Wood', 'Aluminum', 'Mixed'] },
     { key: 'trim_around_windows', label: 'Trim Around Windows', type: 'toggle' },
-    { key: 'trim_type', label: 'Trim Type', type: 'select', options: ['Wood', 'PVC', 'Metal'], showWhen: (d) => d.trim_around_windows === 'true' },
+    { key: 'trim_type', label: 'Trim Type', type: 'select', options: ['Wood', 'PVC', 'Metal'], showWhen: (d) => d["trim_around_windows"] === 'true' },
   ],
   exterior_doors: [
     { key: 'install_included', label: 'Install Included', type: 'toggle' },

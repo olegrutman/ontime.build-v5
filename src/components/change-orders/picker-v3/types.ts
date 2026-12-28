@@ -13,10 +13,10 @@ export interface CauseOption {
   sub: string;
   docType: 'CO' | 'WO';
   billable: 'yes' | 'maybe' | 'no';
-  suggested?: boolean;
+  suggested?: boolean | undefined;
   reason: COReasonCode;
   /** Optional system allowlist. When omitted, the cause applies to all systems. */
-  allowedSystems?: string[];
+  allowedSystems?: string[] | undefined;
 }
 
 /** System allowlist per cause id. Causes not listed apply to all systems. */
@@ -48,8 +48,8 @@ export interface WorkTypeOption {
   id: string;
   label: string;
   meta: string;
-  suggested?: boolean;
-  section?: string;
+  suggested?: boolean | undefined;
+  section?: string | undefined;
 }
 
 // ─── Per-Item State ──────────────────────────────────────────────
@@ -68,7 +68,7 @@ export interface PickerItem {
   workTypes: Set<string>;
   workNames: Record<string, string>;
   /** Job-site situation each selected fix came from, keyed like workTypes. Catalog and custom items have none. */
-  workScenario?: Record<string, string>;
+  workScenario?: Record<string, string> | undefined;
 
   // Step 4: Cause
   causeId: string | null;
@@ -93,8 +93,8 @@ export interface PickerItem {
   materialResponsible: 'GC' | 'TC';
   equipmentResponsible: 'GC' | 'TC';
   /** Fixed price only: the creator said the work is already done, with its completion date. */
-  workCompleted?: boolean;
-  workCompletedOn?: string;
+  workCompleted?: boolean | undefined;
+  workCompletedOn?: string | undefined;
 }
 
 // ─── Collaboration State (shared across all items) ───────────────
@@ -125,7 +125,7 @@ export type PickerAction =
   | { type: 'SET_SYSTEM_KEEP_ITEMS'; systemId: string; systemName: string }
   | { type: 'SET_CAUSE'; causeId: string; causeName: string; docType: 'CO' | 'WO'; billable: 'yes' | 'maybe' | 'no'; reason: COReasonCode }
   | { type: 'SET_PRICING'; pricingType: COPricingType; pricingName: string }
-  | { type: 'TOGGLE_WORK_TYPE'; workTypeId: string; workTypeName: string; scenarioName?: string }
+  | { type: 'TOGGLE_WORK_TYPE'; workTypeId: string; workTypeName: string; scenarioName?: string | undefined }
   | { type: 'APPLY_SCENARIO'; scenarioName: string; lines: { id: string; name: string }[] }
   | { type: 'CLEAR_SCENARIO'; lineIds: string[] }
   | { type: 'SET_NARRATIVE'; narrative: string }
@@ -156,7 +156,7 @@ export const PICKER_STEPS = [
   { key: 'review',   label: 'Review',   num: 6 },
 ] as const;
 
-export const REVIEW_STEP = PICKER_STEPS[PICKER_STEPS.length - 1].num;
+export const REVIEW_STEP = PICKER_STEPS[PICKER_STEPS.length - 1]!.num;
 
 /** Union of systems allowed for the user's selected location types. */
 export function allowedSystemIdsForItem(item: PickerItem): Set<string> {

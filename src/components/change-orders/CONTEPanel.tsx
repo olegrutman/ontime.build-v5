@@ -33,7 +33,7 @@ interface CONTEPanelProps {
   approveNTEIncrease: UseMutationResult<ChangeOrder, Error, { nteLogId: string; requestedIncrease: number }, unknown>;
   rejectNTEIncrease: UseMutationResult<void, Error, { nteLogId: string; note: string }, unknown>;
   onRefresh: () => void;
-  presentation?: 'details' | 'actions';
+  presentation?: 'details' | 'actions' | undefined;
 }
 
 function fmt(n: number) {

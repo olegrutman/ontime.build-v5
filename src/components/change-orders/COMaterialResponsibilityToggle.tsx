@@ -8,7 +8,7 @@ interface COMaterialResponsibilityToggleProps {
   responsible: 'GC' | 'TC';
   isOverridden: boolean;
   canEdit: boolean;
-  isSaving?: boolean;
+  isSaving?: boolean | undefined;
   onSet: (value: 'GC' | 'TC' | null) => void;
 }
 

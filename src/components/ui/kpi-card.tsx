@@ -12,14 +12,14 @@ import { useCountUp } from '@/hooks/useCountUp';
 interface KPICardProps {
   label: string;
   value: number;
-  subtitle?: string;
-  delay?: number;
-  suffix?: string;
-  isText?: boolean;
-  textValue?: string;
-  className?: string;
+  subtitle?: string | undefined;
+  delay?: number | undefined;
+  suffix?: string | undefined;
+  isText?: boolean | undefined;
+  textValue?: string | undefined;
+  className?: string | undefined;
   /** Optional detailed content for the existing breakdown dialog. */
-  children?: React.ReactNode;
+  children?: React.ReactNode | undefined;
 }
 
 export function KPICard({ label, value, subtitle, delay = 0, suffix, isText, textValue, className, children }: KPICardProps) {

@@ -10,14 +10,14 @@ import { DT } from '@/lib/design-tokens';
 import { ContractStatusBadge } from './ContractStatusBadge';
 
 interface SOWItem {
-  id?: string;
+  id?: string | undefined;
   description: string;
   quantity: number;
   unit: string;
   unit_cost: number;
   item_type: 'work_item' | 'allowance' | 'exclusion';
   sort_order: number;
-  revision_note?: string | null;
+  revision_note?: string | null | undefined;
 }
 
 interface ContractSOWEditorProps {

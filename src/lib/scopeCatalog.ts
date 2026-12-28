@@ -3,7 +3,7 @@ export interface ScopeItem {
   name: string;
   unit: 'LF' | 'SF' | 'EA' | 'LS' | 'SQ' | 'HR';
   workType: string;
-  tag?: 'structural' | 'wrb' | null;
+  tag?: 'structural' | 'wrb' | null | undefined;
 }
 
 export const SCOPE_CATALOG: ScopeItem[] = [

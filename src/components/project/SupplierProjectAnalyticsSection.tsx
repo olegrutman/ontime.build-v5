@@ -6,7 +6,7 @@ import type { SupplierProjectAnalytics } from '@/hooks/useSupplierProjectAnalyti
 interface Props {
   analytics: SupplierProjectAnalytics | undefined;
   loading: boolean;
-  error?: boolean;
+  error?: boolean | undefined;
   estimateTotal: number;
   orderedTotal: number;
   onNavigate: (tab: string) => void;
@@ -26,7 +26,7 @@ function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-function Sparkline({ values, color = C.amber }: { values: number[]; color?: string }) {
+function Sparkline({ values, color = C.amber }: { values: number[]; color?: string | undefined }) {
   const max = Math.max(1, ...values);
   return (
     <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 28 }}>

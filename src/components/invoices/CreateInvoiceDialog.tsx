@@ -160,8 +160,8 @@ export function CreateInvoiceDialog({
         .insert({
           project_id: projectId,
           invoice_number: invoiceNumber,
-          billing_period_start: format(periodStart, 'yyyy-MM-dd'),
-          billing_period_end: format(periodEnd, 'yyyy-MM-dd'),
+          billing_period_start: format(periodStart!, 'yyyy-MM-dd'),
+          billing_period_end: format(periodEnd!, 'yyyy-MM-dd'),
           subtotal,
           retainage_amount: retainageAmount,
           total_amount: totalAmount,

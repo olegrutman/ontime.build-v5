@@ -8,7 +8,7 @@ import type { PickerItem, PickerState } from './types';
 
 interface SavePickerOrderArgs {
   projectId: string;
-  addToCoId?: string;
+  addToCoId?: string | undefined;
   state: PickerState;
   detectedRole: COCreatedByRole;
   orgId: string;
@@ -56,7 +56,7 @@ export async function savePickerOrder({
     orders = [];
     for (let index = 0; index < state.items.length; index += 1) {
       const item = state.items[index];
-      const docType = item.docType === 'WO' || isTM ? 'WO' : 'CO';
+      const docType = item!.docType === 'WO' || isTM ? 'WO' : 'CO';
       const coNumber = await generateCONumber({
         projectId,
         creatorOrgId: orgId,
@@ -66,33 +66,33 @@ export async function savePickerOrder({
       orders.push({
         co_number: coNumber,
         // A chosen job-site situation names the order; otherwise the earlier naming applies.
-        title: itemScenarioNames(item)[0]?.substring(0, 120) ?? (item.narrative
-          ? item.narrative.substring(0, 120)
-          : `${item.systemName ?? ''} · ${item.causeName ?? ''}`.trim() || coNumber),
-        pricing_type: item.pricingType,
+        title: itemScenarioNames(item!)[0]?.substring(0, 120) ?? (item!.narrative
+          ? item!.narrative.substring(0, 120)
+          : `${item!.systemName ?? ''} · ${item!.causeName ?? ''}`.trim() || coNumber),
+        pricing_type: item!.pricingType,
         document_type: docType,
-        reason: item.reason ?? 'owner_request',
-        reason_note: [item.causeName, ...itemScenarioNames(item)].filter(Boolean).join(' · ') || null,
-        location_tag: item.locations.length > 0 ? item.locations.join(' + ') : null,
+        reason: item!.reason ?? 'owner_request',
+        reason_note: [item!.causeName, ...itemScenarioNames(item!)].filter(Boolean).join(' · ') || null,
+        location_tag: item!.locations.length > 0 ? item!.locations.join(' + ') : null,
         assigned_to_org_id: assignedToOrgId,
-        materials_needed: item.materialsNeeded,
-        equipment_needed: item.equipmentNeeded,
-        materials_responsible: item.materialResponsible,
-        equipment_responsible: item.equipmentResponsible,
+        materials_needed: item!.materialsNeeded,
+        equipment_needed: item!.equipmentNeeded,
+        materials_responsible: item!.materialResponsible,
+        equipment_responsible: item!.equipmentResponsible,
         blocked_by_rfi_id: state.linkedRfiId,
         collaboration_fc_org_id: state.collaboration.requestFcInput ? state.collaboration.assignedFcOrgId : null,
-        lines: linePayload(item, 1, index),
+        lines: linePayload(item!, 1, index),
       });
     }
   }
 
   const { data, error } = await supabase.rpc('save_picker_order', {
     _project_id: projectId,
-    _existing_co_id: addToCoId ?? null,
+    _existing_co_id: (addToCoId ?? null)!,
     _orders: orders,
   });
   if (error) throw error;
-  const ids = (data as { co_ids?: string[] } | null)?.co_ids ?? [];
+  const ids = (data as { co_ids?: string[] | undefined } | null)?.co_ids ?? [];
   if (ids.length === 0) throw new Error('The order was not saved. Please try again.');
   return ids;
 }

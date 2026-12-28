@@ -46,7 +46,7 @@ export function scenarioProjectType(projectType: string | null | undefined): str
 /** Library tags whose situations belong to one catalog system. */
 export function scenarioTagsForSystem(systemId: string | null): string[] {
   if (!systemId) return [];
-  return Object.keys(SCENARIO_TAG_SYSTEMS).filter(tag => SCENARIO_TAG_SYSTEMS[tag].includes(systemId));
+  return Object.keys(SCENARIO_TAG_SYSTEMS).filter(tag => SCENARIO_TAG_SYSTEMS[tag]!.includes(systemId));
 }
 
 /**

@@ -6,7 +6,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 interface PortfolioInsightsSectionProps {
   children: ReactNode;
   /** Default open state. If omitted, defaults to true on desktop and false on mobile. */
-  defaultOpen?: boolean;
+  defaultOpen?: boolean | undefined;
 }
 
 export function PortfolioInsightsSection({ children, defaultOpen }: PortfolioInsightsSectionProps) {

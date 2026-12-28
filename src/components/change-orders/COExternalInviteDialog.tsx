@@ -17,7 +17,7 @@ interface COExternalInviteDialogProps {
   coNumber: string | null;
   coTitle: string;
   projectId: string;
-  projectName?: string;
+  projectName?: string | undefined;
   onInviteSent: () => void;
 }
 

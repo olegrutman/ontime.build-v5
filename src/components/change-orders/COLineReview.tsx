@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 
 async function saveDecisions(
   coId: string,
-  decisions: { id: string; decision: 'approved' | 'rejected'; reason?: string }[],
+  decisions: { id: string; decision: 'approved' | 'rejected'; reason?: string | undefined }[],
 ) {
   const { error } = await supabase.rpc('review_co_line_items', {
     _co_id: coId,
@@ -43,7 +43,7 @@ interface ReviewBarProps {
   canReview: boolean;
   onRefresh: () => void;
   /** Names the agreement when the viewer is party to more than one. */
-  title?: string;
+  title?: string | undefined;
 }
 
 /** One review per agreement: row choices are provisional until "Confirm decisions". */

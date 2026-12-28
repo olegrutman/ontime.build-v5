@@ -14,7 +14,7 @@ export function classifyHardware(product: CatalogProduct): HardwareCandidate {
   const detailText = text.includes('supplier details:') ? text.split('supplier details:')[1] : text;
   let family = 'Other hardware';
   if (/stopper plate|shield plate|protective plate/.test(text)) family = 'Angles, Brackets & Clips';
-  else if (/structural.*screw|connector screw|\bsds\b/.test(detailText)) family = 'Screws & Fasteners';
+  else if (/structural.*screw|connector screw|\bsds\b/.test(detailText!)) family = 'Screws & Fasteners';
   else if (/hanger/.test(sec) || /hanger/.test(text)) family = 'Joist & Beam Hangers';
   else if (/post|column/.test(sec) || /post base|post cap|column connector/.test(text)) family = 'Post Bases & Caps';
   else if (/tie|strap/.test(sec)) family = 'Ties & Straps';
@@ -31,9 +31,9 @@ export function classifyHardware(product: CatalogProduct): HardwareCandidate {
     else if (/face[ -]?mount/.test(text)) application = 'Face mount';
   } else if (family === 'Post Bases & Caps') {
     const details = text.includes('supplier details:') ? text.split('supplier details:')[1] : text;
-    if (/post base|column base/.test(details)) application = 'Post base';
-    else if (/post cap|cap connector|column cap/.test(details)) application = 'Post cap';
-    else if (/column connector/.test(details)) application = 'Column connector';
+    if (/post base|column base/.test(details!)) application = 'Post base';
+    else if (/post cap|cap connector|column cap/.test(details!)) application = 'Post cap';
+    else if (/column connector/.test(details!)) application = 'Column connector';
   } else if (family === 'Ties & Straps') {
     if (/hurricane|rafter tie/.test(text)) application = 'Hurricane / rafter tie';
     else if (/twist/.test(text)) application = 'Twist strap';
@@ -61,8 +61,8 @@ export function classifyHardware(product: CatalogProduct): HardwareCandidate {
     // Only sizes explicitly written in supplier details or the descriptive name.
     const details = text.includes('supplier details:') ? text.split('supplier details:')[1] : text;
     const number = '(?:\\d+-\\d+/\\d+|\\d+/\\d+|\\d+(?:\\.\\d+)?)';
-    const lumber = details.match(new RegExp(`\\b(${number})\\s*x\\s*(${number})\\b`));
-    const width = details.match(new RegExp(`\\b(${number})\\s*(?:"|in\\b)\\s*wide`));
+    const lumber = details!.match(new RegExp(`\\b(${number})\\s*x\\s*(${number})\\b`));
+    const width = details!.match(new RegExp(`\\b(${number})\\s*(?:"|in\\b)\\s*wide`));
     const diameter = text.match(new RegExp(`diameter\\s+(${number})\\s*(?:in\\b|")`));
     if (lumber) size = `${lumber[1]} × ${lumber[2]}`;
     else if (width) size = `${width[1]} in wide`;
@@ -86,7 +86,7 @@ export function advanceHardware(rows: HardwareCandidate[], selection: HardwareSe
   const next = { ...selection };
   let index = start;
   while (index < HARDWARE_FIELDS.length) {
-    const options = hardwareOptions(filterHardware(rows, next), HARDWARE_FIELDS[index]);
+    const options = hardwareOptions(filterHardware(rows, next), HARDWARE_FIELDS[index]!);
     if (options.length > 1) break;
     if (options[0]) next[HARDWARE_FIELDS[index]] = options[0].value;
     index += 1;

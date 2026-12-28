@@ -6,7 +6,7 @@ import { BrandLockup } from '@/components/brand/BrandLockup';
 // a project, where the dashboard sidebar is replaced by the project sidebar.
 const navigate = vi.hoisted(() => vi.fn());
 
-vi.mock('react-router-dom', () => ({
+vi.mock('@/lib/router-compat', () => ({
   useNavigate: () => navigate,
   useLocation: () => ({ pathname: '/project/p1/overview' }),
   useParams: () => ({ id: 'p1' }),

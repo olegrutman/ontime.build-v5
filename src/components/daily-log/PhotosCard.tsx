@@ -18,7 +18,7 @@ interface PhotosCardProps {
   photos: PhotoEntry[];
   onAdd: (photo: { storage_path: string; tag: string }) => void;
   onDelete: (photoId: string) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export function PhotosCard({ photos, onAdd, onDelete, disabled }: PhotosCardProps) {
@@ -102,7 +102,7 @@ function PhotoThumb({
   onDelete,
 }: {
   photo: PhotoEntry;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   onDelete: () => void;
 }) {
   const url = useSignedUrl('daily-log-photos', photo.storage_path);

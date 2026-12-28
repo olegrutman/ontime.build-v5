@@ -30,7 +30,7 @@ async function loadInvoices(orgId: string): Promise<RegisterRow[]> {
   ]);
   const cMap = new Map((contracts || []).map((c: any) => [c.id, c]));
   const pMap = new Map((pos || []).map((p: any) => [p.id, p]));
-  const rows: Array<RegisterRow & { _other?: string; _otherName?: string }> = [];
+  const rows: Array<RegisterRow & { _other?: string | undefined; _otherName?: string | undefined }> = [];
   for (const i of inv) {
     let direction: RegisterRow['direction'] | null = null;
     let other: string | undefined; let otherName: string | undefined;

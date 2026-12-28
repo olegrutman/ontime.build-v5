@@ -3,7 +3,7 @@ export type COLaborPricingMethod = 'crew' | 'manual';
 export interface ItemLaborPricingFields {
   id: string;
   /** NULL inherits the order's legacy default so existing orders do not change. */
-  labor_pricing_method?: COLaborPricingMethod | null;
+  labor_pricing_method?: COLaborPricingMethod | null | undefined;
 }
 
 export function itemLaborPricingMethod(
@@ -24,7 +24,7 @@ export interface ItemLaborMethodEntryFields {
   org_id: string;
   entered_by_role: string;
   is_actual_cost: boolean;
-  crew_pricing_derived?: boolean | null;
+  crew_pricing_derived?: boolean | null | undefined;
 }
 
 /** Saved manual prices must be removed explicitly before an item can derive from crew time. */

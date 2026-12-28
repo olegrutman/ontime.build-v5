@@ -16,8 +16,8 @@ export interface LaborEntryRemovalInput {
   myOrgId: string | null;
   canEditExternal: boolean;
   canEditInternal: boolean;
-  pricingType?: string | null;
-  billed?: boolean;
+  pricingType?: string | null | undefined;
+  billed?: boolean | undefined;
 }
 
 export function canRemoveLaborEntry(i: LaborEntryRemovalInput): boolean {

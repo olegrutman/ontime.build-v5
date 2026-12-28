@@ -12,10 +12,10 @@ const BASIS_LABEL: Record<Basis, string> = {
 export interface DrilldownRow {
   label: string;
   value: string;
-  note?: string;
+  note?: string | undefined;
   /** Renders greyed — shown for context but excluded from the headline. */
-  excluded?: boolean;
-  emphasis?: boolean;
+  excluded?: boolean | undefined;
+  emphasis?: boolean | undefined;
 }
 
 /**
@@ -34,17 +34,17 @@ export function FinancialKpiCard({
   iconBg: string;
   idx: number;
   /** Use when the headline is not a plain money value (e.g. a percentage). */
-  valueOverride?: string;
-  suffix?: string;
-  pills?: { type: PillType; text: string }[];
-  rows?: DrilldownRow[];
-  footnote?: string;
-  children?: ReactNode;
+  valueOverride?: string | undefined;
+  suffix?: string | undefined;
+  pills?: { type: PillType; text: string }[] | undefined;
+  rows?: DrilldownRow[] | undefined;
+  footnote?: string | undefined;
+  children?: ReactNode | undefined;
 }) {
   const headline = !term.known ? 'Not set' : (valueOverride ?? money(term.value));
   const allPills: { type: PillType; text: string }[] = [
     ...pills,
-    { type: term.basis === 'cash' ? 'pg' : term.basis === 'forecast' ? 'pw' : 'pn', text: BASIS_LABEL[term.basis].split(' · ')[0] },
+    { type: term.basis === 'cash' ? 'pg' : term.basis === 'forecast' ? 'pw' : 'pn', text: BASIS_LABEL[term.basis].split(' · ')[0]! },
   ];
 
   return (

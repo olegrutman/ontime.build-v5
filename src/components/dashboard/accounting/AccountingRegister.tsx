@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from '@/lib/router-compat';
 import { Download, Search, ExternalLink, Upload } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -48,7 +48,7 @@ function fmtDate(iso?: string | null) {
   return new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-export function AccountingRegister({ kind, orgId, orgType }: { kind: RegisterKind; orgId?: string; orgType: string | null }) {
+export function AccountingRegister({ kind, orgId, orgType }: { kind: RegisterKind; orgId?: string | undefined; orgType: string | null }) {
   const [params, setParams] = useSearchParams();
   const [equipmentUploadOpen, setEquipmentUploadOpen] = useState(false);
   const equipmentOrgType = equipmentUploadOrgType(orgType);

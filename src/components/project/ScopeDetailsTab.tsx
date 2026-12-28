@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { ClipboardList, CheckCircle2, AlertCircle, Pencil, ChevronRight, Sparkles, Loader2, MapPin, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -31,8 +31,8 @@ export function ScopeDetailsTab({ projectId }: Props) {
   const { data: items } = useScopeItems();
   const { data: selections } = useScopeSelections(projectId);
 
-  const currentUserOrgId = userOrgRoles.length > 0 ? userOrgRoles[0].organization_id : null;
-  const currentUserOrgType = userOrgRoles.length > 0 ? userOrgRoles[0].organization?.type : null;
+  const currentUserOrgId = userOrgRoles.length > 0 ? userOrgRoles[0]!.organization_id : null;
+  const currentUserOrgType = userOrgRoles.length > 0 ? userOrgRoles[0]!.organization?.type : null;
   const isTCOrg = currentUserOrgType === 'TC';
 
   // Fetch full project data

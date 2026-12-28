@@ -5,15 +5,15 @@ export interface SupplierFunnelProps {
   projectName: string;
   supplierName: string;
   estimate: number;
-  pendingEstimate?: number;
-  pendingEstimateCount?: number;
+  pendingEstimate?: number | undefined;
+  pendingEstimateCount?: number | undefined;
   ordered: number;
   billed: number;
   received: number;
-  overBy?: number;
-  packsOverCount?: number;
-  daysSinceLastPayment?: number | null;
-  upcomingDeliveries?: number;
+  overBy?: number | undefined;
+  packsOverCount?: number | undefined;
+  daysSinceLastPayment?: number | null | undefined;
+  upcomingDeliveries?: number | undefined;
   onNavigate: (tab: string) => void;
 }
 

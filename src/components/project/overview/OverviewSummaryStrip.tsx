@@ -5,12 +5,12 @@ import { C, fontMono, fontLabel, fmt, fmtSigned } from '@/components/shared/KpiC
 interface Row {
   label: string;
   value: string | number;
-  tone?: 'pos' | 'neg' | 'neutral' | 'muted';
-  emphasis?: boolean;
-  signed?: boolean;
+  tone?: 'pos' | 'neg' | 'neutral' | 'muted' | undefined;
+  emphasis?: boolean | undefined;
+  signed?: boolean | undefined;
 }
 
-function LedgerGroup({ title, icon, rows, footer }: { title: string; icon: ReactNode; rows: Row[]; footer?: ReactNode }) {
+function LedgerGroup({ title, icon, rows, footer }: { title: string; icon: ReactNode; rows: Row[]; footer?: ReactNode | undefined }) {
   return (
     <div className="min-w-0">
       <div className="flex items-center gap-2 mb-2.5">
@@ -82,21 +82,21 @@ interface OverviewSummaryStripProps {
     margin: number;
     marginPct: number;
     /** Committed material cost (approved supplier estimates) inside revisedOut. */
-    materialCommitment?: number;
+    materialCommitment?: number | undefined;
     /** Label for the material commitment row. */
-    materialLabel?: string;
+    materialLabel?: string | undefined;
   };
   cashFlow: {
     received: number;
     paid: number;
     cashPosition: number;
     owedToYou: number;
-    youOwe?: number;
-    retainage?: number;
+    youOwe?: number | undefined;
+    retainage?: number | undefined;
     /** Cash paid to the downstream sub only (excludes suppliers). */
-    paidToSubs?: number;
+    paidToSubs?: number | undefined;
     /** Cash paid to suppliers on POs the viewer's org owns. */
-    paidToSuppliers?: number;
+    paidToSuppliers?: number | undefined;
   };
   changeOrders: {
     approvedCount: number;
@@ -104,10 +104,10 @@ interface OverviewSummaryStripProps {
     approvedNet: number;
     pendingNetAtRisk: number;
   };
-  receivablePartyLabel?: string;
-  payablePartyLabel?: string;
+  receivablePartyLabel?: string | undefined;
+  payablePartyLabel?: string | undefined;
   /** Hide margin & "owed to you" numbers when upstream contract is unset. */
-  awaitingUpstream?: boolean;
+  awaitingUpstream?: boolean | undefined;
 }
 
 /**

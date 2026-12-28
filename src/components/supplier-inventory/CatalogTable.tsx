@@ -168,7 +168,7 @@ export function CatalogTable({ rows, selectedIds, onToggle, onToggleAll, onEdit,
                   <p className="text-sm font-medium break-words">{item.name || item.description}</p>
                 </div>
                 {!item.is_active && (
-                  <Badge variant="outline" className="text-[0.55rem] flex-shrink-0">RETIRED</Badge>
+                  <Badge variant="outline" className="text-[0.55rem] shrink-0">RETIRED</Badge>
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-1.5">

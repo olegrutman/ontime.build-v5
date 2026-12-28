@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation } from '@/lib/router-compat';
 import { useAuth } from '@/hooks/useAuth';
 import { BrandLockup } from '@/components/brand/BrandLockup';
 import { PLATFORM_ROLE_LABELS } from '@/types/platform';
@@ -33,7 +33,7 @@ const NAV_ITEMS = [
 
 export { NAV_ITEMS };
 
-export function PlatformSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+export function PlatformSidebarContent({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const { profile, platformRole, signOut } = useAuth();
   const location = useLocation();
 

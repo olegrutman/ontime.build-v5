@@ -36,50 +36,50 @@ interface COLineItemRowProps {
   coId: string;
   orgId: string;
   coPricingType: COPricingType;
-  coNteCap?: number | null;
-  coNteUsed?: number;
+  coNteCap?: number | null | undefined;
+  coNteUsed?: number | undefined;
   canAddLabor: boolean;
   /** Edit window for billable / external fields (locked once CO is submitted upstream). */
-  canEditExternal?: boolean;
+  canEditExternal?: boolean | undefined;
   /** Edit window for internal / private cost fields (locked once CO is finalized). */
-  canEditInternal?: boolean;
+  canEditInternal?: boolean | undefined;
   onRefresh: () => void;
-  isEven?: boolean;
-  index?: number;
+  isEven?: boolean | undefined;
+  index?: number | undefined;
   /** How much TC cost breakdown to show GCs. Default 'hidden'. */
-  markupVisibility?: MarkupVisibility;
+  markupVisibility?: MarkupVisibility | undefined;
   /**
    * Crew-time pricing base for this change order. When enabled, an unpriced item
    * shows the amount derived from the crew's submitted time instead of "Set price",
    * so the item card agrees with the side panel before anything is saved.
    */
-  crewPricingBase?: { enabled: boolean; hourlyRate: number; markupPercent: number };
+  crewPricingBase?: { enabled: boolean; hourlyRate: number; markupPercent: number } | undefined;
   /** CO lifecycle status — the subcontractor's price is frozen once submitted upstream. */
-  coStatus?: string;
+  coStatus?: string | undefined;
   /** Item-level approval stays inside the same item window. */
-  canReview?: boolean;
+  canReview?: boolean | undefined;
   /** Opens this item directly in entry mode from the Actions box. */
-  entryRequestToken?: number;
+  entryRequestToken?: number | undefined;
   /** Called once the request has opened the form, so a remount cannot replay it. */
-  onEntryRequestHandled?: () => void;
+  onEntryRequestHandled?: (() => void) | undefined;
   /** Uses the same protected edit window as the legacy order-wide pricing switch. */
-  canChangeLaborPricingMethod?: boolean;
+  canChangeLaborPricingMethod?: boolean | undefined;
   /** Which agreement(s) this viewer is party to; tags never show another agreement as the viewer's own. */
-  agreementView?: AgreementView;
+  agreementView?: AgreementView | undefined;
   /** Fixed-price crew pricing becomes reviewable only after the crew sends it. */
-  crewPricingSent?: boolean;
-  crewName?: string;
-  upstreamName?: string;
+  crewPricingSent?: boolean | undefined;
+  crewName?: string | undefined;
+  upstreamName?: string | undefined;
   /** Company that hired the crew (crew view wording). */
-  hirerName?: string;
-  onSendCrewPricing?: () => void;
-  sendingCrewPricing?: boolean;
+  hirerName?: string | undefined;
+  onSendCrewPricing?: (() => void) | undefined;
+  sendingCrewPricing?: boolean | undefined;
   /** 'workspace' renders only this item's edit and Open item controls plus its window. */
-  variant?: 'row' | 'workspace';
+  variant?: 'row' | 'workspace' | undefined;
   /** Opens this item's window without starting a new entry. */
-  openRequestToken?: number;
+  openRequestToken?: number | undefined;
   /** The whole order's completion was acknowledged, so items can no longer be reopened. */
-  completionLocked?: boolean;
+  completionLocked?: boolean | undefined;
   /** Current counts and whole-order work status, repeated after an item changes so the two are not confused. */
   completionSummary: ItemCompletionSummary;
 }
@@ -358,7 +358,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
   // Crew entries that were already captured via "Import field hours" live
   // inside an internal-cost row, so exclude them here to avoid double counting.
   const importedFCEntryIds = new Set<string>(
-    actualCosts.flatMap(e => ((e as { source_fc_entry_ids?: string[] | null }).source_fc_entry_ids ?? [])),
+    actualCosts.flatMap(e => ((e as { source_fc_entry_ids?: string[] | null | undefined }).source_fc_entry_ids ?? [])),
   );
   const fcCostForTC = isTC
     ? fcBillable
@@ -380,7 +380,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
   // (the AI narrative already covers what's in the bullets — showing both reads as duplicate)
   const cleanDescription = (item.description ?? '')
     .replace(/\*+/g, '')
-    .split(/\n\s*Scope\s*:/i)[0]
+    .split(/\n\s*Scope\s*:/i)[0]!
     .trim();
 
   // Friendly unit label — "EA" reads as jargon to non-technical users

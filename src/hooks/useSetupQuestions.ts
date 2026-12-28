@@ -1,3 +1,4 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useCallback, useMemo } from 'react';
@@ -46,7 +47,7 @@ function evaluateTrigger(
     const [, key, val] = eq;
     const current = answers[key];
     if (current === undefined || current === null) return false;
-    return String(current).toLowerCase() === val.toLowerCase();
+    return String(current).toLowerCase() === val!.toLowerCase();
   }
   return true;
 }
@@ -123,7 +124,7 @@ export function useSetupQuestions(projectId: string, phase?: number) {
           groups[q.section] = [];
           order.push(q.section);
         }
-        groups[q.section].push(q);
+        groups[q.section]!.push(q);
       }
       return order.map((s) => ({ section: s, questions: groups[s] }));
     },
@@ -146,28 +147,28 @@ export function useSetupQuestions(projectId: string, phase?: number) {
     const updates: Record<string, any> = {};
     switch (fieldKey) {
       case 'name':
-        if (typeof value === 'string' && value.trim()) updates.name = value.trim();
+        if (typeof value === 'string' && value.trim()) updates["name"] = value.trim();
         break;
       case 'address':
         if (typeof value === 'object' && value !== null) {
-          updates.address = { street: value.street || '' };
-          if (value.city) updates.city = value.city;
-          if (value.state) updates.state = value.state;
-          if (value.zip) updates.zip = value.zip;
+          updates["address"] = { street: value.street || '' };
+          if (value.city) updates["city"] = value.city;
+          if (value.state) updates["state"] = value.state;
+          if (value.zip) updates["zip"] = value.zip;
         }
         break;
       case 'building_type':
-        if (typeof value === 'string') updates.project_type = value;
+        if (typeof value === 'string') updates["project_type"] = value;
         break;
       case 'start_date':
-        if (typeof value === 'string') updates.start_date = value;
+        if (typeof value === 'string') updates["start_date"] = value;
         break;
       case 'description':
-        if (typeof value === 'string') updates.description = value;
+        if (typeof value === 'string') updates["description"] = value;
         break;
     }
     if (Object.keys(updates).length > 0) {
-      await supabase.from('projects').update(updates).eq('id', projectId);
+      await supabase.from('projects').update(updates as TablesUpdate<"projects">).eq('id', projectId);
     }
   }, [projectId]);
 

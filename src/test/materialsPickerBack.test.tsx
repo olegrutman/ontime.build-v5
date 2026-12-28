@@ -39,8 +39,8 @@ vi.mock('@/integrations/supabase/client', () => ({
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ user: { id: 'user-1' }, session: null, profile: null, loading: false }),
 }));
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
+vi.mock('@/lib/router-compat', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/router-compat')>('@/lib/router-compat');
   return { ...actual, useNavigate: () => vi.fn() };
 });
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));

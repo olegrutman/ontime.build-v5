@@ -5,7 +5,7 @@ import { NOT_LISTED } from '@/lib/catalogNotListed';
 
 const state = vi.hoisted(() => ({
   filters: {} as Record<string, string>,
-  calls: [] as Array<{ table: string; matches: Record<string, string>; ids?: string[]; blanks: string[] }>,
+  calls: [] as Array<{ table: string; matches: Record<string, string>; ids?: string[] | undefined; blanks: string[] }>,
   rows: [
     { id: 'null-grade', supplier_id: 'supplier', category: 'Engineered', grade: null, name: 'Null grade LVL' },
     { id: 'empty-grade', supplier_id: 'supplier', category: 'Engineered', grade: '', name: 'Empty grade LVL' },
@@ -71,7 +71,7 @@ describe('estimate-pack product filter completion', () => {
       if (filters.grade === NOT_LISTED) {
         expect(final?.matches).not.toHaveProperty('grade');
         expect(final?.blanks).toEqual(['grade.is.null,grade.eq.']);
-      } else expect(final?.matches.grade).toBe('2.0E');
+      } else expect(final?.matches["grade"]).toBe('2.0E');
     });
     fireEvent.click(screen.getByRole('button', { name: expected[0] }));
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '3' } });

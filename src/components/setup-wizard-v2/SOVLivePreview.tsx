@@ -6,10 +6,10 @@ import { AlertTriangle } from 'lucide-react';
 
 interface Props {
   lines: SOVLine[];
-  buildingType?: BuildingType | null;
+  buildingType?: BuildingType | null | undefined;
   /** True for "Other" project types (barn, ADU, TI, etc.) — suppresses
    *  standard-building warnings that don't apply. */
-  isNonStandard?: boolean;
+  isNonStandard?: boolean | undefined;
 }
 
 export function SOVLivePreview({ lines, buildingType, isNonStandard = false }: Props) {

@@ -6,10 +6,10 @@ interface CompactHealthHeroProps {
   status: HealthStatus;
   projectedMargin: number;
   projectedMarginPct: number;
-  label?: string;
+  label?: string | undefined;
   summary: string;
   /** False when costs are not tracked, so a margin would be misleading. */
-  marginKnown?: boolean;
+  marginKnown?: boolean | undefined;
 }
 
 const STATUS_STYLE: Record<HealthStatus, { bg: string; color: string; border: string; label: string }> = {

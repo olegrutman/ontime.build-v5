@@ -12,9 +12,9 @@ const colorClass = (c?: 'green' | 'red' | 'amber') =>
   : c === 'amber' ? 'text-state-open'
   : 'text-foreground';
 
-interface Row { label: string; value: string; color?: 'green' | 'red' | 'amber'; bold?: boolean }
+interface Row { label: string; value: string; color?: 'green' | 'red' | 'amber' | undefined; bold?: boolean | undefined }
 
-function RowList({ rows, dividerBefore }: { rows: Row[]; dividerBefore?: number }) {
+function RowList({ rows, dividerBefore }: { rows: Row[]; dividerBefore?: number | undefined }) {
   return (
     <div className="space-y-1.5">
       {rows.map((row, i) => (

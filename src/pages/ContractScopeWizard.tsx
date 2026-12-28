@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { WizardProgress } from '@/components/ui/wizard-progress';
 import { useToast } from '@/hooks/use-toast';

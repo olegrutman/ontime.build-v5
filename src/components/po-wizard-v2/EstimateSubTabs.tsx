@@ -26,7 +26,7 @@ interface EstimateSubTabsProps {
   onSelectPack: (pack: EstimatePack, estimateId: string) => void;
   onSwitchToCatalog: () => void;
   onAddPSMItem: (item: POWizardV2LineItem) => void;
-  hidePricing?: boolean;
+  hidePricing?: boolean | undefined;
 }
 
 export function EstimateSubTabs({

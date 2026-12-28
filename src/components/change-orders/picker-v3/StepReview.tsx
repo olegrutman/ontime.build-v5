@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 import type { PickerState, PickerAction } from './types';
 import { locationDisplay } from './types';
 import { useOpenRFIs } from '@/hooks/useRFIs';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router-compat';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MessageSquareMore } from 'lucide-react';
 import { useRoleLabelsContext } from '@/contexts/RoleLabelsContext';
@@ -13,9 +13,9 @@ interface StepReviewProps {
   dispatch: React.Dispatch<PickerAction>;
   onSwitchItem: (index: number) => void;
   onAddItem: () => void;
-  tcName?: string;
-  fcName?: string;
-  gcName?: string;
+  tcName?: string | undefined;
+  fcName?: string | undefined;
+  gcName?: string | undefined;
 }
 
 export function StepReview({ state, dispatch, onSwitchItem, onAddItem, tcName, fcName, gcName }: StepReviewProps) {
@@ -131,14 +131,14 @@ export function StepReview({ state, dispatch, onSwitchItem, onAddItem, tcName, f
               <div className="flex items-center gap-1.5 text-[0.75rem]">
                 <span>📦</span>
                 <span className="font-semibold text-foreground">Materials</span>
-                <span className="text-muted-foreground">· {state.items[0].materialResponsible === 'TC' ? rl.TC : rl.GC} procures</span>
+                <span className="text-muted-foreground">· {state.items[0]!.materialResponsible === 'TC' ? rl.TC : rl.GC} procures</span>
               </div>
             )}
             {state.items.some(it => it.equipmentNeeded) && (
               <div className="flex items-center gap-1.5 text-[0.75rem]">
                 <span>🔧</span>
                 <span className="font-semibold text-foreground">Equipment</span>
-                <span className="text-muted-foreground">· {state.items[0].equipmentResponsible === 'TC' ? rl.TC : rl.GC} procures</span>
+                <span className="text-muted-foreground">· {state.items[0]!.equipmentResponsible === 'TC' ? rl.TC : rl.GC} procures</span>
               </div>
             )}
           </div>

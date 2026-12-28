@@ -77,7 +77,7 @@ export function useEstimateParseStatus(
       }
 
       const parsed = (upload.parsed_result || null) as Record<string, unknown> | null;
-      const packs = (parsed?.packs as ParsedPack[]) || [];
+      const packs = (parsed?.["packs"] as ParsedPack[]) || [];
       const reading = upload.status === 'pending' || upload.status === 'processing';
       const savedItems = count ?? 0;
 
@@ -94,10 +94,10 @@ export function useEstimateParseStatus(
         uploadId: upload.id,
         fileName: upload.file_name ?? null,
         errorMessage: upload.error_message ?? null,
-        totalItems: (parsed?.totalItems as number) ?? packs.reduce((s, p) => s + p.items.length, 0),
+        totalItems: (parsed?.["totalItems"] as number) ?? packs.reduce((s, p) => s + p.items.length, 0),
         packs,
-        warnings: (parsed?.warnings as string[]) || [],
-        estimateTotal: (parsed?.estimate_total as number) ?? null,
+        warnings: (parsed?.["warnings"] as string[]) || [],
+        estimateTotal: (parsed?.["estimate_total"] as number) ?? null,
         });
     };
 

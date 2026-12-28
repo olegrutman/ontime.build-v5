@@ -45,7 +45,7 @@ export function usePOPricingVisibility(
   // supplierOrgId can be passed explicitly, or derived from po.supplier
   const isSupplier = supplierOrgId 
     ? supplierOrgId === userOrgId 
-    : (po.supplier as { organization_id?: string })?.organization_id === userOrgId;
+    : (po.supplier as { organization_id?: string | undefined })?.organization_id === userOrgId;
   
   // Supplier can add/edit pricing while pricing is still in progress
   const canEditPricing = isSupplier && (po.status === 'SUBMITTED' || po.status === 'PRICED');

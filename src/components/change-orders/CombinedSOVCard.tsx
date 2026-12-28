@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 interface CombinedSOVCardProps {
   projectId: string;
   /** When provided, highlight this CO in the per-CO list. */
-  currentCoId?: string;
+  currentCoId?: string | undefined;
 }
 
 interface PerCoRow {

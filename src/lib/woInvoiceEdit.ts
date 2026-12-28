@@ -6,7 +6,7 @@ export interface EditableWoInvoiceLine {
   current_billed: number | null;
   billed_percent: number | null;
   description: string | null;
-  source_line_item_id?: string | null;
+  source_line_item_id?: string | null | undefined;
 }
 
 export interface EditableWoInvoice {
@@ -14,8 +14,8 @@ export interface EditableWoInvoice {
   invoiceNumber: string;
   contractId: string | null;
   retainagePercent: number;
-  periodStart?: string | null;
-  periodEnd?: string | null;
+  periodStart?: string | null | undefined;
+  periodEnd?: string | null | undefined;
   lines: EditableWoInvoiceLine[];
 }
 

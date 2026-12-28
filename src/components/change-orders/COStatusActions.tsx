@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -44,18 +44,18 @@ interface COStatusActionsProps {
   isFC: boolean;
   currentOrgId: string;
   projectId: string;
-  financials?: Pick<COFinancials, 'grandTotal' | 'billableGrandTotal' | 'billableMaterialsTotal' | 'billableEquipmentTotal' | 'laborTotal' | 'fcLaborTotal' | 'fcTotalHours' | 'fcLumpSumTotal' | 'approvedFcTotalHours' | 'approvedFcLumpSumTotal' | 'materialsTotal' | 'equipmentTotal' | 'viewer'> | null;
-  collaborators?: COCollaborator[];
-  assignedOrgName?: string;
+  financials?: Pick<COFinancials, 'grandTotal' | 'billableGrandTotal' | 'billableMaterialsTotal' | 'billableEquipmentTotal' | 'laborTotal' | 'fcLaborTotal' | 'fcTotalHours' | 'fcLumpSumTotal' | 'approvedFcTotalHours' | 'approvedFcLumpSumTotal' | 'materialsTotal' | 'equipmentTotal' | 'viewer'> | null | undefined;
+  collaborators?: COCollaborator[] | undefined;
+  assignedOrgName?: string | undefined;
   onRefresh: () => void | Promise<unknown>;
-  lineItemCount?: number;
-  lineItems?: COLineItem[];
-  laborEntries?: COLaborEntry[];
-  pricingReadiness?: COPricingReadiness;
+  lineItemCount?: number | undefined;
+  lineItems?: COLineItem[] | undefined;
+  laborEntries?: COLaborEntry[] | undefined;
+  pricingReadiness?: COPricingReadiness | undefined;
   /** Active scope and billable procurement are fully priced for this viewer. */
   completionPricingReady: boolean;
   /** The running-order workspace supplies its own Actions heading and frame. */
-  bare?: boolean;
+  bare?: boolean | undefined;
 }
 
 export function COStatusActions({

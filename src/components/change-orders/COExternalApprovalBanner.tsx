@@ -10,7 +10,7 @@ interface Props {
   co: ChangeOrder;
   projectId: string;
   /** Viewer's role — a TC/FC sends upstream to an off-platform GC, a GC to the owner. */
-  role?: 'GC' | 'TC' | 'FC';
+  role?: 'GC' | 'TC' | 'FC' | undefined;
 }
 
 function timeAgo(dateStr: string) {

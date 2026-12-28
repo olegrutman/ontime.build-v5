@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { runSashaDemoOp, sashaOpTarget } from '@/lib/sashaDemoOps';
 import { sashaDemoStepDuration } from '@/lib/sashaDemoPlayback';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/hooks/useAuth';
 import { useDemo } from '@/contexts/DemoContext';
 import { demosForRole, guidesForRole, resolveGuideSteps } from '@/data/sashaGuides';
@@ -174,8 +174,8 @@ export function SashaGuideProvider({ children }: { children: ReactNode }) {
       await pause(1600);
       while (!cancelled && opsProgress.current.index < ops.length) {
         const op = ops[opsProgress.current.index];
-        setOpTarget(sashaOpTarget(op));
-        const result = await runSashaDemoOp(op, { isCancelled: () => cancelled, speed: demoSpeed, partnerApproveOrder });
+        setOpTarget(sashaOpTarget(op!));
+        const result = await runSashaDemoOp(op!, { isCancelled: () => cancelled, speed: demoSpeed, partnerApproveOrder });
         if (result === 'done' && opsProgress.current.key === key) opsProgress.current.index += 1;
         if (cancelled || result === 'cancelled') return;
         if (result === 'failed') {

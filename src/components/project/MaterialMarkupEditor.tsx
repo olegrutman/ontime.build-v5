@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 interface MaterialMarkupEditorProps {
   financials: ProjectFinancials;
   projectId: string;
-  projectStatus?: string;
+  projectStatus?: string | undefined;
 }
 
 export function MaterialMarkupEditor({ financials, projectId, projectStatus }: MaterialMarkupEditorProps) {

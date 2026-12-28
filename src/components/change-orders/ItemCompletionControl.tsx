@@ -19,13 +19,13 @@ export interface ItemCompletionSummary {
 
 /** One scope item's own "completed" control. It never approves a price, bills or closes the order. */
 export function ItemCompletionControl({ item, context, canAct, completionSummary, onChanged, className }: {
-  item: { id: string; item_name: string; approval_status: string; completed_at?: string | null };
+  item: { id: string; item_name: string; approval_status: string; completed_at?: string | null | undefined };
   context: ItemCompletionContext;
   /** The viewer's company is one of the two companies on this order. */
   canAct: boolean;
   completionSummary: ItemCompletionSummary;
   onChanged: () => void | Promise<unknown>;
-  className?: string;
+  className?: string | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
@@ -52,7 +52,7 @@ export function ItemCompletionControl({ item, context, canAct, completionSummary
         : `Item reopened — ${nextCompletedItems} of ${completionSummary.itemCount} completed. Whole order: ${completionSummary.orderStatusLabel}.`);
       await onChanged();
     } catch (error: unknown) {
-      toast.error((error as { message?: string })?.message || 'Could not update this item');
+      toast.error((error as { message?: string | undefined })?.message || 'Could not update this item');
     } finally { setSaving(false); }
   }
 

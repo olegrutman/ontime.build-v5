@@ -20,12 +20,12 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   amountLabel: string;
-  loading?: boolean;
+  loading?: boolean | undefined;
   mode: PaymentDialogMode;
   /** Name of the other company on the invoice. */
-  otherCompany?: string | null;
+  otherCompany?: string | null | undefined;
   /** Details the paying company already recorded, offered as a starting point. */
-  defaults?: { method?: string | null; reference?: string | null };
+  defaults?: { method?: string | null | undefined; reference?: string | null | undefined } | undefined;
   onConfirm: (details: PaymentEntry) => void;
 }
 

@@ -3,15 +3,15 @@ import { Package, Check, X, AlertTriangle } from 'lucide-react';
 
 interface DeliveryEntry {
   po_id: string;
-  po_number?: string;
+  po_number?: string | undefined;
   status: string;
-  notes?: string;
+  notes?: string | undefined;
 }
 
 interface DeliveriesCardProps {
   deliveries: DeliveryEntry[];
   onChange: (deliveries: DeliveryEntry[]) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 const STATUS_OPTIONS = [

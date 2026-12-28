@@ -1,10 +1,10 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { ArrowRight } from 'lucide-react';
 
 interface InlineCTAProps {
   eyebrow: string;
   headline: string;
-  ctaText?: string;
+  ctaText?: string | undefined;
 }
 
 export function InlineCTA({ eyebrow, headline, ctaText = 'Start free — 2 min setup' }: InlineCTAProps) {
@@ -28,7 +28,7 @@ export function InlineCTA({ eyebrow, headline, ctaText = 'Start free — 2 min s
         </div>
         <Link
           to="/signup"
-          className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[6px] text-[0.95rem] font-bold no-underline shadow-amber-lg hover:brightness-110 hover:-translate-y-px transition-all flex-shrink-0 self-start md:self-auto"
+          className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[6px] text-[0.95rem] font-bold no-underline shadow-amber-lg hover:brightness-110 hover:-translate-y-px transition-all shrink-0 self-start md:self-auto"
           style={{ background: 'hsl(var(--amber))', color: 'hsl(var(--navy-d))' }}
         >
           {ctaText}

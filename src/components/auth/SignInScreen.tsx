@@ -6,15 +6,15 @@ interface SignInScreenProps {
   onSignIn: (email: string, password: string) => Promise<void>;
   onGoogleSignIn: () => Promise<void>;
   onAppleSignIn: () => Promise<void>;
-  onMagicLink: (email: string) => Promise<{ ok: boolean; message?: string }>;
+  onMagicLink: (email: string) => Promise<{ ok: boolean; message?: string | undefined }>;
   onForgot: () => void;
   onGoToSignUp: () => void;
   loading: boolean;
   googleLoading: boolean;
   appleLoading: boolean;
-  error?: string | null;
-  unconfirmedEmail?: string | null;
-  onResendVerification?: (email: string) => Promise<void>;
+  error?: string | null | undefined;
+  unconfirmedEmail?: string | null | undefined;
+  onResendVerification?: ((email: string) => Promise<void>) | undefined;
 }
 
 export function SignInScreen({
@@ -157,7 +157,7 @@ export function SignInScreen({
           <div className="auth-field-wrap">
             <input
               type="email"
-              className={`auth-input-field${fieldErrors.email ? ' error' : ''}`}
+              className={`auth-input-field${fieldErrors["email"] ? ' error' : ''}`}
               placeholder="you@company.com"
               value={email}
               onChange={e => { setEmail(e.target.value); setFieldErrors({}); setMagicErr(null); setMagicSent(null); }}
@@ -182,7 +182,7 @@ export function SignInScreen({
           <div className="auth-field-wrap">
             <input
               type={showPw ? 'text' : 'password'}
-              className={`auth-input-field${fieldErrors.password ? ' error' : ''}`}
+              className={`auth-input-field${fieldErrors["password"] ? ' error' : ''}`}
               placeholder="Your password"
               value={password}
               onChange={e => { setPassword(e.target.value); setFieldErrors({}); }}

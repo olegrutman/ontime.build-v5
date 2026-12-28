@@ -11,7 +11,7 @@ export function conversionFor(item: { kind: string; status: string }): 'work_ord
   return null;
 }
 
-async function link(itemId: string, ids: { co?: string; po?: string }) {
+async function link(itemId: string, ids: { co?: string | undefined; po?: string | undefined }) {
   const { error } = await db.rpc('link_field_item_conversion', { p_item_id: itemId, p_co_id: ids.co ?? null, p_po_id: ids.po ?? null });
   if (error) throw error;
 }
@@ -54,6 +54,6 @@ export async function createMaterialOrderFromItem(item: any): Promise<string> {
 export const FIELD_NO_SUPPLIER_NOTE = 'From crew field report. No supplier on this project yet — add one, then pick it with Edit before sending.';
 export const STAND_IN_SUPPLIER_ID = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
 /** A field-report order still on the stand-in supplier must get a real supplier before it is sent. */
-export function needsSupplierChoice(po: { notes?: string | null; supplier_id?: string | null } | null | undefined): boolean {
+export function needsSupplierChoice(po: { notes?: string | null | undefined; supplier_id?: string | null | undefined } | null | undefined): boolean {
   return !!po && po.supplier_id === STAND_IN_SUPPLIER_ID && (po.notes ?? '').includes('No supplier on this project yet');
 }

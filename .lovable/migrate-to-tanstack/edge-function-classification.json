@@ -1,0 +1,166 @@
+{
+ "functions": [
+  {
+   "name": "get-vapid-key",
+   "classification": "internal-only",
+   "signal": "called from src/hooks/usePushNotifications.ts",
+   "outcome": "migrated"
+  },
+  {
+   "name": "delete-field-report",
+   "classification": "internal-only",
+   "signal": "called from src/components/field-reports/FieldReportsCard.tsx",
+   "outcome": "migrated"
+  },
+  {
+   "name": "delete-account",
+   "classification": "internal-only",
+   "signal": "called from src/components/settings/DeleteAccountDialog.tsx",
+   "outcome": "migrated"
+  },
+  {
+   "name": "platform-bulk-delete-users",
+   "classification": "internal-only",
+   "signal": "called from src/pages/platform/PlatformUsers.tsx",
+   "outcome": "migrated"
+  },
+  {
+   "name": "auth-email-hook",
+   "classification": "webhook receiver",
+   "signal": "no src/ callers; called by the sign-in email system (verify_jwt=false auth hook)",
+   "outcome": "left"
+  },
+  {
+   "name": "handle-email-events",
+   "classification": "webhook receiver",
+   "signal": "no src/ callers; receives email delivery events",
+   "outcome": "left"
+  },
+  {
+   "name": "import-master-catalog",
+   "classification": "unknown",
+   "signal": "no internal call sites, no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "preview-transactional-email",
+   "classification": "unknown",
+   "signal": "no internal call sites; email preview tooling",
+   "outcome": "left"
+  },
+  {
+   "name": "send-notification-email",
+   "classification": "cron target",
+   "signal": "called from SQL via net.http_post in 4 migrations (database trigger)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-push-notification",
+   "classification": "cron target",
+   "signal": "called from SQL via net.http_post (database trigger); also 1 src/ caller",
+   "outcome": "left"
+  },
+  {
+   "name": "co-ai-intake",
+   "classification": "internal-only",
+   "signal": "1 src/ caller; AI gateway call \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "co-public-access",
+   "classification": "internal-only",
+   "signal": "3 src/ callers; public token gate \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "equipment-invoice-intake",
+   "classification": "internal-only",
+   "signal": "1 src/ caller; AI PDF intake \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "field-report-sort",
+   "classification": "internal-only",
+   "signal": "1 src/ caller; AI gateway call \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-co-pdf",
+   "classification": "internal-only",
+   "signal": "1 src/ caller (raw fetch); custom PDF response \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-invoice-pdf",
+   "classification": "internal-only",
+   "signal": "1 src/ caller; custom PDF response \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-proposal-pdf",
+   "classification": "internal-only",
+   "signal": "1 src/ caller (raw fetch); custom PDF response \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "invoice-public-access",
+   "classification": "internal-only",
+   "signal": "1 src/ caller; public token gate \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "platform-account-notify",
+   "classification": "internal-only",
+   "signal": "1 src/ caller; sends account emails \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "po-supplier-access",
+   "classification": "internal-only",
+   "signal": "1 src/ caller; public token gate \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "project-summary-narrative",
+   "classification": "internal-only",
+   "signal": "1 src/ caller (raw fetch); streamed response \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "proposal-ai-summary",
+   "classification": "internal-only",
+   "signal": "1 src/ caller; AI gateway call \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "sasha-speak",
+   "classification": "internal-only",
+   "signal": "1 src/ caller (raw fetch); audio response \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "send-co-approval-email",
+   "classification": "internal-only",
+   "signal": "2 src/ callers; shared Deno email helper \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "send-co-external-invite",
+   "classification": "internal-only",
+   "signal": "2 src/ callers; shared Deno email helper \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "send-company-invite",
+   "classification": "internal-only",
+   "signal": "1 src/ caller; shared Deno email helper \u2014 not translated this turn",
+   "outcome": "left"
+  },
+  {
+   "name": "send-po-documents",
+   "classification": "internal-only",
+   "signal": "1 src/ caller; sends PO documents by email \u2014 not translated this turn",
+   "outcome": "left"
+  }
+ ]
+}

@@ -195,8 +195,8 @@ export function getDemoFinancialTrends(): { spendTrend: MonthlySpend[]; woTrend:
   for (let i = 5; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const idx = 5 - i;
-    spendTrend.push({ month: MONTH_NAMES[d.getMonth()], billed: seedBilled[idx], paid: seedPaid[idx] });
-    woTrend.push({ month: MONTH_NAMES[d.getMonth()], created: seedCreated[idx], approved: seedApproved[idx] });
+    spendTrend.push({ month: MONTH_NAMES[d.getMonth()]!, billed: seedBilled[idx]!, paid: seedPaid[idx]! });
+    woTrend.push({ month: MONTH_NAMES[d.getMonth()]!, created: seedCreated[idx]!, approved: seedApproved[idx]! });
   }
   return { spendTrend, woTrend };
 }

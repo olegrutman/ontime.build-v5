@@ -1,3 +1,4 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useDashboardData } from '@/hooks/useDashboardData';
@@ -28,16 +29,16 @@ export default function Reminders() {
     }
   };
 
-  const handleAddReminder = async (reminder: { title: string; due_date: string; project_id?: string }) => {
+  const handleAddReminder = async (reminder: { title: string; due_date: string; project_id?: string | undefined }) => {
     if (!user || !currentOrg) return;
 
-    const { error } = await supabase.from('reminders').insert({
+    const { error } = await supabase.from('reminders').insert(omitUndefined({
       user_id: user.id,
       org_id: currentOrg.id,
       title: reminder.title,
       due_date: reminder.due_date,
       project_id: reminder.project_id === 'none' ? null : reminder.project_id,
-    });
+    }));
 
     if (error) {
       toast({ title: 'Error', description: 'Failed to add reminder', variant: 'destructive' });

@@ -8,14 +8,14 @@ export interface LedgerRow {
   billed: number;
   received: number;
   status: string;
-  statusColor?: string;
+  statusColor?: string | undefined;
 }
 
 interface Props {
   title: string;
   rows: LedgerRow[];
   totals: { estimated: number; ordered: number; billed: number; received: number; outstanding: number };
-  onNavigate?: (tab: string) => void;
+  onNavigate?: ((tab: string) => void) | undefined;
 }
 
 const th: React.CSSProperties = {

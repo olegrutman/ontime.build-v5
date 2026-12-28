@@ -17,7 +17,7 @@ import {
 interface SashaQuickActionsProps {
   actions: string[];
   onSelect: (label: string) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 function iconFor(label: string): LucideIcon {
@@ -38,7 +38,7 @@ export function SashaQuickActions({ actions, onSelect, disabled }: SashaQuickAct
   if (!actions.length) return null;
 
   const [primary, ...rest] = actions;
-  const PrimaryIcon = iconFor(primary);
+  const PrimaryIcon = iconFor(primary!);
 
   return (
     <div className="mt-2.5 space-y-2">
@@ -49,7 +49,7 @@ export function SashaQuickActions({ actions, onSelect, disabled }: SashaQuickAct
       <Button
         size="sm"
         className="group w-full justify-between gap-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm h-9 px-4"
-        onClick={() => onSelect(primary)}
+        onClick={() => onSelect(primary!)}
         disabled={disabled}
       >
         <span className="flex items-center gap-2 text-xs font-medium">

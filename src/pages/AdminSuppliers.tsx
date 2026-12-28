@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { AppLayout } from '@/components/layout';
@@ -44,7 +44,7 @@ export default function AdminSuppliers() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const isAdmin = currentRole === 'GC_PM' || currentRole === 'TC_PM';
-  const orgId = userOrgRoles.length > 0 ? userOrgRoles[0].organization_id : null;
+  const orgId = userOrgRoles.length > 0 ? userOrgRoles[0]!.organization_id : null;
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -146,7 +146,7 @@ export default function AdminSuppliers() {
     const text = await file.text();
     
     // Auto-detect format based on headers
-    const firstLine = text.split('\n')[0].toLowerCase();
+    const firstLine = text.split('\n')[0]!.toLowerCase();
     const isInventoryFormat = firstLine.includes('sku') && firstLine.includes('main category');
     
     const items = isInventoryFormat ? parseInventoryCSV(text) : parseCSVToItems(text);
@@ -250,7 +250,7 @@ export default function AdminSuppliers() {
                           onChange={(e) => setSupplierForm({ ...supplierForm, supplier_code: e.target.value.toUpperCase() })}
                           className="font-mono uppercase"
                         />
-                        {errors.supplier_code && <p className="text-xs text-destructive mt-1">{errors.supplier_code}</p>}
+                        {errors["supplier_code"] && <p className="text-xs text-destructive mt-1">{errors["supplier_code"]}</p>}
                       </div>
                       <div>
                         <label className="text-sm font-medium">Company Name</label>
@@ -259,7 +259,7 @@ export default function AdminSuppliers() {
                           value={supplierForm.name}
                           onChange={(e) => setSupplierForm({ ...supplierForm, name: e.target.value })}
                         />
-                        {errors.name && <p className="text-xs text-destructive mt-1">{errors.name}</p>}
+                        {errors["name"] && <p className="text-xs text-destructive mt-1">{errors["name"]}</p>}
                       </div>
                       <div>
                         <label className="text-sm font-medium">Contact Info (optional)</label>

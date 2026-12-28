@@ -110,23 +110,23 @@ export function StepLocation({ state, dispatch, projectId }: StepLocationProps) 
       for (const row of answers) map[row.field_key] = row.value;
 
       const truthy = (v: any) => v === true || v === 'yes' || v === 'true';
-      const stories = Number(map.stories) || Number(map.floors) || 1;
-      const hasBasement = truthy(map.has_basement) || !!map.basement_type;
-      const basementLabel = truthy(map.basement_walkout)
+      const stories = Number(map["stories"]) || Number(map["floors"]) || 1;
+      const hasBasement = truthy(map["has_basement"]) || !!map["basement_type"];
+      const basementLabel = truthy(map["basement_walkout"])
         ? 'Walkout'
-        : (typeof map.basement_type === 'string' ? map.basement_type : null);
+        : (typeof map["basement_type"] === 'string' ? map["basement_type"] : null);
 
       return {
         floors: stories,
         stories,
-        foundation_type: hasBasement ? 'basement' : (map.foundation_type ?? null),
+        foundation_type: hasBasement ? 'basement' : (map["foundation_type"] ?? null),
         basement_type: basementLabel,
-        roof_type: typeof map.roof_type === 'string' ? map.roof_type : null,
-        has_balconies: truthy(map.has_balconies),
-        decking_included: truthy(map.has_rooftop_deck) || truthy(map.decking_included),
-        has_garage: truthy(map.has_garage),
-        num_buildings: Number(map.num_buildings) || 1,
-        home_type: map.home_type ?? map.building_type ?? null,
+        roof_type: typeof map["roof_type"] === 'string' ? map["roof_type"] : null,
+        has_balconies: truthy(map["has_balconies"]),
+        decking_included: truthy(map["has_rooftop_deck"]) || truthy(map["decking_included"]),
+        has_garage: truthy(map["has_garage"]),
+        num_buildings: Number(map["num_buildings"]) || 1,
+        home_type: map["home_type"] ?? map["building_type"] ?? null,
       } as any;
     },
   });
@@ -134,18 +134,18 @@ export function StepLocation({ state, dispatch, projectId }: StepLocationProps) 
   const locations = buildLocations(scopeDetails);
 
   const handleLocClick = (loc: LocationOption) => {
-    const has = cur.locations.includes(loc.label);
-    if (cur.multiLocation) {
+    const has = cur!.locations.includes(loc.label);
+    if (cur!.multiLocation) {
       if (has) {
-        const idx = cur.locations.indexOf(loc.label);
-        const nextLocs = cur.locations.filter((_, i) => i !== idx);
-        const nextTypes = cur.locationTypes.filter((_, i) => i !== idx);
+        const idx = cur!.locations.indexOf(loc.label);
+        const nextLocs = cur!.locations.filter((_, i) => i !== idx);
+        const nextTypes = cur!.locationTypes.filter((_, i) => i !== idx);
         dispatch({ type: 'SET_LOCATION', locations: nextLocs, locationTypes: nextTypes });
       } else {
         dispatch({
           type: 'SET_LOCATION',
-          locations: [...cur.locations, loc.label],
-          locationTypes: [...cur.locationTypes, loc.type],
+          locations: [...cur!.locations, loc.label],
+          locationTypes: [...cur!.locationTypes, loc.type],
         });
       }
     } else {
@@ -171,16 +171,16 @@ export function StepLocation({ state, dispatch, projectId }: StepLocationProps) 
 
       <div className="flex items-center gap-3 p-3 bg-background border rounded-lg mb-3.5">
         <Switch
-          checked={cur.multiLocation}
+          checked={cur!.multiLocation}
           onCheckedChange={() => dispatch({ type: 'TOGGLE_MULTI_LOCATION' })}
         />
         <div className="flex-1">
           <p className="text-[0.82rem] font-bold text-foreground">Apply to multiple locations</p>
           <p className="text-[0.7rem] text-muted-foreground">Same work, different spots — quantities multiply</p>
         </div>
-        {cur.multiLocation && cur.locations.length > 0 && (
+        {cur!.multiLocation && cur!.locations.length > 0 && (
           <span className="text-[0.72rem] font-semibold font-mono text-state-open-foreground bg-state-open-bg px-2.5 py-0.5 rounded-full">
-            {cur.locations.length} selected
+            {cur!.locations.length} selected
           </span>
         )}
       </div>
@@ -189,7 +189,7 @@ export function StepLocation({ state, dispatch, projectId }: StepLocationProps) 
         {locations.map((loc) => (
           <Tile
             key={loc.id}
-            selected={cur.locations.includes(loc.label)}
+            selected={cur!.locations.includes(loc.label)}
             onClick={() => handleLocClick(loc)}
             icon={loc.icon}
             label={loc.label}

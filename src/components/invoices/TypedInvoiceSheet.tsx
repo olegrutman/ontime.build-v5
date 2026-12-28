@@ -5,7 +5,7 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 
 export function TypedInvoiceSheet({ invoice, lineItems, projectName, siteAddress, billedBy, billedTo, reference, showFullNotes, onShowFullNotes }: {
-  invoice: Invoice; lineItems: InvoiceLineItem[]; projectName: string; siteAddress: string; billedBy: string; billedTo: string; reference?: string;
+  invoice: Invoice; lineItems: InvoiceLineItem[]; projectName: string; siteAddress: string; billedBy: string; billedTo: string; reference?: string | undefined;
   showFullNotes: boolean; onShowFullNotes: (value: boolean) => void;
 }) {
   // Progress columns only make sense for schedule-of-values lines; order-based lines are plain amount rows.

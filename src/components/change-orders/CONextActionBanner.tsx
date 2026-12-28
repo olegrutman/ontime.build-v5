@@ -12,15 +12,15 @@ interface CONextActionBannerProps {
   isGC: boolean;
   isTC: boolean;
   isFC: boolean;
-  isFCCollaborator?: boolean;
+  isFCCollaborator?: boolean | undefined;
   financials: COFinancials;
   fcCollabName: string;
   /** Default upstream routing target when the CO has no explicit assignee yet. */
-  upstreamOrgId?: string | null;
+  upstreamOrgId?: string | null | undefined;
   /** Multi-item orders require individual decisions before whole-order finalization. */
-  lineReview?: boolean;
-  pricingReadiness?: COPricingReadiness;
-  crewForwardPricingError?: string | null;
+  lineReview?: boolean | undefined;
+  pricingReadiness?: COPricingReadiness | undefined;
+  crewForwardPricingError?: string | null | undefined;
   onAction: (action: string) => void;
 }
 
@@ -29,7 +29,7 @@ interface BannerConfig {
   title: string;
   subtitle: string;
   /** `primary: true` renders a real button (state change). Everything else is a quiet jump link. */
-  actions: { label: string; action: string; primary?: boolean }[];
+  actions: { label: string; action: string; primary?: boolean | undefined }[];
 }
 
 

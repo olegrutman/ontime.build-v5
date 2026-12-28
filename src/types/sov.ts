@@ -22,7 +22,7 @@ export interface SOVLine {
   created_at: string;
   updated_at: string | null;
   // Client-side only
-  _edited?: boolean;
+  _edited?: boolean | undefined;
 }
 
 export interface SOVVersion {
@@ -60,11 +60,11 @@ export interface SOVPrerequisites {
   hasProfile: boolean;
   hasScope: boolean;
   hasContract: boolean;
-  profileSummary?: string;
-  scopeCount?: number;
-  contractValue?: number;
-  retainagePct?: number;
-  contractNumber?: string;
-  contractId?: string;
-  profileId?: string;
+  profileSummary?: string | undefined;
+  scopeCount?: number | undefined;
+  contractValue?: number | undefined;
+  retainagePct?: number | undefined;
+  contractNumber?: string | undefined;
+  contractId?: string | undefined;
+  profileId?: string | undefined;
 }

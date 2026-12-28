@@ -22,7 +22,7 @@ export interface NteWarningCopy { title: string; body: string }
 
 /** `canRequest` is the company doing the work; the other side approves increases. */
 export function nteWarningCopy(
-  level: NteWarningLevel, used: number, cap: number, opts: { canRequest: boolean; pendingIncrease?: boolean } = { canRequest: false },
+  level: NteWarningLevel, used: number, cap: number, opts: { canRequest: boolean; pendingIncrease?: boolean | undefined } = { canRequest: false },
 ): NteWarningCopy | null {
   if (level === 0) return null;
   const left = Math.max(0, Math.round((cap - used) * 100) / 100);

@@ -6,9 +6,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 interface EditableCellProps {
   value: any;
   type: 'text' | 'number' | 'boolean' | 'select';
-  options?: { value: string; label: string }[];
+  options?: { value: string; label: string }[] | undefined;
   onChange: (val: any) => void;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function EditableCell({ value, type, options, onChange, className }: EditableCellProps) {

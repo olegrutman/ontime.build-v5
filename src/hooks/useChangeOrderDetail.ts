@@ -1,3 +1,4 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -12,26 +13,26 @@ import { nteCeilingError } from '@/lib/coNteCeiling';
 
 export interface ApproveCOInput {
   coId: string;
-  passToOwner?: boolean | null;
-  ownerPrice?: number | null;
-  ownerMarkupPercent?: number | null;
-  notPassedReason?: string | null;
-  nteCap?: number | null;
-  backchargeOrgId?: string | null;
-  backchargeAmount?: number | null;
-  backchargeResponsibleName?: string | null;
+  passToOwner?: boolean | null | undefined;
+  ownerPrice?: number | null | undefined;
+  ownerMarkupPercent?: number | null | undefined;
+  notPassedReason?: string | null | undefined;
+  nteCap?: number | null | undefined;
+  backchargeOrgId?: string | null | undefined;
+  backchargeAmount?: number | null | undefined;
+  backchargeResponsibleName?: string | null | undefined;
 }
 
 export interface ApproveCOResult {
   already_approved: boolean;
   status: 'approved' | 'rejected' | 'contracted' | 'completed';
   approved_amount: number;
-  approved_at?: string | null;
-  gc_budget?: number | null;
-  passed_to_owner?: boolean | null;
-  retainage_amount?: number | null;
-  backcharge_amount?: number | null;
-  backcharge_org_id?: string | null;
+  approved_at?: string | null | undefined;
+  gc_budget?: number | null | undefined;
+  passed_to_owner?: boolean | null | undefined;
+  retainage_amount?: number | null | undefined;
+  backcharge_amount?: number | null | undefined;
+  backcharge_org_id?: string | null | undefined;
 }
 
 import type {
@@ -443,7 +444,7 @@ export function useChangeOrderDetail(coId: string | null) {
     mutationFn: async (input: NewCOLineItem) => {
       const { data, error } = await supabase
         .from('co_line_items')
-        .insert(input)
+        .insert(omitUndefined(input))
         .select()
         .single();
       if (error) throw error;
@@ -467,7 +468,7 @@ export function useChangeOrderDetail(coId: string | null) {
     mutationFn: async (input: NewCOLaborEntry) => {
       const { data, error } = await supabase
         .from('co_labor_entries')
-        .insert(input)
+        .insert(omitUndefined(input))
         .select()
         .single();
       if (error) throw error;
@@ -505,7 +506,7 @@ export function useChangeOrderDetail(coId: string | null) {
     mutationFn: async (input: NewCOMaterialItem) => {
       const { data, error } = await supabase
         .from('co_material_items')
-        .insert(input)
+        .insert(omitUndefined(input))
         .select()
         .single();
       if (error) throw error;
@@ -543,7 +544,7 @@ export function useChangeOrderDetail(coId: string | null) {
     mutationFn: async (input: NewCOEquipmentItem) => {
       const { data, error } = await supabase
         .from('co_equipment_items')
-        .insert(input)
+        .insert(omitUndefined(input))
         .select()
         .single();
       if (error) throw error;
@@ -610,14 +611,14 @@ export function useChangeOrderDetail(coId: string | null) {
     mutationFn: async (input: ApproveCOInput) => {
       const { data, error } = await supabase.rpc('approve_change_order_atomic', {
         _co_id: input.coId,
-        _pass_to_owner: input.passToOwner ?? null,
-        _owner_price: input.ownerPrice ?? null,
-        _owner_markup_percent: input.ownerMarkupPercent ?? null,
-        _not_passed_reason: input.notPassedReason ?? null,
-        _nte_cap: input.nteCap ?? null,
-        _backcharge_org_id: input.backchargeOrgId ?? null,
-        _backcharge_amount: input.backchargeAmount ?? null,
-        _backcharge_responsible_name: input.backchargeResponsibleName ?? null,
+        _pass_to_owner: (input.passToOwner ?? null)!,
+        _owner_price: (input.ownerPrice ?? null)!,
+        _owner_markup_percent: (input.ownerMarkupPercent ?? null)!,
+        _not_passed_reason: (input.notPassedReason ?? null)!,
+        _nte_cap: (input.nteCap ?? null)!,
+        _backcharge_org_id: (input.backchargeOrgId ?? null)!,
+        _backcharge_amount: (input.backchargeAmount ?? null)!,
+        _backcharge_responsible_name: (input.backchargeResponsibleName ?? null)!,
       });
       if (error) throw error;
       return data as unknown as ApproveCOResult;

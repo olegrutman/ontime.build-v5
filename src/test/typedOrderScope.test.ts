@@ -22,22 +22,22 @@ describe('Typed order agreement privacy', () => {
   });
   it('crew sees only their own billable price, never upstream, other crew or private costs', () => {
     const [row] = typedOrderScope(items, entries, { ...viewer, isFC: true, orgId: 'crew' });
-    expect(row.amount).toBe(350);
-    expect(row.review).toBe('Accepted');
+    expect(row!.amount).toBe(350);
+    expect(row!.review).toBe('Accepted');
   });
   it('subcontractor shows its own upstream labor without counting crew cost twice', () => {
-    expect(typedOrderScope(items, entries, viewer)[0].amount).toBe(625);
+    expect(typedOrderScope(items, entries, viewer)[0]!.amount).toBe(625);
   });
   it('general contractor fixed-price sheets omit the breakdown', () => {
     const [row] = typedOrderScope(items, entries, { ...viewer, isGC: true, orgId: 'general' });
-    expect(row.amount).toBeUndefined();
-    expect(row.hours).toBeUndefined();
+    expect(row!.amount).toBeUndefined();
+    expect(row!.hours).toBeUndefined();
   });
   it('general contractor T&M sheets show only upstream billable labor', () => {
-    expect(typedOrderScope(items, entries, { ...viewer, isGC: true, fixed: false })[0].amount).toBe(625);
+    expect(typedOrderScope(items, entries, { ...viewer, isGC: true, fixed: false })[0]!.amount).toBe(625);
   });
   it('crew review does not inherit upstream approval', () => {
     const pending = entries.map(entry => ({ ...entry, crew_review_status: 'pending' as const }));
-    expect(typedOrderScope(items, pending, { ...viewer, isFC: true, orgId: 'crew', crewSent: false })[0].review).toBe('Not sent');
+    expect(typedOrderScope(items, pending, { ...viewer, isFC: true, orgId: 'crew', crewSent: false })[0]!.review).toBe('Not sent');
   });
 });

@@ -10,9 +10,9 @@ export interface DownstreamContractRow {
   id: string;                    // project_contracts.id
   org_name: string;              // company being paid
   role: string;                  // 'Subcontractor' | 'Crew' | ...
-  trade?: string | null;
+  trade?: string | null | undefined;
   contract_sum: number;
-  invited_only?: boolean;        // true if invite not yet accepted
+  invited_only?: boolean | undefined;        // true if invite not yet accepted
 }
 
 export interface SupplierContractInfo {
@@ -26,16 +26,16 @@ interface ContractsStepProps {
   setAnswer: (key: string, value: any) => void;
   sovLines: SOVLine[];
   visibleQuestions: WizardQuestion[];
-  creatorOrgType?: OrgType;
+  creatorOrgType?: OrgType | undefined;
 
   // ── Adoption mode (Finish Project Setup) ──
   /** When true, render party-labeled sections with supplier/owner/downstream rows. */
-  adoptionMode?: boolean;
-  supplierContract?: SupplierContractInfo | null;
-  downstreamContracts?: DownstreamContractRow[];
-  onDownstreamChange?: (id: string, contractSum: number) => void;
-  ownerContractValue?: number;
-  onOwnerContractChange?: (value: number) => void;
+  adoptionMode?: boolean | undefined;
+  supplierContract?: SupplierContractInfo | null | undefined;
+  downstreamContracts?: DownstreamContractRow[] | undefined;
+  onDownstreamChange?: ((id: string, contractSum: number) => void) | undefined;
+  ownerContractValue?: number | undefined;
+  onOwnerContractChange?: ((value: number) => void) | undefined;
 }
 
 const MATERIAL_OPTIONS = [
@@ -51,8 +51,8 @@ const EQUIPMENT_OPTIONS = [
 ] as const;
 
 function EquipmentResponsibilityCard({ answers, setAnswer }: Pick<ContractsStepProps, 'answers' | 'setAnswer'>) {
-  const responsibility = answers.equipment_responsibility ? String(answers.equipment_responsibility) : '';
-  const budget = typeof answers.equipment_budget === 'number' ? answers.equipment_budget : 0;
+  const responsibility = answers["equipment_responsibility"] ? String(answers["equipment_responsibility"]) : '';
+  const budget = typeof answers["equipment_budget"] === 'number' ? answers["equipment_budget"] : 0;
 
   return (
     <Card>
@@ -112,7 +112,7 @@ export function ContractsStep({
 
   const isTC = creatorOrgType === 'TC';
   const isGC = creatorOrgType === 'GC';
-  const materialResp = answers.material_responsibility ? String(answers.material_responsibility) : '';
+  const materialResp = answers["material_responsibility"] ? String(answers["material_responsibility"]) : '';
 
   // ── Supplier card only shows if this buyer is materially responsible. ──
   const buyerIsMaterialResp =
@@ -270,9 +270,9 @@ export function ContractsStep({
   }
 
   /* ════════════════════════ STANDARD MODE ════════════════════════ */
-  const contractValue = typeof answers.contract_value === 'number' ? answers.contract_value : 0;
-  const fcContractValue = typeof answers.fc_contract_value === 'number' ? answers.fc_contract_value : 0;
-  const gcTcContractValue = typeof answers.gc_tc_contract_value === 'number' ? answers.gc_tc_contract_value : 0;
+  const contractValue = typeof answers["contract_value"] === 'number' ? answers["contract_value"] : 0;
+  const fcContractValue = typeof answers["fc_contract_value"] === 'number' ? answers["fc_contract_value"] : 0;
+  const gcTcContractValue = typeof answers["gc_tc_contract_value"] === 'number' ? answers["gc_tc_contract_value"] : 0;
 
   // Role-aware labeling for the upstream "what you are paid" card
   const upstreamCardTitle = isGC

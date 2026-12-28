@@ -1,5 +1,6 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -173,9 +174,9 @@ export default function CreateProjectNew() {
       case 'mode': return true;
       case 'building_info': return !!(tmScope.buildingType && tmScope.stories >= 1 && tmScope.foundationType);
       case 'contracts': {
-        const hasGcContract = typeof wizard.answers.contract_value === 'number' && wizard.answers.contract_value > 0;
+        const hasGcContract = typeof wizard.answers["contract_value"] === 'number' && wizard.answers["contract_value"] > 0;
         if (isTC) {
-          const hasFcContract = typeof wizard.answers.fc_contract_value === 'number' && wizard.answers.fc_contract_value > 0;
+          const hasFcContract = typeof wizard.answers["fc_contract_value"] === 'number' && wizard.answers["fc_contract_value"] > 0;
           return hasGcContract && hasFcContract;
         }
         return hasGcContract;
@@ -296,7 +297,7 @@ export default function CreateProjectNew() {
         try {
           const { data: teamMember, error: teamErr } = await supabase
             .from('project_team')
-            .insert({
+            .insert(omitUndefined({
               project_id: pid,
               org_id: member.orgId || null,
               user_id: member.userId || null,
@@ -308,13 +309,13 @@ export default function CreateProjectNew() {
               invited_org_name: member.companyName,
               invited_by_user_id: user.id,
               status: 'Invited',
-            })
+            }))
             .select('id')
             .single();
 
           if (teamErr) throw teamErr;
 
-          await supabase.from('project_invites').insert({
+          await supabase.from('project_invites').insert(omitUndefined({
             project_id: pid,
             project_team_id: teamMember.id,
             role: member.role,
@@ -324,7 +325,7 @@ export default function CreateProjectNew() {
             invited_name: member.contactName,
             invited_org_name: member.companyName,
             invited_by_user_id: user.id,
-          });
+          }));
 
           // Send the branded "[Company] has invited you to Ontime.Build" email.
           // Non-fatal: the invite record exists even if email delivery fails.
@@ -435,8 +436,8 @@ export default function CreateProjectNew() {
             setAnswer={wizard.setAnswer}
             visibleQuestions={wizard.visibleQuestions}
             sovLines={wizard.sovLines}
-            contractValue={typeof wizard.answers.contract_value === 'number' ? wizard.answers.contract_value : 0}
-            fcContractValue={typeof wizard.answers.fc_contract_value === 'number' ? wizard.answers.fc_contract_value : 0}
+            contractValue={typeof wizard.answers["contract_value"] === 'number' ? wizard.answers["contract_value"] : 0}
+            fcContractValue={typeof wizard.answers["fc_contract_value"] === 'number' ? wizard.answers["fc_contract_value"] : 0}
             creatorOrgType={creatorOrgType}
             isNonStandard={!!otherProjectLabel}
           />

@@ -7,7 +7,7 @@ interface PendingApprovalStepProps {
   orgName: string;
   onSignOut: () => void;
   onCancel: () => void;
-  cancelLoading?: boolean;
+  cancelLoading?: boolean | undefined;
 }
 
 export function PendingApprovalStep({ orgName, onSignOut, onCancel, cancelLoading }: PendingApprovalStepProps) {

@@ -54,8 +54,8 @@ export function poLifecycleLabel(po: PurchaseOrder): string {
 interface POLifecycleMeterProps {
   po: PurchaseOrder;
   /** compact hides the stage labels row (used in dense card layouts) */
-  compact?: boolean;
-  className?: string;
+  compact?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function POLifecycleMeter({ po, compact = false, className }: POLifecycleMeterProps) {

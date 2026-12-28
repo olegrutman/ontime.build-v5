@@ -4,11 +4,11 @@
  */
 interface Props {
   data: number[];
-  color?: string;
-  width?: number;
-  height?: number;
-  strokeWidth?: number;
-  fill?: string;
+  color?: string | undefined;
+  width?: number | undefined;
+  height?: number | undefined;
+  strokeWidth?: number | undefined;
+  fill?: string | undefined;
 }
 
 export function Sparkline({
@@ -48,7 +48,7 @@ export function Sparkline({
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ display: 'block', overflow: 'visible' }} aria-hidden="true">
       {areaPath && <path d={areaPath} fill={fill} opacity={0.15} />}
       <path d={path} fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={last.x} cy={last.y} r={strokeWidth + 0.5} fill={color} />
+      <circle cx={last!.x} cy={last!.y} r={strokeWidth + 0.5} fill={color} />
     </svg>
   );
 }

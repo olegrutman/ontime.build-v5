@@ -16,14 +16,14 @@ interface COEquipmentPanelProps {
   isTC:      boolean;
   isGC:      boolean;
   isFC:      boolean;
-  equipmentResponsible?: string | null;
+  equipmentResponsible?: string | null | undefined;
   canEdit:   boolean;
   /** Inline-edit window for already-saved rows; locks once CO is submitted upstream. */
-  canEditExternal?: boolean;
-  responsibilityControl?: ReactNode;
+  canEditExternal?: boolean | undefined;
+  responsibilityControl?: ReactNode | undefined;
   onRefresh: () => void;
-  nteCap?: number | null;
-  nteUsed?: number;
+  nteCap?: number | null | undefined;
+  nteUsed?: number | undefined;
 }
 
 function fmt(n: number) {

@@ -10,7 +10,7 @@ interface Props {
   onChange: (patch: Partial<CatalogFilters>) => void;
   manufacturers: string[];
   onExport: () => void;
-  exporting?: boolean;
+  exporting?: boolean | undefined;
 }
 
 export function CatalogToolbar({ filters, onChange, manufacturers, onExport, exporting }: Props) {

@@ -14,8 +14,8 @@ export interface TimelineEvent {
   ts: string;
   type: 'PO_CREATED' | 'PO_ORDERED' | 'PO_DELIVERED' | 'INV_SUBMITTED' | 'INV_PAID' | 'RETURN' | 'CO';
   title: string;
-  amount?: number;
-  ref?: string;
+  amount?: number | undefined;
+  ref?: string | undefined;
 }
 
 export interface SupplierProjectAnalytics {
@@ -149,10 +149,10 @@ export function useSupplierProjectAnalytics({
         const created = new Date(po.ordered_at || po.created_at);
         const days = Math.floor((now.getTime() - created.getTime()) / (1000 * 60 * 60 * 24));
         if (days < 0) return;
-        if (days < 7) weekBuckets[3]++;
-        else if (days < 14) weekBuckets[2]++;
-        else if (days < 21) weekBuckets[1]++;
-        else if (days < 28) weekBuckets[0]++;
+        if (days < 7) weekBuckets[3]!++;
+        else if (days < 14) weekBuckets[2]!++;
+        else if (days < 21) weekBuckets[1]!++;
+        else if (days < 28) weekBuckets[0]!++;
       });
 
       const lastPo = pos.filter(po => isOrderedPO(po.status)).reduce<Date | null>((latest, po) => {

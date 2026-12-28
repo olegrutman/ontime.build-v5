@@ -8,9 +8,9 @@ interface AssignToCardProps {
   value: string | null;
   onChange: (orgId: string) => void;
   /** e.g. "Subcontractor" */
-  roleLabel?: string;
-  disabled?: boolean;
-  className?: string;
+  roleLabel?: string | undefined;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
 }
 
 const AVATAR_COLORS: Record<string, string> = {

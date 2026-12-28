@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  */
 interface SurfaceCardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Whether this card has a separated header with bottom border */
-  divided?: boolean;
+  divided?: boolean | undefined;
 }
 
 const SurfaceCard = React.forwardRef<HTMLDivElement, SurfaceCardProps>(
@@ -30,8 +30,8 @@ SurfaceCard.displayName = 'SurfaceCard';
  */
 interface SurfaceCardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
   title: string;
-  subtitle?: string;
-  action?: React.ReactNode;
+  subtitle?: string | undefined;
+  action?: React.ReactNode | undefined;
 }
 
 const SurfaceCardHeader = React.forwardRef<HTMLDivElement, SurfaceCardHeaderProps>(

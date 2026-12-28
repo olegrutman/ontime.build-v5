@@ -10,7 +10,7 @@ import { getJobTitlesForOrgType } from '@/types/organization';
 import type { SignupWizardData } from './types';
 import { formatPhone } from '@/lib/formatPhone';
 import { cn } from '@/lib/utils';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 
 function getPasswordStrength(password: string): { score: number; label: string; color: string } {
@@ -43,11 +43,11 @@ interface Props {
   data: SignupWizardData;
   onChange: (fields: Partial<SignupWizardData>) => void;
   onNext: () => void;
-  onBack?: () => void;
+  onBack?: (() => void) | undefined;
   loading: boolean;
-  showJobTitle?: boolean;
-  alreadyRegisteredError?: boolean;
-  onRequestJoin?: (org: { org_id: string; org_name: string; allow_join_requests: boolean }) => void;
+  showJobTitle?: boolean | undefined;
+  alreadyRegisteredError?: boolean | undefined;
+  onRequestJoin?: ((org: { org_id: string; org_name: string; allow_join_requests: boolean }) => void) | undefined;
 }
 
 export function AccountStep({ data, onChange, onNext, onBack, loading, showJobTitle, alreadyRegisteredError, onRequestJoin }: Props) {
@@ -114,7 +114,7 @@ export function AccountStep({ data, onChange, onNext, onBack, loading, showJobTi
                 className="pl-10"
               />
             </div>
-            {errors.firstName && <p className="text-xs text-destructive mt-1">{errors.firstName}</p>}
+            {errors["firstName"] && <p className="text-xs text-destructive mt-1">{errors["firstName"]}</p>}
           </div>
           <div>
             <Label htmlFor="lastName">Last Name *</Label>
@@ -125,7 +125,7 @@ export function AccountStep({ data, onChange, onNext, onBack, loading, showJobTi
               placeholder="Smith"
               className="mt-1"
             />
-            {errors.lastName && <p className="text-xs text-destructive mt-1">{errors.lastName}</p>}
+            {errors["lastName"] && <p className="text-xs text-destructive mt-1">{errors["lastName"]}</p>}
           </div>
         </div>
 
@@ -142,7 +142,7 @@ export function AccountStep({ data, onChange, onNext, onBack, loading, showJobTi
               className="pl-10"
             />
           </div>
-          {errors.email && <p className="text-xs text-destructive mt-1">{errors.email}</p>}
+          {errors["email"] && <p className="text-xs text-destructive mt-1">{errors["email"]}</p>}
 
           {/* Domain-based suggestion — offer to join teammates' org */}
           {domainSuggestions.length > 0 && !data.joinOrgId && (
@@ -228,7 +228,7 @@ export function AccountStep({ data, onChange, onNext, onBack, loading, showJobTi
                 className="pl-10"
               />
             </div>
-            {errors.password && <p className="text-xs text-destructive mt-1">{errors.password}</p>}
+            {errors["password"] && <p className="text-xs text-destructive mt-1">{errors["password"]}</p>}
           </div>
           <div>
             <Label htmlFor="confirmPassword">Confirm *</Label>
@@ -243,7 +243,7 @@ export function AccountStep({ data, onChange, onNext, onBack, loading, showJobTi
                 className="pl-10"
               />
             </div>
-            {errors.confirmPassword && <p className="text-xs text-destructive mt-1">{errors.confirmPassword}</p>}
+            {errors["confirmPassword"] && <p className="text-xs text-destructive mt-1">{errors["confirmPassword"]}</p>}
           </div>
         </div>
 

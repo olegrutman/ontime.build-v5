@@ -1,6 +1,7 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { isOrderedPO, poOrderedAmount } from '@/lib/supplierMetrics';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { AppLayout } from '@/components/layout';
@@ -113,7 +114,7 @@ export default function SupplierEstimates() {
         orderedByEst[po.source_estimate_id] = (orderedByEst[po.source_estimate_id] || 0) + poOrderedAmount(po);
         if (po.source_pack_name) {
           if (!orderedPacksByEst[po.source_estimate_id]) orderedPacksByEst[po.source_estimate_id] = new Set();
-          orderedPacksByEst[po.source_estimate_id].add(po.source_pack_name);
+          orderedPacksByEst[po.source_estimate_id]!.add(po.source_pack_name);
         }
       }
     });
@@ -153,7 +154,7 @@ export default function SupplierEstimates() {
       console.error('Error fetching estimates:', error);
       return;
     }
-    setEstimates(data || []);
+    setEstimates((data || [])!);
   };
 
   const fetchProjects = async () => {
@@ -204,7 +205,7 @@ export default function SupplierEstimates() {
 
       packsWithItems.push({
         ...pack,
-        items: items || [],
+        items: (items || [])!,
       });
     }
 
@@ -283,7 +284,7 @@ export default function SupplierEstimates() {
         .from('estimate_packs')
         .insert({
           estimate_id: selectedEstimate.id,
-          pack_name: packName,
+          pack_name: packName!,
           pack_type: packType as 'LOOSE_MODIFIABLE' | 'ENGINEERED_LOCKED',
           sort_order: sortOrder++,
         })
@@ -307,7 +308,7 @@ export default function SupplierEstimates() {
 
       const { error: itemsError } = await supabase
         .from('pack_items')
-        .insert(packItems);
+        .insert(omitUndefined(packItems!));
 
       if (itemsError) {
         toast.error('Failed to create items: ' + itemsError.message);
@@ -362,7 +363,7 @@ export default function SupplierEstimates() {
 
   return (
     <AppLayout>
-      <main className="container mx-auto px-4 py-8">
+      <main className="w-full min-[1400px]:max-w-[1400px] mx-auto px-4 py-8">
         <div className="flex justify-between items-center mb-6">
           <div>
             <h1 className="text-3xl font-bold">Project Estimates</h1>

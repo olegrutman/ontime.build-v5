@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { format } from 'date-fns';
 import { ArrowLeft, Loader2, Send, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
 import { BrandLockup } from '@/components/brand/BrandLockup';
@@ -67,7 +67,7 @@ export default function RFIDetailPage() {
   const canClose = rfi.status === 'answered';
   const canVoid = rfi.status === 'open';
 
-  const pill = STATUS_MAP[rfi.status] ?? STATUS_MAP.open;
+  const pill = STATUS_MAP[rfi.status] ?? STATUS_MAP["open"];
 
   const handleAnswer = async () => {
     if (!answer.trim() || !user) return;
@@ -126,7 +126,7 @@ export default function RFIDetailPage() {
           <div>
             <div className="flex items-center gap-2 mb-2 flex-wrap">
               <span className="font-mono text-sm text-muted-foreground">{rfi.rfi_number}</span>
-              <StatusPill variant={pill.variant}>{pill.label}</StatusPill>
+              <StatusPill variant={pill!.variant}>{pill!.label}</StatusPill>
               <span className={cn('rounded-full px-2.5 py-0.5 text-[0.65rem] font-bold uppercase', URGENCY_BADGE[rfi.urgency])}>
                 {rfi.urgency}
               </span>

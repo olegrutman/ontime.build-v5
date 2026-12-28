@@ -4,7 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { ChevronDown, ClipboardList } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useProjectRealtime } from '@/hooks/useProjectRealtime';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from '@/lib/router-compat';
 
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
@@ -76,7 +76,7 @@ interface Project {
   status: string;
   project_type: string;
   build_type: string;
-  address: { street?: string; city?: string; state?: string; zip?: string } | null;
+  address: { street?: string | undefined; city?: string | undefined; state?: string | undefined; zip?: string | undefined } | null;
   city: string | null;
   state: string | null;
   zip: string | null;
@@ -87,12 +87,12 @@ interface Project {
   created_at: string;
   organization_id: string;
   contract_mode: string;
-  setup_completion_required?: boolean;
-  adopted_from_supplier_org_id?: string | null;
+  setup_completion_required?: boolean | undefined;
+  adopted_from_supplier_org_id?: string | null | undefined;
 }
 
 export default function ProjectHome() {
-  const { id, section } = useParams<{ id: string; section?: string }>();
+  const { id, section } = useParams<{ id: string; section?: string | undefined }>();
   const location = useLocation();
   const navigate = useNavigate();
   const { user, userOrgRoles } = useAuth();

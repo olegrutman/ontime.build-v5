@@ -6,14 +6,14 @@ interface DashboardFinancialCardProps {
   totalContractValue: number;
   outstandingToPay: number;
   outstandingToCollect: number;
-  profitMargin?: number;
-  totalRevenue?: number;
-  totalCosts?: number;
-  totalWorkOrders?: number;
-  totalWorkOrderValue?: number;
-  totalBilled?: number;
-  outstandingBilling?: number;
-  potentialProfit?: number;
+  profitMargin?: number | undefined;
+  totalRevenue?: number | undefined;
+  totalCosts?: number | undefined;
+  totalWorkOrders?: number | undefined;
+  totalWorkOrderValue?: number | undefined;
+  totalBilled?: number | undefined;
+  outstandingBilling?: number | undefined;
+  potentialProfit?: number | undefined;
 }
 
 function formatCurrency(value: number): string {

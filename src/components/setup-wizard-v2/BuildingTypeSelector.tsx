@@ -12,8 +12,8 @@ interface Props {
   /** Called when user picks an "Other" subtype (or free-text). Framing
    *  logic still runs under `custom_home`, but this label is what gets
    *  saved to `projects.project_type`. */
-  otherLabel?: string | null;
-  onOtherLabelChange?: (label: string | null) => void;
+  otherLabel?: string | null | undefined;
+  onOtherLabelChange?: ((label: string | null) => void) | undefined;
 }
 
 export function BuildingTypeSelector({ selected, onSelect, otherLabel, onOtherLabelChange }: Props) {

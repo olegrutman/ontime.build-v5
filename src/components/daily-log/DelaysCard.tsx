@@ -6,13 +6,13 @@ import { DELAY_CAUSES } from '@/types/dailyLog';
 interface DelayEntry {
   cause: string;
   hours_lost: number;
-  notes?: string;
+  notes?: string | undefined;
 }
 
 interface DelaysCardProps {
   delays: DelayEntry[];
   onChange: (delays: DelayEntry[]) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export function DelaysCard({ delays, onChange, disabled }: DelaysCardProps) {

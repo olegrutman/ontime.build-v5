@@ -12,8 +12,8 @@ interface TaskCardProps {
   projectStart: Date;
   projectEnd: Date;
   isConflict: boolean;
-  onAdjustDuration?: (id: string, delta: number) => void;
-  onChangeStartDate?: (id: string, date: string) => void;
+  onAdjustDuration?: ((id: string, delta: number) => void) | undefined;
+  onChangeStartDate?: ((id: string, date: string) => void) | undefined;
 }
 
 const STATUS_PILL: Record<string, { label: string; className: string }> = {
@@ -44,7 +44,7 @@ export function TaskCard({ item, projectStart, projectEnd, isConflict, onAdjustD
   return (
     <div className={cn(
       'border rounded-lg p-3 space-y-2.5 border-l-4 bg-card',
-      TYPE_COLORS[item.item_type] || TYPE_COLORS.task,
+      TYPE_COLORS[item.item_type] || TYPE_COLORS["task"],
       isConflict && 'ring-2 ring-destructive/50'
     )}>
       {/* Header */}
@@ -55,8 +55,8 @@ export function TaskCard({ item, projectStart, projectEnd, isConflict, onAdjustD
         </div>
         <div className="flex items-center gap-1.5">
           {isConflict && <AlertTriangle className="h-4 w-4 text-destructive" />}
-          <Badge variant="secondary" className={cn('text-[10px] px-1.5 py-0.5', pill.className)}>
-            {pill.label}
+          <Badge variant="secondary" className={cn('text-[10px] px-1.5 py-0.5', pill!.className)}>
+            {pill!.label}
           </Badge>
         </div>
       </div>

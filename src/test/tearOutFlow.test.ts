@@ -23,19 +23,19 @@ describe('TEAR_OUT_FLOW zone awareness', () => {
 
   it('shows roof components on roof zone, not interior cabinets', () => {
     const ctx = ctxFor('roof', 'Exterior · Roof system · Roof');
-    const answers = firstQ.answersFor!(ctx);
+    const answers = firstQ!.answersFor!(ctx);
     const ids = answers.map((a) => a.id);
     expect(ids).toContain('roof_sheath');
     expect(ids).toContain('rafter_truss');
     expect(ids).not.toContain('cabinet');
     expect(ids).not.toContain('flooring');
-    const text = firstQ.textFor!(ctx);
+    const text = firstQ!.textFor!(ctx);
     expect(text).toMatch(/roof component/i);
   });
 
   it('shows exterior wall components (siding/WRB) on exterior_wall zone', () => {
     const ctx = ctxFor('exterior_wall', 'Exterior · North elevation · Wall sheathing');
-    const ids = firstQ.answersFor!(ctx).map((a) => a.id);
+    const ids = firstQ!.answersFor!(ctx).map((a) => a.id);
     expect(ids).toContain('siding');
     expect(ids).toContain('wrb');
     expect(ids).toContain('wall_sheath');
@@ -44,7 +44,7 @@ describe('TEAR_OUT_FLOW zone awareness', () => {
 
   it('keeps the legacy interior list for interior zones', () => {
     const ctx = ctxFor('interior_wall', 'Interior · L1 · Kitchen');
-    const ids = firstQ.answersFor!(ctx).map((a) => a.id);
+    const ids = firstQ!.answersFor!(ctx).map((a) => a.id);
     expect(ids).toContain('cabinet');
     expect(ids).toContain('flooring');
     expect(ids).toContain('wall_partition');
@@ -52,7 +52,7 @@ describe('TEAR_OUT_FLOW zone awareness', () => {
 
   it('shows site list for foundation/basement zones', () => {
     const ctx = ctxFor('foundation', 'Exterior · Foundation · Footing');
-    const ids = firstQ.answersFor!(ctx).map((a) => a.id);
+    const ids = firstQ!.answersFor!(ctx).map((a) => a.id);
     expect(ids).toContain('slab');
     expect(ids).toContain('footing');
     expect(ids).not.toContain('cabinet');
@@ -127,7 +127,7 @@ describe('TEAR_OUT_FLOW question gating (showFor)', () => {
 
   it('falls back to roof options when zone is structural but tag is exterior roof', () => {
     const ctx = ctxFor('structural', 'Exterior · Roof system · Roof trusses · East elevation');
-    const ids = flow.questions[0].answersFor!(ctx).map((a) => a.id);
+    const ids = flow.questions[0]!.answersFor!(ctx).map((a) => a.id);
     expect(ids).toContain('rafter_truss');
     expect(ids).not.toContain('cabinet');
   });

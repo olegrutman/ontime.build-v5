@@ -9,7 +9,7 @@ import { useSignedUrl } from '@/hooks/useSignedUrl';
 
 interface FieldCaptureCardProps {
   capture: FieldCapture;
-  onConvert?: (capture: FieldCapture) => void;
+  onConvert?: ((capture: FieldCapture) => void) | undefined;
 }
 
 export function FieldCaptureCard({ capture, onConvert }: FieldCaptureCardProps) {

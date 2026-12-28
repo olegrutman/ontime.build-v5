@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -20,7 +20,7 @@ interface Props { projects: { id: string; name: string; status: string }[]; role
 
 const COLUMNS = 'lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.9fr)_210px_210px]';
 
-function Count({ value, label, attention }: { value: string | number; label: string; attention?: boolean }) {
+function Count({ value, label, attention }: { value: string | number; label: string; attention?: boolean | undefined }) {
   return (
     <span className="inline-flex items-baseline gap-1.5 text-xs text-muted-foreground">
       <span className={cn('font-mono text-lg font-semibold leading-none', attention ? 'text-state-open-foreground' : 'text-foreground')}>{value}</span>

@@ -14,18 +14,18 @@ interface StepByStepFilterProps {
   onComplete: (filters: Record<string, string>) => void;
   onBack: () => void;
   onClose: () => void;
-  estimateCatalogIds?: string[];
+  estimateCatalogIds?: string[] | undefined;
   /**
    * Optional pre-baked field sequence. When provided, skips the
    * client-side discovery scan and uses these fields directly.
    * Used by SmartPicker via CATEGORY_FUNNELS.funnelFields.
    */
-  fixedSequence?: string[];
-  onSelectionChange?: (filters: Record<string, string>, currentField?: string) => void;
+  fixedSequence?: string[] | undefined;
+  onSelectionChange?: ((filters: Record<string, string>, currentField?: string) => void) | undefined;
   /** Category-specific step names; falls back to the shared field labels. */
-  fieldLabels?: Record<string, string>;
+  fieldLabels?: Record<string, string> | undefined;
   /** Sort choices in natural size order instead of by product count. */
-  naturalOrder?: boolean;
+  naturalOrder?: boolean | undefined;
 }
 
 async function discoverFilterSequence(
@@ -39,7 +39,7 @@ async function discoverFilterSequence(
     category: category,
   };
   if (secondaryCategory) {
-    matchObj.secondary_category = secondaryCategory;
+    matchObj["secondary_category"] = secondaryCategory;
   }
 
   const selectFields = FILTERABLE_FIELDS.join(',');
@@ -66,13 +66,13 @@ async function discoverFilterSequence(
     FILTERABLE_FIELDS.forEach(field => {
       const value = item[field as keyof typeof item];
       if (value && typeof value === 'string') {
-        fieldCounts[field].add(value);
+        fieldCounts[field]!.add(value);
       }
     });
   });
 
   return [...FILTERABLE_FIELDS]
-    .filter(field => fieldCounts[field].size >= 1)
+    .filter(field => fieldCounts[field]!.size >= 1)
     .sort((a, b) => (FILTER_PRIORITY[b] || 0) - (FILTER_PRIORITY[a] || 0));
 }
 
@@ -93,7 +93,7 @@ export function computeBackStep(
   currentIndex: number
 ): number {
   let idx = currentIndex - 1;
-  while (idx > 0 && autoApplied.has(sequence[idx])) {
+  while (idx > 0 && autoApplied.has(sequence[idx]!)) {
     idx--;
   }
   return Math.max(idx, 0);
@@ -156,7 +156,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
         supplier_id: supplierId,
         category: category,
       };
-      if (secondaryCategory) matchObj.secondary_category = secondaryCategory;
+      if (secondaryCategory) matchObj["secondary_category"] = secondaryCategory;
       let countQuery = supabase
         .from('catalog_items')
         .select('id', { count: 'exact', head: true })
@@ -197,7 +197,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
       };
 
       if (secondaryCategory) {
-        filterObj.secondary_category = secondaryCategory;
+        filterObj["secondary_category"] = secondaryCategory;
       }
 
       let query = applyCatalogFilters(supabase
@@ -268,12 +268,12 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
           if (!completedRef.current) {
             completedRef.current = true;
             autoAppliedRef.current.add(currentField);
-            onComplete({ ...appliedFilters, [currentField]: values[0].value });
+            onComplete({ ...appliedFilters, [currentField]: values[0]!.value });
           }
           return;
         }
         autoAppliedRef.current.add(currentField);
-        setAppliedFilters({ ...appliedFilters, [currentField]: values[0].value });
+        setAppliedFilters({ ...appliedFilters, [currentField]: values[0]!.value });
         setCurrentStepIndex(prev => prev + 1);
         return;
       }
@@ -315,7 +315,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
     // Walk back past any auto-applied steps so Back returns to the last
     // step where the user actually made a choice.
     const target = computeBackStep(filterSequence, autoAppliedRef.current, currentStepIndex);
-    if (target === 0 && autoAppliedRef.current.has(filterSequence[0])) {
+    if (target === 0 && autoAppliedRef.current.has(filterSequence[0]!)) {
       onBack();
       return;
     }
@@ -323,7 +323,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
     for (let i = target; i < filterSequence.length; i++) {
       const field = filterSequence[i];
       delete newFilters[field];
-      autoAppliedRef.current.delete(field);
+      autoAppliedRef.current.delete(field!);
     }
     completedRef.current = false; // allow completing again after re-choosing
     setAppliedFilters(newFilters);
@@ -411,7 +411,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
                 className="wz-pill wz-pill--inactive h-auto sm:whitespace-normal"
                 onClick={() => handleSelectValue(spec.value)}
               >
-                {displayValue(currentField, spec.value)}
+                {displayValue(currentField!, spec.value)}
                 <span className="ml-1.5 text-xs opacity-60">{spec.count}</span>
               </Button>
             ))}
@@ -425,7 +425,7 @@ export const StepByStepFilter = forwardRef<StepByStepFilterHandle, StepByStepFil
                 onClick={() => handleSelectValue(spec.value)}
               >
                 <div className="flex-1 min-w-0 text-left">
-                  <p className="font-medium text-sm break-words">{displayValue(currentField, spec.value)}</p>
+                  <p className="font-medium text-sm break-words">{displayValue(currentField!, spec.value)}</p>
                 </div>
                 <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full shrink-0">
                   {spec.count}

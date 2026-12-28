@@ -57,8 +57,8 @@ describe('Sasha demo playback timing', () => {
   });
 
   it('plays faster without collapsing reading or route time', () => {
-    expect(sashaDemoStepDuration(step, 1.5)).toBeLessThan(sashaDemoStepDuration(step, 1));
-    expect(sashaDemoStepDuration(step, 1.5)).toBeGreaterThanOrEqual(2500);
+    expect(sashaDemoStepDuration(step!, 1.5)).toBeLessThan(sashaDemoStepDuration(step!, 1));
+    expect(sashaDemoStepDuration(step!, 1.5)).toBeGreaterThanOrEqual(2500);
     expect(sashaDemoRouteDelay(1.5)).toBeLessThan(sashaDemoRouteDelay(1));
     expect(sashaDemoRouteDelay(1.5)).toBeGreaterThan(0);
   });
@@ -77,7 +77,7 @@ describe('Sasha practice-project change order demo', () => {
 
   it('opens inside the project it is given and never on a person\'s own project list', () => {
     expect(demo.requiresProject).toBeFalsy();
-    expect(demo.steps[0].route?.('practice-id')).toBe('/project/practice-id/change-orders');
+    expect(demo.steps[0]!.route?.('practice-id')).toBe('/project/practice-id/change-orders');
     expect(demo.steps.slice(1).every((step) => !step.route)).toBe(true);
   });
 

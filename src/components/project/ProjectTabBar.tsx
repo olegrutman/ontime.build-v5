@@ -4,8 +4,8 @@ import { useFeatureEnabled } from '@/components/auth/FeatureGate';
 interface Tab {
   key: string;
   label: string;
-  featureKey?: string;
-  hideForSupplier?: boolean;
+  featureKey?: string | undefined;
+  hideForSupplier?: boolean | undefined;
 }
 
 const TABS: Tab[] = [
@@ -24,7 +24,7 @@ const TABS: Tab[] = [
 interface ProjectTabBarProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
-  isSupplier?: boolean;
+  isSupplier?: boolean | undefined;
 }
 
 function TabItem({ tab, active, onClick }: { tab: Tab; active: boolean; onClick: () => void }) {

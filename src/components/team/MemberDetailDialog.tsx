@@ -40,12 +40,12 @@ interface MemberDetailDialogProps {
   onOpenChange: (open: boolean) => void;
   onUpdatePermissions: (targetRoleId: string, perms: Record<string, boolean>) => Promise<boolean>;
   onTransferAdmin: (targetRoleId: string) => Promise<boolean>;
-  onRemoveMember?: (targetRoleId: string) => Promise<boolean>;
-  onUpdateJobTitle?: (userId: string, jobTitle: string) => Promise<boolean>;
-  onUpdateProjectScope?: (targetRoleId: string, scope: 'org' | 'assigned') => Promise<boolean>;
+  onRemoveMember?: ((targetRoleId: string) => Promise<boolean>) | undefined;
+  onUpdateJobTitle?: ((userId: string, jobTitle: string) => Promise<boolean>) | undefined;
+  onUpdateProjectScope?: ((targetRoleId: string, scope: 'org' | 'assigned') => Promise<boolean>) | undefined;
   /** Per-person project checklist, rendered under Project Access */
-  projectAssignmentsSlot?: ReactNode;
-  onAfterTransfer?: () => void;
+  projectAssignmentsSlot?: ReactNode | undefined;
+  onAfterTransfer?: (() => void) | undefined;
   isCurrentUserAdmin: boolean;
   isSelf: boolean;
 }

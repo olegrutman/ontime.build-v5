@@ -64,38 +64,38 @@ export interface COProposalMilestone {
 
 export interface MilestoneInput {
   label: string;
-  due_trigger?: string | null;
+  due_trigger?: string | null | undefined;
   basis: MilestoneBasis;
   percent: number;
   amount: number;
 }
 
 export interface QuoteFields {
-  recipient_org_id?: string | null;
-  client_name?: string | null;
-  client_company?: string | null;
-  client_email?: string | null;
-  client_phone?: string | null;
-  client_address?: string | null;
-  site_address?: string | null;
-  scope_notes?: string | null;
-  exclusions?: string | null;
-  terms_text?: string | null;
-  deposit_note?: string | null;
-  tax_percent?: number;
-  scope_type?: ProposalScopeType;
-  show_wo_numbers?: boolean;
+  recipient_org_id?: string | null | undefined;
+  client_name?: string | null | undefined;
+  client_company?: string | null | undefined;
+  client_email?: string | null | undefined;
+  client_phone?: string | null | undefined;
+  client_address?: string | null | undefined;
+  site_address?: string | null | undefined;
+  scope_notes?: string | null | undefined;
+  exclusions?: string | null | undefined;
+  terms_text?: string | null | undefined;
+  deposit_note?: string | null | undefined;
+  tax_percent?: number | undefined;
+  scope_type?: ProposalScopeType | undefined;
+  show_wo_numbers?: boolean | undefined;
 }
 
 export interface NewProposalInput extends QuoteFields {
   title: string;
-  intro?: string | null;
+  intro?: string | null | undefined;
   validity_days: number;
-  payment_terms?: string | null;
+  payment_terms?: string | null | undefined;
   markup_percent: number;
-  perspective?: 'upstream' | 'downstream';
+  perspective?: 'upstream' | 'downstream' | undefined;
   items: { change_order_id: string; amount: number }[];
-  milestones?: MilestoneInput[];
+  milestones?: MilestoneInput[] | undefined;
 }
 
 export type ProposalWithDetails = COProposal & {
@@ -334,9 +334,9 @@ export function useUpdateProposalStatus(projectId: string | null) {
   return useMutation({
     mutationFn: async ({ id, status }: { id: string; status: ProposalStatus }) => {
       const stamps: Record<string, string | null> = {};
-      if (status === 'sent') stamps.sent_at = new Date().toISOString();
-      if (status === 'accepted') stamps.accepted_at = new Date().toISOString();
-      if (status === 'declined') stamps.declined_at = new Date().toISOString();
+      if (status === 'sent') stamps["sent_at"] = new Date().toISOString();
+      if (status === 'accepted') stamps["accepted_at"] = new Date().toISOString();
+      if (status === 'declined') stamps["declined_at"] = new Date().toISOString();
       const { error } = await supabase.from('co_proposals').update({ status, ...stamps }).eq('id', id);
       if (error) throw error;
     },

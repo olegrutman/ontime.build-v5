@@ -222,7 +222,7 @@ export function useSOVPage(projectId: string, contractId?: string | null, userOr
     const idx = items.findIndex(i => i.id === lineId);
     if (idx === -1) return;
 
-    const oldPct = items[idx].percent_of_contract || 0;
+    const oldPct = items[idx]!.percent_of_contract || 0;
     const delta = newPct - oldPct;
     const unlocked = items.filter((i, j) => j !== idx && !i.is_locked);
     const unlockTotal = unlocked.reduce((s, i) => s + (i.percent_of_contract || 0), 0);
@@ -256,7 +256,7 @@ export function useSOVPage(projectId: string, contractId?: string | null, userOr
     const locked = items.filter((i, j) => j !== idx && i.is_locked);
     const lockedTotal = locked.reduce((s, i) => s + (i.percent_of_contract || 0), 0);
     const runningTotal = lockedTotal + updates.slice(0, -1).reduce((s, u) => s + u.pct, 0);
-    updates[updates.length - 1].pct = Math.round((100 - runningTotal) * 100) / 100;
+    updates[updates.length - 1]!.pct = Math.round((100 - runningTotal) * 100) / 100;
 
     await supabase.rpc('update_sov_line_percentages', {
       p_updates: updates,
@@ -304,7 +304,7 @@ export function useSOVPage(projectId: string, contractId?: string | null, userOr
       const locked = items.filter(i => i.id !== lineId && i.is_locked);
       const lockedTotal = locked.reduce((s, i) => s + (i.percent_of_contract || 0), 0);
       const runningTotal = lockedTotal + updates.slice(0, -1).reduce((s, u) => s + u.pct, 0);
-      updates[updates.length - 1].pct = Math.round((100 - runningTotal) * 100) / 100;
+      updates[updates.length - 1]!.pct = Math.round((100 - runningTotal) * 100) / 100;
 
       await supabase.rpc('update_sov_line_percentages', {
         p_updates: updates,
@@ -335,7 +335,7 @@ export function useSOVPage(projectId: string, contractId?: string | null, userOr
       const locked = items.filter(i => i.is_locked);
       const lockedTotal = locked.reduce((s, i) => s + (i.percent_of_contract || 0), 0);
       const runningTotal = lockedTotal + defaultPct + updates.slice(0, -1).reduce((s, u) => s + u.pct, 0);
-      updates[updates.length - 1].pct = Math.round((100 - runningTotal) * 100) / 100;
+      updates[updates.length - 1]!.pct = Math.round((100 - runningTotal) * 100) / 100;
 
       await supabase.rpc('update_sov_line_percentages', {
         p_updates: updates,

@@ -142,7 +142,7 @@ export function MaterialsBudgetDrawer({ open, onOpenChange, data }: Props) {
   );
 }
 
-function Row({ label, value, sub, over }: { label: string; value: string; sub?: string; over?: boolean }) {
+function Row({ label, value, sub, over }: { label: string; value: string; sub?: string | undefined; over?: boolean | undefined }) {
   return (
     <div className="flex items-center justify-between">
       <span className="text-sm text-muted-foreground">{label}</span>

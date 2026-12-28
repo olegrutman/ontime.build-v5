@@ -1,3 +1,4 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { SurfaceCard, SurfaceCardHeader, SurfaceCardBody } from '@/components/ui/surface-card';
@@ -90,10 +91,10 @@ function formatAnswerDisplay(val: unknown): string {
   if (typeof val === 'object' && val !== null) {
     const obj = val as Record<string, unknown>;
     if ('enabled' in obj) {
-      let s = obj.enabled ? 'Yes' : 'No';
-      if (obj.percent) s += ` — ${obj.percent}%`;
-      if (obj.subtype) s += ` — ${obj.subtype}`;
-      if (Array.isArray(obj.floors) && obj.floors.length) s += ` (${(obj.floors as unknown[]).join(', ')})`;
+      let s = obj["enabled"] ? 'Yes' : 'No';
+      if (obj["percent"]) s += ` — ${obj["percent"]}%`;
+      if (obj["subtype"]) s += ` — ${obj["subtype"]}`;
+      if (Array.isArray(obj["floors"]) && obj["floors"].length) s += ` (${(obj["floors"] as unknown[]).join(', ')})`;
       return s;
     }
     return JSON.stringify(val);
@@ -190,7 +191,7 @@ export function ProjectInfoSummary({ projectId }: ProjectInfoSummaryProps) {
   const saveProject = (field: string) => async (val: any) => {
     assertCreator();
     const payload: Record<string, any> = { [field]: val };
-    const { error } = await supabase.from('projects').update(payload).eq('id', projectId);
+    const { error } = await supabase.from('projects').update(payload as TablesUpdate<"projects">).eq('id', projectId);
     if (error) throw error;
     invalidateAll();
   };
@@ -198,7 +199,7 @@ export function ProjectInfoSummary({ projectId }: ProjectInfoSummaryProps) {
   const saveAddress = (field: 'street' | 'city' | 'state' | 'zip') => async (val: any) => {
     assertCreator();
     if (field === 'city' || field === 'state' || field === 'zip') {
-      const { error } = await supabase.from('projects').update({ [field]: val }).eq('id', projectId);
+      const { error } = await supabase.from('projects').update(({ [field]: val }) as TablesUpdate<"projects">).eq('id', projectId);
       if (error) throw error;
     } else {
       const current = (project?.address as Record<string, any>) ?? {};
@@ -215,7 +216,7 @@ export function ProjectInfoSummary({ projectId }: ProjectInfoSummaryProps) {
       const { error } = await supabase.from('project_scope_details').insert({ project_id: projectId, [field]: val } as any);
       if (error) throw error;
     } else {
-      const { error } = await supabase.from('project_scope_details').update({ [field]: val }).eq('id', scopeDetails.id);
+      const { error } = await supabase.from('project_scope_details').update(({ [field]: val }) as TablesUpdate<"project_scope_details">).eq('id', scopeDetails.id);
       if (error) throw error;
     }
     invalidateAll();
@@ -224,7 +225,7 @@ export function ProjectInfoSummary({ projectId }: ProjectInfoSummaryProps) {
   const saveContract = (contractId: string, field: string) => async (val: any) => {
     const contract = contracts.find(c => c.id === contractId);
     if (!contract || !canEditInfoContract(contract, user?.id)) throw new Error('Only the contract creator can edit an unlocked agreement');
-    const { error } = await supabase.from('project_contracts').update({ [field]: val }).eq('id', contractId);
+    const { error } = await supabase.from('project_contracts').update(({ [field]: val }) as TablesUpdate<"project_contracts">).eq('id', contractId);
     if (error) throw error;
     invalidateAll();
   };
@@ -282,7 +283,7 @@ export function ProjectInfoSummary({ projectId }: ProjectInfoSummaryProps) {
             <EditableInfoRow label="Name" value={project?.name} type="text" onSave={saveProject('name')} />
             <EditableInfoRow label="Type" value={project?.project_type} type="select" options={PROJECT_TYPE_OPTIONS} onSave={saveProject('project_type')} />
             <EditableInfoRow label="Build" value={project?.build_type} type="select" options={BUILD_TYPE_OPTIONS} onSave={saveProject('build_type')} />
-            <EditableInfoRow label="Street" value={address?.street ?? ''} type="text" onSave={saveAddress('street')} placeholder="123 Main St" />
+            <EditableInfoRow label="Street" value={address?.["street"] ?? ''} type="text" onSave={saveAddress('street')} placeholder="123 Main St" />
             <EditableInfoRow label="City" value={project?.city} type="text" onSave={saveAddress('city')} />
             <EditableInfoRow label="State" value={project?.state} type="text" onSave={saveAddress('state')} />
             <EditableInfoRow label="Zip" value={project?.zip} type="text" onSave={saveAddress('zip')} />

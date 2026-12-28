@@ -13,14 +13,14 @@ import type { ReactNode } from 'react';
 interface Props {
   coId: string;
   status: string;
-  lineItemId?: string | null;
+  lineItemId?: string | null | undefined;
   title: string;
   description: string;
-  label?: string;
-  onSaved?: () => void;
+  label?: string | undefined;
+  onSaved?: (() => void) | undefined;
   /** Optional custom trigger content (e.g. the text being edited). */
-  children?: ReactNode;
-  triggerClassName?: string;
+  children?: ReactNode | undefined;
+  triggerClassName?: string | undefined;
 }
 
 /** Creator-only text editor. On sent orders the creator picks: save quietly or ask for review. */

@@ -1,3 +1,4 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import type { Json } from '@/integrations/supabase/types';
 import { needsSupplierChoice } from '@/lib/fieldItemConversion';
 import { LinkedFieldReportPhotos } from '@/components/field-reports/FieldReportPhotoGallery';
@@ -67,7 +68,7 @@ interface PODetailProps {
   projectId: string;
   onBack: () => void;
   onUpdate: () => void;
-  hidePricingOverride?: boolean;
+  hidePricingOverride?: boolean | undefined;
 }
 
 interface PriceEdit {
@@ -86,14 +87,14 @@ function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
-function getPOFetchErrorMessage(error: { code?: string; message?: string } | null) {
+function getPOFetchErrorMessage(error: { code?: string | undefined; message?: string | undefined } | null) {
   if (!error) return 'Purchase Order not found';
   if (error.code === 'PGRST116') return 'Purchase Order not found';
   if (error.code === '42501') return 'You do not have access to this purchase order';
   return error.message || 'Failed to load purchase order';
 }
 
-function getPOActionErrorMessage(error: { code?: string; message?: string } | null, fallback: string) {
+function getPOActionErrorMessage(error: { code?: string | undefined; message?: string | undefined } | null, fallback: string) {
   if (!error) return fallback;
   if (error.code === '42501') return 'You do not have permission to update this purchase order';
   if (error.code === '42P01') return 'Purchase order save failed because a backend dependency is missing';
@@ -249,7 +250,7 @@ export function PODetail({ poId, projectId, onBack, onUpdate, hidePricingOverrid
       setPO((prev) => prev ? ({ ...prev, status: newStatus, ...additionalFields } as PurchaseOrder) : prev);
       onUpdate();
     } catch (error: unknown) {
-      const typedError = (error && typeof error === 'object') ? error as { code?: string; message?: string } : null;
+      const typedError = (error && typeof error === 'object') ? error as { code?: string | undefined; message?: string | undefined } : null;
       const message = getPOActionErrorMessage(typedError, 'Failed to update PO');
       console.error('Error updating PO:', { poId, newStatus, error });
       toast.error(message);
@@ -613,13 +614,13 @@ export function PODetail({ poId, projectId, onBack, onUpdate, hidePricingOverrid
         tax_percent_applied: salesTaxPercent,
       };
       if (lockPricing) {
-        poUpdate.status = 'PRICED';
-        poUpdate.priced_at = new Date().toISOString();
-        poUpdate.priced_by = user.id;
+        poUpdate["status"] = 'PRICED';
+        poUpdate["priced_at"] = new Date().toISOString();
+        poUpdate["priced_by"] = user.id;
       }
       const { error: statusError } = await supabase
         .from('purchase_orders')
-        .update(poUpdate)
+        .update(poUpdate as TablesUpdate<"purchase_orders">)
         .eq('id', poId);
       if (statusError) throw statusError;
 
@@ -630,7 +631,7 @@ export function PODetail({ poId, projectId, onBack, onUpdate, hidePricingOverrid
       fetchPO();
       onUpdate();
     } catch (error: unknown) {
-      const typedError = (error && typeof error === 'object') ? error as { code?: string; message?: string } : null;
+      const typedError = (error && typeof error === 'object') ? error as { code?: string | undefined; message?: string | undefined } : null;
       const message = getPOActionErrorMessage(typedError, 'Failed to save pricing');
       console.error('Error saving prices:', { poId, error, priceEdits });
       toast.error(message);
@@ -1183,7 +1184,7 @@ export function PODetail({ poId, projectId, onBack, onUpdate, hidePricingOverrid
                               }
                             />
                           ) : item.unit_price !== null ? (
-                            formatCurrency(item.unit_price)
+                            formatCurrency(item.unit_price!)
                           ) : (
                             '—'
                           )}

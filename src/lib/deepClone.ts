@@ -7,7 +7,7 @@
  * we clone in this app (arrays, plain objects, Date, Map, Set, primitives).
  */
 export function deepClone<T>(value: T): T {
-  const sc = (globalThis as { structuredClone?: <V>(v: V) => V }).structuredClone;
+  const sc = (globalThis as { structuredClone?: (<V>(v: V) => V) | undefined }).structuredClone;
   if (typeof sc === "function") {
     try {
       return sc(value);

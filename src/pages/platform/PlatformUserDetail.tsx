@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { PlatformLayout } from '@/components/platform/PlatformLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -36,7 +36,7 @@ interface ProfileData {
   timezone: string | null;
   language: string | null;
   preferred_contact_method: string | null;
-  address: { street?: string; city?: string; state?: string; zip?: string } | null;
+  address: { street?: string | undefined; city?: string | undefined; state?: string | undefined; zip?: string | undefined } | null;
   created_at: string;
 }
 

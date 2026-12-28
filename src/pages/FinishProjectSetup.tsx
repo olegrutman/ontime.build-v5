@@ -1,5 +1,6 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from '@/lib/router-compat';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -466,8 +467,8 @@ export default function FinishProjectSetup() {
             setAnswer={wizard.setAnswer}
             visibleQuestions={wizard.visibleQuestions}
             sovLines={wizard.sovLines}
-            contractValue={typeof wizard.answers.contract_value === 'number' ? wizard.answers.contract_value : 0}
-            fcContractValue={typeof wizard.answers.fc_contract_value === 'number' ? wizard.answers.fc_contract_value : 0}
+            contractValue={typeof wizard.answers["contract_value"] === 'number' ? wizard.answers["contract_value"] : 0}
+            fcContractValue={typeof wizard.answers["fc_contract_value"] === 'number' ? wizard.answers["fc_contract_value"] : 0}
             creatorOrgType={creatorOrgType}
           />
         ) : (
@@ -512,7 +513,7 @@ export default function FinishProjectSetup() {
 
     const saveProject = (field: string) => async (val: any) => {
       if (!canEditProjectInfo) throw new Error('Only the project creator can edit project information');
-      const { error } = await supabase.from('projects').update({ [field]: val }).eq('id', projectId ?? '');
+      const { error } = await supabase.from('projects').update(({ [field]: val }) as TablesUpdate<"projects">).eq('id', projectId ?? '');
       if (error) throw error;
       invalidate();
     };
@@ -520,7 +521,7 @@ export default function FinishProjectSetup() {
       if (!canEditProjectInfo) throw new Error('Only the project creator can edit project information');
       if (field === 'city' || field === 'state' || field === 'zip') {
         if (!canEditProjectInfo) throw new Error('Only the project creator can edit project information');
-      const { error } = await supabase.from('projects').update({ [field]: val }).eq('id', projectId ?? '');
+      const { error } = await supabase.from('projects').update(({ [field]: val }) as TablesUpdate<"projects">).eq('id', projectId ?? '');
         if (error) throw error;
       } else {
         const next = { ...(addr || {}), street: val };
@@ -535,7 +536,7 @@ export default function FinishProjectSetup() {
         const { error } = await supabase.from('project_scope_details').insert({ project_id: projectId ?? '', [field]: val } as any);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from('project_scope_details').update({ [field]: val }).eq('project_id', projectId ?? '');
+        const { error } = await supabase.from('project_scope_details').update(({ [field]: val }) as TablesUpdate<"project_scope_details">).eq('project_id', projectId ?? '');
         if (error) throw error;
       }
       invalidate();
@@ -543,7 +544,7 @@ export default function FinishProjectSetup() {
     const saveContract = (id: string, field: string) => async (val: any) => {
       const contract = visibleContracts.find(c => c.id === id);
       if (!contract || !canEditInfoContract(contract, user?.id)) throw new Error('Only the contract creator can edit an unlocked contract');
-      const { error } = await supabase.from('project_contracts').update({ [field]: val }).eq('id', id);
+      const { error } = await supabase.from('project_contracts').update(({ [field]: val }) as TablesUpdate<"project_contracts">).eq('id', id);
       if (error) throw error;
       invalidate();
     };
@@ -635,7 +636,7 @@ export default function FinishProjectSetup() {
     const allFields = [...detailFields, ...buildingFields, ...financialFields, ...(isGC ? approvalFields : [])];
     const completeness = Math.round((allFields.filter(f => f.filled).length / allFields.length) * 100);
 
-    const stats: { label: string; value: string; mono?: boolean }[] = [
+    const stats: { label: string; value: string; mono?: boolean | undefined }[] = [
       { label: isGC ? 'Owner contract' : creatorOrgType === 'SUPPLIER' ? 'Supply contract' : 'Your contract', value: contractTotal !== null ? fmt$(contractTotal) : '—', mono: true },
       { label: 'Building', value: [prettify(s?.home_type), (s?.stories ?? s?.floors) ? `${s?.stories ?? s?.floors} story` : null].filter(Boolean).join(' · ') || '—' },
       { label: 'Size', value: s?.total_sqft ? `${Number(s.total_sqft).toLocaleString()} sq ft` : '—', mono: true },
@@ -865,11 +866,11 @@ function InfoCard({ id, title, fields, className, twoCol, canEdit = false, icon 
   id: string;
   title: string;
   fields: { filled: boolean; node: React.ReactNode }[];
-  className?: string;
-  twoCol?: boolean;
-  canEdit?: boolean;
-  icon?: LucideIcon;
-  accent?: string;
+  className?: string | undefined;
+  twoCol?: boolean | undefined;
+  canEdit?: boolean | undefined;
+  icon?: LucideIcon | undefined;
+  accent?: string | undefined;
 }) {
   const [showEmpty, setShowEmpty] = useState(false);
   const filled = fields.filter(f => f.filled);

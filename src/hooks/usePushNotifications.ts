@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
+import { getVapidKey } from "@/lib/getVapidKey.functions";
 
 export interface PushSubscriptionData {
   endpoint: string;
@@ -162,7 +163,7 @@ export function usePushNotifications() {
       }
 
       // Get VAPID public key from backend
-      const { data: vapidKey } = await supabase.functions.invoke('get-vapid-key');
+      const vapidKey = await getVapidKey();
       
       if (!vapidKey?.publicKey) {
         throw new Error('VAPID public key not available');
@@ -287,7 +288,7 @@ function arrayBufferToBase64(buffer: ArrayBuffer) {
   const bytes = new Uint8Array(buffer);
   let binary = '';
   for (let i = 0; i < bytes.byteLength; i++) {
-    binary += String.fromCharCode(bytes[i]);
+    binary += String.fromCharCode(bytes[i]!);
   }
   return window.btoa(binary);
 }

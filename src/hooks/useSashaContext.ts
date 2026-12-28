@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { useDemo } from '@/contexts/DemoContext';
 
 export function useSashaContext(): string {

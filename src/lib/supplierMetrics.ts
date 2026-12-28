@@ -49,7 +49,7 @@ export function isOpenSupplierPO(status?: string | null): boolean {
   return !!status && ['SUBMITTED', 'PRICED', 'ORDERED', 'READY_FOR_DELIVERY'].includes(status);
 }
 
-export function isScheduledSupplierPO(po: { status?: string | null; ready_for_delivery_at?: string | null }): boolean {
+export function isScheduledSupplierPO(po: { status?: string | null | undefined; ready_for_delivery_at?: string | null | undefined }): boolean {
   return ['ORDERED', 'READY_FOR_DELIVERY'].includes(po.status || '') && !!po.ready_for_delivery_at;
 }
 
@@ -59,7 +59,7 @@ export function estimateItemAmount(lineTotal: number | null, taxPercent?: number
 }
 
 /** Credits are realized only when the return is closed, net of restocking. */
-export function realizedReturnCredit(row: { status?: string | null; net_credit_total?: number | null }): number {
+export function realizedReturnCredit(row: { status?: string | null | undefined; net_credit_total?: number | null | undefined }): number {
   return row.status === 'CLOSED' ? row.net_credit_total || 0 : 0;
 }
 
@@ -70,7 +70,7 @@ export function supplierUnbilledAmount(po: Parameters<typeof poOrderedAmount>[0]
 
 /** Shared operational net-days convention; not a statutory lien deadline. */
 export function supplierInvoiceDaysPastDue(invoice: {
-  approved_at?: string | null; submitted_at?: string | null; created_at?: string | null;
+  approved_at?: string | null | undefined; submitted_at?: string | null | undefined; created_at?: string | null | undefined;
 }, now = new Date(), netDays = 30): number {
   const date = invoice.approved_at || invoice.submitted_at || invoice.created_at;
   if (!date) return 0;
@@ -80,8 +80,8 @@ export function supplierInvoiceDaysPastDue(invoice: {
 
 /** Never let advance invoices for one PO offset unapproved deliveries on another. */
 export function supplierCreditExposure(
-  pos: Array<{ id: string; status?: string | null; po_total?: number | null; po_subtotal_total?: number | null; sales_tax_percent?: number | null }>,
-  invoices: Array<{ po_id?: string | null; status?: string | null; total_amount?: number | null }>,
+  pos: Array<{ id: string; status?: string | null | undefined; po_total?: number | null | undefined; po_subtotal_total?: number | null | undefined; sales_tax_percent?: number | null | undefined }>,
+  invoices: Array<{ po_id?: string | null | undefined; status?: string | null | undefined; total_amount?: number | null | undefined }>,
 ): number {
   return pos.reduce((sum, po) => {
     if (!isDeliveredPO(po.status)) return sum;
@@ -107,9 +107,9 @@ export function isReceivedInvoice(status?: string | null): boolean {
  * `po_total` is missing (older rows / RLS-masked totals).
  */
 export function poOrderedAmount(po: {
-  po_total?: number | null;
-  po_subtotal_total?: number | null;
-  sales_tax_percent?: number | null;
+  po_total?: number | null | undefined;
+  po_subtotal_total?: number | null | undefined;
+  sales_tax_percent?: number | null | undefined;
 }): number {
   if (po.po_total != null) return po.po_total;
   const multiplier = 1 + ((po.sales_tax_percent || 0) / 100);
@@ -117,20 +117,20 @@ export function poOrderedAmount(po: {
 }
 
 
-export function sumEstimated(estimates: Array<{ status?: string | null; total_amount?: number | null }>): number {
+export function sumEstimated(estimates: Array<{ status?: string | null | undefined; total_amount?: number | null | undefined }>): number {
   return estimates.reduce((s, e) => (isCountedEstimate(e.status) ? s + (e.total_amount || 0) : s), 0);
 }
 
 export function sumOrdered(
-  pos: Array<{ status?: string | null; po_total?: number | null; sales_tax_percent?: number | null }>,
+  pos: Array<{ status?: string | null | undefined; po_total?: number | null | undefined; sales_tax_percent?: number | null | undefined }>,
 ): number {
   return pos.reduce((s, p) => (isOrderedPO(p.status) ? s + poOrderedAmount(p) : s), 0);
 }
 
-export function sumBilled(invoices: Array<{ status?: string | null; total_amount?: number | null }>): number {
+export function sumBilled(invoices: Array<{ status?: string | null | undefined; total_amount?: number | null | undefined }>): number {
   return invoices.reduce((s, i) => (isBilledInvoice(i.status) ? s + (i.total_amount || 0) : s), 0);
 }
 
-export function sumReceived(invoices: Array<{ status?: string | null; total_amount?: number | null }>): number {
+export function sumReceived(invoices: Array<{ status?: string | null | undefined; total_amount?: number | null | undefined }>): number {
   return invoices.reduce((s, i) => (isReceivedInvoice(i.status) ? s + (i.total_amount || 0) : s), 0);
 }

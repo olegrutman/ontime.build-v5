@@ -1,12 +1,12 @@
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 interface InvoiceOrderApproval {
-  approved_amount?: number | null;
-  tc_submitted_price?: number | null;
+  approved_amount?: number | null | undefined;
+  tc_submitted_price?: number | null | undefined;
 }
 
 interface ViewerBillingBalance {
-  grand_total?: number | null;
+  grand_total?: number | null | undefined;
 }
 
 /** The billing RPC is viewer-scoped; crews must not inherit the upstream sale price. */

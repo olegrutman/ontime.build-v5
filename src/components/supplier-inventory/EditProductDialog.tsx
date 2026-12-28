@@ -1,3 +1,4 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -9,7 +10,7 @@ import { CatalogCategory } from '@/types/supplier';
 
 interface CatalogItem {
   id: string;
-  supplier_id?: string;
+  supplier_id?: string | undefined;
   supplier_sku: string;
   name: string | null;
   description: string;
@@ -24,11 +25,11 @@ interface CatalogItem {
   bundle_type: string | null;
   bundle_qty: number | null;
   uom_default: string;
-  is_active?: boolean;
-  lead_time_days?: number | null;
-  min_order_qty?: number | null;
-  list_price?: number | null;
-  price_uom?: string | null;
+  is_active?: boolean | undefined;
+  lead_time_days?: number | null | undefined;
+  min_order_qty?: number | null | undefined;
+  list_price?: number | null | undefined;
+  price_uom?: string | null | undefined;
 }
 
 
@@ -75,7 +76,7 @@ export function EditProductDialog({ open, onOpenChange, item, onSaved }: Props) 
 
   const validate = (): boolean => {
     const e: Record<string, string> = {};
-    if (!form.description.trim()) e.description = 'Required';
+    if (!form.description.trim()) e["description"] = 'Required';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -84,7 +85,7 @@ export function EditProductDialog({ open, onOpenChange, item, onSaved }: Props) 
     if (!item || !validate()) return;
     setSaving(true);
 
-    const { error } = await supabase.from('catalog_items').update({
+    const { error } = await supabase.from('catalog_items').update(omitUndefined({
       name: form.name || null,
       description: form.description.trim(),
       category: form.category as CatalogCategory,
@@ -102,7 +103,7 @@ export function EditProductDialog({ open, onOpenChange, item, onSaved }: Props) 
       discontinued_at: form.is_active ? null : (item.is_active === false ? undefined : new Date().toISOString()),
       lead_time_days: form.lead_time_days ? parseInt(form.lead_time_days) : null,
       min_order_qty: form.min_order_qty ? Number(form.min_order_qty) : null,
-    }).eq('id', item.id);
+    })).eq('id', item.id);
 
     if (!error) {
       const priceStr = form.list_price.trim();

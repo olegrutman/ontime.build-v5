@@ -6,11 +6,11 @@ export interface CompanyInviteEmailArgs {
   /** Name of the company doing the inviting (shown in the subject and heading). */
   companyName: string;
   /** Optional recipient first/full name. */
-  invitedName?: string | null;
+  invitedName?: string | null | undefined;
   /** Optional project this invitation relates to. */
-  projectName?: string | null;
+  projectName?: string | null | undefined;
   /** Optional role label, e.g. "Subcontractor". */
-  roleLabel?: string | null;
+  roleLabel?: string | null | undefined;
 }
 
 /**

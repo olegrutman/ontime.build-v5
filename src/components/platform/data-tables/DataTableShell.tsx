@@ -10,7 +10,7 @@ interface Props {
   headers: string[];
   onAdd: () => void;
   children: ReactNode;
-  extra?: ReactNode;
+  extra?: ReactNode | undefined;
 }
 
 export function DataTableShell({ title, description, isLoading, headers, onAdd, children, extra }: Props) {

@@ -18,10 +18,10 @@ describe('individual scope completion billing', () => {
     expect(completedItemClaims(items, entries, new Set(['a']), 1800)).toEqual([]);
   });
   it('credits earlier progress billing before billing a completed item', () => {
-    expect(completedItemClaims(items, entries, new Set(), 1000, 400)[0].amount).toBe(600);
+    expect(completedItemClaims(items, entries, new Set(), 1000, 400)[0]!.amount).toBe(600);
   });
   it('does not exceed the remaining approved balance', () => {
-    expect(completedItemClaims(items, entries, new Set(), 250)[0].amount).toBe(250);
+    expect(completedItemClaims(items, entries, new Set(), 250)[0]!.amount).toBe(250);
   });
 });
 describe('item-by-item completion', () => {

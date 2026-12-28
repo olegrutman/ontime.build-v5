@@ -2,8 +2,8 @@ import { ProjectInfoSummary } from './ProjectInfoSummary';
 
 interface ProjectSetupFlowProps {
   projectId: string;
-  projectName?: string;
-  projectType?: string;
+  projectName?: string | undefined;
+  projectType?: string | undefined;
 }
 
 export function ProjectSetupFlow({ projectId }: ProjectSetupFlowProps) {

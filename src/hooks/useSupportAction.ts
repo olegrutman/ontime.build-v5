@@ -12,14 +12,14 @@ interface SupportActionParams {
 async function notifyAffectedUser(params: SupportActionParams) {
   let body: Record<string, unknown> | null = null;
   switch (params.action_type) {
-    case 'RESET_PASSWORD_LINK': body = { kind: 'reset_password', user_id: params.user_id }; break;
-    case 'CREATE_USER_AND_ADD': body = { kind: 'welcome', email: params.email }; break;
+    case 'RESET_PASSWORD_LINK': body = { kind: 'reset_password', user_id: params["user_id"] }; break;
+    case 'CREATE_USER_AND_ADD': body = { kind: 'welcome', email: params["email"] }; break;
     case 'CHANGE_USER_EMAIL':
-      if (params.old_email) body = { kind: 'email_changed', user_id: params.user_id, old_email: params.old_email };
+      if (params["old_email"]) body = { kind: 'email_changed', user_id: params["user_id"], old_email: params["old_email"] };
       break;
     case 'CHANGE_USER_ROLE':
     case 'EDIT_MEMBER_PERMISSIONS':
-      body = { kind: 'access_changed', user_org_role_id: params.user_org_role_id };
+      body = { kind: 'access_changed', user_org_role_id: params["user_org_role_id"] };
       break;
   }
   if (!body) return;

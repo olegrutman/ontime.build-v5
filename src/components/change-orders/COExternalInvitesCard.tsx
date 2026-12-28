@@ -24,7 +24,7 @@ interface COExternalInvitesCardProps {
   coId: string;
   coNumber: string | null;
   coTitle: string;
-  projectName?: string;
+  projectName?: string | undefined;
 }
 
 const PURPOSE_LABELS: Record<string, string> = {

@@ -82,7 +82,7 @@ export function SupplierReceivables({ buckets, velocity, oldestDays }: Props) {
         </div>
         {velocity.length > 1 && (
           <div className="text-[0.65rem] text-muted-foreground mt-1 text-center">
-            {velocity[velocity.length - 1].avgDays > 0 ? `${velocity[velocity.length - 1].avgDays}d avg this month` : 'No data this month'}
+            {velocity[velocity.length - 1]!.avgDays > 0 ? `${velocity[velocity.length - 1]!.avgDays}d avg this month` : 'No data this month'}
           </div>
         )}
       </div>

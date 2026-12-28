@@ -1,5 +1,6 @@
+import { omitUndefined } from "@/lib/omitUndefined";
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { ArrowLeft, Save, Loader2, Sparkles, RefreshCw } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -30,7 +31,7 @@ import {
 } from '@/types/projectWizard';
 
 interface ScopeData {
-  id?: string;
+  id?: string | undefined;
   project_id: string;
   home_type: string | null;
   floors: number | null;
@@ -144,7 +145,7 @@ export default function EditProjectScope() {
       }
 
       setProjectName(project.name);
-      setProjectType(project.project_type);
+      setProjectType(project.project_type!);
 
       // Fetch existing scope
       const { data: scopeData, error: scopeError } = await supabase
@@ -238,18 +239,18 @@ export default function EditProjectScope() {
         const { error } = await supabase
           .from('project_scope_details')
           .update(saveData)
-          .eq('id', scope.id);
+          .eq('id', scope.id!);
 
         if (error) throw error;
       }
 
       // Log activity
-      await supabase.from('project_activity').insert({
+      await supabase.from('project_activity').insert(omitUndefined({
         project_id: id,
         activity_type: 'SCOPE_UPDATED',
         description: 'Project scope details were updated',
         actor_user_id: user?.id,
-      });
+      }));
 
       toast.success('Scope saved successfully');
       navigate(`/project/${id}`);
@@ -300,7 +301,7 @@ export default function EditProjectScope() {
   if (loading) {
     return (
       <AppLayout title="Edit Scope">
-        <div className="container mx-auto px-4 py-6 space-y-6">
+        <div className="w-full min-[1400px]:max-w-[1400px] mx-auto px-4 py-6 space-y-6">
           <Skeleton className="h-10 w-64" />
           <Skeleton className="h-96 w-full" />
         </div>
@@ -310,7 +311,7 @@ export default function EditProjectScope() {
 
   return (
     <AppLayout title={`Edit Scope - ${projectName}`}>
-      <main className="container mx-auto px-4 py-6 space-y-6">
+      <main className="w-full min-[1400px]:max-w-[1400px] mx-auto px-4 py-6 space-y-6">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">

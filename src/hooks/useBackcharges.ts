@@ -1,3 +1,4 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -19,8 +20,8 @@ export interface Backcharge {
   created_at: string;
   updated_at: string;
   // Joined
-  source_co?: { id: string; title: string; co_number: string | null };
-  responsible_org?: { id: string; name: string; type: string } | null;
+  source_co?: { id: string; title: string; co_number: string | null } | undefined;
+  responsible_org?: { id: string; name: string; type: string } | null | undefined;
 }
 
 export function useBackcharges(projectId: string | null) {
@@ -73,18 +74,18 @@ export function useBackcharges(projectId: string | null) {
     mutationFn: async ({ id, status, dispute_note, gc_approved }: {
       id: string;
       status: Backcharge['status'];
-      dispute_note?: string;
-      gc_approved?: boolean;
+      dispute_note?: string | undefined;
+      gc_approved?: boolean | undefined;
     }) => {
       const updates: Record<string, any> = { status };
-      if (dispute_note !== undefined) updates.dispute_note = dispute_note;
+      if (dispute_note !== undefined) updates["dispute_note"] = dispute_note;
       if (gc_approved !== undefined) {
-        updates.gc_approved = gc_approved;
-        if (gc_approved) updates.gc_approved_at = new Date().toISOString();
+        updates["gc_approved"] = gc_approved;
+        if (gc_approved) updates["gc_approved_at"] = new Date().toISOString();
       }
       const { data, error } = await supabase
         .from('backcharges')
-        .update(updates)
+        .update(updates as TablesUpdate<"backcharges">)
         .eq('id', id)
         .select()
         .single();

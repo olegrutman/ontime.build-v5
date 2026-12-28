@@ -4,7 +4,7 @@ import { SurfaceCard, SurfaceCardHeader, SurfaceCardBody } from '@/components/ui
 
 interface COImpactCardProps {
   financials: ProjectFinancials;
-  isTM?: boolean;
+  isTM?: boolean | undefined;
 }
 
 export function COImpactCard({ financials, isTM = false }: COImpactCardProps) {

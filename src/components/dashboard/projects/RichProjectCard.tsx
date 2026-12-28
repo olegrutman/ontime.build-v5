@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { ChevronRight, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { C, fontVal, fontMono, fontLabel, fmt } from '@/components/shared/KpiCard';
 import { computeHealthStatus, type HealthStatus } from '@/components/project/overview/ProjectHealthHero';
@@ -11,17 +11,17 @@ interface RichProjectCardProps {
   revenue: number;
   costs: number;
   paidToYou: number;
-  paidByYou?: number;
+  paidByYou?: number | undefined;
   pendingToCollect: number;
   /** Role-aware label for the "Contract" column. */
-  contractLabel?: string;
+  contractLabel?: string | undefined;
   /** Role-aware label for the "Cost" column. */
-  costLabel?: string;
+  costLabel?: string | undefined;
   nextAction: NextAction;
   /** If true, the cost column is hidden (e.g. FC viewer who shouldn't see upstream pricing). */
-  hideCost?: boolean;
+  hideCost?: boolean | undefined;
   /** False when no cost side is tracked; never present revenue as 100% profit. */
-  marginKnown?: boolean;
+  marginKnown?: boolean | undefined;
 }
 
 const STATUS_PILL: Record<HealthStatus, { bg: string; color: string; label: string }> = {
@@ -65,7 +65,7 @@ export function RichProjectCard({
 
   const completionPct = revenue > 0 ? Math.min(Math.round(((paidToYou + pendingToCollect) / revenue) * 100), 100) : 0;
 
-  const statusPill = PROJECT_STATUS_PILL[projectStatus] || PROJECT_STATUS_PILL.setup;
+  const statusPill = PROJECT_STATUS_PILL[projectStatus] || PROJECT_STATUS_PILL["setup"];
   const healthPill = STATUS_PILL[health];
   const HealthIcon = health === 'green' ? TrendingUp : health === 'red' ? TrendingDown : Minus;
 
@@ -101,10 +101,10 @@ export function RichProjectCard({
             <span style={{
               display: 'inline-flex', alignItems: 'center',
               padding: '2px 7px', borderRadius: 8,
-              background: statusPill.bg, color: statusPill.color,
+              background: statusPill!.bg, color: statusPill!.color,
               fontSize: '0.58rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px',
             }}>
-              {statusPill.label}
+              {statusPill!.label}
             </span>
             <span style={{
               display: 'inline-flex', alignItems: 'center', gap: 4,
@@ -188,7 +188,7 @@ export function RichProjectCard({
   );
 }
 
-function Cell({ label, value, tone = 'ink', suffix }: { label: string; value: string; tone?: 'ink' | 'muted' | 'pos' | 'neg'; suffix?: string }) {
+function Cell({ label, value, tone = 'ink', suffix }: { label: string; value: string; tone?: 'ink' | 'muted' | 'pos' | 'neg' | undefined; suffix?: string | undefined }) {
   const color = tone === 'pos' ? C.green : tone === 'neg' ? C.red : tone === 'muted' ? C.muted : C.ink;
   return (
     <div style={{ minWidth: 0 }}>

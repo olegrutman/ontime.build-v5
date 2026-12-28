@@ -83,7 +83,7 @@ export function RoleStep({ data, onChange, onSubmit, onBack, loading }: Props) {
                   ))}
                 </SelectContent>
               </Select>
-              {errors.trade && <p className="text-xs text-destructive mt-1">{errors.trade}</p>}
+              {errors["trade"] && <p className="text-xs text-destructive mt-1">{errors["trade"]}</p>}
             </div>
 
             {data.trade === 'Other' && (
@@ -96,7 +96,7 @@ export function RoleStep({ data, onChange, onSubmit, onBack, loading }: Props) {
                   placeholder="Enter your trade"
                   className="mt-1"
                 />
-                {errors.tradeCustom && <p className="text-xs text-destructive mt-1">{errors.tradeCustom}</p>}
+                {errors["tradeCustom"] && <p className="text-xs text-destructive mt-1">{errors["tradeCustom"]}</p>}
               </div>
             )}
           </>

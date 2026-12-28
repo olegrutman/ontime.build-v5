@@ -119,7 +119,7 @@ interface AddPhotoSheetProps {
   userId: string;
   lineItems: COLineItem[];
   onUpload: ReturnType<typeof useCOPhotos>['uploadPhoto'];
-  initialPhotoType?: COPhoto['photo_type'];
+  initialPhotoType?: COPhoto['photo_type'] | undefined;
 }
 
 function AddPhotoSheet({ open, onClose, coId, role, userId, lineItems, onUpload, initialPhotoType }: AddPhotoSheetProps) {
@@ -317,7 +317,7 @@ function PhotoTile({ photo, onOpen }: { photo: COPhoto; onOpen: () => void }) {
 interface PhotoViewerProps {
   photo: COPhoto;
   onClose: () => void;
-  onDelete?: () => void;
+  onDelete?: (() => void) | undefined;
 }
 
 

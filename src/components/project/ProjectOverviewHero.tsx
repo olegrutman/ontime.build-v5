@@ -1,17 +1,17 @@
 import { ReactNode } from 'react';
 import { ChevronLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { cn } from '@/lib/utils';
 
 interface ProjectOverviewHeroProps {
   projectName: string;
-  address?: string | null;
+  address?: string | null | undefined;
   status: string;
-  projectType?: string | null;
-  health?: 'healthy' | 'watch' | 'at_risk' | null;
-  rightSlot?: ReactNode;
+  projectType?: string | null | undefined;
+  health?: 'healthy' | 'watch' | 'at_risk' | null | undefined;
+  rightSlot?: ReactNode | undefined;
   /** Secondary utilities (e.g. Re-run setup) rendered in the unified metadata strip. */
-  metaSlot?: ReactNode;
+  metaSlot?: ReactNode | undefined;
 }
 
 const HEALTH_LABELS: Record<string, string> = {

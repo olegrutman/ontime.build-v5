@@ -6,7 +6,7 @@ interface DashboardKPIsProps {
     totalCosts: number;
     paidByYou: number;
     paidToYou: number;
-    receivedToDate?: number;
+    receivedToDate?: number | undefined;
     potentialProfit: number;
     profitMargin: number;
     totalBilled: number;
@@ -14,8 +14,8 @@ interface DashboardKPIsProps {
     incurredToDate: number;
     marginToDate: number;
     marginToDatePct: number;
-    pendingInvoiced?: number;
-    cashPosition?: number;
+    pendingInvoiced?: number | undefined;
+    cashPosition?: number | undefined;
   };
   orgType: string | null;
 }

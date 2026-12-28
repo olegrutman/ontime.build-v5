@@ -5,11 +5,11 @@
  */
 
 export interface CrewWorkload {
-  crew_size?: number | null;
-  days?: number | null;
-  hours_per_day?: number | null;
-  hours?: number | null;
-  pricing_mode?: string | null;
+  crew_size?: number | null | undefined;
+  days?: number | null | undefined;
+  hours_per_day?: number | null | undefined;
+  hours?: number | null | undefined;
+  pricing_mode?: string | null | undefined;
 }
 
 export function fmtHours(n: number): string {

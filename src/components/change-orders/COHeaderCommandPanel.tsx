@@ -4,7 +4,7 @@ import type { CODocumentType } from '@/types/changeOrder';
 
 interface COHeaderCommandPanelProps {
   documentType: CODocumentType;
-  linkedInvoiceNumber?: string | null;
+  linkedInvoiceNumber?: string | null | undefined;
   canCreateInvoice: boolean;
   downloadingPdf: boolean;
   downloadingProposal: boolean;
@@ -12,7 +12,7 @@ interface COHeaderCommandPanelProps {
   onDownloadProposal: () => void;
   onInvoice: () => void;
   onOutsideApproval: () => void;
-  onInviteExternal?: () => void;
+  onInviteExternal?: (() => void) | undefined;
 }
 
 const documentButtonClass = 'h-full min-h-12 w-full justify-start rounded-xl border border-command-foreground/15 bg-command-foreground px-3 py-2.5 text-left text-xs font-semibold text-foreground shadow-sm hover:bg-command-foreground/90 hover:text-foreground sm:whitespace-normal';

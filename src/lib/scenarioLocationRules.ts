@@ -98,7 +98,7 @@ export function filterLevelsForConstraint(levels: string[], constraint: LevelCon
         .map((l) => ({ l, n: Number((l.match(/level\s*(\d+)/i) ?? [])[1] ?? '0') }))
         .filter((x) => x.n > 0)
         .sort((a, b) => b.n - a.n);
-      if (numbered.length) return [numbered[0].l];
+      if (numbered.length) return [numbered[0]!.l];
       return [levels[levels.length - 1]];
     }
     case 'ground_only': {

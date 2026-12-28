@@ -8,7 +8,7 @@ export function formatProposalAddress(value: unknown): string {
   if (typeof value === 'string') return value;
   if (!value || typeof value !== 'object') return '';
   const a = value as Record<string, unknown>;
-  return [a.street ?? a.line1 ?? a.address, a.city, a.state, a.zip ?? a.postal_code].filter(Boolean).join(', ');
+  return [a["street"] ?? a["line1"] ?? a["address"], a["city"], a["state"], a["zip"] ?? a["postal_code"]].filter(Boolean).join(', ');
 }
 export function useProposalParties(projectId: string | undefined) {
   const { userOrgRoles } = useAuth();

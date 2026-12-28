@@ -19,17 +19,17 @@ function formatCurrency(amount: number): string {
 interface QuantityPanelProps {
   product: CatalogProduct;
   onAdd: (item: POWizardV2LineItem) => void;
-  onUpdate?: (item: POWizardV2LineItem) => void;
+  onUpdate?: ((item: POWizardV2LineItem) => void) | undefined;
   onClose: () => void;
-  editingItem?: POWizardV2LineItem | null;
-  estimateUnitPrice?: number | null;
-  estimateItemId?: string | null;
-  estimatePackName?: string | null;
-  hidePricing?: boolean;
-  workspaceMode?: boolean;
-  focusedMode?: boolean;
-  trimWindowCount?: number | null;
-  submitLabel?: string;
+  editingItem?: POWizardV2LineItem | null | undefined;
+  estimateUnitPrice?: number | null | undefined;
+  estimateItemId?: string | null | undefined;
+  estimatePackName?: string | null | undefined;
+  hidePricing?: boolean | undefined;
+  workspaceMode?: boolean | undefined;
+  focusedMode?: boolean | undefined;
+  trimWindowCount?: number | null | undefined;
+  submitLabel?: string | undefined;
 }
 
 export function QuantityPanel({ product, onAdd, onUpdate, onClose, editingItem, estimateUnitPrice, estimateItemId, estimatePackName, hidePricing = false, workspaceMode = false, focusedMode = false, trimWindowCount = null, submitLabel }: QuantityPanelProps) {

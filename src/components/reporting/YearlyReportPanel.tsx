@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router-compat';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { RefreshCw, BarChart3 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
@@ -16,7 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ProjectReportBreakdown } from './ProjectReportBreakdown';
 import { ReportKpiBreakdown } from './ReportKpiBreakdown';
 
-export function YearlyReportPanel({ projectId }: {projectId?:string}) {
+export function YearlyReportPanel({ projectId }: {projectId?:string | undefined}) {
  const { userOrgRoles,permissions,loading }=useAuth();
  const org=userOrgRoles[0]?.organization;
  const [params,setParams]=useSearchParams();

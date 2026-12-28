@@ -16,13 +16,13 @@ interface Props {
   question: WQ;
   value: any;
   onChange: (value: any) => void;
-  answers?: Record<string, any>;
+  answers?: Record<string, any> | undefined;
 }
 
 export function WizardQuestion({ question, value, onChange, answers }: Props) {
   const { label, inputType, options, tag } = question;
   const isGate = tag === 'scope_gate';
-  const hasBasement = answers?.has_basement === 'yes';
+  const hasBasement = answers?.["has_basement"] === 'yes';
 
   return (
     <div
@@ -151,7 +151,7 @@ function renderInput(type: InputType, value: any, options: string[] | undefined,
       const floors: string[] = typeof value === 'object' ? value?.floors || [] : [];
       // Dynamic floor options based on story count
       let storyCount = 1;
-      const storiesVal = answers?.stories;
+      const storiesVal = answers?.["stories"];
       if (typeof storiesVal === 'number') storyCount = Math.max(1, storiesVal);
       else if (storiesVal === '2-story' || storiesVal === '2') storyCount = 2;
       else if (storiesVal === '3') storyCount = 3;

@@ -14,17 +14,17 @@ import { CO_PRICING_PRESENTATION } from '@/lib/coPricingPresentation';
 
 interface COHeaderStripProps {
   /** Crew view: its own pricing agreement replaces the upstream order status. */
-  crewHandoff?: 'not_sent' | 'sent' | 'accepted';
+  crewHandoff?: 'not_sent' | 'sent' | 'accepted' | undefined;
   co: ChangeOrder;
   role: COCreatedByRole;
   myOrgName: string;
-  pricingReadiness?: COPricingReadiness;
-  myOrgId?: string;
+  pricingReadiness?: COPricingReadiness | undefined;
+  myOrgId?: string | undefined;
   fromLabel: string;
   toLabel: string;
-  documentActions?: ReactNode;
+  documentActions?: ReactNode | undefined;
   /** Running-order workspace header: project eyebrow, title first, work and pricing status side by side. */
-  workspace?: { projectName: string; workLabel: string };
+  workspace?: { projectName: string; workLabel: string } | undefined;
 }
 
 export function COHeaderStrip({
@@ -43,7 +43,7 @@ export function COHeaderStrip({
   const isWithdrawn = status === 'withdrawn';
   const userName = co.title && co.title !== co.co_number ? co.title : null;
   const isCreator = !!myOrgId && co.org_id === myOrgId && !isWithdrawn;
-  const summary = (co as { problem_summary?: string | null }).problem_summary ?? '';
+  const summary = (co as { problem_summary?: string | null | undefined }).problem_summary ?? '';
   const canRename = !isCreator && !['approved', 'contracted', 'withdrawn'].includes(status);
   const qc = useQueryClient();
   const [editing, setEditing] = useState(false);
@@ -85,7 +85,7 @@ export function COHeaderStrip({
                 if (event.key === 'Enter') saveTitle();
                 if (event.key === 'Escape') { setDraft(co.title ?? ''); setEditing(false); }
               }}
-              className="mt-2 w-full rounded-md border border-white/20 bg-white/10 px-2 py-1 text-sm text-white outline-none placeholder:text-white/40"
+              className="mt-2 w-full rounded-md border border-white/20 bg-white/10 px-2 py-1 text-sm text-white outline-hidden placeholder:text-white/40"
             />
           ) : canRename ? (
             <button

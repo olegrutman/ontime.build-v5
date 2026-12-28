@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { ChevronRight } from 'lucide-react';
 import { C, fontVal, fontMono, fontLabel, fmt } from '@/components/shared/KpiCard';
 
@@ -52,7 +52,7 @@ export function SupplierProjectSnapshot({ rows, deliveries }: Props) {
       (a, b) =>
         (b.estimate + b.ordered + b.billed) - (a.estimate + a.ordered + a.billed)
     )[0];
-    return best.projectId;
+    return best!.projectId;
   }, [active, rows]);
 
   const [selected, setSelected] = useState<string>(defaultId);

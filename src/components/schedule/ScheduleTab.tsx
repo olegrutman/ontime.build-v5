@@ -479,7 +479,7 @@ export function ScheduleTab({ projectId }: ScheduleTabProps) {
                   </TableHeader>
                   <TableBody>
                     {items.map(item => {
-                      const badge = TYPE_BADGE[item.item_type] || TYPE_BADGE.task;
+                      const badge = TYPE_BADGE[item.item_type] || TYPE_BADGE["task"];
                       return (
                         <TableRow
                           key={item.id}
@@ -492,7 +492,7 @@ export function ScheduleTab({ projectId }: ScheduleTabProps) {
                               {item.sov_item && <span className="text-[10px] text-muted-foreground">SOV: {item.sov_item.item_name}</span>}
                             </div>
                           </TableCell>
-                          <TableCell><Badge variant="secondary" className={badge.className}>{badge.label}</Badge></TableCell>
+                          <TableCell><Badge variant="secondary" className={badge!.className}>{badge!.label}</Badge></TableCell>
                           <TableCell className="text-sm">{format(new Date(item.start_date), 'MMM d, yyyy')}</TableCell>
                           <TableCell className="text-sm">{item.end_date ? format(new Date(item.end_date), 'MMM d, yyyy') : '—'}</TableCell>
                           <TableCell className="text-right text-sm">{item.progress}%</TableCell>

@@ -3,7 +3,7 @@ import { ReturnStatus, RETURN_STATUS_LABELS, RETURN_STATUS_COLORS } from '@/type
 
 interface ReturnStatusBadgeProps {
   status: ReturnStatus;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function ReturnStatusBadge({ status, className }: ReturnStatusBadgeProps) {

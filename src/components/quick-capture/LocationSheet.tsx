@@ -76,7 +76,7 @@ export function LocationSheet({ open, onClose, projectId, onSelect }: LocationSh
                 <div className="text-sm font-semibold text-foreground">{loc.label}</div>
                 <div className="text-xs text-muted-foreground">{loc.sub}</div>
               </div>
-              <MapPin className="h-4 w-4 text-muted-foreground/50 flex-shrink-0" />
+              <MapPin className="h-4 w-4 text-muted-foreground/50 shrink-0" />
             </button>
           ))}
         </div>

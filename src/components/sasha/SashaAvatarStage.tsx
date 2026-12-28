@@ -8,10 +8,10 @@ interface SashaAvatarStageProps {
   /** Sasha is speaking — play the talking clip. */
   speaking: boolean;
   /** The user is talking — show a listening ring. */
-  listening?: boolean;
+  listening?: boolean | undefined;
   /** Waiting on a reply or on voice. */
-  thinking?: boolean;
-  className?: string;
+  thinking?: boolean | undefined;
+  className?: string | undefined;
 }
 
 /**

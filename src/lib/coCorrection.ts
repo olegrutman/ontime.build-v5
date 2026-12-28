@@ -7,15 +7,15 @@ export interface OrderCorrection {
   submitted_version: number | null;
   state: string;
   changed_at: string;
-  submitted_at?: string | null;
+  submitted_at?: string | null | undefined;
   /** update = new daily entries on a running order; revision = a deliberate change to scope, rate or agreed price. */
-  change_kind?: string | null;
-  from_company?: string;
-  to_company?: string;
-  from_type?: string;
-  approved_scope_snapshot?: OrderCorrection['scope_snapshot'] | null;
+  change_kind?: string | null | undefined;
+  from_company?: string | undefined;
+  to_company?: string | undefined;
+  from_type?: string | undefined;
+  approved_scope_snapshot?: OrderCorrection['scope_snapshot'] | null | undefined;
   procurement_snapshot?: unknown;
-  scope_snapshot?: { item: string; description?: string; qty?: number; unit?: string; amount?: number }[];
+  scope_snapshot?: { item: string; description?: string | undefined; qty?: number | undefined; unit?: string | undefined; amount?: number | undefined }[] | undefined;
 }
 
 export function correctionLabel(correction?: OrderCorrection | null): string | null {

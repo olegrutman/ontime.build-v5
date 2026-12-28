@@ -4,7 +4,7 @@ import { WEATHER_CONDITIONS, type WeatherData } from '@/types/dailyLog';
 interface WeatherCardProps {
   weather: WeatherData;
   onChange: (weather: WeatherData) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export function WeatherCard({ weather, onChange, disabled }: WeatherCardProps) {

@@ -5,17 +5,17 @@ import { money, type ProjectLedger } from '@/lib/kpiLedger';
 
 export interface CanonicalKpiExtras {
   /** Who the viewer bills (GC name for a TC, owner for a GC, TC name for an FC). */
-  billsTo?: string;
+  billsTo?: string | undefined;
   /** Who bills the viewer (crew / subs). */
-  paidParties?: string;
-  approvedCOCount?: number;
-  pendingCOCount?: number;
+  paidParties?: string | undefined;
+  approvedCOCount?: number | undefined;
+  pendingCOCount?: number | undefined;
   /** Label swap for T&M projects. */
-  coWord?: 'CO' | 'WO';
-  crewForecastCost?: number;
-  crewActualSpending?: number;
+  coWord?: 'CO' | 'WO' | undefined;
+  crewForecastCost?: number | undefined;
+  crewActualSpending?: number | undefined;
   /** Equipment a General Contractor or Subcontractor logged; already inside the ledger's cost terms. */
-  equipmentSpend?: number;
+  equipmentSpend?: number | undefined;
 }
 
 const pct = (n: number) => `${n.toFixed(n % 1 === 0 ? 0 : 1)}%`;
@@ -24,7 +24,7 @@ const pct = (n: number) => `${n.toFixed(n % 1 === 0 ? 0 : 1)}%`;
  * The six canonical financial cards, identical math for every role. Role-specific
  * cards live in the role overview and use the same `ProjectLedger` terms.
  */
-export function CanonicalKpiGrid({ ledger, extras = {}, children }: { ledger: ProjectLedger; extras?: CanonicalKpiExtras; /** Extra role cards appended to the same grid. */ children?: ReactNode }) {
+export function CanonicalKpiGrid({ ledger, extras = {}, children }: { ledger: ProjectLedger; extras?: CanonicalKpiExtras | undefined; /** Extra role cards appended to the same grid. */ children?: ReactNode | undefined }) {
   const co = extras.coWord ?? 'CO';
   const coPlural = `${co}s`;
   const billsTo = extras.billsTo || 'your client';

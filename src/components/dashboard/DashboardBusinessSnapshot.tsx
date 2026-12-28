@@ -12,8 +12,8 @@ interface DashboardBusinessSnapshotProps {
     outstandingToPay: number;
     outstandingToCollect: number;
   };
-  pendingCOCount?: number;
-  openPOCount?: number;
+  pendingCOCount?: number | undefined;
+  openPOCount?: number | undefined;
 }
 
 export function DashboardBusinessSnapshot({ statusCounts, attentionCount, billing, pendingCOCount = 0, openPOCount = 0 }: DashboardBusinessSnapshotProps) {

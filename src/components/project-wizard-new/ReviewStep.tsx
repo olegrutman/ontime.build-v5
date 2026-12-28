@@ -19,7 +19,7 @@ interface ProjectTeamMember {
 
 interface ReviewStepProps {
   data: NewProjectWizardData;
-  creatorRole?: TeamRole;
+  creatorRole?: TeamRole | undefined;
 }
 
 export function ReviewStepNew({ data, creatorRole = 'General Contractor' }: ReviewStepProps) {

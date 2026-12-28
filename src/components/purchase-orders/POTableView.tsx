@@ -32,8 +32,8 @@ const STATUS_PRIORITY: Record<POStatus, number> = {
 interface POTableViewProps {
   purchaseOrders: PurchaseOrder[];
   onView: (po: PurchaseOrder) => void;
-  onEdit?: (po: PurchaseOrder) => void;
-  onSubmit?: (po: PurchaseOrder) => Promise<void>;
+  onEdit?: ((po: PurchaseOrder) => void) | undefined;
+  onSubmit?: ((po: PurchaseOrder) => Promise<void>) | undefined;
   canCreatePO: boolean;
   canViewPricing: (po: PurchaseOrder) => boolean;
   isInvoiced: (poId: string) => boolean;

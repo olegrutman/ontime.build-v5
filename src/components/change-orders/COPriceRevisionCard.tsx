@@ -18,7 +18,7 @@ interface PriceRevisionProps {
   currentLabor: number;
   onRefresh: () => void;
   /** True when a scope correction version is still awaiting upstream review. */
-  correctionManaged?: boolean;
+  correctionManaged?: boolean | undefined;
 }
 
 /** Shared read + mutation for the pricing-correction workflow. */
@@ -55,7 +55,7 @@ function usePriceRevision({ co, myOrgId, isTC, isGC, currentLabor, onRefresh }: 
       toast.success(approve === undefined ? 'Revised price submitted for approval' : approve ? 'Revised price approved' : 'Revised price rejected; original approval retained');
       onRefresh();
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : String((error as { message?: string }).message ?? 'Could not update the price revision'));
+      toast.error(error instanceof Error ? error.message : String((error as { message?: string | undefined }).message ?? 'Could not update the price revision'));
     } finally { setSaving(false); }
   }
 
@@ -101,7 +101,7 @@ export function COPriceRevisionCard(props: PriceRevisionProps) {
   if (!pending) return null;
 
   const revision = pending;
-  const scope = Array.isArray(revision.scope_snapshot) ? revision.scope_snapshot as { item: string; description?: string; amount: number }[] : [];
+  const scope = Array.isArray(revision.scope_snapshot) ? revision.scope_snapshot as { item: string; description?: string | undefined; amount: number }[] : [];
   return (
     <section className="border border-border rounded-2xl bg-card p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">

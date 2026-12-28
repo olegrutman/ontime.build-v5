@@ -1,3 +1,4 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -57,12 +58,12 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
 
   // Status transition mutation
   const statusMutation = useMutation({
-    mutationFn: async ({ newStatus, extraFields }: { newStatus: ReturnStatus; extraFields?: Record<string, any> }) => {
+    mutationFn: async ({ newStatus, extraFields }: { newStatus: ReturnStatus; extraFields?: Record<string, any> | undefined }) => {
       const update: Record<string, any> = { status: newStatus, ...extraFields };
-      if (newStatus === 'CLOSED') update.closed_at = new Date().toISOString();
+      if (newStatus === 'CLOSED') update["closed_at"] = new Date().toISOString();
       const { data, error } = await supabase
         .from('returns')
-        .update(update)
+        .update(update as TablesUpdate<"returns">)
         .eq('id', returnId)
         .select('id');
       if (error) throw error;

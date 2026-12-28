@@ -12,9 +12,9 @@ export type FieldReportPhoto = Tables<'field_report_photos'>;
 
 interface GalleryProps {
   photos: FieldReportPhoto[];
-  title?: string;
-  onDelete?: (photo: FieldReportPhoto) => void;
-  deletingId?: string | null;
+  title?: string | undefined;
+  onDelete?: ((photo: FieldReportPhoto) => void) | undefined;
+  deletingId?: string | null | undefined;
 }
 
 export function FieldReportPhotoGallery({ photos, title = 'Photos', onDelete, deletingId }: GalleryProps) {
@@ -51,8 +51,8 @@ export function FieldReportPhotoGallery({ photos, title = 'Photos', onDelete, de
 function PhotoTile({ photo, onOpen, onDelete, deleting }: {
   photo: FieldReportPhoto;
   onOpen: () => void;
-  onDelete?: () => void;
-  deleting?: boolean;
+  onDelete?: (() => void) | undefined;
+  deleting?: boolean | undefined;
 }) {
   const url = useSignedUrl('field-report-photos', photo.storage_path);
   return (
@@ -94,7 +94,7 @@ function LargePhoto({ photo }: { photo: FieldReportPhoto }) {
 }
 
 /** Read-only photos from the report item that became this work/material order. */
-export function LinkedFieldReportPhotos({ coId, poId }: { coId?: string; poId?: string }) {
+export function LinkedFieldReportPhotos({ coId, poId }: { coId?: string | undefined; poId?: string | undefined }) {
   const { data: photos = [] } = useQuery({
     queryKey: ['linked-field-report-photos', coId || poId],
     enabled: !!(coId || poId),

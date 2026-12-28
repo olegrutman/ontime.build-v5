@@ -17,10 +17,10 @@ const blank = () => ({ vendor: '', description: '', invoiceNumber: '', entryDate
 type Phase = 'idle' | 'reading' | 'review' | 'error';
 
 async function functionErrorMessage(error: unknown) {
-  const context = (error as { context?: Response })?.context;
+  const context = (error as { context?: Response | undefined })?.context;
   if (context) {
     try {
-      const body = await context.json() as { error?: string };
+      const body = await context.json() as { error?: string | undefined };
       if (body.error) return body.error;
     } catch { /* use the function client's message */ }
   }
@@ -35,8 +35,8 @@ async function functionErrorMessage(error: unknown) {
 export function EquipmentInvoiceUploadPanel({ orgId, orgType, fixedProjectId, onCancel, onSaved }: {
   orgId: string;
   orgType: 'GC' | 'TC' | 'FC';
-  fixedProjectId?: string;
-  onCancel?: () => void;
+  fixedProjectId?: string | undefined;
+  onCancel?: (() => void) | undefined;
   onSaved: (projectId: string) => void;
 }) {
   const { user } = useAuth();

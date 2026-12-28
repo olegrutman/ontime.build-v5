@@ -36,7 +36,7 @@ function formatAnswer(val: any): string {
 
 export function WizardSummary({ buildingType, answers, visibleQuestions, sovLines }: Props) {
   const btInfo = BUILDING_TYPES.find(b => b.slug === buildingType);
-  const contractValue = typeof answers.contract_value === 'number' ? answers.contract_value : 0;
+  const contractValue = typeof answers["contract_value"] === 'number' ? answers["contract_value"] : 0;
 
   // Group questions by phase
   const grouped = new Map<string, WizardQuestion[]>();

@@ -12,21 +12,21 @@ import { useToast } from "@/hooks/use-toast";
 interface ParsedScenario {
   id: string;
   name: string;
-  description?: string | null;
+  description?: string | null | undefined;
   project_types: string[];
   problem_tags: string[];
-  system_tag?: string | null;
-  default_unit?: string | null;
-  default_qty_formula?: string | null;
+  system_tag?: string | null | undefined;
+  default_unit?: string | null | undefined;
+  default_qty_formula?: string | null | undefined;
   sort_order: number;
   lines: Array<{
     line_no: number;
     description: string;
-    catalog_slug?: string | null;
-    qty_expr?: string | null;
-    default_unit?: string | null;
-    role_hint?: "GC" | "TC" | "FC" | null;
-    notes?: string | null;
+    catalog_slug?: string | null | undefined;
+    qty_expr?: string | null | undefined;
+    default_unit?: string | null | undefined;
+    role_hint?: "GC" | "TC" | "FC" | null | undefined;
+    notes?: string | null | undefined;
   }>;
   builder_map: Array<{
     step_no: number;
@@ -66,49 +66,49 @@ function parseWorkbook(wb: XLSX.WorkBook): ParsedScenario[] {
 
   const byId = new Map<string, ParsedScenario>();
   scenarioRows.forEach((row, idx) => {
-    const id = String(row.id ?? row.ID ?? row.scenario_id ?? "").trim();
-    const name = String(row.name ?? row.Name ?? row.title ?? "").trim();
+    const id = String(row["id"] ?? row["ID"] ?? row["scenario_id"] ?? "").trim();
+    const name = String(row["name"] ?? row["Name"] ?? row["title"] ?? "").trim();
     if (!id || !name) return;
     byId.set(id, {
       id,
       name,
-      description: String(row.description ?? "").trim() || null,
-      project_types: splitList(row.project_types ?? row.projects ?? row.project_type),
-      problem_tags: splitList(row.problem_tags ?? row.problems ?? row.tags),
-      system_tag: String(row.system_tag ?? row.system ?? "").trim() || null,
-      default_unit: String(row.default_unit ?? row.unit ?? "").trim() || null,
-      default_qty_formula: String(row.default_qty_formula ?? row.qty_formula ?? "").trim() || null,
-      sort_order: Number(row.sort_order ?? idx) || idx,
+      description: String(row["description"] ?? "").trim() || null,
+      project_types: splitList(row["project_types"] ?? row["projects"] ?? row["project_type"]),
+      problem_tags: splitList(row["problem_tags"] ?? row["problems"] ?? row["tags"]),
+      system_tag: String(row["system_tag"] ?? row["system"] ?? "").trim() || null,
+      default_unit: String(row["default_unit"] ?? row["unit"] ?? "").trim() || null,
+      default_qty_formula: String(row["default_qty_formula"] ?? row["qty_formula"] ?? "").trim() || null,
+      sort_order: Number(row["sort_order"] ?? idx) || idx,
       lines: [],
       builder_map: [],
     });
   });
 
   lineRows.forEach((row, idx) => {
-    const sid = String(row.scenario_id ?? row.id ?? "").trim();
+    const sid = String(row["scenario_id"] ?? row["id"] ?? "").trim();
     const target = byId.get(sid);
     if (!target) return;
-    const role = String(row.role_hint ?? row.role ?? "").trim().toUpperCase();
+    const role = String(row["role_hint"] ?? row["role"] ?? "").trim().toUpperCase();
     target.lines.push({
-      line_no: Number(row.line_no ?? row.line ?? target.lines.length + 1) || target.lines.length + 1,
-      description: String(row.description ?? row.desc ?? "").trim(),
-      catalog_slug: String(row.catalog_slug ?? row.slug ?? "").trim() || null,
-      qty_expr: String(row.qty_expr ?? row.qty ?? "").trim() || null,
-      default_unit: String(row.default_unit ?? row.unit ?? "").trim() || null,
+      line_no: Number(row["line_no"] ?? row["line"] ?? target.lines.length + 1) || target.lines.length + 1,
+      description: String(row["description"] ?? row["desc"] ?? "").trim(),
+      catalog_slug: String(row["catalog_slug"] ?? row["slug"] ?? "").trim() || null,
+      qty_expr: String(row["qty_expr"] ?? row["qty"] ?? "").trim() || null,
+      default_unit: String(row["default_unit"] ?? row["unit"] ?? "").trim() || null,
       role_hint: role === "GC" || role === "TC" || role === "FC" ? (role as any) : null,
-      notes: String(row.notes ?? "").trim() || null,
+      notes: String(row["notes"] ?? "").trim() || null,
     });
   });
 
   mapRows.forEach((row) => {
-    const sid = String(row.scenario_id ?? "").trim();
+    const sid = String(row["scenario_id"] ?? "").trim();
     const target = byId.get(sid);
     if (!target) return;
     target.builder_map.push({
-      step_no: Number(row.step_no ?? row.step ?? target.builder_map.length + 1) ||
+      step_no: Number(row["step_no"] ?? row["step"] ?? target.builder_map.length + 1) ||
         target.builder_map.length + 1,
-      prompt: String(row.prompt ?? row.question ?? "").trim(),
-      child_scenario_ids: splitList(row.child_scenario_ids ?? row.children),
+      prompt: String(row["prompt"] ?? row["question"] ?? "").trim(),
+      child_scenario_ids: splitList(row["child_scenario_ids"] ?? row["children"]),
     });
   });
 

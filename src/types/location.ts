@@ -1,13 +1,13 @@
 // Shared location types used by RFI and other features
 
 export interface LocationData {
-  inside_outside?: 'inside' | 'outside';
-  level?: string;
-  unit?: string;
-  room_area?: string;
-  custom_room_area?: string;
-  exterior_feature?: string;
-  custom_exterior?: string;
+  inside_outside?: 'inside' | 'outside' | undefined;
+  level?: string | undefined;
+  unit?: string | undefined;
+  room_area?: string | undefined;
+  custom_room_area?: string | undefined;
+  exterior_feature?: string | undefined;
+  custom_exterior?: string | undefined;
 }
 
 export const ROOM_AREA_OPTIONS = [

@@ -5,7 +5,7 @@ import type { ScheduleItem } from '@/hooks/useProjectSchedule';
 interface WorkPerformedCardProps {
   scheduleItems: ScheduleItem[];
   onProgressChange: (itemId: string, progress: number) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 const STATUS_CHIPS = ['On Track', 'Delayed', 'Blocked', 'Complete'] as const;
@@ -36,7 +36,7 @@ export function WorkPerformedCard({ scheduleItems, onProgressChange, disabled }:
               max={100}
               step={5}
               disabled={disabled}
-              onValueChange={([val]) => onProgressChange(item.id, val)}
+              onValueChange={([val]) => onProgressChange(item.id, val!)}
               className="w-full"
             />
             {/* No billing or dollar amounts here: Field Reports never show prices. */}

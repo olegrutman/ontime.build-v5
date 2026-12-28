@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { formatDistanceToNow } from 'date-fns';
 import {
   FolderOpen,
@@ -35,7 +35,7 @@ interface NotificationItemProps {
   onClose: () => void;
 }
 
-const typeIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+const typeIcons: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   // Project / org
   PROJECT_INVITE: FolderOpen,
   PROJECT_ADDED: FolderPlus,

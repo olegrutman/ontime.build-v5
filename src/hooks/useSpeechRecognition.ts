@@ -10,8 +10,8 @@ interface SpeechRecognitionHook {
 }
 
 interface UseSpeechRecognitionOptions {
-  lang?: string;
-  silenceTimeout?: number; // ms, default 30000
+  lang?: string | undefined;
+  silenceTimeout?: number | undefined; // ms, default 30000
 }
 
 export function useSpeechRecognition(opts: UseSpeechRecognitionOptions = {}): SpeechRecognitionHook {

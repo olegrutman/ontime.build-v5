@@ -30,9 +30,9 @@ export interface RFIPromptField {
   key: string;
   label: string;
   type: 'input' | 'select' | 'textarea';
-  placeholder?: string;
-  options?: string[]; // for select type
-  unit?: boolean; // show unit selector beside input
+  placeholder?: string | undefined;
+  options?: string[] | undefined; // for select type
+  unit?: boolean | undefined; // show unit selector beside input
 }
 
 export interface RFIQuestionTemplate {
@@ -279,9 +279,9 @@ export const RFI_QUESTION_TEMPLATES: RFIQuestionTemplate[] = [
 export interface RFIWizardData {
   // Step 1: Location
   location_data: LocationData & {
-    custom_room_area?: string;
-    exterior_feature?: string;
-    custom_exterior?: string;
+    custom_room_area?: string | undefined;
+    exterior_feature?: string | undefined;
+    custom_exterior?: string | undefined;
   };
   // Step 2: Category + Template
   category: RFICategory | null;
@@ -330,8 +330,8 @@ export interface ProjectRFI {
   location_data: Record<string, string> | null;
   created_at: string;
   updated_at: string;
-  submitted_by_org?: { name: string } | null;
-  assigned_to_org?: { name: string } | null;
+  submitted_by_org?: { name: string } | null | undefined;
+  assigned_to_org?: { name: string } | null | undefined;
 }
 
 export interface CreateRFIPayload {
@@ -342,7 +342,7 @@ export interface CreateRFIPayload {
   submitted_by_org_id: string;
   submitted_by_user_id: string;
   assigned_to_org_id: string;
-  due_date?: string | null;
-  reference_area?: string | null;
-  location_data?: Record<string, string> | null;
+  due_date?: string | null | undefined;
+  reference_area?: string | null | undefined;
+  location_data?: Record<string, string> | null | undefined;
 }

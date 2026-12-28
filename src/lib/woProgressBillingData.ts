@@ -12,9 +12,9 @@ export interface WoBilledInfo {
 
 export type WoInvoiceLineLike = {
   source_co_id: string | null;
-  source_entry_ids?: string[] | null;
+  source_entry_ids?: string[] | null | undefined;
   current_billed: number | null;
-  description?: string | null;
+  description?: string | null | undefined;
 };
 
 /** Tax is added to the payable invoice total, not to the approved pre-tax work value. */

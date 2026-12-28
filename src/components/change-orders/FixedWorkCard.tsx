@@ -27,7 +27,7 @@ export function FixedWorkCard({ co, canUpdate, pricingReady, completedItems, ite
   itemCount: number;
   performerName: string;
   onSaved: () => void | Promise<unknown>;
-  onCompleted?: (completedOn: string) => void | Promise<unknown>;
+  onCompleted?: ((completedOn: string) => void | Promise<unknown>) | undefined;
 }) {
   const queryClient = useQueryClient();
   const [preview, setPreview] = useState<FixedWorkOrder | null>(null);
@@ -61,7 +61,7 @@ export function FixedWorkCard({ co, canUpdate, pricingReady, completedItems, ite
       await onSaved();
       if (next === 'completed' && on) void Promise.resolve(onCompleted?.(on)).catch(() => toast.warning('Work saved, but the completion alert could not be sent.'));
     } catch (error: unknown) {
-      toast.error((error as { message?: string })?.message || 'Could not update the work status');
+      toast.error((error as { message?: string | undefined })?.message || 'Could not update the work status');
     } finally { setPreview(null); setSaving(null); }
   }
 

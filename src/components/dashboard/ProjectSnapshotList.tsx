@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { formatCurrency, cn } from '@/lib/utils';
 import { ChevronRight, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,7 @@ interface Project {
   userRole: string | null;
   contractValue: number | null;
   pendingActions: number;
-  contract_mode?: string;
+  contract_mode?: string | undefined;
 }
 
 interface AttentionItem {
@@ -53,11 +53,11 @@ interface ProjectSnapshotListProps {
   canCreate: boolean;
   onCreateProject: () => void;
   orgType: string | null;
-  orgId?: string;
-  onArchive?: (id: string) => void;
-  onUnarchive?: (id: string) => void;
-  onStatusChange?: (id: string, status: 'active' | 'on_hold' | 'completed') => void;
-  attentionItems?: AttentionItem[];
+  orgId?: string | undefined;
+  onArchive?: ((id: string) => void) | undefined;
+  onUnarchive?: ((id: string) => void) | undefined;
+  onStatusChange?: ((id: string, status: 'active' | 'on_hold' | 'completed') => void) | undefined;
+  attentionItems?: AttentionItem[] | undefined;
 }
 
 export function ProjectSnapshotList({

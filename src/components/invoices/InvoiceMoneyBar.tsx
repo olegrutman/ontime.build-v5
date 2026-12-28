@@ -10,7 +10,7 @@ interface InvoiceMoneyBarProps {
   /** true when the viewer is the approver / payer side */
   isApprover: boolean;
   /** payment terms in days used to flag overdue (default net 30) */
-  netDays?: number;
+  netDays?: number | undefined;
 }
 
 const LIVE = ['SUBMITTED', 'APPROVED', 'PAID'];
@@ -64,8 +64,8 @@ function Tile({
 }: {
   label: string;
   value: string;
-  sub?: string;
-  tone?: 'default' | 'paid' | 'dark' | 'alert';
+  sub?: string | undefined;
+  tone?: 'default' | 'paid' | 'dark' | 'alert' | undefined;
 }) {
   const isDark = tone === 'dark';
   return (

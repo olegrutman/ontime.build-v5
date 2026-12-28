@@ -13,7 +13,7 @@ import { addApprovedWorkOrderCosts } from '@/lib/tmProjectFinancials';
 
 // contract_sum already includes approved COs (DB trigger). Dashboard cards add
 // approved CO value separately, so contract totals must use the base value.
-const baseSum = (c: { contract_sum?: number | null; co_approved_sum?: number | null }) => baseContractSum(c);
+const baseSum = (c: { contract_sum?: number | null | undefined; co_approved_sum?: number | null | undefined }) => baseContractSum(c);
 
 interface Project {
   id: string;
@@ -105,11 +105,11 @@ export interface RecentDoc {
   projectName: string;
   projectId: string;
   /** Saved parties for the submitted agreement; never infer review from lifecycle alone. */
-  orderOrgId?: string | null;
-  assignedOrgId?: string | null;
-  originatingOrgId?: string | null;
-  viewerOrgId?: string;
-  reviewerName?: string;
+  orderOrgId?: string | null | undefined;
+  assignedOrgId?: string | null | undefined;
+  originatingOrgId?: string | null | undefined;
+  viewerOrgId?: string | undefined;
+  reviewerName?: string | undefined;
 }
 
 export interface ProjectFinancialDetail {

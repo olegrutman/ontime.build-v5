@@ -11,12 +11,12 @@ interface Step {
   key: string;
   label: string;
   at: string | null;
-  by?: string | null;
-  company?: string | null;
+  by?: string | null | undefined;
+  company?: string | null | undefined;
   icon: typeof FileText;
   tone: string;
-  note?: string | null;
-  pendingLabel?: string;
+  note?: string | null | undefined;
+  pendingLabel?: string | undefined;
 }
 
 /** Compact one-line milestone summary used by list rows/cards. */
@@ -60,9 +60,9 @@ export function invoicePaceLabel(invoice: Invoice): string | null {
 
 interface InvoiceTimelineProps {
   invoice: Invoice;
-  refreshKey?: number;
+  refreshKey?: number | undefined;
   /** Resolves a company id to its display name, for payment entries. */
-  companyName?: (orgId: string | null | undefined) => string | null | undefined;
+  companyName?: ((orgId: string | null | undefined) => string | null | undefined) | undefined;
 }
 
 export function InvoiceTimeline({ invoice, refreshKey = 0, companyName }: InvoiceTimelineProps) {
