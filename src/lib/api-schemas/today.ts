@@ -5,6 +5,7 @@ export const TodayItem = z.object({
   id: z.string(),
   kind: z.enum(["invoice", "order", "field_report", "invite"]),
   title: z.string(),
+  projectId: z.uuid(),
   projectName: z.string(),
   // The company that sent it, when the caller may read its name.
   fromCompany: z.string().nullable(),

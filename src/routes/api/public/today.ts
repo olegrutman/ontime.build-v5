@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
+import { siteUrl } from "@/lib/api-site";
 import { orderNeedsReview, Today, toIso, type TodayItem } from "@/lib/api-schemas/today";
 
 type Item = z.input<typeof TodayItem>;
@@ -99,7 +100,7 @@ export const Route = createFileRoute("/api/public/today")({
           const projectById = new Map(projects.data.map((row) => [row.id, row]));
           const companyName = new Map(companies.data.map((row) => [row.id, row.name]));
 
-          const site = (process.env["LOVABLE_SITE_URL"] ?? new URL(request.url).origin).replace(/\/$/, "");
+          const site = siteUrl(request);
           const items: Item[] = [];
           // Practice projects hold sample records only, so nothing in them is really waiting.
           const real = (projectId: string) => projectById.get(projectId)?.is_practice !== true;
@@ -111,6 +112,7 @@ export const Route = createFileRoute("/api/public/today")({
               id: row.id,
               kind: "invoice",
               title: `Invoice ${row.invoice_number}`,
+              projectId: row.project_id,
               projectName: projectName(row.project_id),
               fromCompany: companyName.get(row.project_contracts.from_org_id ?? "") ?? null,
               amount: row.total_amount,
@@ -124,6 +126,7 @@ export const Route = createFileRoute("/api/public/today")({
               id: row.id,
               kind: "order",
               title: row.co_number || row.title || (row.document_type === "WO" ? "Work order" : "Change order"),
+              projectId: row.project_id,
               projectName: projectName(row.project_id),
               fromCompany: companyName.get(row.org_id) ?? null,
               amount: null,
@@ -137,6 +140,7 @@ export const Route = createFileRoute("/api/public/today")({
               id: reportId,
               kind: "field_report",
               title: row.count === 1 ? "Field Report (1 item)" : `Field Report (${row.count} items)`,
+              projectId: row.projectId,
               projectName: projectName(row.projectId),
               fromCompany: companyName.get(row.crewOrgId) ?? null,
               amount: null,
@@ -150,6 +154,7 @@ export const Route = createFileRoute("/api/public/today")({
               id: row.id,
               kind: "invite",
               title: "Project invitation",
+              projectId: row.project_id,
               projectName: projectName(row.project_id),
               fromCompany: null,
               amount: null,

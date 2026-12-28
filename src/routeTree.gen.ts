@@ -49,7 +49,9 @@ import { Route as PlatformSetupRouteImport } from './routes/platform/setup'
 import { Route as ProjectsArchiveRouteImport } from './routes/projects/archive'
 import { Route as SupplierEstimatesRouteImport } from './routes/supplier/estimates'
 import { Route as SupplierInventoryRouteImport } from './routes/supplier/inventory'
+import { Route as ApiPublicAlertsRouteImport } from './routes/api/public/alerts'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicProjectsRouteImport } from './routes/api/public/projects'
 import { Route as ApiPublicTodayRouteImport } from './routes/api/public/today'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ExternalCoApproveTokenRouteImport } from './routes/external/co-approve/$token'
@@ -72,6 +74,7 @@ import { Route as ProjectIdScopeWizardRouteImport } from './routes/project/$id/s
 import { Route as ProjectIdSettingsRouteImport } from './routes/project/$id/settings'
 import { Route as ProjectIdSetupRouteImport } from './routes/project/$id/setup'
 import { Route as ProjectsIdScopeRouteImport } from './routes/projects/$id/scope'
+import { Route as ApiPublicProjectsIdRouteImport } from './routes/api/public/projects.$id'
 import { Route as ProjectIdChangeOrdersBuilderRouteImport } from './routes/project/$id/change-orders/builder'
 import { Route as ProjectIdChangeOrdersGuidedRouteImport } from './routes/project/$id/change-orders/guided'
 import { Route as ProjectIdChangeOrdersIntakeRouteImport } from './routes/project/$id/change-orders/intake'
@@ -80,6 +83,7 @@ import { Route as ProjectIdChangeOrdersStartRouteImport } from './routes/project
 import { Route as ProjectIdProposalsNewRouteImport } from './routes/project/$id/proposals/new'
 import { Route as ProjectIdRfisRfiIdRouteImport } from './routes/project/$id/rfis/$rfiId'
 import { Route as ProjectIdRfisNewRouteImport } from './routes/project/$id/rfis/new'
+import { Route as ApiPublicAlertsIdReadRouteImport } from './routes/api/public/alerts.$id.read'
 import { Route as ProjectIdChangeOrdersCoIdIndexRouteImport } from './routes/project/$id/change-orders/$coId/index'
 import { Route as ProjectIdChangeOrdersCoIdAddItemsRouteImport } from './routes/project/$id/change-orders/$coId/add-items'
 import { Route as ProjectIdChangeOrdersNewIndexRouteImport } from './routes/project/$id/change-orders/new/index'
@@ -287,9 +291,19 @@ const SupplierInventoryRoute = SupplierInventoryRouteImport.update({
   path: '/supplier/inventory',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAlertsRoute = ApiPublicAlertsRouteImport.update({
+  id: '/api/public/alerts',
+  path: '/api/public/alerts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   id: '/api/public/me',
   path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicProjectsRoute = ApiPublicProjectsRouteImport.update({
+  id: '/api/public/projects',
+  path: '/api/public/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicTodayRoute = ApiPublicTodayRouteImport.update({
@@ -403,6 +417,11 @@ const ProjectsIdScopeRoute = ProjectsIdScopeRouteImport.update({
   path: '/projects/$id/scope',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicProjectsIdRoute = ApiPublicProjectsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicProjectsRoute,
+} as any)
 const ProjectIdChangeOrdersBuilderRoute =
   ProjectIdChangeOrdersBuilderRouteImport.update({
     id: '/project/$id/change-orders/builder',
@@ -447,6 +466,11 @@ const ProjectIdRfisNewRoute = ProjectIdRfisNewRouteImport.update({
   id: '/project/$id/rfis/new',
   path: '/project/$id/rfis/new',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAlertsIdReadRoute = ApiPublicAlertsIdReadRouteImport.update({
+  id: '/$id/read',
+  path: '/$id/read',
+  getParentRoute: () => ApiPublicAlertsRoute,
 } as any)
 const ProjectIdChangeOrdersCoIdIndexRoute =
   ProjectIdChangeOrdersCoIdIndexRouteImport.update({
@@ -526,7 +550,9 @@ export interface FileRoutesByFullPath {
   '/supplier/inventory': typeof SupplierInventoryRoute
   '/auth/': typeof AuthIndexRoute
   '/platform/': typeof PlatformIndexRoute
+  '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/external/co-approve/$token': typeof ExternalCoApproveTokenRoute
@@ -549,6 +575,7 @@ export interface FileRoutesByFullPath {
   '/platform/projects/': typeof PlatformProjectsIndexRoute
   '/platform/users/': typeof PlatformUsersIndexRoute
   '/project/$id/': typeof ProjectIdIndexRoute
+  '/api/public/projects/$id': typeof ApiPublicProjectsIdRoute
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
   '/project/$id/change-orders/guided': typeof ProjectIdChangeOrdersGuidedRoute
   '/project/$id/change-orders/intake': typeof ProjectIdChangeOrdersIntakeRoute
@@ -557,6 +584,7 @@ export interface FileRoutesByFullPath {
   '/project/$id/proposals/new': typeof ProjectIdProposalsNewRoute
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
+  '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
   '/project/$id/change-orders/$coId/add-items': typeof ProjectIdChangeOrdersCoIdAddItemsRoute
   '/project/$id/change-orders/new/manual': typeof ProjectIdChangeOrdersNewManualRoute
   '/project/$id/contract/$contractId/scope': typeof ProjectIdContractContractIdScopeRoute
@@ -605,7 +633,9 @@ export interface FileRoutesByTo {
   '/supplier/inventory': typeof SupplierInventoryRoute
   '/auth': typeof AuthIndexRoute
   '/platform': typeof PlatformIndexRoute
+  '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/external/co-approve/$token': typeof ExternalCoApproveTokenRoute
@@ -628,6 +658,7 @@ export interface FileRoutesByTo {
   '/platform/projects': typeof PlatformProjectsIndexRoute
   '/platform/users': typeof PlatformUsersIndexRoute
   '/project/$id': typeof ProjectIdIndexRoute
+  '/api/public/projects/$id': typeof ApiPublicProjectsIdRoute
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
   '/project/$id/change-orders/guided': typeof ProjectIdChangeOrdersGuidedRoute
   '/project/$id/change-orders/intake': typeof ProjectIdChangeOrdersIntakeRoute
@@ -636,6 +667,7 @@ export interface FileRoutesByTo {
   '/project/$id/proposals/new': typeof ProjectIdProposalsNewRoute
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
+  '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
   '/project/$id/change-orders/$coId/add-items': typeof ProjectIdChangeOrdersCoIdAddItemsRoute
   '/project/$id/change-orders/new/manual': typeof ProjectIdChangeOrdersNewManualRoute
   '/project/$id/contract/$contractId/scope': typeof ProjectIdContractContractIdScopeRoute
@@ -685,7 +717,9 @@ export interface FileRoutesById {
   '/supplier/inventory': typeof SupplierInventoryRoute
   '/auth/': typeof AuthIndexRoute
   '/platform/': typeof PlatformIndexRoute
+  '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/external/co-approve/$token': typeof ExternalCoApproveTokenRoute
@@ -708,6 +742,7 @@ export interface FileRoutesById {
   '/platform/projects/': typeof PlatformProjectsIndexRoute
   '/platform/users/': typeof PlatformUsersIndexRoute
   '/project/$id/': typeof ProjectIdIndexRoute
+  '/api/public/projects/$id': typeof ApiPublicProjectsIdRoute
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
   '/project/$id/change-orders/guided': typeof ProjectIdChangeOrdersGuidedRoute
   '/project/$id/change-orders/intake': typeof ProjectIdChangeOrdersIntakeRoute
@@ -716,6 +751,7 @@ export interface FileRoutesById {
   '/project/$id/proposals/new': typeof ProjectIdProposalsNewRoute
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
+  '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
   '/project/$id/change-orders/$coId/add-items': typeof ProjectIdChangeOrdersCoIdAddItemsRoute
   '/project/$id/change-orders/new/manual': typeof ProjectIdChangeOrdersNewManualRoute
   '/project/$id/contract/$contractId/scope': typeof ProjectIdContractContractIdScopeRoute
@@ -766,7 +802,9 @@ export interface FileRouteTypes {
     | '/supplier/inventory'
     | '/auth/'
     | '/platform/'
+    | '/api/public/alerts'
     | '/api/public/me'
+    | '/api/public/projects'
     | '/api/public/today'
     | '/api/public/version'
     | '/external/co-approve/$token'
@@ -789,6 +827,7 @@ export interface FileRouteTypes {
     | '/platform/projects/'
     | '/platform/users/'
     | '/project/$id/'
+    | '/api/public/projects/$id'
     | '/project/$id/change-orders/builder'
     | '/project/$id/change-orders/guided'
     | '/project/$id/change-orders/intake'
@@ -797,6 +836,7 @@ export interface FileRouteTypes {
     | '/project/$id/proposals/new'
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
+    | '/api/public/alerts/$id/read'
     | '/project/$id/change-orders/$coId/add-items'
     | '/project/$id/change-orders/new/manual'
     | '/project/$id/contract/$contractId/scope'
@@ -845,7 +885,9 @@ export interface FileRouteTypes {
     | '/supplier/inventory'
     | '/auth'
     | '/platform'
+    | '/api/public/alerts'
     | '/api/public/me'
+    | '/api/public/projects'
     | '/api/public/today'
     | '/api/public/version'
     | '/external/co-approve/$token'
@@ -868,6 +910,7 @@ export interface FileRouteTypes {
     | '/platform/projects'
     | '/platform/users'
     | '/project/$id'
+    | '/api/public/projects/$id'
     | '/project/$id/change-orders/builder'
     | '/project/$id/change-orders/guided'
     | '/project/$id/change-orders/intake'
@@ -876,6 +919,7 @@ export interface FileRouteTypes {
     | '/project/$id/proposals/new'
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
+    | '/api/public/alerts/$id/read'
     | '/project/$id/change-orders/$coId/add-items'
     | '/project/$id/change-orders/new/manual'
     | '/project/$id/contract/$contractId/scope'
@@ -924,7 +968,9 @@ export interface FileRouteTypes {
     | '/supplier/inventory'
     | '/auth/'
     | '/platform/'
+    | '/api/public/alerts'
     | '/api/public/me'
+    | '/api/public/projects'
     | '/api/public/today'
     | '/api/public/version'
     | '/external/co-approve/$token'
@@ -947,6 +993,7 @@ export interface FileRouteTypes {
     | '/platform/projects/'
     | '/platform/users/'
     | '/project/$id/'
+    | '/api/public/projects/$id'
     | '/project/$id/change-orders/builder'
     | '/project/$id/change-orders/guided'
     | '/project/$id/change-orders/intake'
@@ -955,6 +1002,7 @@ export interface FileRouteTypes {
     | '/project/$id/proposals/new'
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
+    | '/api/public/alerts/$id/read'
     | '/project/$id/change-orders/$coId/add-items'
     | '/project/$id/change-orders/new/manual'
     | '/project/$id/contract/$contractId/scope'
@@ -1004,7 +1052,9 @@ export interface RootRouteChildren {
   SupplierInventoryRoute: typeof SupplierInventoryRoute
   AuthIndexRoute: typeof AuthIndexRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
+  ApiPublicAlertsRoute: typeof ApiPublicAlertsRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicProjectsRoute: typeof ApiPublicProjectsRouteWithChildren
   ApiPublicTodayRoute: typeof ApiPublicTodayRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ExternalCoApproveTokenRoute: typeof ExternalCoApproveTokenRoute
@@ -1325,11 +1375,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupplierInventoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/alerts': {
+      id: '/api/public/alerts'
+      path: '/api/public/alerts'
+      fullPath: '/api/public/alerts'
+      preLoaderRoute: typeof ApiPublicAlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/me': {
       id: '/api/public/me'
       path: '/api/public/me'
       fullPath: '/api/public/me'
       preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/projects': {
+      id: '/api/public/projects'
+      path: '/api/public/projects'
+      fullPath: '/api/public/projects'
+      preLoaderRoute: typeof ApiPublicProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/today': {
@@ -1486,6 +1550,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdScopeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/projects/$id': {
+      id: '/api/public/projects/$id'
+      path: '/$id'
+      fullPath: '/api/public/projects/$id'
+      preLoaderRoute: typeof ApiPublicProjectsIdRouteImport
+      parentRoute: typeof ApiPublicProjectsRoute
+    }
     '/project/$id/change-orders/builder': {
       id: '/project/$id/change-orders/builder'
       path: '/project/$id/change-orders/builder'
@@ -1542,6 +1613,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectIdRfisNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/alerts/$id/read': {
+      id: '/api/public/alerts/$id/read'
+      path: '/$id/read'
+      fullPath: '/api/public/alerts/$id/read'
+      preLoaderRoute: typeof ApiPublicAlertsIdReadRouteImport
+      parentRoute: typeof ApiPublicAlertsRoute
+    }
     '/project/$id/change-orders/$coId/': {
       id: '/project/$id/change-orders/$coId/'
       path: '/project/$id/change-orders/$coId'
@@ -1587,6 +1665,29 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ApiPublicAlertsRouteChildren {
+  ApiPublicAlertsIdReadRoute: typeof ApiPublicAlertsIdReadRoute
+}
+
+const ApiPublicAlertsRouteChildren: ApiPublicAlertsRouteChildren = {
+  ApiPublicAlertsIdReadRoute: ApiPublicAlertsIdReadRoute,
+}
+
+const ApiPublicAlertsRouteWithChildren = ApiPublicAlertsRoute._addFileChildren(
+  ApiPublicAlertsRouteChildren,
+)
+
+interface ApiPublicProjectsRouteChildren {
+  ApiPublicProjectsIdRoute: typeof ApiPublicProjectsIdRoute
+}
+
+const ApiPublicProjectsRouteChildren: ApiPublicProjectsRouteChildren = {
+  ApiPublicProjectsIdRoute: ApiPublicProjectsIdRoute,
+}
+
+const ApiPublicProjectsRouteWithChildren =
+  ApiPublicProjectsRoute._addFileChildren(ApiPublicProjectsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountDeletedRoute: AccountDeletedRoute,
@@ -1628,7 +1729,9 @@ const rootRouteChildren: RootRouteChildren = {
   SupplierInventoryRoute: SupplierInventoryRoute,
   AuthIndexRoute: AuthIndexRoute,
   PlatformIndexRoute: PlatformIndexRoute,
+  ApiPublicAlertsRoute: ApiPublicAlertsRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicProjectsRoute: ApiPublicProjectsRouteWithChildren,
   ApiPublicTodayRoute: ApiPublicTodayRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ExternalCoApproveTokenRoute: ExternalCoApproveTokenRoute,

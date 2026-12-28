@@ -49,11 +49,38 @@ export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`);
 }
 
+export interface GetProjectInput {
+  id: string;
+}
+export interface GetProjectOutput {
+  id: string;
+  name: string;
+  place: string | null;
+  status: string;
+  kind: string | null;
+  role: string | null;
+  updatedAt: string | null;
+  url: string;
+  street: string | null;
+  companies: {
+    id: string;
+    name: string;
+    role: string | null;
+    isMine: boolean;
+  }[];
+}
+/** One project the signed-in person may see, with the companies that have joined it. */
+export function getProject(input: GetProjectInput): Promise<GetProjectOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetProjectOutput>(`/api/public/projects/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetTodayOutput {
   items: {
     id: string;
     kind: "invoice" | "order" | "field_report" | "invite" | "__unknown__";
     title: string;
+    projectId: string;
     projectName: string;
     fromCompany: string | null;
     amount: number | null;
@@ -64,4 +91,47 @@ export interface GetTodayOutput {
 /** What is waiting on the signed-in person's companies across their projects. */
 export function getToday(): Promise<GetTodayOutput> {
   return api.get<GetTodayOutput>(`/api/public/today`).then((data) => _knownEnums(data, {"props":{"items":{"items":{"props":{"kind":{"enum":["invoice","order","field_report","invite"]}}}}}}) as GetTodayOutput);
+}
+
+export interface ListAlertsOutput {
+  alerts: {
+    id: string;
+    title: string;
+    body: string | null;
+    createdAt: string | null;
+    url: string;
+  }[];
+}
+/** The signed-in person's unread alerts, newest first (the website's bell). */
+export function listAlerts(): Promise<ListAlertsOutput> {
+  return api.get<ListAlertsOutput>(`/api/public/alerts`);
+}
+
+export interface ListProjectsOutput {
+  projects: {
+    id: string;
+    name: string;
+    place: string | null;
+    status: string;
+    kind: string | null;
+    role: string | null;
+    updatedAt: string | null;
+    url: string;
+  }[];
+}
+/** The projects the signed-in person's companies own or have joined, running jobs first. */
+export function listProjects(): Promise<ListProjectsOutput> {
+  return api.get<ListProjectsOutput>(`/api/public/projects`);
+}
+
+export interface MarkAlertReadInput {
+  id: string;
+}
+export interface MarkAlertReadOutput {
+  id: string;
+}
+/** Marks one of the signed-in person's alerts as read. */
+export function markAlertRead(input: MarkAlertReadInput): Promise<MarkAlertReadOutput> {
+  const { id, ...rest } = input;
+  return api.post<MarkAlertReadOutput>(`/api/public/alerts/${encodeURIComponent(String(id))}/read`, rest);
 }

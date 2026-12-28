@@ -235,4 +235,5 @@
 - [x] Phone app sign-in with the existing Ontime account by email and password, a signed-in screen with the person's name and companies, and sign-out on this phone only. Checked in Quick view (wrong password, signed in as the owner, sign out) with the data link pointed at this sandbox; not checked on a phone.
 - [ ] Phone app Sign in with Apple and Google buttons — waits on the owner's own Apple developer credentials (or their choice to go without).
 - [ ] Phone app: forgot password, account deletion and privacy screen — needed before store submission.
-- [ ] Phone app first screens on real data: what needs attention today, projects, alerts, account (with account deletion) — after sign-in.
+- [x] Phone app tabs on real data: Today, Projects (with an in-app project screen), Alerts and Account. Checked in Quick view signed in as the owner, light and dark; marking an alert read was not run against real alerts; not checked on a phone.
+- [ ] Phone app in-app work screens: review orders, approve invoices, Field Reports, project numbers — next steps, one at a time.

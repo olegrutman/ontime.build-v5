@@ -16,6 +16,7 @@ import { useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { AuthGate } from "../components/auth-gate";
 import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
@@ -103,14 +104,16 @@ export default function RootLayout() {
                 <OSBridge />
                 <StatusBar style="auto" />
                 <LovableApiGate>
-                  <ExpandHost>
-                    <Stack
-                      screenOptions={{
-                        headerShown: false,
-                        ...platformStackOptions,
-                      }}
-                    />
-                  </ExpandHost>
+                  <AuthGate>
+                    <ExpandHost>
+                      <Stack
+                        screenOptions={{
+                          headerShown: false,
+                          ...platformStackOptions,
+                        }}
+                      />
+                    </ExpandHost>
+                  </AuthGate>
                 </LovableApiGate>
                 <ToastHost />
               </ThemeProvider>
