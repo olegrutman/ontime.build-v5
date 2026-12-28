@@ -13,8 +13,15 @@ import { useFieldOperations } from '@/hooks/useFieldOperations';
 import { useCrewTracker } from '@/hooks/useCrewTracker';
 import { CrewBudgetOverview } from '@/components/project/CrewBudgetOverview';
 import { crewBudgetComparison, withCrewSpending } from '@/lib/crewTracker';
+import { fcOverviewWarnings, type OverviewWarning } from '@/lib/overviewWarnings';
 
 /* ═══════════════════════════════════════════════════ */
+
+const WARNING_COLOR = { red: C.red, yellow: C.yellow, blue: C.blue } as const;
+const WARNING_PILL = { red: 'pr', yellow: 'pw', blue: 'pb' } as const;
+const WARNING_ICON = { money: '💰', delivery: '🚚', rfi: '❓', orders: '📝', schedule: '📅', input: '✋' } as const;
+/** Dresses the shared Overview warnings (lib/overviewWarnings) in the website's colors and icons. */
+const toChip = (w: OverviewWarning) => ({ color: WARNING_COLOR[w.tone], icon: WARNING_ICON[w.kind], title: w.title, sub: w.sub, value: w.value, pill: w.pill, pillType: WARNING_PILL[w.tone] as PillType, tab: w.tab });
 
 interface Props {
   projectId: string;
@@ -205,30 +212,10 @@ export function FCProjectOverview({ projectId, projectName = 'Project', financia
   // Warnings
   const warnings: { color: string; icon: string; title: string; sub: string; value: string; pill: string; pillType: PillType; tab: string }[] = [];
   warnings.push(...fieldOperationsWarnings(fieldOperations.model));
-  if (pendingInvoices.length > 0) {
-    warnings.push({ color: C.yellow, icon: '💰', title: `Invoice Awaiting ${tcName} Approval`, sub: `${pendingInvoices.length} invoice${pendingInvoices.length > 1 ? 's' : ''} submitted`, value: fmt(totalPendingSubmitted), pill: 'Pending', pillType: 'pw', tab: 'invoices' });
-  }
-  if (!isTM && remainingToEarn !== null && remainingToEarn > 0 && (progressPct ?? 0) < 100) {
-    warnings.push({ color: C.blue, icon: '📅', title: 'Work Remaining', sub: `${100 - (progressPct ?? 0)}% of your contract not yet invoiced`, value: fmt(remainingToEarn), pill: 'Upcoming', pillType: 'pb', tab: 'invoices' });
-  }
   const inputRequestedCOs = changeOrders.filter(
     (co: any) => co._inputRequested && !['approved', 'completed', 'contracted', 'rejected'].includes(co.status),
   );
-  if (inputRequestedCOs.length > 0) {
-    warnings.push({
-      color: C.yellow,
-      icon: '✋',
-      title: `${inputRequestedCOs.length} ${isTM ? 'WO' : 'CO'}${inputRequestedCOs.length > 1 ? 's' : ''} need your input`,
-      sub: `${tcName} requested your hours and materials`,
-      value: `${inputRequestedCOs.length}`,
-      pill: 'Action',
-      pillType: 'pw',
-      tab: 'change-orders',
-    });
-  }
-  if (isTM && pendingCOs.length > 0) {
-    warnings.push({ color: C.yellow, icon: '📝', title: `${pendingCOs.length} Pending WO${pendingCOs.length > 1 ? 's' : ''}`, sub: 'Awaiting approval', value: `${pendingCOs.length} WOs`, pill: 'Review', pillType: 'pw', tab: 'change-orders' });
-  }
+  warnings.push(...fcOverviewWarnings({ pendingInvoiceCount: pendingInvoices.length, pendingInvoiceAmount: totalPendingSubmitted, tcName, isTM, remainingToEarn, progressPct, inputRequested: inputRequestedCOs.length, pendingOrders: pendingCOs.length }).map(toChip));
 
   const contractNotice = !contractLoading && !hasContract ? (
     <div style={{ padding: '12px 14px', borderRadius: 12, background: C.amberPale, border: `1px solid ${C.border}`, fontSize: '0.78rem', color: C.muted, ...fontLabel }}>

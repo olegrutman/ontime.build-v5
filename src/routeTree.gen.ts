@@ -96,6 +96,7 @@ import { Route as ApiPublicInvoicesIdRejectRouteImport } from './routes/api/publ
 import { Route as ApiPublicOrdersIdApproveRouteImport } from './routes/api/public/orders.$id.approve'
 import { Route as ApiPublicOrdersIdCrewHoursRouteImport } from './routes/api/public/orders.$id.crew-hours'
 import { Route as ApiPublicOrdersIdSendBackRouteImport } from './routes/api/public/orders.$id.send-back'
+import { Route as ApiPublicProjectsIdOverviewRouteImport } from './routes/api/public/projects.$id.overview'
 import { Route as ProjectIdChangeOrdersCoIdIndexRouteImport } from './routes/project/$id/change-orders/$coId/index'
 import { Route as ProjectIdChangeOrdersCoIdAddItemsRouteImport } from './routes/project/$id/change-orders/$coId/add-items'
 import { Route as ProjectIdChangeOrdersNewIndexRouteImport } from './routes/project/$id/change-orders/new/index'
@@ -552,6 +553,12 @@ const ApiPublicOrdersIdSendBackRoute =
     path: '/send-back',
     getParentRoute: () => ApiPublicOrdersIdRoute,
   } as any)
+const ApiPublicProjectsIdOverviewRoute =
+  ApiPublicProjectsIdOverviewRouteImport.update({
+    id: '/overview',
+    path: '/overview',
+    getParentRoute: () => ApiPublicProjectsIdRoute,
+  } as any)
 const ProjectIdChangeOrdersCoIdIndexRoute =
   ProjectIdChangeOrdersCoIdIndexRouteImport.update({
     id: '/project/$id/change-orders/$coId/',
@@ -659,7 +666,7 @@ export interface FileRoutesByFullPath {
   '/project/$id/': typeof ProjectIdIndexRoute
   '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
-  '/api/public/projects/$id': typeof ApiPublicProjectsIdRoute
+  '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
   '/project/$id/change-orders/guided': typeof ProjectIdChangeOrdersGuidedRoute
   '/project/$id/change-orders/intake': typeof ProjectIdChangeOrdersIntakeRoute
@@ -677,6 +684,7 @@ export interface FileRoutesByFullPath {
   '/api/public/orders/$id/approve': typeof ApiPublicOrdersIdApproveRoute
   '/api/public/orders/$id/crew-hours': typeof ApiPublicOrdersIdCrewHoursRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
+  '/api/public/projects/$id/overview': typeof ApiPublicProjectsIdOverviewRoute
   '/project/$id/change-orders/$coId/add-items': typeof ProjectIdChangeOrdersCoIdAddItemsRoute
   '/project/$id/change-orders/new/manual': typeof ProjectIdChangeOrdersNewManualRoute
   '/project/$id/contract/$contractId/scope': typeof ProjectIdContractContractIdScopeRoute
@@ -754,7 +762,7 @@ export interface FileRoutesByTo {
   '/project/$id': typeof ProjectIdIndexRoute
   '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
-  '/api/public/projects/$id': typeof ApiPublicProjectsIdRoute
+  '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
   '/project/$id/change-orders/guided': typeof ProjectIdChangeOrdersGuidedRoute
   '/project/$id/change-orders/intake': typeof ProjectIdChangeOrdersIntakeRoute
@@ -772,6 +780,7 @@ export interface FileRoutesByTo {
   '/api/public/orders/$id/approve': typeof ApiPublicOrdersIdApproveRoute
   '/api/public/orders/$id/crew-hours': typeof ApiPublicOrdersIdCrewHoursRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
+  '/api/public/projects/$id/overview': typeof ApiPublicProjectsIdOverviewRoute
   '/project/$id/change-orders/$coId/add-items': typeof ProjectIdChangeOrdersCoIdAddItemsRoute
   '/project/$id/change-orders/new/manual': typeof ProjectIdChangeOrdersNewManualRoute
   '/project/$id/contract/$contractId/scope': typeof ProjectIdContractContractIdScopeRoute
@@ -850,7 +859,7 @@ export interface FileRoutesById {
   '/project/$id/': typeof ProjectIdIndexRoute
   '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
-  '/api/public/projects/$id': typeof ApiPublicProjectsIdRoute
+  '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
   '/project/$id/change-orders/guided': typeof ProjectIdChangeOrdersGuidedRoute
   '/project/$id/change-orders/intake': typeof ProjectIdChangeOrdersIntakeRoute
@@ -868,6 +877,7 @@ export interface FileRoutesById {
   '/api/public/orders/$id/approve': typeof ApiPublicOrdersIdApproveRoute
   '/api/public/orders/$id/crew-hours': typeof ApiPublicOrdersIdCrewHoursRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
+  '/api/public/projects/$id/overview': typeof ApiPublicProjectsIdOverviewRoute
   '/project/$id/change-orders/$coId/add-items': typeof ProjectIdChangeOrdersCoIdAddItemsRoute
   '/project/$id/change-orders/new/manual': typeof ProjectIdChangeOrdersNewManualRoute
   '/project/$id/contract/$contractId/scope': typeof ProjectIdContractContractIdScopeRoute
@@ -965,6 +975,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/approve'
     | '/api/public/orders/$id/crew-hours'
     | '/api/public/orders/$id/send-back'
+    | '/api/public/projects/$id/overview'
     | '/project/$id/change-orders/$coId/add-items'
     | '/project/$id/change-orders/new/manual'
     | '/project/$id/contract/$contractId/scope'
@@ -1060,6 +1071,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/approve'
     | '/api/public/orders/$id/crew-hours'
     | '/api/public/orders/$id/send-back'
+    | '/api/public/projects/$id/overview'
     | '/project/$id/change-orders/$coId/add-items'
     | '/project/$id/change-orders/new/manual'
     | '/project/$id/contract/$contractId/scope'
@@ -1155,6 +1167,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/approve'
     | '/api/public/orders/$id/crew-hours'
     | '/api/public/orders/$id/send-back'
+    | '/api/public/projects/$id/overview'
     | '/project/$id/change-orders/$coId/add-items'
     | '/project/$id/change-orders/new/manual'
     | '/project/$id/contract/$contractId/scope'
@@ -1859,6 +1872,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOrdersIdSendBackRouteImport
       parentRoute: typeof ApiPublicOrdersIdRoute
     }
+    '/api/public/projects/$id/overview': {
+      id: '/api/public/projects/$id/overview'
+      path: '/overview'
+      fullPath: '/api/public/projects/$id/overview'
+      preLoaderRoute: typeof ApiPublicProjectsIdOverviewRouteImport
+      parentRoute: typeof ApiPublicProjectsIdRoute
+    }
     '/project/$id/change-orders/$coId/': {
       id: '/project/$id/change-orders/$coId/'
       path: '/project/$id/change-orders/$coId'
@@ -1947,12 +1967,23 @@ const ApiPublicInvoicesRouteChildren: ApiPublicInvoicesRouteChildren = {
 const ApiPublicInvoicesRouteWithChildren =
   ApiPublicInvoicesRoute._addFileChildren(ApiPublicInvoicesRouteChildren)
 
+interface ApiPublicProjectsIdRouteChildren {
+  ApiPublicProjectsIdOverviewRoute: typeof ApiPublicProjectsIdOverviewRoute
+}
+
+const ApiPublicProjectsIdRouteChildren: ApiPublicProjectsIdRouteChildren = {
+  ApiPublicProjectsIdOverviewRoute: ApiPublicProjectsIdOverviewRoute,
+}
+
+const ApiPublicProjectsIdRouteWithChildren =
+  ApiPublicProjectsIdRoute._addFileChildren(ApiPublicProjectsIdRouteChildren)
+
 interface ApiPublicProjectsRouteChildren {
-  ApiPublicProjectsIdRoute: typeof ApiPublicProjectsIdRoute
+  ApiPublicProjectsIdRoute: typeof ApiPublicProjectsIdRouteWithChildren
 }
 
 const ApiPublicProjectsRouteChildren: ApiPublicProjectsRouteChildren = {
-  ApiPublicProjectsIdRoute: ApiPublicProjectsIdRoute,
+  ApiPublicProjectsIdRoute: ApiPublicProjectsIdRouteWithChildren,
 }
 
 const ApiPublicProjectsRouteWithChildren =

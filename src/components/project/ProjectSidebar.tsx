@@ -30,14 +30,10 @@ import { useFeatureEnabled } from '@/components/auth/FeatureGate';
 import { useAuth } from '@/hooks/useAuth';
 import { useSidebarAttention } from '@/hooks/useSidebarAttention';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { projectNavGroups, type ProjectNavEntry } from '@/lib/projectNav';
 
-interface NavItem {
-  key: string;
-  label: string;
+interface NavItem extends ProjectNavEntry {
   icon: React.ElementType;
-  route: string;
-  featureKey?: string | undefined;
-  premium?: boolean | undefined;
 }
 
 interface NavGroup {
@@ -47,86 +43,33 @@ interface NavGroup {
   items: NavItem[];
 }
 
-const ITEMS = {
-  reports: { key: 'reports', label: 'Reports', icon: BarChart3, route: 'reports' },
-  overview: { key: 'overview', label: 'Overview', icon: LayoutDashboard, route: 'overview' },
-  changeOrders: (isTM: boolean): NavItem => ({
-    key: 'change-orders',
-    label: isTM ? 'Work Orders' : 'Change Orders',
-    icon: AlertTriangle,
-    route: 'change-orders',
-    featureKey: 'change_orders',
-  }),
-  invoices: { key: 'invoices', label: 'Invoices', icon: Receipt, route: 'invoices', featureKey: 'invoicing' },
-  purchaseOrders: { key: 'purchase-orders', label: 'Purchase Orders', icon: Package, route: 'purchase-orders', featureKey: 'purchase_orders' },
-  sov: { key: 'sov', label: 'Schedule of Values', icon: DollarSign, route: 'sov', featureKey: 'sov_contracts' },
-  estimates: { key: 'estimates', label: 'Estimates', icon: FileText, route: 'estimates', featureKey: 'supplier_estimates' },
-  schedule: { key: 'schedule', label: 'Schedule', icon: CalendarDays, route: 'schedule', featureKey: 'schedule_gantt', premium: true },
-  dailyReports: { key: 'daily-reports', label: 'Field Reports', icon: PenLine, route: 'daily-reports' },
-  crewTracker: { key: 'crew-tracker', label: 'Crew Tracker', icon: Receipt, route: 'crew-tracker' },
-  rfis: { key: 'rfis', label: 'RFIs', icon: MessageSquareMore, route: 'rfis', premium: true },
-  returns: { key: 'returns', label: 'Returns', icon: RotateCcw, route: 'returns', featureKey: 'returns_tracking' },
-  backcharges: { key: 'backcharges', label: 'Backcharges', icon: AlertTriangle, route: 'backcharges' },
-  paymentApps: { key: 'payment-apps', label: 'Payment Apps', icon: FileText, route: 'payment-apps' },
-  team: { key: 'team', label: 'Team', icon: Users, route: 'team' },
-  projectInfo: { key: 'setup', label: 'Project Info', icon: Settings2, route: 'setup' },
-  settings: { key: 'settings', label: 'Settings', icon: Settings, route: 'settings' },
-} satisfies Record<string, NavItem | ((isTM: boolean) => NavItem)>;
+// The sections and their order live in lib/projectNav (shared with the phone app); the icons are the website's.
+const ICONS: Record<string, React.ElementType> = {
+  reports: BarChart3,
+  overview: LayoutDashboard,
+  'change-orders': AlertTriangle,
+  invoices: Receipt,
+  'purchase-orders': Package,
+  sov: DollarSign,
+  estimates: FileText,
+  schedule: CalendarDays,
+  'daily-reports': PenLine,
+  'crew-tracker': Receipt,
+  rfis: MessageSquareMore,
+  returns: RotateCcw,
+  backcharges: AlertTriangle,
+  'payment-apps': FileText,
+  team: Users,
+  setup: Settings2,
+  settings: Settings,
+};
+const withIcon = (item: ProjectNavEntry): NavItem => ({ ...item, icon: ICONS[item.key] ?? LayoutDashboard });
 
-
-/**
- * Nav is ordered by frequency of use, not by taxonomy:
- *  - primary block (no header) = the 3 places a user lives in daily
- *  - two labelled groups = periodic work
- *  - "More" = long tail, collapsed by default
- * Each destination appears exactly once — no pinned duplicates.
- */
 export function getNavGroups(isTM: boolean, isSupplier: boolean, isFC = false): { groups: NavGroup[]; more: NavItem[] } {
-  if (isSupplier) {
-    return {
-      groups: [
-        { key: 'primary', items: [ITEMS.overview, ITEMS.estimates, ITEMS.purchaseOrders] },
-        { key: 'financials', label: 'Financials', items: [ITEMS.invoices, ITEMS.returns] },
-      ],
-      more: [ITEMS.reports, ITEMS.team, ITEMS.projectInfo, ITEMS.settings],
-    };
-  }
-
-  // Crews execute work and bill their hirer. They never own the
-  // contract-level money surfaces (SOV, POs, backcharges, payment apps).
-  if (isFC) {
-    return {
-      groups: [
-        { key: 'primary', items: [ITEMS.overview, ITEMS.dailyReports, ITEMS.changeOrders(isTM), ITEMS.invoices] },
-        // Crews see the Schedule of Values for their own contract (read-only).
-        ...(!isTM ? [{ key: 'financials', label: 'Financials', items: [ITEMS.sov] }] : []),
-        { key: 'field', label: 'Field', items: [ITEMS.crewTracker, ITEMS.schedule] },
-      ],
-      more: [ITEMS.reports, ITEMS.rfis, ITEMS.team, ITEMS.projectInfo, ITEMS.settings],
-    };
-  }
-
+  const nav = projectNavGroups(isTM, isSupplier, isFC);
   return {
-    groups: [
-      { key: 'primary', items: [ITEMS.overview, ITEMS.dailyReports, ITEMS.changeOrders(isTM), ITEMS.invoices] },
-      {
-        key: 'financials',
-        label: 'Financials',
-        items: [ITEMS.purchaseOrders, ...(!isTM ? [ITEMS.sov] : []), ITEMS.estimates],
-      },
-      { key: 'field', label: 'Field', items: [ITEMS.schedule] },
-    ],
-    more: [
-      ITEMS.reports,
-      ITEMS.rfis,
-      ITEMS.returns,
-      ITEMS.backcharges,
-      ITEMS.paymentApps,
-      ITEMS.team,
-      ITEMS.projectInfo,
-      ITEMS.settings,
-    ],
-
+    groups: nav.groups.map((group) => ({ ...group, items: group.items.map(withIcon) })),
+    more: nav.more.map(withIcon),
   };
 }
 

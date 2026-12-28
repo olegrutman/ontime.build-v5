@@ -1,22 +1,9 @@
 import { type ReactNode } from 'react';
 import { fontMono, KpiCard, type PillType } from '@/components/shared/KpiCard';
-import type { Basis, LedgerTerm } from '@/lib/kpiLedger';
-import { money } from '@/lib/kpiLedger';
+import type { LedgerTerm } from '@/lib/kpiLedger';
+import { BASIS_LABEL, kpiHeadline, kpiPills, type DrilldownRow } from '@/lib/canonicalKpi';
 
-const BASIS_LABEL: Record<Basis, string> = {
-  contract: 'Contract basis · pre-tax',
-  cash: 'Cash basis · tax incl.',
-  forecast: 'Forecast',
-};
-
-export interface DrilldownRow {
-  label: string;
-  value: string;
-  note?: string | undefined;
-  /** Renders greyed — shown for context but excluded from the headline. */
-  excluded?: boolean | undefined;
-  emphasis?: boolean | undefined;
-}
+export type { DrilldownRow };
 
 /**
  * One card grammar for every financial KPI:
@@ -41,14 +28,10 @@ export function FinancialKpiCard({
   footnote?: string | undefined;
   children?: ReactNode | undefined;
 }) {
-  const headline = !term.known ? 'Not set' : (valueOverride ?? money(term.value));
-  const allPills: { type: PillType; text: string }[] = [
-    ...pills,
-    { type: term.basis === 'cash' ? 'pg' : term.basis === 'forecast' ? 'pw' : 'pn', text: BASIS_LABEL[term.basis].split(' · ')[0]! },
-  ];
+  const allPills: { type: PillType; text: string }[] = kpiPills({ term, pills });
 
   return (
-    <KpiCard label={label} value={suffix && term.known ? `${headline} ${suffix}` : headline}
+    <KpiCard label={label} value={kpiHeadline({ term, valueOverride, suffix })}
       sub={term.formula} accent={accent} icon={icon} iconBg={iconBg} idx={idx} pills={allPills}>
       <div className="space-y-3 p-4 sm:p-6">
         <div className="rounded-lg border border-border bg-accent p-3 text-xs text-foreground [overflow-wrap:anywhere]" style={fontMono}>

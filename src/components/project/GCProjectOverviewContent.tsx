@@ -29,6 +29,7 @@ import { baseContractSum } from '@/lib/contractSums';
 
 
 import { parseMoney } from '@/lib/money';
+import { gcOverviewWarnings, type OverviewWarning } from '@/lib/overviewWarnings';
 
 function EditField({ label, value, onSave, type = 'text' }: {
   label: string; value: string; onSave: (v: string) => void; type?: 'text' | 'number' | 'select' | 'textarea' | undefined;
@@ -70,6 +71,12 @@ function EditField({ label, value, onSave, type = 'text' }: {
 }
 
 /* ═══════════════════════════════════════════════════ */
+
+const WARNING_COLOR = { red: C.red, yellow: C.yellow, blue: C.blue } as const;
+const WARNING_PILL = { red: 'pr', yellow: 'pw', blue: 'pb' } as const;
+const WARNING_ICON = { money: '💰', delivery: '🚚', rfi: '❓', orders: '📝', schedule: '📅', input: '✋' } as const;
+/** Dresses the shared Overview warnings (lib/overviewWarnings) in the website's colors and icons. */
+const toChip = (w: OverviewWarning) => ({ color: WARNING_COLOR[w.tone], icon: WARNING_ICON[w.kind], title: w.title, sub: w.sub, value: w.value, pill: w.pill, pillType: WARNING_PILL[w.tone] as PillType, tab: w.tab });
 
 interface Props {
   projectId: string;
@@ -305,18 +312,7 @@ export function GCProjectOverviewContent({ projectId, projectName = 'Project', f
 
   // ─── Warnings ───
   const warnings: { color: string; icon: string; title: string; sub: string; value: string; pill: string; pillType: PillType; tab: string }[] = fieldOperationsWarnings(fieldOperations.model);
-  if (pendingPayableCount > 0) {
-    warnings.push({ color: C.red, icon: '💰', title: `${pendingPayableCount} Invoice${pendingPayableCount > 1 ? 's' : ''} Awaiting Your Approval`, sub: `From ${tcName} + suppliers`, value: fmt(pendingPayableAmount), pill: 'Action Needed', pillType: 'pr', tab: 'invoices' });
-  }
-  if (matPending > 0) {
-    warnings.push({ color: C.yellow, icon: '🚚', title: 'Material Orders Pending Delivery', sub: `${fmt(matPending)} in transit`, value: fmt(matPending), pill: 'Pending', pillType: 'pw', tab: 'purchase-orders' });
-  }
-  if (openRfis.length > 0) {
-    warnings.push({ color: C.blue, icon: '❓', title: `${openRfis.length} Open RFI${openRfis.length > 1 ? 's' : ''}`, sub: 'Respond to open questions', value: `${openRfis.length} RFIs`, pill: 'Action Needed', pillType: 'pb', tab: 'rfis' });
-  }
-  if (pendingCOs.length > 0) {
-    warnings.push({ color: C.yellow, icon: '📝', title: `${pendingCOs.length} Pending ${isTM ? 'Work Order' : 'Change Order'}${pendingCOs.length > 1 ? 's' : ''}`, sub: 'Review and approve', value: `${pendingCOs.length} ${isTM ? 'WOs' : 'COs'}`, pill: 'Review', pillType: 'pw', tab: 'change-orders' });
-  }
+  warnings.push(...gcOverviewWarnings({ pendingPayableCount, pendingPayableAmount, tcName, matPending, openRfis: openRfis.length, pendingOrders: pendingCOs.length, isTM }).map(toChip));
 
   const draftContractVal = parseMoney(contractDraft.value);
 

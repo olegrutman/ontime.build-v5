@@ -2968,6 +2968,624 @@
       }
     },
     {
+      "name": "getProjectOverview",
+      "method": "GET",
+      "path": "/api/public/projects/$id/overview",
+      "file": "src/routes/api/public/projects.$id.overview.ts",
+      "summary": "One project's Overview for the signed-in person's company: health, what needs attention, Field Operations, the money cards and the project menu.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "id",
+          "today"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "address": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "type": "string"
+              },
+              "kind": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "headerHealth": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "healthy",
+                      "watch",
+                      "at_risk"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "workOrders": {
+                "type": "boolean"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "address",
+              "status",
+              "kind",
+              "headerHealth",
+              "workOrders",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "company": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "company"
+            ],
+            "additionalProperties": false
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hero": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "health": {
+                    "type": "string",
+                    "enum": [
+                      "green",
+                      "amber",
+                      "red",
+                      "neutral"
+                    ]
+                  },
+                  "healthLabel": {
+                    "type": "string"
+                  },
+                  "margin": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "marginPct": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "field": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "stats": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "tone": {
+                          "type": "string",
+                          "enum": [
+                            "pos",
+                            "neg",
+                            "neutral"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "value",
+                        "tone"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "health",
+                  "healthLabel",
+                  "margin",
+                  "marginPct",
+                  "summary",
+                  "field",
+                  "stats"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attention": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "tone": {
+                  "type": "string",
+                  "enum": [
+                    "green",
+                    "amber",
+                    "red",
+                    "neutral"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "pill": {
+                  "type": "string"
+                },
+                "opens": {
+                  "type": "string",
+                  "enum": [
+                    "invoices",
+                    "website"
+                  ]
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "tone",
+                "title",
+                "detail",
+                "value",
+                "pill",
+                "opens",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "needsAttention": {
+                    "type": "boolean"
+                  },
+                  "updates": {
+                    "type": "number"
+                  },
+                  "hours": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "blockers": {
+                    "type": "number"
+                  },
+                  "materials": {
+                    "type": "number"
+                  },
+                  "row": {
+                    "type": "object",
+                    "properties": {
+                      "projectId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                      },
+                      "projectName": {
+                        "type": "string"
+                      },
+                      "company": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "tone": {
+                        "type": "string",
+                        "enum": [
+                          "attention",
+                          "done",
+                          "quiet"
+                        ]
+                      },
+                      "blocker": {
+                        "type": "boolean"
+                      },
+                      "pulse": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "date": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "blocker",
+                                "pending",
+                                "released",
+                                "draft",
+                                "none"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "date",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "review",
+                          "continue_draft",
+                          "view_report",
+                          "new_report",
+                          "none"
+                        ]
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "projectId",
+                      "projectName",
+                      "company",
+                      "status",
+                      "tone",
+                      "blocker",
+                      "pulse",
+                      "action",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "needsAttention",
+                  "updates",
+                  "hours",
+                  "blockers",
+                  "materials",
+                  "row"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "formula": {
+                  "type": "string"
+                },
+                "basis": {
+                  "type": "string"
+                },
+                "pills": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "tone": {
+                        "type": "string",
+                        "enum": [
+                          "green",
+                          "amber",
+                          "red",
+                          "neutral"
+                        ]
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "tone",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "note": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "excluded": {
+                        "type": "boolean"
+                      },
+                      "emphasis": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "value",
+                      "note",
+                      "excluded",
+                      "emphasis"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "footnote": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "headline",
+                "formula",
+                "basis",
+                "pills",
+                "rows",
+                "footnote"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "menu": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "badge": {
+                        "type": "number"
+                      },
+                      "opens": {
+                        "type": "string",
+                        "enum": [
+                          "overview",
+                          "invoices",
+                          "website"
+                        ]
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "label",
+                      "badge",
+                      "opens",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "isMine": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "role",
+                "isMine"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "project",
+          "viewer",
+          "notice",
+          "hero",
+          "attention",
+          "field",
+          "cards",
+          "menu",
+          "companies"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getToday",
       "method": "GET",
       "path": "/api/public/today",
@@ -5806,12 +6424,16 @@
     "src/lib/api-schemas/home.ts": "sha256:6e6d6a9bd77e5a7d0fef751478a28df1c912a9b716d666f66ffb15d394599798",
     "src/lib/api-schemas/invoices.ts": "sha256:8b3f732c72f3aadee340871bf9ef7b246e642ebf2f1212cc8bb0d808600c640b",
     "src/lib/api-schemas/orders.ts": "sha256:e039d0d9edd0cfd889a13086a9b23337436e57bb82550844b53a9a2dabcb0516",
+    "src/lib/api-schemas/project-overview.ts": "sha256:9e80eec96e6f482a475a9be0b2b621b328637c3990377d3d6a3345f91bbbe6ac",
     "src/lib/api-schemas/projects.ts": "sha256:a96371b565c1f9eb2d3dc6e5d19fb278474df191c80acba9c2709f836f88ce4e",
     "src/lib/api-schemas/today.ts": "sha256:cf3854850e8726907f76ca6ba9672fc8c0874aa86fba23ef5903d5a40b181250",
     "src/lib/api-site.ts": "sha256:7e1dbf2883b7688ebcc92e52472fb91399c5e6de8d3b8d3c3628ae19d3e1cd8e",
+    "src/lib/canonicalKpi.ts": "sha256:3ec80b7608d48e8aa45c7f200f8e5b98f2f2049aa15f7829dee410b2d47279c4",
     "src/lib/contractSums.ts": "sha256:0095eb873d3943f8d52e7d9bf9ca64edbdd9ba34b8ebf0ff201b374e5620497a",
+    "src/lib/crewTracker.ts": "sha256:33f3e530c0e3594cf5504997b39f5bcce839d8c025ea720229703b819f469495",
     "src/lib/dashboardData.ts": "sha256:d349c966f98cf8c23f38021e29ce1dfa4611b814e5591cbdf75ee2d2c4bc16dd",
     "src/lib/dashboardPendingInvoices.ts": "sha256:685443b543189746e09dec7be00bbc9dcdd956dd2953db51bed9a4d44e16b335",
+    "src/lib/equipmentCost.ts": "sha256:e5762c8e29e319869074526c8d655b8d2d1de995a2cd6d263df40bc64dd81558",
     "src/lib/fcPricingBase.ts": "sha256:403202a55fcfc4cd880588b946693d2656eb6c2871d7735a5e2a9e9e08eff9fc",
     "src/lib/fieldOperations.ts": "sha256:6b7db430cb46c6adc99e4151b3b673cdfb3dbb9449ea3b89ca5058a68f7a0b6e",
     "src/lib/invoiceIntegrity.ts": "sha256:179ee5596359376332457944b64cff2f7b572321f8b2e1b972044beaf7896fe8",
@@ -5819,12 +6441,18 @@
     "src/lib/kpiLedger.ts": "sha256:c922245c08fac24321daad92ae687adefc596a31d54832aa30a451aba8a4a155",
     "src/lib/money.ts": "sha256:4464b8cc804103696a744fe9f1d29d40eb499d879e69ca2667418d385ae194f4",
     "src/lib/moneyShort.ts": "sha256:447d3a4b1c265dde599046241e98f205445d9c4a9d9cd6499e3ae03cc0ee75f4",
+    "src/lib/overviewWarnings.ts": "sha256:abc7ca820b375e3c221f09c1dd0422794a3b96d856346b99fddc6d13fa2ab582",
     "src/lib/ownerContract.ts": "sha256:e50ae4060638eed1a9db8feb27124678d73849bf955f88cfaff3a480520b5902",
     "src/lib/phone-home.server.ts": "sha256:d4d21f3ad37942aed15a5c66a42826f8a399ce38e2757c218e9ce6dc30226182",
     "src/lib/phone-invoices.server.ts": "sha256:7dd05dad540755272249dbed23b676ec213b65f73172e2a4513b39c4e6958403",
     "src/lib/phone-orders.server.ts": "sha256:aaa5f74a0d87b526e9d9f6e7cf1943b97eabc083913ec6c7c59b267daba2ea34",
+    "src/lib/phone-project.server.ts": "sha256:dd31a8c04aa07a8abfff2b29edca06840debbbbc9637b8223f1ab8a38a4c4aba",
+    "src/lib/projectFinancialsData.ts": "sha256:79a82f1b2a5ac97d56375a6f41b6b669923c1dcfafd8afb69d83507aa8142eac",
     "src/lib/projectHealth.ts": "sha256:1856a9cc2c61e068da5a1131717270f0c0b96f8b8eff2c3e9ccc3f8faceac924",
+    "src/lib/projectNav.ts": "sha256:0fd977cb99dd89c6fb7e4b6290d10c0e3d3c6de6175e8a31152643b375098a95",
+    "src/lib/sidebarAttention.ts": "sha256:a70c004aee161ff9e4072ee740a847d5a791fb805c6839ed2747dcdb224df0df",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/lib/supplierMetrics.ts": "sha256:4749cff355397462d8f8f1a57cd9514c13376bd49f08557b58bd82bc10c1fc6d",
     "src/lib/tmProjectFinancials.ts": "sha256:faa84315a556a6dc8d3339e8d4937fe1b5fd6c48334f7611ad26ff35d1670f31",
     "src/routes/api/public/alerts.$id.read.ts": "sha256:a52d7f7a5e918162ca83efb1c1f7aacf3d1a158dca0d0de4e0620def39a86bde",
     "src/routes/api/public/alerts.ts": "sha256:531085d5b7da0ff9873aa18cb1273ebe16ec55b409a5d8d4f08217adc9af5ef9",
@@ -5841,6 +6469,7 @@
     "src/routes/api/public/orders.$id.crew-hours.ts": "sha256:331cc0b4e07fa0c0401a7b9306b76ede45bec122eee65288602707b155a6c2ae",
     "src/routes/api/public/orders.$id.send-back.ts": "sha256:6eb06bed3a91183551244abfe9ec8cf12bd6c1fa94431ccc9ef8d9bf999b2c44",
     "src/routes/api/public/orders.$id.ts": "sha256:4ea32c8d2d3a797b7f42707c505b8bf9b9793c692a10811de23a36d7411d0dbc",
+    "src/routes/api/public/projects.$id.overview.ts": "sha256:cd35bc39ae543caf6117d56eb2b8d375789b163312144bf86021da2f82561a86",
     "src/routes/api/public/projects.$id.ts": "sha256:bc2d8ffc7d887ddbcf834f1c99441b2a0f0af78fb01ca4b4259b62d12ec2869c",
     "src/routes/api/public/projects.ts": "sha256:7c8525880e052c952724b71eb5786514bcbca82e0230cbdc737d8830e7e26b1b",
     "src/routes/api/public/today.ts": "sha256:d86bcc514c5cafc6e8f8b6b1f20b2c48c19711c5a47d858c3870017d84b41020",

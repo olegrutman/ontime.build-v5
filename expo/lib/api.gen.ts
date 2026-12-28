@@ -496,6 +496,112 @@ export function getProject(input: GetProjectInput): Promise<GetProjectOutput> {
   return api.get<GetProjectOutput>(`/api/public/projects/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"money":{"anyOf":{"object":{"props":{"health":{"enum":["green","amber","red","neutral"]}}}}},"nextAction":{"anyOf":{"object":{"props":{"tone":{"enum":["urgent","normal","neutral"]},"opens":{"enum":["order","invoice","project"]}}}}}}}) as GetProjectOutput);
 }
 
+export interface GetProjectOverviewInput {
+  id: string;
+  today: string;
+}
+export interface GetProjectOverviewOutput {
+  project: {
+    id: string;
+    name: string;
+    address: string | null;
+    status: string;
+    kind: string | null;
+    headerHealth: "healthy" | "watch" | "at_risk" | "__unknown__" | null;
+    workOrders: boolean;
+    url: string;
+  };
+  viewer: {
+    kind: string;
+    company: string | null;
+  };
+  notice: string | null;
+  hero: {
+    health: "green" | "amber" | "red" | "neutral" | "__unknown__";
+    healthLabel: string;
+    margin: number | null;
+    marginPct: number | null;
+    summary: string;
+    field: string | null;
+    stats: {
+      label: string;
+      value: string;
+      tone: "pos" | "neg" | "neutral" | "__unknown__";
+    }[];
+  } | null;
+  attention: {
+    key: string;
+    tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+    title: string;
+    detail: string;
+    value: string;
+    pill: string;
+    opens: "invoices" | "website" | "__unknown__";
+    url: string;
+  }[];
+  field: {
+    needsAttention: boolean;
+    updates: number;
+    hours: number | null;
+    blockers: number;
+    materials: number;
+    row: {
+      projectId: string;
+      projectName: string;
+      company: string;
+      status: string;
+      tone: "attention" | "done" | "quiet" | "__unknown__";
+      blocker: boolean;
+      pulse: {
+        date: string;
+        status: "blocker" | "pending" | "released" | "draft" | "none" | "__unknown__";
+      }[];
+      action: "review" | "continue_draft" | "view_report" | "new_report" | "none" | "__unknown__";
+      url: string;
+    };
+  } | null;
+  cards: {
+    key: string;
+    label: string;
+    headline: string;
+    formula: string;
+    basis: string;
+    pills: {
+      tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+      text: string;
+    }[];
+    rows: {
+      label: string;
+      value: string;
+      note: string | null;
+      excluded: boolean;
+      emphasis: boolean;
+    }[];
+    footnote: string | null;
+  }[];
+  menu: {
+    title: string | null;
+    items: {
+      key: string;
+      label: string;
+      badge: number;
+      opens: "overview" | "invoices" | "website" | "__unknown__";
+      url: string;
+    }[];
+  }[];
+  companies: {
+    id: string;
+    name: string;
+    role: string | null;
+    isMine: boolean;
+  }[];
+}
+/** One project's Overview for the signed-in person's company: health, what needs attention, Field Operations, the money cards and the project menu. */
+export function getProjectOverview(input: GetProjectOverviewInput): Promise<GetProjectOverviewOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetProjectOverviewOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/overview` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"project":{"props":{"headerHealth":{"anyOf":{"string":{"enum":["healthy","watch","at_risk"]}}}}},"hero":{"anyOf":{"object":{"props":{"health":{"enum":["green","amber","red","neutral"]},"stats":{"items":{"props":{"tone":{"enum":["pos","neg","neutral"]}}}}}}}},"attention":{"items":{"props":{"tone":{"enum":["green","amber","red","neutral"]},"opens":{"enum":["invoices","website"]}}}},"field":{"anyOf":{"object":{"props":{"row":{"props":{"tone":{"enum":["attention","done","quiet"]},"pulse":{"items":{"props":{"status":{"enum":["blocker","pending","released","draft","none"]}}}},"action":{"enum":["review","continue_draft","view_report","new_report","none"]}}}}}}},"cards":{"items":{"props":{"pills":{"items":{"props":{"tone":{"enum":["green","amber","red","neutral"]}}}}}}},"menu":{"items":{"props":{"items":{"items":{"props":{"opens":{"enum":["overview","invoices","website"]}}}}}}}}}) as GetProjectOverviewOutput);
+}
+
 export interface GetTodayOutput {
   items: {
     id: string;

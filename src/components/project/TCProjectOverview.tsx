@@ -27,6 +27,7 @@ import { useFieldOperations } from '@/hooks/useFieldOperations';
 
 
 import { parseMoney } from '@/lib/money';
+import { tcOverviewWarnings, type OverviewWarning } from '@/lib/overviewWarnings';
 
 function EditField({ label, value, onSave, type = 'text' }: {
   label: string; value: string; onSave: (v: string) => void; type?: 'text' | 'number' | 'select' | 'textarea' | undefined;
@@ -67,6 +68,12 @@ function EditField({ label, value, onSave, type = 'text' }: {
 }
 
 /* ═══════════════════════════════════════════════════ */
+
+const WARNING_COLOR = { red: C.red, yellow: C.yellow, blue: C.blue } as const;
+const WARNING_PILL = { red: 'pr', yellow: 'pw', blue: 'pb' } as const;
+const WARNING_ICON = { money: '💰', delivery: '🚚', rfi: '❓', orders: '📝', schedule: '📅', input: '✋' } as const;
+/** Dresses the shared Overview warnings (lib/overviewWarnings) in the website's colors and icons. */
+const toChip = (w: OverviewWarning) => ({ color: WARNING_COLOR[w.tone], icon: WARNING_ICON[w.kind], title: w.title, sub: w.sub, value: w.value, pill: w.pill, pillType: WARNING_PILL[w.tone] as PillType, tab: w.tab });
 
 interface Props {
   projectId: string;
@@ -431,18 +438,7 @@ export function TCProjectOverview({ projectId, projectName = 'Project', financia
 
   // ─── Warnings ───
   const warnings: { color: string; icon: string; title: string; sub: string; value: string; pill: string; pillType: PillType; tab: string }[] = fieldOperationsWarnings(fieldOperations.model);
-  if (totalPendingSubmittedFromGC > 0) {
-    warnings.push({ color: C.yellow, icon: '💰', title: `Invoice Awaiting ${gcName} Approval`, sub: `${pendingFromGCCount} invoice${pendingFromGCCount > 1 ? 's' : ''} pending`, value: fmt(totalPendingSubmittedFromGC), pill: `Chasing ${gcName}`, pillType: 'pw', tab: 'invoices' });
-  }
-  if (fcPendingSubmitted > 0) {
-    warnings.push({ color: C.red, icon: '💰', title: `${fcName || 'Crew'} Invoice Awaiting Your Approval`, sub: `${fcPendingCount} invoice${fcPendingCount > 1 ? 's' : ''} from ${fcName || 'Crew'} / suppliers`, value: fmt(fcPendingSubmitted), pill: `You owe ${fcName || 'Crew'}`, pillType: 'pr', tab: 'invoices' });
-  }
-  if (openRfis.length > 0) {
-    warnings.push({ color: C.blue, icon: '❓', title: `${openRfis.length} Open RFI${openRfis.length > 1 ? 's' : ''} Need Response`, sub: `${gcName} waiting on answers`, value: `${openRfis.length} RFIs`, pill: 'Action Needed', pillType: 'pb', tab: 'rfis' });
-  }
-  if (pendingCOs.length > 0) {
-    warnings.push({ color: C.yellow, icon: '📝', title: `${pendingCOs.length} Pending ${isTM ? 'Work Order' : 'Change Order'}${pendingCOs.length > 1 ? 's' : ''}`, sub: 'Review and approve', value: `${pendingCOs.length} ${isTM ? 'WOs' : 'COs'}`, pill: 'Review', pillType: 'pw', tab: 'change-orders' });
-  }
+  warnings.push(...tcOverviewWarnings({ receivablesPendingAmount: totalPendingSubmittedFromGC, receivablesPendingCount: pendingFromGCCount, gcName, payablesPendingAmount: fcPendingSubmitted, payablesPendingCount: fcPendingCount, fcName, openRfis: openRfis.length, pendingOrders: pendingCOs.length, isTM }).map(toChip));
   // ─── Team data ───
   const [team, setTeam] = useState<{ id: string; role: string; invited_org_name: string | null; invited_name: string | null; invited_email: string | null; status: string }[]>([]);
   const [addDialogOpen, setAddDialogOpen] = useState(false);

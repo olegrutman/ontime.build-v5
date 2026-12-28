@@ -1,8 +1,8 @@
 import { SymbolView } from "expo-symbols";
-import * as WebBrowser from "expo-web-browser";
 import { useCallback, useState } from "react";
 import { Pressable, RefreshControl, SectionList, View } from "react-native";
 
+import { FieldCount, FieldProject } from "@/components/field-operations";
 import { Pill } from "@/components/pill";
 import { ListSkeleton, LoadFailed, RowSeparator, SectionTitle, WaitingRow } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
@@ -21,7 +21,6 @@ import { waitingSections } from "@/lib/waiting";
 
 type Overview = NonNullable<GetHomeOutput["overview"]>;
 type FieldOps = NonNullable<GetHomeOutput["fieldOperations"]>;
-type FieldRow = FieldOps["rows"][number];
 
 const mono = { fontVariant: ["tabular-nums" as const] };
 
@@ -123,73 +122,6 @@ function HealthCard({ overview }: { overview: Overview }) {
             </View>
           ))}
         </View>
-      ) : null}
-    </View>
-  );
-}
-
-const ACTION_LABEL: Record<string, string> = {
-  review: "Review",
-  continue_draft: "Continue draft",
-  view_report: "View report",
-  new_report: "New Field Report",
-};
-
-// Field Operations stays on the app's own navy and amber: amber is something open, ink is received, a faint block is nothing.
-const PULSE: Record<string, string> = {
-  blocker: "bg-accent",
-  pending: "bg-accent",
-  released: "bg-foreground",
-  draft: "border-hairline border-muted-foreground bg-card",
-  none: "bg-muted",
-};
-
-function FieldCount({ value, label, alert }: { value: string | number; label: string; alert?: boolean }) {
-  return (
-    <View accessible accessibilityLabel={`${value} ${label}`} className="flex-row items-baseline gap-inline">
-      <Text className={cn("font-mono text-[17px] leading-[22px]", alert && "text-amber-700 dark:text-accent")} style={mono}>
-        {value}
-      </Text>
-      <Text variant="caption">{label}</Text>
-    </View>
-  );
-}
-
-function FieldProject({ row }: { row: FieldRow }) {
-  const label = ACTION_LABEL[row.action];
-  return (
-    <View className="gap-stack px-inset py-item">
-      <View className="flex-row items-start gap-item">
-        <View className="flex-1">
-          <Text className="font-body-semibold">{row.projectName}</Text>
-          <Text variant="caption">{row.company}</Text>
-        </View>
-        <View className={cn("rounded-full px-2 py-[3px]", row.tone === "attention" ? "bg-accent" : "bg-secondary")}>
-          <Text
-            className={cn(
-              "font-body-semibold text-[11px] uppercase leading-[14px] tracking-wide",
-              row.tone === "attention" ? "text-accent-foreground" : row.tone === "done" ? "text-foreground" : "text-muted-foreground",
-            )}
-          >
-            {row.status}
-          </Text>
-        </View>
-      </View>
-      <View accessible accessibilityLabel={`${row.projectName} five-day pulse`} className="flex-row gap-inline">
-        {row.pulse.map((day) => (
-          <View key={day.date} className={cn("h-[8px] flex-1 rounded-full", PULSE[day.status] ?? "bg-muted")} />
-        ))}
-      </View>
-      {label ? (
-        <Button
-          variant={row.action === "review" || row.action === "continue_draft" ? "default" : "tinted"}
-          accessibilityRole="link"
-          accessibilityLabel={`${label}, ${row.projectName}`}
-          accessibilityHint="Opens on the Ontime website"
-          onPress={() => void WebBrowser.openBrowserAsync(row.url)}
-        >
-          {label}
-        </Button>
       ) : null}
     </View>
   );

@@ -62,6 +62,7 @@ import { DailyReportsPage } from '@/components/field-reports/DailyReportsPage';
 import { useToast } from '@/hooks/use-toast';
 import { FeatureGate, useFeatureEnabled } from '@/components/auth/FeatureGate';
 import { useProjectFinancials } from '@/hooks/useProjectFinancials';
+import { projectHeaderHealth } from '@/lib/overviewWarnings';
 import { COListPage } from '@/components/change-orders/COListPage';
 import { BackchargesList } from '@/components/backcharges/BackchargesList';
 import PaymentApplicationsPage from '@/pages/PaymentApplicationsPage';
@@ -312,18 +313,8 @@ export default function ProjectHome() {
   }
 
   const projectStatus = project.status || 'draft';
-  const showMaterials = financials.isGCMaterialResponsible || financials.isTCMaterialResponsible;
-
-  // Compute health label for dark header
-  const healthReasons: string[] = [];
-  if (showMaterials && financials.materialEstimateTotal && financials.materialOrdered > financials.materialEstimateTotal) {
-    healthReasons.push('material');
-  }
-  if (financials.outstanding > 0 && financials.billedToDate > 0 && (financials.outstanding / financials.billedToDate) * 100 > 50) {
-    healthReasons.push('billing');
-  }
-  if (financials.materialOrderedPending > 0) healthReasons.push('delivery');
-  const healthLabel = healthReasons.length >= 2 ? 'at_risk' as const : healthReasons.length === 1 ? 'watch' as const : 'healthy' as const;
+  // Health label for the dark header (rule shared with the phone app).
+  const healthLabel = projectHeaderHealth(financials);
 
   const formattedAddress = project.address
     ? [project.address.street, project.address.city, project.address.state, project.address.zip].filter(Boolean).join(', ')
