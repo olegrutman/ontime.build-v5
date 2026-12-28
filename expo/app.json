@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Ontime.Build V5",
+    "slug": "p0472b31b63924b41a53c39449b9a1426",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "p0472b31b63924b41a53c39449b9a1426",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.ontimebuildv5.t78wkt"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font"
+    ],
+    "android": {
+      "package": "app.ontimebuildv5.t78wkt"
+    }
+  }
+}
