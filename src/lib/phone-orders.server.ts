@@ -26,6 +26,7 @@ import { coBillableTotals, coOrderTotals, contractMaterialResponsibility } from 
 import { snapshotCOSubmission } from "./coSubmitSnapshot";
 import { siteUrl } from "./api-site";
 import { orderSheet, orderViewer } from "./phone-order-list.server";
+import { buildPricing } from "./phone-order-pricing.server";
 
 type Db = SupabaseClient<Database>;
 type Detail = z.input<typeof OrderDetail>;
@@ -222,22 +223,31 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
 
   // The rest of the order's page. A failure here must not take the review buttons away.
   let page: Awaited<ReturnType<typeof orderSheet>> | null = null;
+  let priceEntry: Detail["priceEntry"] = null;
   try {
     const viewer = await orderViewer(supabase, userId, row.project_id, [row.assigned_to_org_id, row.org_id]);
     const saved = await readOrderRows(supabase, row.id, row.project_id, viewer.coV4);
-    page = await orderSheet({
-      db: supabase,
-      viewer,
-      header: saved.header,
-      lineItems: saved.lineItems,
-      labor: saved.labor,
-      materials: saved.materials,
-      equipment: saved.equipment,
-      collaborators: allCollaborators.data,
-      current: saved.billable.billableGrandTotal,
-      materialsBy: saved.billable.matResp,
-      equipmentBy: saved.billable.eqResp,
-    });
+    // The page and the price entry are read side by side, and one failing never takes the other away.
+    const [sheet, entry] = await Promise.allSettled([
+      orderSheet({
+        db: supabase,
+        viewer,
+        header: saved.header,
+        lineItems: saved.lineItems,
+        labor: saved.labor,
+        materials: saved.materials,
+        equipment: saved.equipment,
+        collaborators: allCollaborators.data,
+        current: saved.billable.billableGrandTotal,
+        materialsBy: saved.billable.matResp,
+        equipmentBy: saved.billable.eqResp,
+      }),
+      buildPricing({ db: supabase, viewer, saved, collaborators: allCollaborators.data }),
+    ]);
+    if (sheet.status === "fulfilled") page = sheet.value;
+    else console.warn("Order page details were not loaded:", sheet.reason instanceof Error ? sheet.reason.message : sheet.reason);
+    if (entry.status === "fulfilled") priceEntry = entry.value?.view ?? null;
+    else console.warn("Order price entry was not loaded:", entry.reason instanceof Error ? entry.reason.message : entry.reason);
   } catch (error) {
     console.warn("Order page details were not loaded:", error instanceof Error ? error.message : error);
   }
@@ -284,6 +294,7 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
     toCompany: row.assigned_to_org_id ? (company.get(row.assigned_to_org_id)?.name ?? null) : null,
     createdAt: toIso(row.created_at),
     sheet: page?.sheet ?? null,
+    priceEntry,
     url: `${siteUrl(request)}/project/${row.project_id}/change-orders/${row.id}`,
   };
 

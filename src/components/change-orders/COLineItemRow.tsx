@@ -1,3 +1,4 @@
+import { tcItemPricingLocked } from '@/lib/coEditRights';
 import { CODescriptionEditor } from './CODescriptionEditor';
 import { useEffect, useState, forwardRef } from 'react';
 import { Button } from '@/components/ui/button';
@@ -404,7 +405,7 @@ export const COLineItemRow = forwardRef<HTMLDivElement, COLineItemRowProps>(func
   const isPriced = entryCount > 0 || totalForRole > 0;
   // Once the order is submitted upstream the subcontractor's price is frozen —
   // no provisional confirm or new billable entries until recall.
-  const tcPricingLocked = isTC && ['submitted', 'approved', 'rejected', 'contracted'].includes(coStatus ?? '');
+  const tcPricingLocked = tcItemPricingLocked(isTC, coStatus);
   const showProvisional = !isPriced && canAddLabor && isTC && !tcPricingLocked && provisionalAmount > 0;
   const showInternalCell = (isTC || isFC || (isGC && markupVisibility === 'detailed')) && (roleCostTotal > 0 || hasMargin);
 

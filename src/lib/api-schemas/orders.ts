@@ -1,6 +1,7 @@
 import { z } from "zod/v4";
 
 import { canSeeActivityAmount, coActionText } from "../coActivity";
+import { OrderPricing } from "./order-pricing";
 import { orderNeedsReview, type OrderParties } from "./today";
 
 /** One scope item of an order, with the reviewing company's decision when there is one. */
@@ -125,6 +126,8 @@ export const OrderDetail = z.object({
   toCompany: z.string().nullable().optional(),
   createdAt: z.iso.datetime({ offset: true }).nullable().optional(),
   sheet: OrderSheet.nullable().optional(),
+  // What this company may enter on the order from the phone; null when it prices nothing here.
+  priceEntry: OrderPricing.nullable().optional(),
   url: z.string(),
 });
 

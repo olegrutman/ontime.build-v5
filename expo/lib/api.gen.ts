@@ -56,6 +56,616 @@ export function acceptInvitation(input: AcceptInvitationInput): Promise<AcceptIn
   return api.post<AcceptInvitationOutput>(`/api/public/invitations/${encodeURIComponent(String(projectId))}/accept`, rest);
 }
 
+export interface AddOrderEquipmentInput {
+  id: string;
+  description: string;
+  duration?: string;
+  cost: number;
+  markupPercent?: number;
+}
+export interface AddOrderEquipmentOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
+  url: string;
+}
+/** Adds equipment to an order, for the company that provides equipment on it. */
+export function addOrderEquipment(input: AddOrderEquipmentInput): Promise<AddOrderEquipmentOutput> {
+  const { id, ...rest } = input;
+  return api.post<AddOrderEquipmentOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/equipment`, rest);
+}
+
+export interface AddOrderLaborInput {
+  id: string;
+  itemId: string;
+  mode: "hourly" | "lump_sum";
+  date: string;
+  hours?: number;
+  workers?: number;
+  days?: number;
+  hoursPerDay?: number;
+  rate?: number;
+  flat?: number;
+  markupPercent?: number;
+}
+export interface AddOrderLaborOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
+  url: string;
+}
+/** Adds one of the caller's company's own billable entries (hours or a flat rate) to an item of an order. */
+export function addOrderLabor(input: AddOrderLaborInput): Promise<AddOrderLaborOutput> {
+  const { id, ...rest } = input;
+  return api.post<AddOrderLaborOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/labor`, rest);
+}
+
+export interface AddOrderMaterialInput {
+  id: string;
+  unit: string;
+  description: string;
+  quantity: number;
+  unitCost?: number;
+  markupPercent?: number;
+}
+export interface AddOrderMaterialOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
+  url: string;
+}
+/** Adds a material to an order, for the company that provides materials on it. */
+export function addOrderMaterial(input: AddOrderMaterialInput): Promise<AddOrderMaterialOutput> {
+  const { id, ...rest } = input;
+  return api.post<AddOrderMaterialOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/materials`, rest);
+}
+
 export interface ApproveInvoiceInput {
   id: string;
 }
@@ -238,6 +848,87 @@ export interface ApproveOrderOutput {
       detail: string | null;
       amount: number | null;
     }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
   } | null;
   url: string;
 }
@@ -519,6 +1210,87 @@ export interface ForwardOrderOutput {
       detail: string | null;
       amount: number | null;
     }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
   } | null;
   url: string;
 }
@@ -811,6 +1583,87 @@ export interface GetOrderOutput {
       detail: string | null;
       amount: number | null;
     }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
   } | null;
   url: string;
 }
@@ -1482,6 +2335,600 @@ export function removeInvoicePayment(input: RemoveInvoicePaymentInput): Promise<
   return api.post<RemoveInvoicePaymentOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/payment-remove`, rest);
 }
 
+export interface RemoveOrderEquipmentInput {
+  id: string;
+  rowId: string;
+}
+export interface RemoveOrderEquipmentOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
+  url: string;
+}
+/** Removes equipment the caller's company added to an order. */
+export function removeOrderEquipment(input: RemoveOrderEquipmentInput): Promise<RemoveOrderEquipmentOutput> {
+  const { id, rowId, ...rest } = input;
+  return api.delete<RemoveOrderEquipmentOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/equipment/${encodeURIComponent(String(rowId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface RemoveOrderLaborInput {
+  id: string;
+  entryId: string;
+}
+export interface RemoveOrderLaborOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
+  url: string;
+}
+/** Removes one of the caller's company's own billable entries while it is not locked or invoiced. */
+export function removeOrderLabor(input: RemoveOrderLaborInput): Promise<RemoveOrderLaborOutput> {
+  const { id, entryId, ...rest } = input;
+  return api.delete<RemoveOrderLaborOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/labor/${encodeURIComponent(String(entryId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface RemoveOrderMaterialInput {
+  id: string;
+  rowId: string;
+}
+export interface RemoveOrderMaterialOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
+  url: string;
+}
+/** Removes a material the caller's company added to an order. */
+export function removeOrderMaterial(input: RemoveOrderMaterialInput): Promise<RemoveOrderMaterialOutput> {
+  const { id, rowId, ...rest } = input;
+  return api.delete<RemoveOrderMaterialOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/materials/${encodeURIComponent(String(rowId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface ReviewCrewHoursInput {
   id: string;
   submissionId: string;
@@ -1599,6 +3046,87 @@ export interface ReviewCrewHoursOutput {
       detail: string | null;
       amount: number | null;
     }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
   } | null;
   url: string;
 }
@@ -1797,12 +3325,492 @@ export interface SendBackOrderOutput {
       amount: number | null;
     }[];
   } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
   url: string;
 }
 /** Rejects an order waiting on the signed-in person's company, or returns a crew's order for correction, with a reason. */
 export function sendBackOrder(input: SendBackOrderInput): Promise<SendBackOrderOutput> {
   const { id, ...rest } = input;
   return api.post<SendBackOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/send-back`, rest);
+}
+
+export interface SetOrderItemCompletionInput {
+  id: string;
+  itemId: string;
+  completed: boolean;
+  completedOn?: string;
+}
+export interface SetOrderItemCompletionOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
+  url: string;
+}
+/** Marks one item of an order completed on a given day, or reopens it. Never approves a price or bills. */
+export function setOrderItemCompletion(input: SetOrderItemCompletionInput): Promise<SetOrderItemCompletionOutput> {
+  const { id, ...rest } = input;
+  return api.post<SetOrderItemCompletionOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/item-completion`, rest);
+}
+
+export interface SetOrderWorkInput {
+  id: string;
+  status: "in_progress" | "completed";
+  completedOn?: string;
+}
+export interface SetOrderWorkOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
+  url: string;
+}
+/** Sets the whole order's work status: in progress, or completed with every unfinished item. Never approves a price or bills. */
+export function setOrderWork(input: SetOrderWorkInput): Promise<SetOrderWorkOutput> {
+  const { id, ...rest } = input;
+  return api.post<SetOrderWorkOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/work`, rest);
 }
 
 export interface StartOrderDraftInput {
@@ -1816,4 +3824,615 @@ export interface StartOrderDraftOutput {
 export function startOrderDraft(input: StartOrderDraftInput): Promise<StartOrderDraftOutput> {
   const { id, ...rest } = input;
   return api.post<StartOrderDraftOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/order-drafts`, rest);
+}
+
+export interface UpdateOrderEquipmentInput {
+  id: string;
+  rowId: string;
+  description: string;
+  duration?: string;
+  cost: number;
+  markupPercent?: number;
+}
+export interface UpdateOrderEquipmentOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
+  url: string;
+}
+/** Changes equipment the caller's company added to an order. */
+export function updateOrderEquipment(input: UpdateOrderEquipmentInput): Promise<UpdateOrderEquipmentOutput> {
+  const { id, rowId, ...rest } = input;
+  return api.patch<UpdateOrderEquipmentOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/equipment/${encodeURIComponent(String(rowId))}`, rest);
+}
+
+export interface UpdateOrderLaborInput {
+  id: string;
+  entryId: string;
+  mode: "hourly" | "lump_sum";
+  date: string;
+  hours?: number;
+  workers?: number;
+  days?: number;
+  hoursPerDay?: number;
+  rate?: number;
+  flat?: number;
+  markupPercent?: number;
+}
+export interface UpdateOrderLaborOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
+  url: string;
+}
+/** Changes one of the caller's company's own billable entries while it is not locked or invoiced. */
+export function updateOrderLabor(input: UpdateOrderLaborInput): Promise<UpdateOrderLaborOutput> {
+  const { id, entryId, ...rest } = input;
+  return api.patch<UpdateOrderLaborOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/labor/${encodeURIComponent(String(entryId))}`, rest);
+}
+
+export interface UpdateOrderMaterialInput {
+  id: string;
+  rowId: string;
+  description: string;
+  quantity: number;
+  unitCost?: number;
+  markupPercent?: number;
+}
+export interface UpdateOrderMaterialOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
+  url: string;
+}
+/** Changes a material the caller's company added to an order. */
+export function updateOrderMaterial(input: UpdateOrderMaterialInput): Promise<UpdateOrderMaterialOutput> {
+  const { id, rowId, ...rest } = input;
+  return api.patch<UpdateOrderMaterialOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/materials/${encodeURIComponent(String(rowId))}`, rest);
 }

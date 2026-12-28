@@ -1,3 +1,4 @@
+import { MATERIAL_UNITS } from '@/lib/coProcurementLists';
 import { useRoleLabelsContext } from '@/contexts/RoleLabelsContext';
 import { VoiceInputButton } from '@/components/VoiceInputButton';
 import { useState, useEffect, useRef, useCallback, useMemo, type ReactNode } from 'react';
@@ -31,7 +32,7 @@ import { getNteEntryStatus } from '@/lib/coPricingPresentation';
 import { fillMissingSkus } from '@/lib/poLineSku';
 import { SUPPLIER_PROJECT_ACCESS_MESSAGE } from '@/lib/coSupplierAccess';
 
-const UOM_OPTIONS = ['ea', 'LF', 'SF', 'SQ', 'bag', 'box', 'sheet', 'roll', 'gal', 'lb', 'ton', 'hr'];
+const UOM_OPTIONS = MATERIAL_UNITS;
 
 interface COMaterialsPanelProps {
   coId: string;

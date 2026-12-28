@@ -1,11 +1,12 @@
-import { Stack } from "expo-router";
+import { Stack, useFocusEffect, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Choice } from "@/components/choice";
 import { CrewHoursReview } from "@/components/crew-hours-review";
+import { ItemPricing, ProcurementList, WorkActions } from "@/components/order-pricing";
 import { OrderTrail } from "@/components/order-trail";
 import { LoadFailed, RowSeparator, SectionTitle } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
@@ -17,6 +18,7 @@ import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { dayLabel } from "@/lib/invoice-review";
 import { decisionFailure } from "@/lib/order-failure";
+import { rememberOrder, takeOrder } from "@/lib/order-pricing";
 import { formatMoney, parseMarkup, priceWithMarkup } from "@/lib/order-review";
 import { historyWhen, hoursLabel } from "@/lib/orders-view";
 import { space, useThemeColors } from "@/lib/theme";
@@ -66,6 +68,17 @@ export function OrderScreen({ id }: { id: string }) {
     "This order isn't available to your account.",
   );
   const order: Order | null = load.state === "ready" ? load.data : null;
+  const router = useRouter();
+  useEffect(() => {
+    if (order) rememberOrder(order);
+  }, [order]);
+  // A change saved on a form screen shows the moment the person is back; the quiet refresh then confirms it.
+  useFocusEffect(
+    useCallback(() => {
+      const changed = takeOrder(id);
+      if (changed) setData(() => changed);
+    }, [id, setData]),
+  );
 
   const [step, setStep] = useState<Step>("idle");
   const [saving, setSaving] = useState(false);
@@ -279,13 +292,16 @@ export function OrderScreen({ id }: { id: string }) {
           <View>
             <SectionTitle>Work progress</SectionTitle>
             <Facts rows={work} />
+            {order?.priceEntry ? <WorkActions order={order} work={order.priceEntry.work} onSaved={(saved) => setData(() => saved)} /> : null}
           </View>
         ) : null}
 
         {order && order.items.length > 0 ? (
           <View>
             <SectionTitle>{order.items.length === 1 ? "Work" : `Work (${order.items.length} items)`}</SectionTitle>
-            {order.items.map((item, index) => (
+            {order.items.map((item, index) => {
+              const priced = order.priceEntry?.items.find((row) => row.id === item.id);
+              return (
               <View key={item.id}>
                 {index > 0 ? <RowSeparator /> : null}
                 <View className="px-margin py-item">
@@ -314,38 +330,56 @@ export function OrderScreen({ id }: { id: string }) {
                       Completed {dayLabel(item.completedOn)}
                     </Text>
                   ) : null}
+                  {priced ? <ItemPricing order={order} itemId={item.id} itemName={item.name} priced={priced} onSaved={(saved) => setData(() => saved)} /> : null}
                 </View>
               </View>
-            ))}
+              );
+            })}
           </View>
         ) : null}
 
         {sheet ? (
           <View>
             <SectionTitle>{`Materials · ${sheet.materialsBy}`}</SectionTitle>
-            {sheet.materials.length === 0 ? <Text className="px-margin text-muted-foreground">No materials recorded.</Text> : null}
-            {sheet.materials.map((item, index) => (
-              <View key={item.id}>
-                {index > 0 ? <RowSeparator /> : null}
-                <View className="min-h-[44px] flex-row items-start gap-item px-margin py-item">
-                  <Text className="flex-1">{item.description}</Text>
-                  <Text className="font-mono text-[15px] leading-[20px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-                    {item.quantity}
-                  </Text>
-                </View>
-              </View>
-            ))}
+            <ProcurementList
+              empty="No materials recorded."
+              rows={
+                order?.priceEntry
+                  ? order.priceEntry.materials.rows.map((row) => ({
+                      id: row.id,
+                      title: row.description,
+                      detail: [`${row.quantity.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${row.unit}`.trim(), row.unitCost != null ? `${formatMoney(row.unitCost)} each` : row.canEdit ? "Not priced" : null, row.markupPercent ? `${row.markupPercent}% markup` : null]
+                        .filter(Boolean)
+                        .join(" · "),
+                      amount: row.amount,
+                      canEdit: row.canEdit,
+                    }))
+                  : sheet.materials.map((row) => ({ id: row.id, title: row.description, detail: row.quantity, amount: null, canEdit: false }))
+              }
+              note={order?.priceEntry?.materials.note ?? null}
+              addLabel={order?.priceEntry?.materials.canAdd ? "Add material" : null}
+              onAdd={() => order && router.push({ pathname: "/order-material/[id]", params: { id: order.id } })}
+              onEdit={(row) => order && router.push({ pathname: "/order-material/[id]", params: { id: order.id, row } })}
+            />
             <SectionTitle>{`Equipment · ${sheet.equipmentBy}`}</SectionTitle>
-            {sheet.equipment.length === 0 ? <Text className="px-margin text-muted-foreground">No equipment recorded.</Text> : null}
-            {sheet.equipment.map((item, index) => (
-              <View key={item.id}>
-                {index > 0 ? <RowSeparator /> : null}
-                <View className="min-h-[44px] justify-center px-margin py-item">
-                  <Text>{item.description}</Text>
-                  {item.note ? <Text variant="caption">{item.note}</Text> : null}
-                </View>
-              </View>
-            ))}
+            <ProcurementList
+              empty="No equipment recorded."
+              rows={
+                order?.priceEntry
+                  ? order.priceEntry.equipment.rows.map((row) => ({
+                      id: row.id,
+                      title: row.description,
+                      detail: [row.duration, row.markupPercent ? `${row.markupPercent}% markup` : null].filter(Boolean).join(" · ") || null,
+                      amount: row.amount,
+                      canEdit: row.canEdit || row.canRemove === true,
+                    }))
+                  : sheet.equipment.map((row) => ({ id: row.id, title: row.description, detail: row.note, amount: null, canEdit: false }))
+              }
+              note={order?.priceEntry?.equipment.note ?? null}
+              addLabel={order?.priceEntry?.equipment.canAdd ? "Add equipment" : null}
+              onAdd={() => order && router.push({ pathname: "/order-equipment/[id]", params: { id: order.id } })}
+              onEdit={(row) => order && router.push({ pathname: "/order-equipment/[id]", params: { id: order.id, row } })}
+            />
             {sheet.team.length > 0 ? <SectionTitle>Team</SectionTitle> : null}
             {sheet.team.map((member, index) => (
               <View key={member.id}>
@@ -387,7 +421,7 @@ export function OrderScreen({ id }: { id: string }) {
               Open this order on the website
             </Button>
             <Text variant="caption" className="mt-stack text-center">
-              Entering prices, hours, materials and equipment, and marking work completed, are on the website for now.
+              Private costs, pricing from crew hours, supplier pricing requests, not-to-exceed increases, proposals and photos are on the website for now.
             </Text>
           </View>
         ) : null}

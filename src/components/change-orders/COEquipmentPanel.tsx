@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { COEquipmentItem } from '@/types/changeOrder';
 import { getNteEntryStatus } from '@/lib/coPricingPresentation';
+import { EQUIPMENT_SUGGESTIONS } from '@/lib/coProcurementLists';
 
 interface COEquipmentPanelProps {
   coId:      string;
@@ -50,12 +51,6 @@ function newDraft(): DraftEquip {
   };
 }
 
-const EQUIPMENT_SUGGESTIONS = [
-  'Forklift', 'Scissor lift', 'Boom lift / JLG', 'Skid steer / Bobcat',
-  'Generator', 'Compressor', 'Concrete mixer', 'Scaffolding (per section)',
-  'Dumpster / roll-off', 'Pressure washer', 'Welder', 'Water pump',
-  'Temporary fencing', 'Dump truck', 'Flatbed trailer',
-];
 
 export function COEquipmentPanel({
   coId,
