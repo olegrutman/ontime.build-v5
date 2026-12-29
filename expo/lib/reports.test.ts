@@ -1,8 +1,70 @@
 import { describe, expect, it } from "bun:test";
 
-import { AMOUNT_PROBLEM, PERIOD_PROBLEM, REPORT_FRESH_MS, type Report, barSize, fetchKey, forgetReports, keepReport, recallReport, reportFigures, reportIsFresh, shouldRetryReport, costProblem, dayDate, isoDay, parseReportKey, periodProblem, reportKey, scaleLabel, wholeYear, yearRange } from "./reports";
+import { AMOUNT_PROBLEM, PERIOD_PROBLEM, REPORT_FRESH_MS, type Report, barSize, fetchCurrentReport, fetchKey, forgetReports, keepReport, recallReport, reportFigures, reportIsFresh, shouldRetryReport, costProblem, dayDate, isoDay, parseReportKey, periodProblem, reportKey, scaleLabel, wholeYear, yearRange } from "./reports";
 
 describe("Reports on the phone", () => {
+  it("shares an in-flight read when no finishing costs changed", async () => {
+    forgetReports();
+    const deferred = Promise.withResolvers<Report>();
+    let calls = 0;
+    const ask = () => { calls += 1; return deferred.promise; };
+    const first = fetchCurrentReport("shared", ask);
+    expect(fetchCurrentReport("shared", ask)).toBe(first);
+    const report = { company: "Shared" } as Report;
+    deferred.resolve(report);
+    expect(await first).toBe(report);
+    expect(calls).toBe(1);
+    expect(recallReport("shared")).toBe(report);
+  });
+
+  it("a save starts a new read and old answers cannot overwrite it or clear its request", async () => {
+    forgetReports();
+    const old = Promise.withResolvers<Report>();
+    const fresh = Promise.withResolvers<Report>();
+    const before = fetchCurrentReport("saved", () => old.promise);
+    forgetReports();
+    const after = fetchCurrentReport("saved", () => fresh.promise);
+    old.resolve({ company: "Old finishing costs" } as Report);
+    // Let the old request hand over to the new one, which is still pending.
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(recallReport("saved")).toBeNull();
+    expect(fetchCurrentReport("saved", () => { throw new Error("Duplicate read"); })).toBe(after);
+    const saved = { company: "Saved finishing costs" } as Report;
+    fresh.resolve(saved);
+    expect(await before).toBe(saved);
+    expect(await after).toBe(saved);
+    expect(recallReport("saved")).toBe(saved);
+    expect(reportIsFresh("saved")).toBe(true);
+  });
+
+  it("a late pre-save answer keeps the newer already-cached forecast", async () => {
+    forgetReports();
+    const old = Promise.withResolvers<Report>();
+    const before = fetchCurrentReport("late", () => old.promise);
+    await Promise.resolve();
+    forgetReports();
+    const saved = { company: "New forecast" } as Report;
+    await fetchCurrentReport("late", () => Promise.resolve(saved));
+    old.resolve({ company: "Old forecast" } as Report);
+    expect(await before).toBe(saved);
+    expect(recallReport("late")).toBe(saved);
+  });
+
+  it("an invalidated failed read asks again rather than showing a pre-save failure", async () => {
+    forgetReports();
+    const old = Promise.withResolvers<Report>();
+    const saved = { company: "Calculated finishing costs" } as Report;
+    let calls = 0;
+    const before = fetchCurrentReport("removed", () => ++calls === 1 ? old.promise : Promise.resolve(saved));
+    await Promise.resolve();
+    forgetReports();
+    old.reject(new Error("Old read failed"));
+    expect(await before).toBe(saved);
+    expect(calls).toBe(2);
+    expect(recallReport("removed")).toBe(saved);
+  });
+
   it("a year is January 1 through December 31, and only that range reads as a whole year", () => {
     expect(yearRange(2026)).toEqual({ start: "2026-01-01", end: "2026-12-31" });
     expect(wholeYear("2026-01-01", "2026-12-31")).toBe(2026);

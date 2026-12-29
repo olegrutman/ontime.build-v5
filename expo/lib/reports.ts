@@ -81,6 +81,33 @@ export function parseReportKey(key: string | undefined): ReportQuery | null {
 }
 
 const kept = new Map<string, { report: Report; at: number }>();
+const underway = new Map<string, Promise<Report>>();
+let generation = 0;
+export function reportGeneration(): number {
+  return generation;
+}
+
+/** Share reads until a save invalidates them; an older answer must never replace the saved forecast. */
+export function fetchCurrentReport(key: string, ask: () => Promise<Report>): Promise<Report> {
+  const running = underway.get(key);
+  if (running) return running;
+  const started = generation;
+  const request = Promise.resolve().then(ask).then(
+    (report) => {
+      if (started !== generation) return reportIsFresh(key) ? recallReport(key)! : fetchCurrentReport(key, ask);
+      keepReport(key, report);
+      return report;
+    },
+    (error: unknown) => {
+      if (started !== generation) return reportIsFresh(key) ? recallReport(key)! : fetchCurrentReport(key, ask);
+      throw error;
+    },
+  ).finally(() => {
+    if (underway.get(key) === request) underway.delete(key);
+  });
+  underway.set(key, request);
+  return request;
+}
 /** How long a report on screen counts as current; the website keeps one for the same half minute. */
 export const REPORT_FRESH_MS = 30_000;
 /** The reports already on screen in this session, so switching Billed / Cash back, or opening a breakdown, shows at once. */
@@ -103,7 +130,9 @@ export function shouldRetryReport(status: number | null, unavailable: boolean): 
 }
 /** After a save every kept report may be out of date. */
 export function forgetReports(): void {
+  generation += 1;
   kept.clear();
+  underway.clear();
 }
 
 /** A bar's height in a chart `full` points tall: nothing for zero, and never too thin to see for a real amount. */

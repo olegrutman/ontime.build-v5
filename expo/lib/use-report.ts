@@ -3,24 +3,18 @@ import { useCallback, useRef, useState } from "react";
 
 import { ApiError, getReport } from "./api.gen";
 import { BackendUnavailableError } from "./lovable-api";
-import { fetchKey, keepReport, recallReport, type Report, REPORT_RETRY_MS, reportIsFresh, type ReportQuery, shouldRetryReport } from "./reports";
+import { fetchCurrentReport, fetchKey, recallReport, type Report, REPORT_RETRY_MS, reportGeneration, reportIsFresh, type ReportQuery, shouldRetryReport } from "./reports";
 
 // The report is a heavy calculation: one request per query at a time, shared by every screen that asks for it.
-const underway = new Map<string, Promise<Report>>();
 function fetchReport(key: string, query: ReportQuery): Promise<Report> {
-  const running = underway.get(key);
-  if (running) return running;
   const ask = () => getReport({ start: query.start, end: query.end, ...(query.projectId ? { projectId: query.projectId } : {}) });
   // The calculation can run out of time while the backend is busy; a second try a moment later usually lands.
-  const request = ask()
+  return fetchCurrentReport(key, () => ask()
     .catch(async (error: unknown) => {
       if (!shouldRetryReport(error instanceof ApiError ? error.status : null, error instanceof BackendUnavailableError)) throw error;
       await new Promise<void>((resolve) => setTimeout(() => resolve(), REPORT_RETRY_MS));
       return ask();
-    })
-    .finally(() => underway.delete(key));
-  underway.set(key, request);
-  return request;
+    }));
 }
 
 /**
@@ -57,8 +51,12 @@ export function useReport(query: ReportQuery | null) {
       setBusy(true);
       if (mode === "pull") setRefreshing(true);
       try {
-        const data = await fetchReport(key, asked);
-        keepReport(key, data);
+        let started: number;
+        let data: Report;
+        do {
+          started = reportGeneration();
+          data = await fetchReport(key, asked);
+        } while (started !== reportGeneration());
         if (mine === turn.current) setShown({ key, data });
       } catch (error) {
         // A quiet refresh that fails keeps what the person is reading.
