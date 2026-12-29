@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { CalendarIcon, DollarSign, FileText, Loader2, Receipt } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { buildInvoiceNumber } from '@/lib/invoiceNumber';
+import { allocateSupplierInvoiceNumber, saveSupplierInvoiceFromPO, supplierInvoiceTotals } from '@/lib/poInvoiceBuild';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import {
@@ -65,14 +65,7 @@ export function CreateSupplierInvoiceFromPO({
   const [periodEnd, setPeriodEnd] = useState<Date>(endOfMonth(new Date()));
 
   // Derive from live line items; cached PO header totals can be stale/zero.
-  const lineSubtotal = lineItems.reduce((sum, item) => sum + (item.line_total || 0), 0);
-  const subtotal = lineSubtotal > 0 ? lineSubtotal : (po.po_subtotal_total ?? 0);
-  const taxPercent = po.tax_percent_applied ?? po.sales_tax_percent ?? 0;
-  const taxTotal =
-    lineSubtotal > 0
-      ? Math.round(subtotal * (taxPercent / 100) * 100) / 100
-      : (po.po_tax_total ?? 0);
-  const total = subtotal + taxTotal;
+  const { subtotal, taxPercent, tax: taxTotal, total } = supplierInvoiceTotals(po, lineItems);
 
   // Allocate through the shared server-side sequence so every billing company
   // gets a short number without depending on invoices visible through RLS.
@@ -83,7 +76,7 @@ export function CreateSupplierInvoiceFromPO({
 
     const generate = async () => {
       try {
-        const number = await buildInvoiceNumber({ projectId });
+        const number = await allocateSupplierInvoiceNumber(supabase, projectId);
         if (!cancelled) setInvoiceNumber(number);
       } catch (error) {
         if (!cancelled) {
@@ -102,68 +95,14 @@ export function CreateSupplierInvoiceFromPO({
 
     setSaving(true);
     try {
-      // Create the invoice
-      const { data: invoice, error: invoiceError } = await supabase
-        .from('invoices')
-        .insert({
-          project_id: projectId,
-          contract_id: null,
-          po_id: po.id,
-          sov_id: null,
-          invoice_number: invoiceNumber,
-          billing_period_start: format(periodStart, 'yyyy-MM-dd'),
-          billing_period_end: format(periodEnd, 'yyyy-MM-dd'),
-          subtotal: subtotal,
-          retainage_amount: 0,
-          total_amount: total,
-          created_by: user.id,
-          status: 'DRAFT',
-        })
-        .select()
-        .single();
-
-      if (invoiceError) throw invoiceError;
-
-      // Create line items from PO items
-      const invoiceLineItems = lineItems.map((item, index) => ({
-        invoice_id: invoice.id,
-        description: item.description,
-        scheduled_value: item.line_total || 0,
-        previous_billed: 0,
-        current_billed: item.line_total || 0,
-        total_billed: item.line_total || 0,
-        retainage_percent: 0,
-        retainage_amount: 0,
-        sort_order: index,
-      }));
-
-      // Add tax line item if applicable
-      if (taxTotal > 0) {
-        invoiceLineItems.push({
-          invoice_id: invoice.id,
-          description: `Sales Tax (${taxPercent}%)`,
-          scheduled_value: taxTotal,
-          previous_billed: 0,
-          current_billed: taxTotal,
-          total_billed: taxTotal,
-          retainage_percent: 0,
-          retainage_amount: 0,
-          sort_order: lineItems.length,
-        });
-      }
-
-      const { error: lineError } = await supabase
-        .from('invoice_line_items')
-        .insert(invoiceLineItems);
-
-      if (lineError) throw lineError;
-
-      // Log activity
-      await supabase.from('project_activity').insert({
-        project_id: projectId,
-        activity_type: 'INVOICE_CREATED',
-        description: `Supplier invoice ${invoiceNumber} created from PO ${po.po_number} for ${formatCurrency(total)}`,
-        actor_user_id: user.id,
+      await saveSupplierInvoiceFromPO(supabase, {
+        projectId,
+        po,
+        lines: lineItems,
+        invoiceNumber,
+        periodStart: format(periodStart, 'yyyy-MM-dd'),
+        periodEnd: format(periodEnd, 'yyyy-MM-dd'),
+        userId: user.id,
       });
 
       toast.success('Invoice created successfully');

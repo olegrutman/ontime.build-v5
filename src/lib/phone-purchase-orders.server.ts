@@ -17,6 +17,7 @@ import {
   type PurchaseOrderPricingInput,
 } from "@/lib/api-schemas/purchase-orders";
 import { refusal } from "@/lib/phone-orders.server";
+import { GC_BILLING_STATUSES, PO_INVOICE_LABEL, poInvoiceKind, type POInvoiceKind } from "@/lib/poInvoiceBuild";
 import {
   emailInContact,
   isSupplierRaisedPO,
@@ -184,7 +185,35 @@ interface Loaded {
   /** A Subcontractor's order that the project sends through the General Contractor first. */
   routeThroughGC: boolean;
   supplierEmail: string | null;
+  /** This company may see the order's prices. */
+  canView: boolean;
+  /** The invoice the website's page would offer this person from the order. */
+  invoiceKind: POInvoiceKind | null;
   detail: Detail;
+}
+
+/** Which invoice the order's page offers: a supplier's for a delivered order, or a Subcontractor's bill to the General Contractor. */
+async function invoiceKindFor(db: Db, po: PurchaseOrder, me: Viewer, vis: { isSupplier: boolean; isPricingOwner: boolean }): Promise<POInvoiceKind | null> {
+  const isSupplier = vis.isSupplier || me.isSupplier;
+  const isPricingOwner = vis.isPricingOwner && !me.isSupplier;
+  const maybeSupplier = po.status === "DELIVERED" && isSupplier;
+  const maybeGc = me.role === "TC_PM" && isPricingOwner && GC_BILLING_STATUSES.includes(po.status) && !!po.project_id;
+  if (!maybeSupplier && !maybeGc) return null;
+  const [contract, invoiced] = await Promise.all([
+    maybeGc && po.project_id
+      ? db.from("project_contracts").select("id").eq("project_id", po.project_id).eq("from_org_id", me.orgId).eq("to_role", "General Contractor").limit(1)
+      : Promise.resolve({ data: [], error: null }),
+    db.from("invoices").select("id").eq("po_id", po.id).limit(1),
+  ]);
+  if (invoiced.error) throw invoiced.error;
+  return poInvoiceKind({
+    status: po.status,
+    isSupplier,
+    isPricingOwner,
+    role: me.role,
+    hasContractToGC: (contract.data?.length ?? 0) > 0,
+    alreadyInvoiced: invoiced.data.length > 0,
+  });
 }
 
 /** The supplier's email for sending: the project's saved order email first, then the supplier's contact details. */
@@ -250,6 +279,7 @@ export async function loadPurchaseOrder(db: Db, userId: string, id: string, site
 
   const hasPricing = lines.some((line) => line.unit_price != null);
   const showPrices = canView && hasPricing;
+  const invoiceKind = await invoiceKindFor(db, po, me, vis);
   const subtotal = lines.reduce((sum, line) => sum + (line.line_total || 0), 0);
   const taxPercent = po.sales_tax_percent ?? 0;
   const pricing = actions.some((action) => action.key === "pricing");
@@ -299,8 +329,9 @@ export async function loadPurchaseOrder(db: Db, userId: string, id: string, site
     pricing: pricing ? { taxPercent } : null,
     // A draft can still be changed by an account that may create purchase orders, as on the website's list.
     canEdit: po.status === "ACTIVE" && (me.isSupplier || (await mayCreatePurchaseOrders(db, userId))),
+    extras: { emailTo: emailInContact(po.supplier?.contact_info), invoice: invoiceKind ? { label: PO_INVOICE_LABEL[invoiceKind] } : null },
   };
-  return { po, lines, me, hidePricing, routeThroughGC, supplierEmail, detail };
+  return { po, lines, me, hidePricing, routeThroughGC, supplierEmail, canView, invoiceKind, detail };
 }
 
 /** A status change the row rules accepted; none changed means this account may not make it. */

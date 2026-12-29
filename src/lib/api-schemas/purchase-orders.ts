@@ -3,6 +3,8 @@ import { z } from "zod/v4";
 import { PO_STAGES, poLifecycleLabel, poStageDates, poStageStates, type POAction, type POMoney } from "@/lib/poView";
 import { PO_STATUS_LABELS, type POStatus } from "@/types/purchaseOrder";
 
+import { PurchaseOrderExtras } from "./purchase-order-extras";
+
 /** The phone's purchase order screens: the project's list and one purchase order, as the website shows them. */
 
 const Stage = z.object({
@@ -122,6 +124,8 @@ export const PurchaseOrderDetail = z.object({
   pricing: z.object({ taxPercent: z.number() }).nullable(),
   // A draft this account may still change in the builder.
   canEdit: z.boolean().optional(),
+  // The PDF copy, Email PO and the invoice made from the order.
+  extras: PurchaseOrderExtras.optional(),
 });
 
 export const PurchaseOrderIdInput = z.object({ id: z.string() });

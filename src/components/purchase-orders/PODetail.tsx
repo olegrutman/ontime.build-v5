@@ -56,6 +56,7 @@ import {
 import { POStatusBadge } from './POStatusBadge';
 import { POActivityTimeline } from './POActivityTimeline';
 import { CreateInvoiceFromPO } from './CreateInvoiceFromPO';
+import { poInvoiceKind } from '@/lib/poInvoiceBuild';
 import { CreateSupplierInvoiceFromPO } from './CreateSupplierInvoiceFromPO';
 import { SupplierEmailPrompt } from './SupplierEmailPrompt';
 import { PurchaseOrder, POLineItem, POStatus } from '@/types/purchaseOrder';
@@ -743,6 +744,14 @@ export function PODetail({ poId, projectId, onBack, onUpdate, hidePricingOverrid
   }
 
   const status = po.status as POStatus;
+  const invoiceKind = poInvoiceKind({
+    status,
+    isSupplier: effectiveIsSupplier,
+    isPricingOwner: !!isPricingOwner,
+    role: currentRole ?? null,
+    hasContractToGC: hasTCtoGCContract,
+    alreadyInvoiced,
+  });
   const total = lineItems.reduce((sum, item) => sum + (item.line_total || 0), 0);
   const hasPricing = lineItems.some((item) => item.unit_price !== null);
   
@@ -947,7 +956,7 @@ export function PODetail({ poId, projectId, onBack, onUpdate, hidePricingOverrid
           )}
 
           {/* DELIVERED: Supplier can create invoice */}
-          {status === 'DELIVERED' && effectiveIsSupplier && !alreadyInvoiced && (
+          {invoiceKind === 'supplier' && (
             <Button onClick={() => setSupplierInvoiceOpen(true)} disabled={actionLoading}>
               <Receipt className="h-4 w-4 mr-2" />
               Create Invoice
@@ -955,11 +964,7 @@ export function PODetail({ poId, projectId, onBack, onUpdate, hidePricingOverrid
           )}
 
           {/* Bill to GC: TC can create invoice from priced PO */}
-          {currentRole === 'TC_PM' &&
-            isPricingOwner &&
-            hasTCtoGCContract &&
-            !alreadyInvoiced &&
-            ['PRICED', 'ORDERED', 'DELIVERED'].includes(status) && (
+          {invoiceKind === 'gc' && (
               <Button
                 variant="default"
                 onClick={() => setBillToGCOpen(true)}

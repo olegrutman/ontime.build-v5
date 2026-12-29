@@ -161,6 +161,9 @@ import { Route as ApiPublicProposalsIdPdfRouteImport } from './routes/api/public
 import { Route as ApiPublicProposalsIdStatusRouteImport } from './routes/api/public/proposals.$id.status'
 import { Route as ApiPublicPurchaseOrdersIdActionRouteImport } from './routes/api/public/purchase-orders.$id.action'
 import { Route as ApiPublicPurchaseOrdersIdEditRouteImport } from './routes/api/public/purchase-orders.$id.edit'
+import { Route as ApiPublicPurchaseOrdersIdEmailRouteImport } from './routes/api/public/purchase-orders.$id.email'
+import { Route as ApiPublicPurchaseOrdersIdInvoiceRouteImport } from './routes/api/public/purchase-orders.$id.invoice'
+import { Route as ApiPublicPurchaseOrdersIdPdfRouteImport } from './routes/api/public/purchase-orders.$id.pdf'
 import { Route as ApiPublicPurchaseOrdersIdPricingRouteImport } from './routes/api/public/purchase-orders.$id.pricing'
 import { Route as ApiPublicReturnsIdActionRouteImport } from './routes/api/public/returns.$id.action'
 import { Route as ApiPublicReturnsIdPriceRouteImport } from './routes/api/public/returns.$id.price'
@@ -1000,6 +1003,24 @@ const ApiPublicPurchaseOrdersIdEditRoute =
     path: '/edit',
     getParentRoute: () => ApiPublicPurchaseOrdersIdRoute,
   } as any)
+const ApiPublicPurchaseOrdersIdEmailRoute =
+  ApiPublicPurchaseOrdersIdEmailRouteImport.update({
+    id: '/email',
+    path: '/email',
+    getParentRoute: () => ApiPublicPurchaseOrdersIdRoute,
+  } as any)
+const ApiPublicPurchaseOrdersIdInvoiceRoute =
+  ApiPublicPurchaseOrdersIdInvoiceRouteImport.update({
+    id: '/invoice',
+    path: '/invoice',
+    getParentRoute: () => ApiPublicPurchaseOrdersIdRoute,
+  } as any)
+const ApiPublicPurchaseOrdersIdPdfRoute =
+  ApiPublicPurchaseOrdersIdPdfRouteImport.update({
+    id: '/pdf',
+    path: '/pdf',
+    getParentRoute: () => ApiPublicPurchaseOrdersIdRoute,
+  } as any)
 const ApiPublicPurchaseOrdersIdPricingRoute =
   ApiPublicPurchaseOrdersIdPricingRouteImport.update({
     id: '/pricing',
@@ -1246,6 +1267,9 @@ export interface FileRoutesByFullPath {
   '/api/public/proposals/$id/status': typeof ApiPublicProposalsIdStatusRoute
   '/api/public/purchase-orders/$id/action': typeof ApiPublicPurchaseOrdersIdActionRoute
   '/api/public/purchase-orders/$id/edit': typeof ApiPublicPurchaseOrdersIdEditRoute
+  '/api/public/purchase-orders/$id/email': typeof ApiPublicPurchaseOrdersIdEmailRoute
+  '/api/public/purchase-orders/$id/invoice': typeof ApiPublicPurchaseOrdersIdInvoiceRoute
+  '/api/public/purchase-orders/$id/pdf': typeof ApiPublicPurchaseOrdersIdPdfRoute
   '/api/public/purchase-orders/$id/pricing': typeof ApiPublicPurchaseOrdersIdPricingRoute
   '/api/public/returns/$id/action': typeof ApiPublicReturnsIdActionRoute
   '/api/public/returns/$id/price': typeof ApiPublicReturnsIdPriceRoute
@@ -1416,6 +1440,9 @@ export interface FileRoutesByTo {
   '/api/public/proposals/$id/status': typeof ApiPublicProposalsIdStatusRoute
   '/api/public/purchase-orders/$id/action': typeof ApiPublicPurchaseOrdersIdActionRoute
   '/api/public/purchase-orders/$id/edit': typeof ApiPublicPurchaseOrdersIdEditRoute
+  '/api/public/purchase-orders/$id/email': typeof ApiPublicPurchaseOrdersIdEmailRoute
+  '/api/public/purchase-orders/$id/invoice': typeof ApiPublicPurchaseOrdersIdInvoiceRoute
+  '/api/public/purchase-orders/$id/pdf': typeof ApiPublicPurchaseOrdersIdPdfRoute
   '/api/public/purchase-orders/$id/pricing': typeof ApiPublicPurchaseOrdersIdPricingRoute
   '/api/public/returns/$id/action': typeof ApiPublicReturnsIdActionRoute
   '/api/public/returns/$id/price': typeof ApiPublicReturnsIdPriceRoute
@@ -1587,6 +1614,9 @@ export interface FileRoutesById {
   '/api/public/proposals/$id/status': typeof ApiPublicProposalsIdStatusRoute
   '/api/public/purchase-orders/$id/action': typeof ApiPublicPurchaseOrdersIdActionRoute
   '/api/public/purchase-orders/$id/edit': typeof ApiPublicPurchaseOrdersIdEditRoute
+  '/api/public/purchase-orders/$id/email': typeof ApiPublicPurchaseOrdersIdEmailRoute
+  '/api/public/purchase-orders/$id/invoice': typeof ApiPublicPurchaseOrdersIdInvoiceRoute
+  '/api/public/purchase-orders/$id/pdf': typeof ApiPublicPurchaseOrdersIdPdfRoute
   '/api/public/purchase-orders/$id/pricing': typeof ApiPublicPurchaseOrdersIdPricingRoute
   '/api/public/returns/$id/action': typeof ApiPublicReturnsIdActionRoute
   '/api/public/returns/$id/price': typeof ApiPublicReturnsIdPriceRoute
@@ -1759,6 +1789,9 @@ export interface FileRouteTypes {
     | '/api/public/proposals/$id/status'
     | '/api/public/purchase-orders/$id/action'
     | '/api/public/purchase-orders/$id/edit'
+    | '/api/public/purchase-orders/$id/email'
+    | '/api/public/purchase-orders/$id/invoice'
+    | '/api/public/purchase-orders/$id/pdf'
     | '/api/public/purchase-orders/$id/pricing'
     | '/api/public/returns/$id/action'
     | '/api/public/returns/$id/price'
@@ -1929,6 +1962,9 @@ export interface FileRouteTypes {
     | '/api/public/proposals/$id/status'
     | '/api/public/purchase-orders/$id/action'
     | '/api/public/purchase-orders/$id/edit'
+    | '/api/public/purchase-orders/$id/email'
+    | '/api/public/purchase-orders/$id/invoice'
+    | '/api/public/purchase-orders/$id/pdf'
     | '/api/public/purchase-orders/$id/pricing'
     | '/api/public/returns/$id/action'
     | '/api/public/returns/$id/price'
@@ -2099,6 +2135,9 @@ export interface FileRouteTypes {
     | '/api/public/proposals/$id/status'
     | '/api/public/purchase-orders/$id/action'
     | '/api/public/purchase-orders/$id/edit'
+    | '/api/public/purchase-orders/$id/email'
+    | '/api/public/purchase-orders/$id/invoice'
+    | '/api/public/purchase-orders/$id/pdf'
     | '/api/public/purchase-orders/$id/pricing'
     | '/api/public/returns/$id/action'
     | '/api/public/returns/$id/price'
@@ -3280,6 +3319,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPurchaseOrdersIdEditRouteImport
       parentRoute: typeof ApiPublicPurchaseOrdersIdRoute
     }
+    '/api/public/purchase-orders/$id/email': {
+      id: '/api/public/purchase-orders/$id/email'
+      path: '/email'
+      fullPath: '/api/public/purchase-orders/$id/email'
+      preLoaderRoute: typeof ApiPublicPurchaseOrdersIdEmailRouteImport
+      parentRoute: typeof ApiPublicPurchaseOrdersIdRoute
+    }
+    '/api/public/purchase-orders/$id/invoice': {
+      id: '/api/public/purchase-orders/$id/invoice'
+      path: '/invoice'
+      fullPath: '/api/public/purchase-orders/$id/invoice'
+      preLoaderRoute: typeof ApiPublicPurchaseOrdersIdInvoiceRouteImport
+      parentRoute: typeof ApiPublicPurchaseOrdersIdRoute
+    }
+    '/api/public/purchase-orders/$id/pdf': {
+      id: '/api/public/purchase-orders/$id/pdf'
+      path: '/pdf'
+      fullPath: '/api/public/purchase-orders/$id/pdf'
+      preLoaderRoute: typeof ApiPublicPurchaseOrdersIdPdfRouteImport
+      parentRoute: typeof ApiPublicPurchaseOrdersIdRoute
+    }
     '/api/public/purchase-orders/$id/pricing': {
       id: '/api/public/purchase-orders/$id/pricing'
       path: '/pricing'
@@ -3685,6 +3745,9 @@ const ApiPublicProposalsIdRouteWithChildren =
 interface ApiPublicPurchaseOrdersIdRouteChildren {
   ApiPublicPurchaseOrdersIdActionRoute: typeof ApiPublicPurchaseOrdersIdActionRoute
   ApiPublicPurchaseOrdersIdEditRoute: typeof ApiPublicPurchaseOrdersIdEditRoute
+  ApiPublicPurchaseOrdersIdEmailRoute: typeof ApiPublicPurchaseOrdersIdEmailRoute
+  ApiPublicPurchaseOrdersIdInvoiceRoute: typeof ApiPublicPurchaseOrdersIdInvoiceRoute
+  ApiPublicPurchaseOrdersIdPdfRoute: typeof ApiPublicPurchaseOrdersIdPdfRoute
   ApiPublicPurchaseOrdersIdPricingRoute: typeof ApiPublicPurchaseOrdersIdPricingRoute
 }
 
@@ -3692,6 +3755,10 @@ const ApiPublicPurchaseOrdersIdRouteChildren: ApiPublicPurchaseOrdersIdRouteChil
   {
     ApiPublicPurchaseOrdersIdActionRoute: ApiPublicPurchaseOrdersIdActionRoute,
     ApiPublicPurchaseOrdersIdEditRoute: ApiPublicPurchaseOrdersIdEditRoute,
+    ApiPublicPurchaseOrdersIdEmailRoute: ApiPublicPurchaseOrdersIdEmailRoute,
+    ApiPublicPurchaseOrdersIdInvoiceRoute:
+      ApiPublicPurchaseOrdersIdInvoiceRoute,
+    ApiPublicPurchaseOrdersIdPdfRoute: ApiPublicPurchaseOrdersIdPdfRoute,
     ApiPublicPurchaseOrdersIdPricingRoute:
       ApiPublicPurchaseOrdersIdPricingRoute,
   }

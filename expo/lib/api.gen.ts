@@ -134,6 +134,12 @@ export interface ActOnPurchaseOrderOutput {
       taxPercent: number;
     } | null;
     canEdit?: boolean;
+    extras?: {
+      emailTo: string | null;
+      invoice: {
+        label: string;
+      } | null;
+    };
   } | null;
   message: string;
 }
@@ -1903,6 +1909,11 @@ export interface BrowseFieldReportCatalogOutput {
     packageName: string | null;
     packageSize: number | null;
     engineered: boolean;
+    image?: {
+      url: string;
+      label: string | null;
+      alt: string;
+    } | null;
   }[];
   types: {
     value: string;
@@ -1936,6 +1947,11 @@ export interface BrowseFieldReportCatalogOutput {
     packageName: string | null;
     packageSize: number | null;
     engineered: boolean;
+    image?: {
+      url: string;
+      label: string | null;
+      alt: string;
+    } | null;
   }[];
 }
 /** One screen of a catalog for a material request on the reporting company's own draft: categories, a type list, the next question, or the matching products. No price. */
@@ -1978,6 +1994,11 @@ export interface BrowsePurchaseOrderCatalogOutput {
     packageName: string | null;
     packageSize: number | null;
     engineered: boolean;
+    image?: {
+      url: string;
+      label: string | null;
+      alt: string;
+    } | null;
   }[];
   types: {
     value: string;
@@ -2011,6 +2032,11 @@ export interface BrowsePurchaseOrderCatalogOutput {
     packageName: string | null;
     packageSize: number | null;
     engineered: boolean;
+    image?: {
+      url: string;
+      label: string | null;
+      alt: string;
+    } | null;
   }[];
 }
 /** One screen of a supplier's catalog: categories, a type list, the next question of the step-by-step filter, or the matching products. */
@@ -2304,6 +2330,28 @@ export interface CreatePurchaseOrderOutput {
 export function createPurchaseOrder(input: CreatePurchaseOrderInput): Promise<CreatePurchaseOrderOutput> {
   const { id, ...rest } = input;
   return api.post<CreatePurchaseOrderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-orders`, rest);
+}
+
+export interface CreatePurchaseOrderInvoiceInput {
+  id: string;
+  number?: string;
+  periodStart: string;
+  periodEnd: string;
+  contractId?: string;
+  markup?: {
+    type: "percent" | "flat";
+    value: number;
+  };
+}
+export interface CreatePurchaseOrderInvoiceOutput {
+  invoiceId: string;
+  number: string;
+  message: string;
+}
+/** Saves a draft invoice from a purchase order: a supplier's for a delivered order, or a Subcontractor's bill to the General Contractor. */
+export function createPurchaseOrderInvoice(input: CreatePurchaseOrderInvoiceInput): Promise<CreatePurchaseOrderInvoiceOutput> {
+  const { id, ...rest } = input;
+  return api.post<CreatePurchaseOrderInvoiceOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/invoice`, rest);
 }
 
 export interface CreateReturnInput {
@@ -2640,6 +2688,20 @@ export interface DeleteReturnOutput {
 export function deleteReturn(input: DeleteReturnInput): Promise<DeleteReturnOutput> {
   const { id, ...rest } = input;
   return api.delete<DeleteReturnOutput>(`/api/public/returns/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface EmailPurchaseOrderInput {
+  id: string;
+  recipients: string;
+  message?: string;
+}
+export interface EmailPurchaseOrderOutput {
+  message: string;
+}
+/** Emails the purchase order's PDF and spreadsheet links to up to five addresses, as the website's Email PO does. */
+export function emailPurchaseOrder(input: EmailPurchaseOrderInput): Promise<EmailPurchaseOrderOutput> {
+  const { id, ...rest } = input;
+  return api.post<EmailPurchaseOrderOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/email`, rest);
 }
 
 export interface ForwardOrderInput {
@@ -4154,6 +4216,12 @@ export interface GetPurchaseOrderOutput {
     taxPercent: number;
   } | null;
   canEdit?: boolean;
+  extras?: {
+    emailTo: string | null;
+    invoice: {
+      label: string;
+    } | null;
+  };
 }
 /** One purchase order as the signed-in person's company sees it on the website, with the actions it may take. */
 export function getPurchaseOrder(input: GetPurchaseOrderInput): Promise<GetPurchaseOrderOutput> {
@@ -4273,6 +4341,45 @@ export function getPurchaseOrderEdit(input: GetPurchaseOrderEditInput): Promise<
   return api.get<GetPurchaseOrderEditOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/edit` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetPurchaseOrderInvoiceFormInput {
+  id: string;
+}
+export interface GetPurchaseOrderInvoiceFormOutput {
+  kind: string;
+  title: string;
+  intro: string;
+  poNumber: string;
+  projectId: string;
+  lines: {
+    id: string;
+    description: string;
+    quantity: number;
+    total: number;
+  }[];
+  subtotalLabel: string;
+  subtotal: number;
+  tax: {
+    percent: number;
+    amount: number;
+  } | null;
+  contracts: {
+    id: string;
+    label: string;
+    retainagePercent: number;
+    suggestedNumber: string;
+  }[];
+  blocked: string | null;
+  period: {
+    start: string;
+    end: string;
+  };
+}
+/** What the website's invoice dialog for a purchase order shows: its lines, totals, agreements and suggested numbers. */
+export function getPurchaseOrderInvoiceForm(input: GetPurchaseOrderInvoiceFormInput): Promise<GetPurchaseOrderInvoiceFormOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetPurchaseOrderInvoiceFormOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/invoice` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetPurchaseOrderPacksInput {
   id: string;
   supplierId: string;
@@ -4299,6 +4406,19 @@ export interface GetPurchaseOrderPacksOutput {
 export function getPurchaseOrderPacks(input: GetPurchaseOrderPacksInput): Promise<GetPurchaseOrderPacksOutput> {
   const { id, ...rest } = input;
   return api.get<GetPurchaseOrderPacksOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-order-packs` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetPurchaseOrderPdfInput {
+  id: string;
+}
+export interface GetPurchaseOrderPdfOutput {
+  fileName: string;
+  base64: string;
+}
+/** The purchase order as a PDF, without prices for a company that may not see them, as base64 for the phone to open or share. */
+export function getPurchaseOrderPdf(input: GetPurchaseOrderPdfInput): Promise<GetPurchaseOrderPdfOutput> {
+  const { id, ...rest } = input;
+  return api.post<GetPurchaseOrderPdfOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/pdf`, rest);
 }
 
 export interface GetReportInput {
@@ -8258,6 +8378,12 @@ export interface SavePurchaseOrderPricingOutput {
     taxPercent: number;
   } | null;
   canEdit?: boolean;
+  extras?: {
+    emailTo: string | null;
+    invoice: {
+      label: string;
+    } | null;
+  };
 }
 /** Saves the supplier's prices, lead times and sales tax on a purchase order, as a draft or shared with the buyer. */
 export function savePurchaseOrderPricing(input: SavePurchaseOrderPricingInput): Promise<SavePurchaseOrderPricingOutput> {

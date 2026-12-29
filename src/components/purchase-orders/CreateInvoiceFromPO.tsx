@@ -25,18 +25,9 @@ import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { PurchaseOrder, POLineItem } from '@/types/purchaseOrder';
+import { gcBillingTotals, loadGcBillingContracts, saveGcInvoiceFromPO, suggestGcInvoiceNumber, type GCBillingContract, type POMarkup } from '@/lib/poInvoiceBuild';
 
-interface Contract {
-  id: string;
-  from_role: string;
-  to_role: string;
-  contract_sum: number;
-  retainage_percent: number;
-  from_org_id: string | null;
-  to_org_id: string | null;
-  from_org_name?: string | undefined;
-  to_org_name?: string | undefined;
-}
+type Contract = GCBillingContract;
 
 interface CreateInvoiceFromPOProps {
   open: boolean;
@@ -84,30 +75,21 @@ export function CreateInvoiceFromPO({
 
   const currentOrgId = userOrgRoles[0]?.organization?.id;
 
-  // Calculate supplier subtotal from PO line items
-  const supplierSubtotal = useMemo(
-    () => lineItems.reduce((sum, item) => sum + (item.line_total || 0), 0),
-    [lineItems]
-  );
-
-  // Calculate markup value
-  const calculatedMarkup = useMemo(() => {
-    if (markupType === 'percent') {
-      return supplierSubtotal * (markupPercent / 100);
-    }
-    return markupAmount;
-  }, [markupType, markupPercent, markupAmount, supplierSubtotal]);
-
-  const invoiceTotal = supplierSubtotal + calculatedMarkup;
-
   // Retainage from selected contract
   const selectedContract = useMemo(
     () => contracts.find((c) => c.id === selectedContractId),
     [contracts, selectedContractId]
   );
   const retainagePercent = selectedContract?.retainage_percent || 0;
-  const retainageAmount = invoiceTotal * (retainagePercent / 100);
-  const netAmount = invoiceTotal - retainageAmount;
+  const markup: POMarkup = useMemo(
+    () => ({ type: markupType, value: markupType === 'percent' ? markupPercent : markupAmount }),
+    [markupType, markupPercent, markupAmount]
+  );
+  const totals = useMemo(() => gcBillingTotals(lineItems, markup, retainagePercent), [lineItems, markup, retainagePercent]);
+  const supplierSubtotal = totals.supplierSubtotal;
+  const calculatedMarkup = totals.markup;
+  const invoiceTotal = totals.total;
+  const netAmount = totals.net;
 
   // Fetch TC-to-GC contracts and CO markup
   useEffect(() => {
@@ -119,29 +101,7 @@ export function CreateInvoiceFromPO({
   const fetchData = async () => {
     setLoading(true);
     try {
-      // Fetch TC-to-GC contracts
-      const { data: contractsData } = await supabase
-        .from('project_contracts')
-        .select(`
-          id, from_role, to_role, contract_sum, retainage_percent, from_org_id, to_org_id,
-          from_org:organizations!project_contracts_from_org_id_fkey(name),
-          to_org:organizations!project_contracts_to_org_id_fkey(name)
-        `)
-        .eq('project_id', projectId)
-        .eq('from_org_id', currentOrgId!)
-        .eq('to_role', 'General Contractor');
-
-      const mapped: Contract[] = (contractsData || []).map((c: any) => ({
-        id: c.id,
-        from_role: c.from_role,
-        to_role: c.to_role,
-        contract_sum: c.contract_sum,
-        retainage_percent: c.retainage_percent,
-        from_org_id: c.from_org_id,
-        to_org_id: c.to_org_id,
-        from_org_name: c.from_org?.name || undefined,
-        to_org_name: c.to_org?.name || undefined,
-      }));
+      const mapped = await loadGcBillingContracts(supabase, projectId, currentOrgId!);
 
       setContracts(mapped);
 
@@ -159,57 +119,17 @@ export function CreateInvoiceFromPO({
     }
   };
 
-  // Helper to get initials from org name
-  const getOrgInitials = (name: string | undefined): string => {
-    if (!name) return 'XX';
-    return name.replace(/^(the\s+)/i, '').trim().substring(0, 2).toUpperCase();
-  };
-
-  // Helper to get 3-letter project code
-  const getProjectCode = (name: string | undefined): string => {
-    if (!name) return 'XXX';
-    return name.replace(/^(the\s+)/i, '').trim().substring(0, 3).toUpperCase();
-  };
-
   // Generate invoice number when contract is selected
   useEffect(() => {
     if (!selectedContract) {
       setInvoiceNumber('');
       return;
     }
-
-    const generate = async () => {
-      const { data: project } = await supabase
-        .from('projects')
-        .select('name')
-        .eq('id', projectId)
-        .single();
-
-      const projectCode = getProjectCode(project?.name);
-      const fromInitials = getOrgInitials(selectedContract.from_org_name);
-      const toInitials = getOrgInitials(selectedContract.to_org_name);
-      const prefix = `INV-${projectCode}-${fromInitials}-${toInitials}`;
-
-      const { data } = await supabase
-        .from('invoices')
-        .select('invoice_number')
-        .eq('project_id', projectId);
-
-      let maxNumber = 0;
-      if (data) {
-        const prefixPattern = new RegExp(`^${prefix}-(\\d+)$`);
-        data.forEach((inv) => {
-          const match = inv.invoice_number.match(prefixPattern);
-          if (match) {
-            const num = parseInt(match[1]!, 10);
-            if (num > maxNumber) maxNumber = num;
-          }
-        });
-      }
-      setInvoiceNumber(`${prefix}-${(maxNumber + 1).toString().padStart(4, '0')}`);
-    };
-
-    generate();
+    let cancelled = false;
+    void suggestGcInvoiceNumber(supabase, projectId, selectedContract).then((number) => {
+      if (!cancelled) setInvoiceNumber(number);
+    });
+    return () => { cancelled = true; };
   }, [selectedContract, projectId]);
 
   const handleSubmit = async () => {
@@ -217,70 +137,16 @@ export function CreateInvoiceFromPO({
 
     setSaving(true);
     try {
-      // Create the invoice
-      const { data: invoice, error: invoiceError } = await supabase
-        .from('invoices')
-        .insert({
-          project_id: projectId,
-          contract_id: selectedContract.id,
-          po_id: po.id,
-          sov_id: null,
-          invoice_number: invoiceNumber,
-          billing_period_start: format(periodStart, 'yyyy-MM-dd'),
-          billing_period_end: format(periodEnd, 'yyyy-MM-dd'),
-          subtotal: invoiceTotal,
-          retainage_amount: retainageAmount,
-          total_amount: netAmount,
-          created_by: user.id,
-          status: 'DRAFT',
-        })
-        .select()
-        .single();
-
-      if (invoiceError) throw invoiceError;
-
-      // Create line items from PO items
-      const invoiceLineItems = lineItems.map((item, index) => ({
-        invoice_id: invoice.id,
-        description: item.description,
-        scheduled_value: item.line_total || 0,
-        previous_billed: 0,
-        current_billed: item.line_total || 0,
-        total_billed: item.line_total || 0,
-        retainage_percent: retainagePercent,
-        retainage_amount: (item.line_total || 0) * (retainagePercent / 100),
-        sort_order: index,
-      }));
-
-      // Add markup line item if applicable
-      if (calculatedMarkup > 0) {
-        invoiceLineItems.push({
-          invoice_id: invoice.id,
-          description: markupType === 'percent'
-            ? `Material Markup (${markupPercent}%)`
-            : 'Material Markup',
-          scheduled_value: calculatedMarkup,
-          previous_billed: 0,
-          current_billed: calculatedMarkup,
-          total_billed: calculatedMarkup,
-          retainage_percent: retainagePercent,
-          retainage_amount: calculatedMarkup * (retainagePercent / 100),
-          sort_order: lineItems.length,
-        });
-      }
-
-      const { error: lineError } = await supabase
-        .from('invoice_line_items')
-        .insert(invoiceLineItems);
-
-      if (lineError) throw lineError;
-
-      // Log activity
-      await supabase.from('project_activity').insert({
-        project_id: projectId,
-        activity_type: 'INVOICE_CREATED',
-        description: `Invoice ${invoiceNumber} created from PO ${po.po_number} for ${formatCurrency(invoiceTotal)}`,
-        actor_user_id: user.id,
+      await saveGcInvoiceFromPO(supabase, {
+        projectId,
+        po,
+        lines: lineItems,
+        invoiceNumber,
+        periodStart: format(periodStart, 'yyyy-MM-dd'),
+        periodEnd: format(periodEnd, 'yyyy-MM-dd'),
+        userId: user.id,
+        contract: selectedContract,
+        markup,
       });
 
       toast.success('Invoice created successfully');

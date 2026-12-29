@@ -252,12 +252,15 @@ Deno.serve(async (req) => {
     const rawRecipients: unknown = body.recipients;
     const note: string = typeof body.message === 'string' ? body.message.slice(0, 1000) : '';
 
+    // The phone asks for the PDF alone, with nobody to email.
+    const documentsOnly = body.documents_only === true;
+
     if (!poId || typeof poId !== 'string') return json({ error: 'po_id is required' }, 400);
 
     const recipients = Array.isArray(rawRecipients)
       ? Array.from(new Set(rawRecipients.map((r) => String(r).trim().toLowerCase()).filter(Boolean)))
       : [];
-    if (recipients.length === 0) return json({ error: 'At least one recipient is required' }, 400);
+    if (recipients.length === 0 && !documentsOnly) return json({ error: 'At least one recipient is required' }, 400);
     if (recipients.length > 5) return json({ error: 'Up to 5 recipients per send' }, 400);
     const invalid = recipients.filter((r) => !EMAIL_RE.test(r));
     if (invalid.length > 0) return json({ error: `Invalid email: ${invalid[0]}` }, 400);
@@ -283,14 +286,34 @@ Deno.serve(async (req) => {
     // Pricing visibility mirrors the on-screen rules.
     const { data: roles } = await svc
       .from('user_org_roles')
-      .select('organization_id')
-      .eq('user_id', user.id);
+      .select('organization_id, organization:organizations(type)')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: true });
     const orgIds = new Set((roles || []).map((r: any) => r.organization_id));
-    const includePrices =
+    const isParty =
       orgIds.has(po.pricing_owner_org_id) ||
       orgIds.has(po.created_by_org_id) ||
       orgIds.has(po.organization_id) ||
       orgIds.has((po.supplier as any)?.organization_id);
+
+    // A Subcontractor never gets material prices on a project where the General Contractor carries materials,
+    // exactly as the order's page hides them.
+    let materialsWithGC = false;
+    const projectId = (po.project as any)?.id;
+    if (projectId) {
+      const { data: contracts } = await svc
+        .from('project_contracts')
+        .select('material_responsibility')
+        .eq('project_id', projectId)
+        .not('material_responsibility', 'is', null)
+        .limit(1);
+      materialsWithGC = contracts?.[0]?.material_responsibility === 'GC';
+    }
+    const firstOrgType = String((roles?.[0] as any)?.organization?.type ?? '').toUpperCase();
+    const hiddenFromCaller = firstOrgType === 'TC' && materialsWithGC;
+
+    // A caller may ask for a copy without prices, never for prices it may not see.
+    const includePrices = isParty && !hiddenFromCaller && body.include_prices !== false;
 
     const { data: items } = await userClient
       .from('po_line_items')
@@ -301,6 +324,12 @@ Deno.serve(async (req) => {
 
     const { csv, subtotal, tax, total } = buildCsv(po, lineItems, includePrices);
     const pdf = buildPdf(po, lineItems, includePrices, { subtotal, tax, total });
+
+    if (documentsOnly) {
+      let binary = '';
+      for (let at = 0; at < pdf.length; at += 0x8000) binary += String.fromCharCode(...pdf.subarray(at, at + 0x8000));
+      return json({ file_name: safeName(po, 'pdf'), pdf_base64: btoa(binary), included_prices: includePrices });
+    }
 
     const folder = `${poId}/${crypto.randomUUID()}`;
     const csvPath = `${folder}/${safeName(po, 'csv')}`;

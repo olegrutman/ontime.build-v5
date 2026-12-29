@@ -1,3 +1,4 @@
+import { catalogProductPicture } from "@/lib/catalogProductPicture";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod/v4";
 
@@ -208,7 +209,16 @@ function productOut(product: CatalogProduct): Product {
     packageName: hasBundle && !isEngineered ? product.bundle_type : null,
     packageSize: hasBundle && !isEngineered ? bundleQty : null,
     engineered: isEngineered,
+    image: productPicture(product),
   };
+}
+
+/** The picker's picture for a product, as an address a phone can load; the illustration warning travels with it. */
+function productPicture(product: CatalogProduct): Product["image"] {
+  const picture = catalogProductPicture(product);
+  const site = process.env["LOVABLE_SITE_URL"]?.replace(/\/$/, "");
+  if (!picture || !site) return null;
+  return { url: picture.url.startsWith("/") ? `${site}${picture.url}` : picture.url, label: picture.label, alt: picture.alt };
 }
 
 const emptyCatalog = (view: string, title: string): Catalog => ({ view, title, caption: null, categories: [], recent: [], types: [], choice: null, filters: {}, passed: [], applied: [], products: [] });

@@ -1,6 +1,6 @@
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -11,9 +11,11 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { actOnPurchaseOrder, getPurchaseOrder } from "@/lib/api.gen";
+import { actOnPurchaseOrder, getPurchaseOrder, getPurchaseOrderPdf } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
+import { invoicesVersion } from "@/lib/invoice-create";
 import { readable } from "@/lib/layout";
+import { openPdf, pdfAvailable } from "@/lib/open-pdf";
 import { decisionFailure } from "@/lib/order-failure";
 import { formatMoney } from "@/lib/order-review";
 import { typedDay } from "@/lib/order-pricing";
@@ -103,6 +105,31 @@ export function PurchaseOrderScreen({ id }: { id: string }) {
     }, [id, setData]),
   );
   useEffect(() => setProblem(null), [typed]);
+  // An invoice made from this order takes its invoice button away when the person comes back.
+  const invoicesSeen = useRef(invoicesVersion());
+  useFocusEffect(
+    useCallback(() => {
+      if (invoicesSeen.current !== invoicesVersion()) {
+        invoicesSeen.current = invoicesVersion();
+        void refresh("pull");
+      }
+    }, [refresh]),
+  );
+  const [opening, setOpening] = useState(false);
+  const [pdfProblem, setPdfProblem] = useState<string | null>(null);
+  const openCopy = async () => {
+    if (opening) return;
+    setOpening(true);
+    setPdfProblem(null);
+    try {
+      const file = await getPurchaseOrderPdf({ id });
+      await openPdf(file.fileName, file.base64);
+    } catch (error) {
+      setPdfProblem(decisionFailure(error, "The PDF couldn't be opened. Check your connection and try again."));
+    } finally {
+      setOpening(false);
+    }
+  };
 
   const run = async (action: PurchaseOrderAction, extra: { email?: string; date?: string } = {}) => {
     if (saving || !KNOWN.includes(action.key)) return;
@@ -276,6 +303,38 @@ export function PurchaseOrderScreen({ id }: { id: string }) {
                   </View>
                 ))}
               </View>
+              {order.extras ? (
+                <View className="gap-stack pt-item">
+                  <Text variant="caption" className="font-body-semibold">
+                    Documents
+                  </Text>
+                  {order.extras.invoice ? (
+                    <Button variant="tinted" onPress={() => router.push({ pathname: "/purchase-order-invoice/[id]", params: { id } })}>
+                      {order.extras.invoice.label}
+                    </Button>
+                  ) : null}
+                  <View className="flex-row gap-stack">
+                    {opening ? (
+                      <View accessibilityLabel="Making the PDF" className="min-h-[44px] flex-1 items-center justify-center">
+                        <ActivityIndicator color={colors.mutedForeground} />
+                      </View>
+                    ) : (
+                      <Button variant="tinted" className="flex-1" disabled={!pdfAvailable} onPress={() => void openCopy()}>
+                        PDF copy
+                      </Button>
+                    )}
+                    <Button variant="tinted" className="flex-1" onPress={() => router.push({ pathname: "/purchase-order-email/[id]", params: { id } })}>
+                      Email PO
+                    </Button>
+                  </View>
+                  {pdfAvailable ? null : <Text variant="caption">Opening the PDF needs the latest version of the app.</Text>}
+                  {pdfProblem ? (
+                    <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-destructive">
+                      {pdfProblem}
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
               {order.canEdit ? (
                 <Button variant="tinted" onPress={() => router.push({ pathname: "/purchase-order-edit/[id]", params: { id } })}>
                   Edit items and delivery

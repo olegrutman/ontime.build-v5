@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { Stack, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
@@ -62,24 +63,38 @@ function ProductCard({ product, selected, onPress }: { product: CatalogProduct; 
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={[product.name, product.sku, product.detail, packaging].filter(Boolean).join(", ")}
+      accessibilityLabel={[product.name, product.sku, product.detail, packaging, product.image?.label].filter(Boolean).join(", ")}
       accessibilityHint={selected ? undefined : "Chooses this product"}
       disabled={selected}
       onPress={onPress}
       className={cn("mx-margin gap-inline rounded-card p-inset", selected ? "bg-primary/15" : "bg-card active:bg-secondary")}
     >
-      <Text className="font-body-semibold">{product.name}</Text>
-      <Text className="font-mono text-[13px] leading-[18px] text-muted-foreground" style={mono}>
-        {[product.sku, product.detail].filter(Boolean).join(" · ")}
-      </Text>
-      {product.description ? (
-        <Text variant="caption" numberOfLines={selected ? undefined : 2}>
-          {product.description}
+      <View className="flex-row gap-item">
+        {product.image ? (
+          <View className="h-[72px] w-[72px] overflow-hidden rounded-control border-hairline border-border bg-white">
+            <Image source={{ uri: product.image.url }} style={{ width: "100%", height: "100%" }} contentFit="contain" transition={150} accessibilityLabel={product.image.alt} />
+          </View>
+        ) : null}
+        <View className="flex-1 gap-inline">
+          <Text className="font-body-semibold">{product.name}</Text>
+          <Text className="font-mono text-[13px] leading-[18px] text-muted-foreground" style={mono}>
+            {[product.sku, product.detail].filter(Boolean).join(" · ")}
+          </Text>
+          {product.description ? (
+            <Text variant="caption" numberOfLines={selected ? undefined : 2}>
+              {product.description}
+            </Text>
+          ) : null}
+          <Text variant="caption" className="font-body-semibold">
+            {packaging}
+          </Text>
+        </View>
+      </View>
+      {product.image?.label ? (
+        <Text variant="caption" className="font-body-semibold">
+          {product.image.label}
         </Text>
       ) : null}
-      <Text variant="caption" className="font-body-semibold">
-        {packaging}
-      </Text>
     </Pressable>
   );
 }

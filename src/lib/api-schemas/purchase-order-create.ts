@@ -117,6 +117,8 @@ const Product = z.object({
   packageSize: z.number().nullable(),
   // Ordered by pieces and length, priced per linear foot.
   engineered: z.boolean(),
+  // The product's picture; a label marks an illustration that isn't the exact model.
+  image: z.object({ url: z.string(), label: z.string().nullable(), alt: z.string() }).nullable().optional(),
 });
 
 const Option = z.object({ value: z.string(), label: z.string(), count: z.number() });
