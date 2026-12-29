@@ -1,19 +1,17 @@
-import { NativeTabs } from "expo-router/native-tabs";
+import { Tabs } from "expo-router/js-tabs";
 
+import { TabLayoutBar } from "@/components/app-tab-bar";
 import { tabs } from "@/lib/tabs";
-import { useThemeColors } from "@/lib/theme";
 
-/** iPhone and Android: the system's own tab bar. Quick view uses the sibling web layout. */
+/** One bottom bar on iPhone, Android and Quick view: the drawn bar with the amber create button in the middle. */
 export default function TabsLayout() {
-  const colors = useThemeColors();
   return (
-    <NativeTabs tintColor={colors.primary} indicatorColor={colors.secondary} labelVisibilityMode="labeled">
+    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <TabLayoutBar {...props} />}>
       {tabs.map((tab) => (
-        <NativeTabs.Trigger key={tab.name} name={tab.name}>
-          <NativeTabs.Trigger.Icon sf={tab.sf} md={tab.md} />
-          <NativeTabs.Trigger.Label>{tab.title}</NativeTabs.Trigger.Label>
-        </NativeTabs.Trigger>
+        <Tabs.Screen key={tab.name} name={tab.name} options={{ title: tab.title }} />
       ))}
-    </NativeTabs>
+      {/* Account has no slot in the bar; Today's initials open it. */}
+      <Tabs.Screen name="account" options={{ title: "Account" }} />
+    </Tabs>
   );
 }

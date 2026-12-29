@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { Stack, useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshControl, SectionList, View } from "react-native";
@@ -32,7 +33,9 @@ import { emptyItemDraft, type FieldItem, type FieldPhoto, type FieldReport, hold
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { decisionFailure } from "@/lib/order-failure";
+import { localDay } from "@/lib/invoice-review";
 import { photosAvailable, pickPhotos, preparePhoto } from "@/lib/photos";
+import { symbolProps } from "@/lib/symbols";
 import { closeSession, openSession } from "@/lib/po-builder";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
@@ -244,6 +247,8 @@ export function FieldReportScreen({ id }: { id: string }) {
   const [removingPhoto, setRemovingPhoto] = useState<string | null>(null);
   const [busyPhoto, setBusyPhoto] = useState(false);
   const [voiceBusy, setVoiceBusy] = useState(false);
+  // Which of the big capture buttons is open below them: the voice recorder or the written note.
+  const [tool, setTool] = useState<"voice" | "note" | null>(null);
   const [noteVersion, setNoteVersion] = useState(0);
   const [edit, setEdit] = useState<({ id: string } & MaterialEdit) | null>(null);
   const catalogs = draft?.catalogs ?? [];
@@ -431,7 +436,8 @@ export function FieldReportScreen({ id }: { id: string }) {
     try {
       await deleteFieldReportDraft({ id });
       toast.show({ message: "Draft deleted", symbol: "trash" });
-      router.back();
+      if (router.canGoBack()) router.back();
+      else router.replace("/");
     } catch (error) {
       setProblem(decisionFailure(error, "The draft wasn't deleted. Check your connection and try again."));
       setWorking(null);
@@ -441,233 +447,14 @@ export function FieldReportScreen({ id }: { id: string }) {
   const sections = !report
     ? []
     : draft
-      ? [{ key: "draft", title: `Draft items · ${report.items.length}`, description: "", data: report.items }]
+      ? [{ key: "draft", title: `What happened · ${report.items.length}`, description: "", data: report.items }]
       : report.lanes.map((lane) => ({ key: lane.key, title: `${lane.title} · ${lane.items.length}`, description: lane.description, data: lane.items }));
 
-  return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          title: "",
-          headerBackTitle: "Back",
-          headerShadowVisible: false,
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.primary,
-        }}
-      />
-      <SectionList
-        className="flex-1 bg-background"
-        sections={sections}
-        keyExtractor={(item) => item.id}
-        stickySectionHeadersEnabled={false}
-        keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh("pull")} tintColor={colors.mutedForeground} />}
-        contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: (draft ? 0 : insets.bottom) + space.group }]}
-        ItemSeparatorComponent={() => <View className="h-[12px]" />}
-        ListHeaderComponent={
-          <View className="gap-item">
-            <View className="px-margin">
-              {load.state === "loading" ? <ListSkeleton label="Loading this Field Report" /> : null}
-              {load.state === "failed" ? <LoadFailed message={load.message} onRetry={load.canRetry ? () => void refresh("first") : undefined} /> : null}
-              {report ? <Text variant="caption">{report.projectName}</Text> : null}
-            </View>
-            {report ? <Header report={report} /> : null}
-            {report && draft ? (
-              <View className="gap-item px-margin">
-                <Text className="text-[15px] leading-[20px] text-muted-foreground">
-                  {`Tell ${report.reviewer} what happened today. Only they see this until they release each item. Don't include prices.`}
-                </Text>
-                <Input
-                  className="min-h-[112px] bg-card"
-                  style={{ textAlignVertical: "top" }}
-                  multiline
-                  accessibilityLabel="Today's update"
-                  placeholder="What got done, what you need, what's stopping you…"
-                  value={typed}
-                  onChangeText={setText}
-                  onBlur={() => void saveText()}
-                  editable={working !== "sort"}
-                />
-                {working === "sort" ? (
-                  <View accessibilityLabel="Sorting your update into items" className="min-h-[44px] flex-row items-center justify-center gap-stack">
-                    <ActivityIndicator color={colors.mutedForeground} />
-                    <Text className="text-muted-foreground">Sorting your update into items…</Text>
-                  </View>
-                ) : (
-                  <Button variant="tinted" onPress={() => void sort()}>
-                    Sort into items
-                  </Button>
-                )}
-                <Text variant="caption">Sort into items reads what you typed and your voice note, and adds items below.</Text>
-                <VoiceNoteRecorder
-                  reportId={id}
-                  hasNote={draft.hasVoiceNote}
-                  onSaved={(next) => {
-                    show(next);
-                    setNoteVersion((version) => version + 1);
-                  }}
-                  onBusy={setVoiceBusy}
-                />
-                {draft.hasVoiceNote && !voiceBusy ? (
-                  <View className="gap-inline">
-                    <Text variant="caption">Voice note attached. It is sent with the report.</Text>
-                    <VoiceNotePlayer key={noteVersion} reportId={id} />
-                  </View>
-                ) : null}
-                {draft.transcript ? <Text variant="caption">{`Voice note text: ${draft.transcript}`}</Text> : null}
-                <View className="gap-stack rounded-card bg-card p-inset">
-                  <Text variant="caption" className="font-body-semibold uppercase tracking-wide">
-                    Add another update
-                  </Text>
-                  <View accessibilityRole="radiogroup" accessibilityLabel="Kind of update" className="flex-row flex-wrap gap-stack">
-                    {draft.kinds.map((kind) => {
-                      const selected = kind.key === entry.kind;
-                      return (
-                        <Pressable
-                          key={kind.key}
-                          accessibilityRole="radio"
-                          accessibilityState={{ selected, checked: selected }}
-                          aria-checked={selected}
-                          accessibilityLabel={kind.label}
-                          onPress={() => setEntry({ ...entry, kind: kind.key })}
-                          className={cn("min-h-[44px] min-w-[45%] flex-1 items-center justify-center rounded-control px-3", selected ? "bg-primary active:bg-primary/90" : "bg-secondary active:bg-muted")}
-                        >
-                          <Text className={cn("text-center font-body-semibold text-[15px] leading-[20px]", selected ? "text-primary-foreground" : "text-foreground")}>{kind.label}</Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                  <Input accessibilityLabel="Describe it" placeholder="Describe it" value={entry.description} onChangeText={(description) => setEntry({ ...entry, description })} />
-                  <Input accessibilityLabel="Where, optional" placeholder="Where (optional)" value={entry.location} onChangeText={(location) => setEntry({ ...entry, location })} />
-                  <View className="flex-row gap-stack">
-                    <Input
-                      className="flex-1"
-                      style={{ minWidth: 0 }}
-                      accessibilityLabel={entry.kind === "hours" ? "Hours" : "Quantity, optional"}
-                      placeholder={entry.kind === "hours" ? "Hours" : "Qty (optional)"}
-                      keyboardType="decimal-pad"
-                      value={entry.quantity}
-                      onChangeText={(quantity) => setEntry({ ...entry, quantity })}
-                    />
-                    <Input
-                      className="flex-1"
-                      style={{ minWidth: 0 }}
-                      accessibilityLabel="Unit, optional"
-                      placeholder="Unit (optional)"
-                      autoCapitalize="none"
-                      value={entry.unit}
-                      onChangeText={(unit) => setEntry({ ...entry, unit })}
-                    />
-                  </View>
-                  {entryProblem ? (
-                    <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-destructive">
-                      {entryProblem}
-                    </Text>
-                  ) : null}
-                  {working === "add" ? (
-                    <View accessibilityLabel="Adding the item" className="min-h-[44px] items-center justify-center">
-                      <ActivityIndicator color={colors.mutedForeground} />
-                    </View>
-                  ) : (
-                    <Button variant="tinted" onPress={() => void add(entry)}>
-                      Add item
-                    </Button>
-                  )}
-                </View>
-                {draft.catalogs ? (
-                  <View className="gap-stack rounded-card bg-card p-inset">
-                    <Text variant="caption" className="font-body-semibold uppercase tracking-wide">
-                      Material needed
-                    </Text>
-                    {catalogs.length > 0 ? (
-                      <>
-                        <Text className="text-[15px] leading-[20px] text-muted-foreground">
-                          {`Pick the exact product and quantity from the catalog. ${report.reviewer} reviews the request and sends the order. Prices are not shown or saved.`}
-                        </Text>
-                        <Button variant="tinted" onPress={() => chooseMaterials(null)}>
-                          Choose materials
-                        </Button>
-                      </>
-                    ) : (
-                      <Text className="text-[15px] leading-[20px] text-muted-foreground">No material catalog is available for this project.</Text>
-                    )}
-                  </View>
-                ) : null}
-              </View>
-            ) : null}
-          </View>
-        }
-        renderSectionHeader={({ section }) => (
-          <View className="px-margin pb-stack pt-group">
-            <Text className="font-heading text-[22px] leading-[28px]">{section.title}</Text>
-            {section.description ? <Text variant="caption">{section.description}</Text> : null}
-          </View>
-        )}
-        renderSectionFooter={({ section }) =>
-          section.data.length === 0 ? (
-            <Text className="px-margin text-muted-foreground">{draft ? "Your draft items will appear here." : "No items here."}</Text>
-          ) : null
-        }
-        renderItem={({ item }) => (
-          <ItemRow
-            item={item}
-            draft={!!draft}
-            busy={busyItem === item.id}
-            holding={holding === item.id}
-            reason={reason}
-            problem={itemProblem?.id === item.id ? itemProblem.text : null}
-            onReason={(next) => {
-              setReason(next);
-              setItemProblem(null);
-            }}
-            onRelease={() => void decide(item, "release")}
-            onHold={() => {
-              setHolding(item.id);
-              setReason("");
-              setItemProblem(null);
-            }}
-            onConfirmHold={() => void decide(item, "hold")}
-            onCancelHold={() => {
-              setHolding(null);
-              setReason("");
-              setItemProblem(null);
-            }}
-            onRemove={() => void remove(item)}
-            editing={edit?.id === item.id ? edit : null}
-            onEdit={() => {
-              const next = materialEdit(item);
-              if (next) setEdit({ id: item.id, ...next });
-              setItemProblem(null);
-            }}
-            onEditChange={(next) => setEdit({ id: item.id, ...next })}
-            onSaveEdit={() => void saveEdit(item)}
-            onCancelEdit={() => setEdit(null)}
-            onChoose={catalogs.length > 0 ? () => chooseMaterials(item.id) : undefined}
-            onOpenOrder={() => {
-              if (item.orderId) router.push({ pathname: "/order/[id]", params: { id: item.orderId } });
-              else if (item.purchaseOrderId) router.push({ pathname: "/purchase-order/[id]", params: { id: item.purchaseOrderId } });
-            }}
-          />
-        )}
-        ListFooterComponent={
-          report ? (
-            <View className="gap-item px-margin pt-group">
-              {report.source ? (
-                <View className="gap-inline rounded-card bg-card p-inset">
-                  <Text variant="caption" className="font-body-semibold uppercase tracking-wide">
-                    Original update
-                  </Text>
-                  {report.source.text ? <Text>{report.source.text}</Text> : null}
-                  {report.source.transcript ? <Text variant="caption">{`Voice note text: ${report.source.transcript}`}</Text> : null}
-                  {report.source.hasVoiceNote ? <VoiceNotePlayer reportId={id} /> : null}
-                </View>
-              ) : null}
+  const photosBlock = report ? (
               <View className="gap-stack">
                 <Text variant="caption" className="font-body-semibold uppercase tracking-wide">
-                  {`Field photos · ${report.photos.length}`}
+                  {`Photos · ${report.photos.length}`}
                 </Text>
-                {draft ? <Text className="text-[15px] leading-[20px] text-muted-foreground">Add jobsite photos to send with this report.</Text> : null}
                 {report.photos.length > 0 ? (
                   <View className="flex-row flex-wrap gap-stack">
                     {report.photos.map((photo, index) => (
@@ -738,14 +525,9 @@ export function FieldReportScreen({ id }: { id: string }) {
                     <Text className="text-muted-foreground">{photoProgress(photoWork.done, photoWork.total)}</Text>
                   </View>
                 ) : draft && photosAvailable ? (
-                  <View className="flex-row flex-wrap gap-stack">
-                    <Button variant="tinted" className="min-w-[45%] flex-1" onPress={() => void addPhotos("camera")}>
-                      Take photo
-                    </Button>
-                    <Button variant="tinted" className="min-w-[45%] flex-1" onPress={() => void addPhotos("library")}>
-                      Choose photos
-                    </Button>
-                  </View>
+                  <Button variant="tinted" onPress={() => void addPhotos("library")}>
+                    Choose photos from the library
+                  </Button>
                 ) : draft ? (
                   <View className="gap-inline">
                     <Button variant="tinted" disabled accessibilityState={{ disabled: true }} className="opacity-50">
@@ -755,6 +537,292 @@ export function FieldReportScreen({ id }: { id: string }) {
                   </View>
                 ) : null}
               </View>
+  ) : null;
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <SectionList
+        className="flex-1 bg-background"
+        sections={sections}
+        keyExtractor={(item) => item.id}
+        stickySectionHeadersEnabled={false}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh("pull")} tintColor={colors.mutedForeground} />}
+        contentContainerStyle={[readable, { paddingTop: insets.top + space.stack, paddingBottom: (draft ? 0 : insets.bottom) + space.group }]}
+        ItemSeparatorComponent={() => <View className="h-[12px]" />}
+        ListHeaderComponent={
+          <View className="gap-item">
+            <View className="px-margin">
+              {load.state === "loading" ? <ListSkeleton label="Loading this Field Report" /> : null}
+              {load.state === "failed" ? <LoadFailed message={load.message} onRetry={load.canRetry ? () => void refresh("first") : undefined} /> : null}
+            </View>
+            <View className="flex-row items-center justify-between gap-item px-margin">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Back"
+                hitSlop={8}
+                onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+                className="min-h-[44px] flex-1 flex-row items-center gap-inline active:opacity-60"
+              >
+                <SymbolView {...symbolProps("chevron.left")} size={22} tintColor={colors.mutedForeground} style={{ width: 22, height: 22 }} />
+                <Text numberOfLines={1} className="flex-1 font-body-semibold text-[15px] leading-[20px] text-muted-foreground">
+                  {report?.projectName ?? "Back"}
+                </Text>
+              </Pressable>
+              {report && draft ? <Pill tone="amber">Draft</Pill> : null}
+            </View>
+            {report && !draft ? <Header report={report} /> : null}
+            {report && draft ? (
+              <View className="px-margin">
+                <Text accessibilityRole="header" className="font-heading text-[32px] uppercase leading-[34px]">
+                  {report.date === localDay() ? "Today's report" : "Field Report"}
+                </Text>
+                <Text className="mt-[2px] text-[14px] leading-[19px] text-muted-foreground">{`${reportDay(report.date, true)} · ${report.crew}`}</Text>
+              </View>
+            ) : null}
+            {report && draft ? (
+              <View className="flex-row gap-[10px] px-margin">
+                {(
+                  [
+                    { key: "photo", label: "Photo", sf: "camera", android: "photo_camera" },
+                    { key: "voice", label: "Voice", sf: "mic", android: "mic" },
+                    { key: "note", label: "Note", sf: "square.and.pencil", android: "edit_note" },
+                  ] as const
+                ).map((capture) => {
+                  const main = capture.key === "photo";
+                  const on = tool === capture.key;
+                  return (
+                    <Pressable
+                      key={capture.key}
+                      accessibilityRole="button"
+                      accessibilityLabel={main ? "Take photo" : capture.key === "voice" ? "Voice note" : "Write a note"}
+                      accessibilityState={main ? undefined : { expanded: on }}
+                      onPress={() => {
+                        if (main) return photosAvailable ? void addPhotos("camera") : setPhotoProblem("Photos need the latest version of the app. Update Ontime.Build, or add photos on the website.");
+                        setTool(on && !(capture.key === "voice" && voiceBusy) ? null : capture.key);
+                      }}
+                      className={cn(
+                        "min-h-[92px] flex-1 items-center justify-center gap-stack rounded-card px-stack py-inset active:opacity-80",
+                        main ? "bg-accent" : on ? "border-2 border-accent bg-card" : "bg-card",
+                      )}
+                    >
+                      <SymbolView
+                        {...symbolProps(capture.sf, { android: capture.android })}
+                        size={30}
+                        tintColor={main ? colors.accentForeground : colors.foreground}
+                        style={{ width: 30, height: 30 }}
+                      />
+                      <Text className={cn("font-body-semibold text-[15px] leading-[20px]", main ? "text-accent-foreground" : "text-foreground")}>{capture.label}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : null}
+            {report && draft ? (
+              <View className="gap-item px-margin">
+                {tool === "note" ? (
+                <>
+                <Text className="text-[15px] leading-[20px] text-muted-foreground">
+                  {`Tell ${report.reviewer} what happened today. Only they see this until they release each item. Don't include prices.`}
+                </Text>
+                <Input
+                  className="min-h-[112px] bg-card"
+                  style={{ textAlignVertical: "top" }}
+                  multiline
+                  accessibilityLabel="Today's update"
+                  placeholder="What got done, what you need, what's stopping you…"
+                  value={typed}
+                  onChangeText={setText}
+                  onBlur={() => void saveText()}
+                  editable={working !== "sort"}
+                />
+                </>
+                ) : null}
+                {tool || draft.hasVoiceNote || typed.trim() ? (
+                <>
+                {working === "sort" ? (
+                  <View accessibilityLabel="Sorting your update into items" className="min-h-[44px] flex-row items-center justify-center gap-stack">
+                    <ActivityIndicator color={colors.mutedForeground} />
+                    <Text className="text-muted-foreground">Sorting your update into items…</Text>
+                  </View>
+                ) : (
+                  <Button variant="tinted" onPress={() => void sort()}>
+                    Sort into items
+                  </Button>
+                )}
+                <Text variant="caption">Sort into items reads what you typed and your voice note, and adds items below.</Text>
+                </>
+                ) : null}
+                <View className={tool === "voice" || voiceBusy ? "gap-item" : "hidden"}>
+                <VoiceNoteRecorder
+                  reportId={id}
+                  hasNote={draft.hasVoiceNote}
+                  onSaved={(next) => {
+                    show(next);
+                    setNoteVersion((version) => version + 1);
+                  }}
+                  onBusy={setVoiceBusy}
+                />
+                {draft.hasVoiceNote && !voiceBusy ? (
+                  <View className="gap-inline">
+                    <Text variant="caption">Voice note attached. It is sent with the report.</Text>
+                    <VoiceNotePlayer key={noteVersion} reportId={id} />
+                  </View>
+                ) : null}
+                {draft.transcript ? <Text variant="caption">{`Voice note text: ${draft.transcript}`}</Text> : null}
+                </View>
+                {photosBlock}
+                {tool === "note" ? (
+                <View className="gap-stack rounded-card bg-card p-inset">
+                  <Text variant="caption" className="font-body-semibold uppercase tracking-wide">
+                    Add another update
+                  </Text>
+                  <View accessibilityRole="radiogroup" accessibilityLabel="Kind of update" className="flex-row flex-wrap gap-stack">
+                    {draft.kinds.map((kind) => {
+                      const selected = kind.key === entry.kind;
+                      return (
+                        <Pressable
+                          key={kind.key}
+                          accessibilityRole="radio"
+                          accessibilityState={{ selected, checked: selected }}
+                          aria-checked={selected}
+                          accessibilityLabel={kind.label}
+                          onPress={() => setEntry({ ...entry, kind: kind.key })}
+                          className={cn("min-h-[44px] min-w-[45%] flex-1 items-center justify-center rounded-control px-3", selected ? "bg-primary active:bg-primary/90" : "bg-secondary active:bg-muted")}
+                        >
+                          <Text className={cn("text-center font-body-semibold text-[15px] leading-[20px]", selected ? "text-primary-foreground" : "text-foreground")}>{kind.label}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                  <Input accessibilityLabel="Describe it" placeholder="Describe it" value={entry.description} onChangeText={(description) => setEntry({ ...entry, description })} />
+                  <Input accessibilityLabel="Where, optional" placeholder="Where (optional)" value={entry.location} onChangeText={(location) => setEntry({ ...entry, location })} />
+                  <View className="flex-row gap-stack">
+                    <Input
+                      className="flex-1"
+                      style={{ minWidth: 0 }}
+                      accessibilityLabel={entry.kind === "hours" ? "Hours" : "Quantity, optional"}
+                      placeholder={entry.kind === "hours" ? "Hours" : "Qty (optional)"}
+                      keyboardType="decimal-pad"
+                      value={entry.quantity}
+                      onChangeText={(quantity) => setEntry({ ...entry, quantity })}
+                    />
+                    <Input
+                      className="flex-1"
+                      style={{ minWidth: 0 }}
+                      accessibilityLabel="Unit, optional"
+                      placeholder="Unit (optional)"
+                      autoCapitalize="none"
+                      value={entry.unit}
+                      onChangeText={(unit) => setEntry({ ...entry, unit })}
+                    />
+                  </View>
+                  {entryProblem ? (
+                    <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-destructive">
+                      {entryProblem}
+                    </Text>
+                  ) : null}
+                  {working === "add" ? (
+                    <View accessibilityLabel="Adding the item" className="min-h-[44px] items-center justify-center">
+                      <ActivityIndicator color={colors.mutedForeground} />
+                    </View>
+                  ) : (
+                    <Button variant="tinted" onPress={() => void add(entry)}>
+                      Add item
+                    </Button>
+                  )}
+                </View>
+                ) : null}
+                {tool === "note" && draft.catalogs ? (
+                  <View className="gap-stack rounded-card bg-card p-inset">
+                    <Text variant="caption" className="font-body-semibold uppercase tracking-wide">
+                      Material needed
+                    </Text>
+                    {catalogs.length > 0 ? (
+                      <>
+                        <Text className="text-[15px] leading-[20px] text-muted-foreground">
+                          {`Pick the exact product and quantity from the catalog. ${report.reviewer} reviews the request and sends the order. Prices are not shown or saved.`}
+                        </Text>
+                        <Button variant="tinted" onPress={() => chooseMaterials(null)}>
+                          Choose materials
+                        </Button>
+                      </>
+                    ) : (
+                      <Text className="text-[15px] leading-[20px] text-muted-foreground">No material catalog is available for this project.</Text>
+                    )}
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
+          </View>
+        }
+        renderSectionHeader={({ section }) => (
+          <View className={draft ? "px-margin pb-[10px] pt-margin" : "px-margin pb-stack pt-group"}>
+            <Text className={draft ? "font-body-semibold text-[12px] uppercase leading-[16px] tracking-wider text-muted-foreground" : "font-heading text-[22px] leading-[28px]"}>{section.title}</Text>
+            {section.description ? <Text variant="caption">{section.description}</Text> : null}
+          </View>
+        )}
+        renderSectionFooter={({ section }) =>
+          section.data.length === 0 ? (
+            <Text className="px-margin text-muted-foreground">{draft ? "Your draft items will appear here." : "No items here."}</Text>
+          ) : null
+        }
+        renderItem={({ item }) => (
+          <ItemRow
+            item={item}
+            draft={!!draft}
+            busy={busyItem === item.id}
+            holding={holding === item.id}
+            reason={reason}
+            problem={itemProblem?.id === item.id ? itemProblem.text : null}
+            onReason={(next) => {
+              setReason(next);
+              setItemProblem(null);
+            }}
+            onRelease={() => void decide(item, "release")}
+            onHold={() => {
+              setHolding(item.id);
+              setReason("");
+              setItemProblem(null);
+            }}
+            onConfirmHold={() => void decide(item, "hold")}
+            onCancelHold={() => {
+              setHolding(null);
+              setReason("");
+              setItemProblem(null);
+            }}
+            onRemove={() => void remove(item)}
+            editing={edit?.id === item.id ? edit : null}
+            onEdit={() => {
+              const next = materialEdit(item);
+              if (next) setEdit({ id: item.id, ...next });
+              setItemProblem(null);
+            }}
+            onEditChange={(next) => setEdit({ id: item.id, ...next })}
+            onSaveEdit={() => void saveEdit(item)}
+            onCancelEdit={() => setEdit(null)}
+            onChoose={catalogs.length > 0 ? () => chooseMaterials(item.id) : undefined}
+            onOpenOrder={() => {
+              if (item.orderId) router.push({ pathname: "/order/[id]", params: { id: item.orderId } });
+              else if (item.purchaseOrderId) router.push({ pathname: "/purchase-order/[id]", params: { id: item.purchaseOrderId } });
+            }}
+          />
+        )}
+        ListFooterComponent={
+          report ? (
+            <View className="gap-item px-margin pt-group">
+              {report.source ? (
+                <View className="gap-inline rounded-card bg-card p-inset">
+                  <Text variant="caption" className="font-body-semibold uppercase tracking-wide">
+                    Original update
+                  </Text>
+                  {report.source.text ? <Text>{report.source.text}</Text> : null}
+                  {report.source.transcript ? <Text variant="caption">{`Voice note text: ${report.source.transcript}`}</Text> : null}
+                  {report.source.hasVoiceNote ? <VoiceNotePlayer reportId={id} /> : null}
+                </View>
+              ) : null}
+              {draft ? null : photosBlock}
               {!draft ? (
                 <View className="gap-inline rounded-card bg-card p-inset">
                   <Text variant="caption" className="font-body-semibold uppercase tracking-wide">
@@ -767,6 +835,11 @@ export function FieldReportScreen({ id }: { id: string }) {
                 </View>
               ) : null}
               <Text variant="caption">{report.summary.note}</Text>
+              {draft ? (
+                <Button variant="ghost" onPress={() => setConfirming("delete")}>
+                  Delete draft
+                </Button>
+              ) : null}
               <Button variant="ghost" accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(report.url)}>
                 Open on the website
               </Button>
@@ -795,12 +868,9 @@ export function FieldReportScreen({ id }: { id: string }) {
             </View>
           ) : (
             <>
-              <Button variant="ghost" onPress={() => setConfirming("delete")}>
-                Delete draft
-              </Button>
               <Button
                 variant="accent"
-                className="flex-1"
+                className="min-h-[54px] flex-1 rounded-[14px]"
                 onPress={() => {
                   if (voiceBusy) return setProblem("Finish the voice note first.");
                   if (draft.submitBlocker) return setProblem(draft.submitBlocker);
@@ -808,7 +878,7 @@ export function FieldReportScreen({ id }: { id: string }) {
                   setConfirming("submit");
                 }}
               >
-                Submit for review
+                Submit report
               </Button>
             </>
           )}

@@ -1,6 +1,6 @@
-import { expect, test } from "bun:test";
+import { describe, expect, it, test } from "bun:test";
 
-import { filterOrders, historyWhen, hoursLabel, startingOrderFilter, trailSteps, trailTone } from "./orders-view";
+import { filterOrders, historyWhen, hoursLabel, orderGroups, startingOrderFilter, trailSteps, trailTone } from "./orders-view";
 
 const orders = [
   { number: "WO-1", title: "Deck framing", summary: null, scope: "Joists · Posts", filters: ["approved_filter"] },
@@ -45,4 +45,27 @@ test("history times read as how long ago", () => {
 test("hours read in words", () => {
   expect(hoursLabel(1)).toBe("1 hour");
   expect(hoursLabel(2.5)).toBe("2.5 hours");
+});
+
+describe("the order list's groups", () => {
+  const row = (id: string, extra: Partial<{ yourMove: boolean; closed: boolean; tone: string }> = {}) => ({
+    id,
+    yourMove: extra.yourMove ?? false,
+    closed: extra.closed ?? false,
+    trail: { tone: extra.tone ?? "pending" },
+  });
+
+  it("puts what waits on the company first and each order in one group only", () => {
+    const groups = orderGroups([row("a", { tone: "approved" }), row("b", { yourMove: true }), row("c"), row("d", { closed: true, yourMove: true })]);
+    expect(groups.map((group) => [group.key, group.data.map((order) => order.id)])).toEqual([
+      ["waiting", ["b"]],
+      ["progress", ["c"]],
+      ["approved", ["a"]],
+      ["closed", ["d"]],
+    ]);
+  });
+
+  it("leaves out empty groups", () => {
+    expect(orderGroups([row("a")]).map((group) => group.key)).toEqual(["progress"]);
+  });
 });

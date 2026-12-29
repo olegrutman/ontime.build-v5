@@ -181,3 +181,25 @@ describe('phone project Overview money', () => {
     expect(fullAddress(null, null, null, null)).toBeNull();
   });
 });
+
+describe('phone project band billing', () => {
+  const term = (value: number, known = true) => ({ value, known, formula: '', basis: 'contract' as never });
+
+  it('reports billed of the revised contract, what is left to bill and what is invoiced but unpaid', async () => {
+    const { heroBilling } = await import('@/lib/api-schemas/project-overview');
+    expect(heroBilling({ revisedContract: term(250000), billed: term(155000), receivablesPendingAmount: 22400 })).toEqual({
+      billed: 155000, contract: 250000, pct: 62, unbilled: 95000, owed: 22400,
+    });
+  });
+
+  it('never shows more than 100% or a negative amount left to bill', async () => {
+    const { heroBilling } = await import('@/lib/api-schemas/project-overview');
+    expect(heroBilling({ revisedContract: term(1000), billed: term(1200), receivablesPendingAmount: 0 })).toMatchObject({ pct: 100, unbilled: 0 });
+  });
+
+  it('sends nothing while the contract has no value', async () => {
+    const { heroBilling } = await import('@/lib/api-schemas/project-overview');
+    expect(heroBilling({ revisedContract: term(0, false), billed: term(0), receivablesPendingAmount: 0 })).toBeNull();
+    expect(heroBilling({ revisedContract: term(0), billed: term(0), receivablesPendingAmount: 0 })).toBeNull();
+  });
+});

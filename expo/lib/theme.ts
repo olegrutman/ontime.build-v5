@@ -31,6 +31,10 @@ export const palette = {
     brandForeground: "#f2f4f8",
     accent: "#f5a824",
     accentForeground: "#102038",
+    // Status inks for icons and dots: done, waiting, problem.
+    good: "#0f8a5f",
+    warn: "#9a5b00",
+    bad: "#c92a3a",
   },
   dark: {
     background: "#102038",
@@ -51,6 +55,9 @@ export const palette = {
     brandForeground: "#f2f4f8",
     accent: "#f6b23c",
     accentForeground: "#102038",
+    good: "#5fd6a4",
+    warn: "#f6c66b",
+    bad: "#ff8088",
   },
 } as const;
 

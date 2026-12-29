@@ -22448,6 +22448,41 @@
                       ],
                       "additionalProperties": false
                     }
+                  },
+                  "billing": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "billed": {
+                            "type": "number"
+                          },
+                          "contract": {
+                            "type": "number"
+                          },
+                          "pct": {
+                            "type": "number"
+                          },
+                          "unbilled": {
+                            "type": "number"
+                          },
+                          "owed": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "billed",
+                          "contract",
+                          "pct",
+                          "unbilled",
+                          "owed"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -64512,7 +64547,7 @@
     "src/lib/api-schemas/orders.ts": "sha256:e66a4f78e4d8d9f6340b20fb8e12447391079703415e73f8274e092f7bab673e",
     "src/lib/api-schemas/project-info.ts": "sha256:2ddd2f7441670cddc70b33c8bb8d276738284f1f0027c532cf67b10ee5ea869e",
     "src/lib/api-schemas/project-money.ts": "sha256:be8cf6d5a507b6ce0fe44442e1da79420c3458309bccbe6e65f39988592f2034",
-    "src/lib/api-schemas/project-overview.ts": "sha256:86585e6e6c78dfc51541bd0620d1a0c1c4811207da238afe50beea256a7eb08a",
+    "src/lib/api-schemas/project-overview.ts": "sha256:f0f5f2a3e0b96217d90189d1692ca565e98940de46cb67c12b761bfac938867a",
     "src/lib/api-schemas/projects.ts": "sha256:a96371b565c1f9eb2d3dc6e5d19fb278474df191c80acba9c2709f836f88ce4e",
     "src/lib/api-schemas/proposals.ts": "sha256:dc3e9d91d587834cf4c9bc2e27ae8dc895dbfadfb63ab5bf4ce16cf005180d59",
     "src/lib/api-schemas/purchase-order-create.ts": "sha256:30fb9c7514743fd2496132ed55cb312d01a1a0e7ddcc4199906443525d5dd50a",

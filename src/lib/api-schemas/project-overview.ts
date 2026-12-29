@@ -92,6 +92,12 @@ export const ProjectOverview = z.object({
       summary: z.string(),
       field: z.string().nullable(),
       stats: z.array(z.object({ label: z.string(), value: z.string(), tone: z.enum(["pos", "neg", "neutral"]) })),
+      // What is invoiced of the revised contract, with what is left to bill and what is invoiced but not yet paid.
+      // Null while the contract has no value. Absent from versions before the phone's project band used it.
+      billing: z
+        .object({ billed: z.number(), contract: z.number(), pct: z.number(), unbilled: z.number(), owed: z.number() })
+        .nullable()
+        .optional(),
     })
     .nullable(),
   attention: z.array(OverviewAttention),
@@ -118,6 +124,20 @@ const cents = (value: number) => Math.round(value * 100) / 100;
 
 const HERO_LABEL: Record<HealthStatus, string> = { green: "Healthy", amber: "Watch", red: "At Risk", neutral: "Awaiting Data" };
 
+/** Billed of the revised contract, what is left to bill, and what is invoiced but still unpaid. */
+export function heroBilling(ledger: Pick<ProjectLedger, "revisedContract" | "billed" | "receivablesPendingAmount">) {
+  const contract = ledger.revisedContract.value;
+  if (!ledger.revisedContract.known || contract <= 0) return null;
+  const billed = ledger.billed.value;
+  return {
+    billed: cents(billed),
+    contract: cents(contract),
+    pct: Math.max(0, Math.min(100, Math.round((billed / contract) * 100))),
+    unbilled: cents(Math.max(0, contract - billed)),
+    owed: cents(Math.max(0, ledger.receivablesPendingAmount)),
+  };
+}
+
 /** The dark health card of a General Contractor's or Subcontractor's Overview, with the website's rules and wording. */
 export function overviewHero(
   ledger: ProjectLedger,
@@ -139,6 +159,7 @@ export function overviewHero(
       roleLabel: opts.roleLabel, marginKnown, isTM: opts.isTM,
     }),
     field: opts.field,
+    billing: heroBilling(ledger),
     stats: [
       { label: "Cash Position", value: fmt(cashPosition), tone: cashPosition >= 0 ? "pos" : "neg" },
       { label: `Approved ${opts.orderWord} Net`, value: fmt(approvedNet), tone: approvedNet >= 0 ? "pos" : "neg" },

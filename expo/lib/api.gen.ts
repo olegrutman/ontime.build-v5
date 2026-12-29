@@ -3832,6 +3832,13 @@ export interface GetProjectOverviewOutput {
       value: string;
       tone: "pos" | "neg" | "neutral" | "__unknown__";
     }[];
+    billing?: {
+      billed: number;
+      contract: number;
+      pct: number;
+      unbilled: number;
+      owed: number;
+    } | null;
   } | null;
   attention: {
     key: string;

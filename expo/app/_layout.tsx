@@ -123,6 +123,11 @@ export default function RootLayout() {
                             title: "Project menu",
                           }}
                         />
+                        {/* The amber create button's menu, over whatever screen it was pressed on. */}
+                        <Stack.Screen
+                          name="create"
+                          options={{ presentation: "formSheet", sheetGrabberVisible: true, sheetAllowedDetents: [0.6, 1], headerShown: true, title: "Create" }}
+                        />
                       </Stack>
                     </ExpandHost>
                   </AuthGate>

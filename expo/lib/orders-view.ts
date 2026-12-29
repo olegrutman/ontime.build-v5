@@ -59,3 +59,27 @@ export function historyWhen(at: string, now: Date = new Date()): string {
 export function hoursLabel(hours: number): string {
   return `${hours.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${hours === 1 ? "hour" : "hours"}`;
 }
+
+export interface OrderGroup<T> {
+  key: "waiting" | "progress" | "approved" | "closed";
+  title: string;
+  data: T[];
+}
+
+/**
+ * The list as drawn: what waits on the company first, then work under way, then approved, then closed.
+ * Each order sits in exactly one group, in the order the server sent it.
+ */
+export function orderGroups<T extends { yourMove: boolean; closed: boolean; trail: { tone: string } }>(orders: T[]): OrderGroup<T>[] {
+  const groups: OrderGroup<T>[] = [
+    { key: "waiting", title: "Waiting on you", data: [] },
+    { key: "progress", title: "In progress", data: [] },
+    { key: "approved", title: "Approved", data: [] },
+    { key: "closed", title: "Closed", data: [] },
+  ];
+  for (const order of orders) {
+    const at = order.closed ? 3 : order.yourMove ? 0 : order.trail.tone === "approved" ? 2 : 1;
+    groups[at]!.data.push(order);
+  }
+  return groups.filter((group) => group.data.length > 0);
+}

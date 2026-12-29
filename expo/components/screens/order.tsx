@@ -1,13 +1,15 @@
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, Share, View } from "react-native";
+import { SymbolView } from "expo-symbols";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Share, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Choice } from "@/components/choice";
 import { CrewHoursReview } from "@/components/crew-hours-review";
 import { ItemPricing, ProcurementList, WorkActions } from "@/components/order-pricing";
-import { OrderTrail } from "@/components/order-trail";
+import { OrderSteps } from "@/components/order-trail";
+import { Pill } from "@/components/pill";
 import { LoadFailed, RowSeparator, SectionTitle } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -21,10 +23,15 @@ import { decisionFailure } from "@/lib/order-failure";
 import { rememberOrder, takeOrder } from "@/lib/order-pricing";
 import { formatMoney, parseMarkup, priceWithMarkup } from "@/lib/order-review";
 import { historyWhen, hoursLabel } from "@/lib/orders-view";
+import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 
 type Order = GetOrderOutput;
+
+const whole = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+// The big figure drops the cents only when there are none to drop.
+const wholeMoney = (amount: number) => (Number.isInteger(amount) ? whole.format(amount) : formatMoney(amount));
 type Step = "idle" | "approving" | "sendingBack" | "forwarding" | "sending" | "recalling";
 
 const STATUS: Record<string, string> = {
@@ -57,7 +64,7 @@ function Facts({ rows }: { rows: { label: string; value: string }[] }) {
 }
 
 /** An order waiting on the person's company: what it is, its price, and the buttons to approve it or send it back. */
-export function OrderScreen({ id }: { id: string }) {
+export function OrderScreen({ id, act }: { id: string; act?: string | undefined }) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const toast = useToast();
@@ -231,26 +238,42 @@ export function OrderScreen({ id }: { id: string }) {
   const canSend = order?.send?.canSend === true;
   const canRecall = !!order?.recall;
   const hasActions = !!order && (order.review.canApprove || order.review.canSendBack || canForward || canSend || canRecall);
+  const waitingOnYou = !!order && (order.review.canApprove || order.review.canSendBack);
+  // "Approve" on a Today card lands here with the approval step already open.
+  const wantsApproval = act === "approve" && !!order?.review.canApprove;
+  useEffect(() => {
+    if (wantsApproval) setStep((current) => (current === "idle" ? "approving" : current));
+  }, [wantsApproval]);
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          title: "",
-          headerBackTitle: "Back",
-          headerShadowVisible: false,
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.primary,
-        }}
-      />
+      <Stack.Screen options={{ headerShown: false }} />
       <ScrollView
         className="flex-1 bg-background"
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh("pull")} tintColor={colors.mutedForeground} />}
-        contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: (hasActions ? 0 : insets.bottom) + space.group }]}
+        contentContainerStyle={[readable, { paddingTop: insets.top + space.stack, paddingBottom: (hasActions ? 0 : insets.bottom) + space.group }]}
       >
         <View className="px-margin">
+          <View className="mb-stack flex-row items-center justify-between gap-item">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+              hitSlop={8}
+              onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+              className="min-h-[44px] flex-1 flex-row items-center gap-inline active:opacity-60"
+            >
+              <SymbolView {...symbolProps("chevron.left")} size={22} tintColor={colors.mutedForeground} style={{ width: 22, height: 22 }} />
+              <Text numberOfLines={1} className="font-body-semibold text-[15px] leading-[20px] text-muted-foreground">
+                {order ? (order.kind.toLowerCase().startsWith("work") ? "Work Orders" : "Change Orders") : "Back"}
+              </Text>
+            </Pressable>
+            {order ? (
+              <Pill tone={waitingOnYou ? "amber" : order.status === "approved" || order.status === "completed" || order.status === "contracted" ? "green" : "neutral"}>
+                {waitingOnYou ? "Waiting on you" : (STATUS[order.status] ?? "Other")}
+              </Pill>
+            ) : null}
+          </View>
           {load.state === "loading" ? (
             <View accessibilityLabel="Loading this order" className="gap-item">
               <View className="h-[18px] w-1/2 rounded-control bg-muted" />
@@ -265,26 +288,27 @@ export function OrderScreen({ id }: { id: string }) {
           ) : null}
           {order ? (
             <View>
-              <Text variant="caption" className="font-body-medium">
-                {order.number ?? order.kind}
-              </Text>
-              <Text accessibilityRole="header" className="mt-inline font-heading-heavy text-[34px] uppercase leading-[40px]">
+              <Text className="font-mono text-[13px] leading-[18px] text-muted-foreground">{order.number ?? order.kind}</Text>
+              <Text accessibilityRole="header" className="mt-inline font-heading text-[30px] uppercase leading-[32px]">
                 {order.title}
               </Text>
-              <Text className="mt-inline text-muted-foreground">{order.projectName}</Text>
-              {order.fromCompany ? <Text className="text-muted-foreground">From {order.fromCompany}</Text> : null}
-              {order.trail ? <OrderTrail trail={order.trail} className="mt-item" /> : null}
+              <View className="mt-[6px] flex-row items-start gap-[6px]">
+                <SymbolView {...symbolProps("mappin.and.ellipse", { android: "location_on" })} size={15} tintColor={colors.mutedForeground} style={{ width: 15, height: 15, marginTop: 2 }} />
+                <Text className="flex-1 text-[14px] leading-[19px] text-muted-foreground">
+                  {[order.location ?? order.projectName, order.fromCompany ? `from ${order.fromCompany}` : null].filter(Boolean).join(" · ")}
+                </Text>
+              </View>
               {price ? (
-                <View className="mt-group">
-                  <Text variant="caption">{price.label}</Text>
-                  <Text
-                    className="mt-inline font-mono text-[34px] leading-[42px]"
-                    style={{ fontVariant: ["tabular-nums"] }}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                  >
-                    {formatMoney(price.amount)}
+                <View className="mt-[22px]">
+                  <Text className="font-body-semibold text-[12px] uppercase leading-[16px] tracking-wider text-muted-foreground">
+                    {waitingOnYou && order.review.canApprove ? "Price to approve" : price.label}
                   </Text>
+                  <View className="flex-row flex-wrap items-baseline gap-x-[10px]">
+                    <Text className="font-mono text-[44px] leading-[52px]" style={{ fontVariant: ["tabular-nums"] }} numberOfLines={1} adjustsFontSizeToFit>
+                      {wholeMoney(price.amount)}
+                    </Text>
+                    {order.pricing ? <Text className="font-body-semibold text-[14px] leading-[19px] text-muted-foreground">{order.pricing}</Text> : null}
+                  </View>
                   {sheet?.cost != null ? (
                     <Text className="font-mono text-[15px] leading-[20px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
                       Your cost {formatMoney(sheet.cost)}
@@ -293,6 +317,7 @@ export function OrderScreen({ id }: { id: string }) {
                   {sheet?.billing ? <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">{sheet.billing}</Text> : null}
                 </View>
               ) : null}
+              {order.trail ? <OrderSteps trail={order.trail} className="mt-[14px]" /> : null}
               {order.review.note ? <Text className="mt-inset">{order.review.note}</Text> : null}
               {order.forward?.note ? <Text className="mt-inset">{order.forward.note}</Text> : null}
               {order.send?.note ? <Text className="mt-inset">{order.send.note}</Text> : null}
@@ -538,8 +563,8 @@ export function OrderScreen({ id }: { id: string }) {
       </ScrollView>
 
       {order && hasActions ? (
-        <View className="bg-background" style={{ paddingBottom: insets.bottom + space.item }}>
-          <View style={readable} className="gap-item px-margin pt-item">
+        <View className="border-t-hairline border-border bg-card" style={{ paddingBottom: insets.bottom + space.item }}>
+          <View style={readable} className="gap-[10px] px-margin pt-[14px]">
             {step === "approving" ? (
               <View className="gap-item">
                 <Text className="font-body-semibold">
@@ -616,17 +641,35 @@ export function OrderScreen({ id }: { id: string }) {
                 {problem}
               </Text>
             ) : null}
+            {step === "idle" && order.review.canApprove && order.review.asksOwnerBilling && order.amount != null && order.fromCompany ? (
+              <Text className="text-center text-[12.5px] leading-[17px] text-muted-foreground">
+                Approving adds {wholeMoney(order.amount)} to your agreement with {sender}
+              </Text>
+            ) : null}
             {step === "idle" ? (
-              <View className="flex-row gap-stack">
+              <View className="flex-row gap-[10px]">
                 {order.review.canSendBack ? (
-                  <Button variant="tinted" className="flex-1" onPress={() => show("sendingBack")}>
-                    {order.review.sendBackLabel}
-                  </Button>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => show("sendingBack")}
+                    className="min-h-[54px] items-center justify-center rounded-[14px] bg-secondary px-item active:opacity-70"
+                    style={{ flex: 1 }}
+                  >
+                    <Text className="text-center font-body-semibold text-[16px] leading-[20px]">{order.review.sendBackLabel}</Text>
+                  </Pressable>
                 ) : null}
                 {order.review.canApprove ? (
-                  <Button variant="accent" className="flex-1" onPress={() => show("approving")}>
-                    {order.review.approveLabel}
-                  </Button>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => show("approving")}
+                    className="min-h-[54px] flex-row items-center justify-center gap-stack rounded-[14px] bg-accent px-item active:opacity-80"
+                    style={{ flex: 1.6 }}
+                  >
+                    <SymbolView {...symbolProps("checkmark")} size={20} tintColor={colors.accentForeground} style={{ width: 20, height: 20 }} />
+                    <Text className="font-body-semibold text-[16px] leading-[20px] text-accent-foreground">
+                      {order.review.approveLabel === "Approve" && order.amount != null ? `Approve ${wholeMoney(order.amount)}` : order.review.approveLabel}
+                    </Text>
+                  </Pressable>
                 ) : null}
                 {canForward && order.forward ? (
                   <Button variant="accent" className="flex-1" onPress={() => show("forwarding")}>
