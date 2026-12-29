@@ -1,4 +1,7 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+
 import { supabase } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
 
 /** "The Maple House" -> "MAP" */
 export function projectCode(name: string | null | undefined): string {
@@ -38,12 +41,17 @@ interface Args {
  * <PROJ>-W01 for work orders, <PROJ>-C01 for change orders. Each type has its
  * own per-project sequence. The full CO/WO reference stays on invoice lines.
  */
-export async function buildInvoiceNumber({
+export function buildInvoiceNumber(args: Args): Promise<string> {
+  return buildInvoiceNumberWith(supabase, args);
+}
+
+/** The same numbering with the caller's database client, for the phone's server. */
+export async function buildInvoiceNumberWith(db: SupabaseClient<Database>, {
   projectId, projectName, coNumber, multiCoCount, isTM = false,
 }: Args): Promise<string> {
   let name = projectName ?? null;
   if (!name) {
-    const { data } = await supabase.from('projects').select('name').eq('id', projectId).maybeSingle();
+    const { data } = await db.from('projects').select('name').eq('id', projectId).maybeSingle();
     name = data?.name ?? null;
   }
 
@@ -52,7 +60,7 @@ export async function buildInvoiceNumber({
   const type = !isOrder ? '' : (order ? (/^WO/i.test(order) ? 'W' : 'C') : (isTM ? 'W' : 'C'));
   const prefix = `${projectCode(name)}-${type}`;
 
-  const { data: sequence, error } = await supabase.rpc('next_invoice_sequence', {
+  const { data: sequence, error } = await db.rpc('next_invoice_sequence', {
     p_project_id: projectId,
     p_prefix: prefix,
   });

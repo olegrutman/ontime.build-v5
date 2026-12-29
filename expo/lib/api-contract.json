@@ -9647,6 +9647,21 @@
               },
               "canRejectLines": {
                 "type": "boolean"
+              },
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canEdit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRevise": {
+                "type": "boolean"
+              },
+              "canVoid": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -12638,6 +12653,21 @@
               },
               "canRejectLines": {
                 "type": "boolean"
+              },
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canEdit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRevise": {
+                "type": "boolean"
+              },
+              "canVoid": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -14441,6 +14471,41 @@
         "properties": {
           "id": {
             "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteInvoice",
+      "method": "DELETE",
+      "path": "/api/public/invoices/$id",
+      "file": "src/routes/api/public/invoices.$id.ts",
+      "summary": "Deletes the company's own draft invoice with its lines; anything already sent is voided instead.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
         "required": [
@@ -17653,6 +17718,21 @@
               },
               "canRejectLines": {
                 "type": "boolean"
+              },
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canEdit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRevise": {
+                "type": "boolean"
+              },
+              "canVoid": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -17695,6 +17775,404 @@
           "documentUrl",
           "actions",
           "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getInvoiceBuilder",
+      "method": "GET",
+      "path": "/api/public/projects/$id/invoice-builder",
+      "file": "src/routes/api/public/projects.$id.invoice-builder.ts",
+      "summary": "The orders the signed-in person's company may bill on a project, how each is billed, and the agreements to bill on; with edit, the draft being rebuilt.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "edit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "orderWord": {
+            "type": "string"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "number": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "location": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "pricing": {
+                  "type": "string"
+                },
+                "progress": {
+                  "type": "string"
+                },
+                "balance": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "completedItems": {
+                  "type": "boolean"
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "items",
+                    "percent",
+                    "entries"
+                  ]
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "number"
+                      },
+                      "billed": {
+                        "type": "number"
+                      },
+                      "left": {
+                        "type": "number"
+                      },
+                      "maxPct": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value",
+                      "billed",
+                      "left",
+                      "maxPct"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "extrasKey": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "percent": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "number"
+                        },
+                        "billed": {
+                          "type": "number"
+                        },
+                        "maxPct": {
+                          "type": "number"
+                        },
+                        "startPct": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "billed",
+                        "maxPct",
+                        "startPct"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "number",
+                "reason",
+                "location",
+                "pricing",
+                "progress",
+                "balance",
+                "completedItems",
+                "method",
+                "items",
+                "extrasKey",
+                "percent"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "contracts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "contractNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start": {
+            "type": "object",
+            "properties": {
+              "orderIds": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                }
+              },
+              "selectedItems": {
+                "maxItems": 4000,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                }
+              },
+              "itemPct": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "itemNote": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "percentById": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "workNoteById": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "per_co",
+                  "aggregate"
+                ]
+              },
+              "retainagePercent": {
+                "type": "number"
+              },
+              "contractId": {
+                "type": "string"
+              },
+              "periodStart": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "periodEnd": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "orderIds",
+              "selectedItems",
+              "itemPct",
+              "itemNote",
+              "percentById",
+              "workNoteById",
+              "mode",
+              "retainagePercent",
+              "contractId",
+              "periodStart",
+              "periodEnd"
+            ],
+            "additionalProperties": false
+          },
+          "edit": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "number": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "number"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "projectId",
+          "projectName",
+          "orderWord",
+          "blocker",
+          "orders",
+          "contracts",
+          "contractNote",
+          "start",
+          "edit"
         ],
         "additionalProperties": false
       }
@@ -25615,6 +26093,25 @@
               ],
               "additionalProperties": false
             }
+          },
+          "newInvoice": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -27194,6 +27691,154 @@
         },
         "required": [
           "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "previewInvoice",
+      "method": "POST",
+      "path": "/api/public/projects/$id/invoice-builder",
+      "file": "src/routes/api/public/projects.$id.invoice-builder.ts",
+      "summary": "The lines and subtotal an invoice would carry for the ticked orders and items, worked out with the website's rules.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "edit": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "orderIds": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            }
+          },
+          "selectedItems": {
+            "maxItems": 4000,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          "itemPct": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "itemNote": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "percentById": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "workNoteById": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "per_co",
+              "aggregate"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "orderIds",
+          "selectedItems",
+          "itemPct",
+          "itemNote",
+          "percentById",
+          "workNoteById",
+          "mode"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "workDone": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "description",
+                "workDone",
+                "type",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "subtotal": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "lines",
+          "subtotal"
         ],
         "additionalProperties": false
       }
@@ -29495,6 +30140,21 @@
               },
               "canRejectLines": {
                 "type": "boolean"
+              },
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canEdit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRevise": {
+                "type": "boolean"
+              },
+              "canVoid": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -30008,6 +30668,21 @@
                 "type": "boolean"
               },
               "canRejectLines": {
+                "type": "boolean"
+              },
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canEdit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRevise": {
+                "type": "boolean"
+              },
+              "canVoid": {
                 "type": "boolean"
               }
             },
@@ -31969,6 +32644,21 @@
                 "type": "boolean"
               },
               "canRejectLines": {
+                "type": "boolean"
+              },
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canEdit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRevise": {
+                "type": "boolean"
+              },
+              "canVoid": {
                 "type": "boolean"
               }
             },
@@ -40120,6 +40810,544 @@
               },
               "canRejectLines": {
                 "type": "boolean"
+              },
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canEdit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRevise": {
+                "type": "boolean"
+              },
+              "canVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canApprove",
+              "canReject",
+              "canRecordSent",
+              "canConfirmReceived",
+              "canRemoveSent",
+              "canRemoveReceived"
+            ],
+            "additionalProperties": false
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "projectId",
+          "projectName",
+          "fromCompany",
+          "toCompany",
+          "sentByMe",
+          "receivedByMe",
+          "total",
+          "subtotal",
+          "retainage",
+          "periodStart",
+          "periodEnd",
+          "submittedAt",
+          "notes",
+          "rejectionReason",
+          "voidReason",
+          "paymentSent",
+          "paymentReceived",
+          "lines",
+          "history",
+          "documentUrl",
+          "actions",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "reviseInvoice",
+      "method": "POST",
+      "path": "/api/public/invoices/$id/revise",
+      "file": "src/routes/api/public/invoices.$id.revise.ts",
+      "summary": "Takes the company's own returned invoice back to a draft so it can be corrected and sent again.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "fromCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sentByMe": {
+            "type": "boolean"
+          },
+          "receivedByMe": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "number"
+          },
+          "subtotal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retainage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "periodStart": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "periodEnd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submittedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rejectionReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "voidReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paymentSent": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "method": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reference": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "date",
+                  "method",
+                  "reference",
+                  "note"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paymentReceived": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "method": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reference": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "date",
+                  "method",
+                  "reference",
+                  "note"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rejectionReason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "description",
+                "amount",
+                "note",
+                "rejectionReason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "company": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "payment": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "method": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reference": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "method",
+                    "reference",
+                    "note"
+                  ],
+                  "additionalProperties": false
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "at",
+                "company",
+                "payment",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "documentUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "canApprove": {
+                "type": "boolean"
+              },
+              "canReject": {
+                "type": "boolean"
+              },
+              "canRecordSent": {
+                "type": "boolean"
+              },
+              "canConfirmReceived": {
+                "type": "boolean"
+              },
+              "canRemoveSent": {
+                "type": "boolean"
+              },
+              "canRemoveReceived": {
+                "type": "boolean"
+              },
+              "canRejectLines": {
+                "type": "boolean"
+              },
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canEdit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRevise": {
+                "type": "boolean"
+              },
+              "canVoid": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -41639,6 +42867,150 @@
         },
         "required": [
           "saved"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "saveInvoice",
+      "method": "POST",
+      "path": "/api/public/projects/$id/invoices",
+      "file": "src/routes/api/public/projects.$id.invoices.ts",
+      "summary": "Saves a draft invoice made from orders, or rewrites the draft named in edit; the server works out every line and amount.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "edit": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "orderIds": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            }
+          },
+          "selectedItems": {
+            "maxItems": 4000,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          "itemPct": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "itemNote": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "percentById": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "workNoteById": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "per_co",
+              "aggregate"
+            ]
+          },
+          "periodStart": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "periodEnd": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "retainagePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "contractId": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "id",
+          "orderIds",
+          "selectedItems",
+          "itemPct",
+          "itemNote",
+          "percentById",
+          "workNoteById",
+          "mode",
+          "periodStart",
+          "periodEnd",
+          "retainagePercent",
+          "contractId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "message"
         ],
         "additionalProperties": false
       }
@@ -49793,6 +51165,536 @@
       }
     },
     {
+      "name": "submitInvoice",
+      "method": "POST",
+      "path": "/api/public/invoices/$id/submit",
+      "file": "src/routes/api/public/invoices.$id.submit.ts",
+      "summary": "Sends the company's own draft invoice for approval, with or without a PDF copy on the notification.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "attachPdf": {
+            "type": "boolean"
+          },
+          "fullScope": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "attachPdf"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "fromCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sentByMe": {
+            "type": "boolean"
+          },
+          "receivedByMe": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "number"
+          },
+          "subtotal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retainage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "periodStart": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "periodEnd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submittedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rejectionReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "voidReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paymentSent": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "method": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reference": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "date",
+                  "method",
+                  "reference",
+                  "note"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paymentReceived": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "method": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reference": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "date",
+                  "method",
+                  "reference",
+                  "note"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rejectionReason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "description",
+                "amount",
+                "note",
+                "rejectionReason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "company": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "payment": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "method": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reference": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "method",
+                    "reference",
+                    "note"
+                  ],
+                  "additionalProperties": false
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "at",
+                "company",
+                "payment",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "documentUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "canApprove": {
+                "type": "boolean"
+              },
+              "canReject": {
+                "type": "boolean"
+              },
+              "canRecordSent": {
+                "type": "boolean"
+              },
+              "canConfirmReceived": {
+                "type": "boolean"
+              },
+              "canRemoveSent": {
+                "type": "boolean"
+              },
+              "canRemoveReceived": {
+                "type": "boolean"
+              },
+              "canRejectLines": {
+                "type": "boolean"
+              },
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canEdit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRevise": {
+                "type": "boolean"
+              },
+              "canVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canApprove",
+              "canReject",
+              "canRecordSent",
+              "canConfirmReceived",
+              "canRemoveSent",
+              "canRemoveReceived"
+            ],
+            "additionalProperties": false
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "projectId",
+          "projectName",
+          "fromCompany",
+          "toCompany",
+          "sentByMe",
+          "receivedByMe",
+          "total",
+          "subtotal",
+          "retainage",
+          "periodStart",
+          "periodEnd",
+          "submittedAt",
+          "notes",
+          "rejectionReason",
+          "voidReason",
+          "paymentSent",
+          "paymentReceived",
+          "lines",
+          "history",
+          "documentUrl",
+          "actions",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "updateFieldReportMaterial",
       "method": "PATCH",
       "path": "/api/public/field-report-items/$id",
@@ -55469,6 +57371,535 @@
       }
     },
     {
+      "name": "voidInvoice",
+      "method": "POST",
+      "path": "/api/public/invoices/$id/void",
+      "file": "src/routes/api/public/invoices.$id.void.ts",
+      "summary": "Voids the company's own returned invoice with a reason, keeping it in the history.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "id",
+          "reason"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "fromCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sentByMe": {
+            "type": "boolean"
+          },
+          "receivedByMe": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "number"
+          },
+          "subtotal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retainage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "periodStart": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "periodEnd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submittedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rejectionReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "voidReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paymentSent": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "method": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reference": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "date",
+                  "method",
+                  "reference",
+                  "note"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paymentReceived": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "method": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reference": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "date",
+                  "method",
+                  "reference",
+                  "note"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rejectionReason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "description",
+                "amount",
+                "note",
+                "rejectionReason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "company": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "payment": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "method": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reference": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "method",
+                    "reference",
+                    "note"
+                  ],
+                  "additionalProperties": false
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "at",
+                "company",
+                "payment",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "documentUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "canApprove": {
+                "type": "boolean"
+              },
+              "canReject": {
+                "type": "boolean"
+              },
+              "canRecordSent": {
+                "type": "boolean"
+              },
+              "canConfirmReceived": {
+                "type": "boolean"
+              },
+              "canRemoveSent": {
+                "type": "boolean"
+              },
+              "canRemoveReceived": {
+                "type": "boolean"
+              },
+              "canRejectLines": {
+                "type": "boolean"
+              },
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canEdit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRevise": {
+                "type": "boolean"
+              },
+              "canVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canApprove",
+              "canReject",
+              "canRecordSent",
+              "canConfirmReceived",
+              "canRemoveSent",
+              "canRemoveReceived"
+            ],
+            "additionalProperties": false
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "projectId",
+          "projectName",
+          "fromCompany",
+          "toCompany",
+          "sentByMe",
+          "receivedByMe",
+          "total",
+          "subtotal",
+          "retainage",
+          "periodStart",
+          "periodEnd",
+          "submittedAt",
+          "notes",
+          "rejectionReason",
+          "voidReason",
+          "paymentSent",
+          "paymentReceived",
+          "lines",
+          "history",
+          "documentUrl",
+          "actions",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "voidRfi",
       "method": "POST",
       "path": "/api/public/rfis/$id/void",
@@ -55758,7 +58189,8 @@
     "src/lib/api-schemas/field-reports.ts": "sha256:5e868e2082f29a64a906a4b11de17329e8bfbadcfa185a7e43b7f75871381b31",
     "src/lib/api-schemas/home.ts": "sha256:0258f79b0e8d02c6a23bef540b709bae8b3c6d742aac250f9ffe6a43814fd2e6",
     "src/lib/api-schemas/invitations.ts": "sha256:b87705042c27e7eec6843185450806b4a261e31bed3f5780f5d2aa6e2d35afb5",
-    "src/lib/api-schemas/invoices.ts": "sha256:dc6e87f303d2c235a32ea631ab358fbc5075dc2a44d39442a584112b2d20cd9b",
+    "src/lib/api-schemas/invoice-create.ts": "sha256:9504fce708e8958a28fbd07ce13707b0cc1013a26460d26e9188d5bd22dc615b",
+    "src/lib/api-schemas/invoices.ts": "sha256:62c92b6133f2181d17818daf7b48f0e261833882725224cf5c8bb389eb8e1ced",
     "src/lib/api-schemas/order-create.ts": "sha256:d71ba83b1385a5240eea5b59dff1b607403a13de3235c52b52c9b8d15b187ef2",
     "src/lib/api-schemas/order-pricing.ts": "sha256:f5476341af95257ef44f1fb2ad7265eef983d9445158b746e1953092a2dbfe32",
     "src/lib/api-schemas/orders.ts": "sha256:e66a4f78e4d8d9f6340b20fb8e12447391079703415e73f8274e092f7bab673e",
@@ -55772,6 +58204,7 @@
     "src/lib/api-schemas/rfis.ts": "sha256:c545b00b1e8ddb1487f57ed82d118f33a209b768e417f7821f3b6731162de8d2",
     "src/lib/api-schemas/today.ts": "sha256:cf3854850e8726907f76ca6ba9672fc8c0874aa86fba23ef5903d5a40b181250",
     "src/lib/api-site.ts": "sha256:7e1dbf2883b7688ebcc92e52472fb91399c5e6de8d3b8d3c3628ae19d3e1cd8e",
+    "src/lib/billingPeriod.ts": "sha256:48ce2956e550d9958e311d7bf1cd94644182ffc28a8d54c9056626ef89f29840",
     "src/lib/canonicalKpi.ts": "sha256:3ec80b7608d48e8aa45c7f200f8e5b98f2f2049aa15f7829dee410b2d47279c4",
     "src/lib/catalogFunnelSteps.ts": "sha256:ef92c5ecfbaf2ef41025a9e296f4252aa9a51fad417b67321d7cf131fef0026c",
     "src/lib/catalogNotListed.ts": "sha256:46eb62b3108627bcf01ee9dd2da8f5561e5f899005a0c9675019011329c82211",
@@ -55784,6 +58217,7 @@
     "src/lib/coEditRights.ts": "sha256:be82fd2f936041cf657e30fa4331f1254a8a8f2990b4bb4d9a865d3d09362f6f",
     "src/lib/coIntake.ts": "sha256:1aba75c360c101a10f95a2c8a745a2c07c7a25b9b0d039a6aa6d020ec8d59bf1",
     "src/lib/coInternalApproval.ts": "sha256:6fecfbcb12963ad391ff011ced67c14cecf2126039940b87272bd5217c326a47",
+    "src/lib/coInvoiceBuild.ts": "sha256:2ef796ea56db6fb45d4adf2cdad19e41e9a816271aab4473b8e494832b8e3cf1",
     "src/lib/coInvoiceRows.ts": "sha256:6a54799df90f2f9eac4428db1932900b0284a5e0d22d44ff5fc6797bdbaf835d",
     "src/lib/coItemCompletion.ts": "sha256:a3b9efb53d7f7a33e41d71bf5ba88314abad4f5e047218d1791d80319c78c077",
     "src/lib/coItemLaborPricing.ts": "sha256:7c02c79c3aae35d00ab30844c783534e058d63457da559c94f6a720e609350d1",
@@ -55826,7 +58260,10 @@
     "src/lib/generateCONumber.ts": "sha256:a2b7f4ad47b9341f412f9a847c27e59d120dee692316970564fb46c437c48b68",
     "src/lib/hardwareFunnel.ts": "sha256:6f033dc6662ee374f8cfba93d6a24a33c59c03f3af8dfc94a2ea7d6cf1d1dcf6",
     "src/lib/invoiceIntegrity.ts": "sha256:179ee5596359376332457944b64cff2f7b572321f8b2e1b972044beaf7896fe8",
+    "src/lib/invoiceLineText.ts": "sha256:99995ef3b530d00309e02fae9a78f7fabe99f5f8fcd7ec89217064d4c0eb748f",
     "src/lib/invoiceNavigation.ts": "sha256:8c978f729ae1fd26bc25049caabed30cb4dd196346b1b1ec9b506c342fd6f528",
+    "src/lib/invoiceNumber.ts": "sha256:1e76776fbbe4d041fb738fc192caeab6013aea12f7a8ea29afaa813f4ccb5fd0",
+    "src/lib/invoiceStatusChange.ts": "sha256:764a631411d10faa34ca8faaf02ddb592d8e48fa576ea22cb32a3f5f8ddd706e",
     "src/lib/kpiLedger.ts": "sha256:c922245c08fac24321daad92ae687adefc596a31d54832aa30a451aba8a4a155",
     "src/lib/laborEntryDelete.ts": "sha256:a1c6b42324650af1843e5b7b2bf3bc7bc1fc6eefa564bd99dfead665b43dba67",
     "src/lib/laborEntryMath.ts": "sha256:2dd03b373b76bbf3f6902f54ef847eae5bea1e4679ef5736ef9e004bf84b40cb",
@@ -55839,7 +58276,8 @@
     "src/lib/phone-field-reports.server.ts": "sha256:2e84379d78b5ca9194b5f6e5fbb5b8cdd8be8aa39898b898a9785066c2ade3a8",
     "src/lib/phone-home.server.ts": "sha256:563ddf78152f5f7c94380457e1866758fde46ed29e2b1ba811ac105a2ac78418",
     "src/lib/phone-invitations.server.ts": "sha256:a7e3f1c0298861c78b3c0a88855935f74d6659643c7c26b6fb13bad3a8a8162f",
-    "src/lib/phone-invoices.server.ts": "sha256:3bd72aef5d668413aafe7b31620a4ee08acc945069b728ee24e94b384bb18f22",
+    "src/lib/phone-invoice-create.server.ts": "sha256:b54576103a8de640f4737b62d31c2c4d4d444271b40a135e4f96e0e0216c07aa",
+    "src/lib/phone-invoices.server.ts": "sha256:64dccab1c08e2ba0e37042b8ca6d62d49cd5606ecc3eca6ecba14da971207ede",
     "src/lib/phone-order-create.server.ts": "sha256:2c8f5b7910ac1d59f3738b9b08b839316b80b5ef9627a76a23c5dd97db8b86aa",
     "src/lib/phone-order-list.server.ts": "sha256:2f92ee0db0fe8f36183a4a8e947873843f890d437d579ccb2a604435a21b0695",
     "src/lib/phone-order-pricing-save.server.ts": "sha256:770287e9aa25c86048b63b88622c7c99815ed39e47c1b16730b6baa6e97aa7b0",
@@ -55875,7 +58313,10 @@
     "src/lib/tmProjectFinancials.ts": "sha256:faa84315a556a6dc8d3339e8d4937fe1b5fd6c48334f7611ad26ff35d1670f31",
     "src/lib/tmWorkspace.ts": "sha256:04424e1cb41ec1d6934dd1211cef6d2381f4ba7248d8b52fd27714fba5eee285",
     "src/lib/typedOrderScope.ts": "sha256:165c7fb827997b83099b1daf7fc247e9fdc99a9c15b31127984061dd9b4e8c2e",
-    "src/lib/woProgressBillingData.ts": "sha256:8cb06d4a79a117f696d8773aafdf32b0aa14f8860388c03cd414bbed37eaf300",
+    "src/lib/woInvoiceEdit.ts": "sha256:3b8c63a1e5102b65774eb0babfdb414479822e9e94a595d22bd81184b0e5bb33",
+    "src/lib/woItemBilling.ts": "sha256:04dbdc0b6c54e3a50ddf707f98729ef6b1f5bad904df463b3292b794d54fd1dc",
+    "src/lib/woProgressBilling.ts": "sha256:568585eaa56bbb3b1d99c7eff3fe96c0fba643d231f6be76511b1e2ec2759a9a",
+    "src/lib/woProgressBillingData.ts": "sha256:33526881b82382c4ee4e77be88102011a896fc19cdc7576236db91482b548f1a",
     "src/lib/yearlyReportData.ts": "sha256:82f479b068e5e08fb54c7d5f7720d169baeb649504eea1183647770e9ac18c35",
     "src/lib/yearlyReportView.ts": "sha256:690e225a02adb869f80712772889b21923e5c71fce8b532e048ba44acc01dedd",
     "src/lib/yearlyReporting.ts": "sha256:727ee24986e28bb8d5c3322d10a4c334cb3da888a987ea7c7482b132b97142d6",
@@ -55902,8 +58343,11 @@
     "src/routes/api/public/invoices.$id.payment-sent.ts": "sha256:d2ca745a63e0f0a1bebb5a2d5dbaea6a9cf67fa70de82a616fd2b3326e63b297",
     "src/routes/api/public/invoices.$id.reject.ts": "sha256:9b7d992c38322a01a21a1e81ac0b9ccaec7134f3828d0ac2c607c3f783a5cadb",
     "src/routes/api/public/invoices.$id.review-lines.ts": "sha256:9c4cb08326ba147d7362fe623f77a0215b0fa907748da181a736a4e7e570118a",
-    "src/routes/api/public/invoices.$id.ts": "sha256:9b309f240d192570ebdf399923c3a3b93a8324ec5ad8bd385d584fd4db08c884",
-    "src/routes/api/public/invoices.ts": "sha256:2a3d1b2729832969fc1821f3633eaa29fa7f9a4f6e916a78ad2f834b4720cf74",
+    "src/routes/api/public/invoices.$id.revise.ts": "sha256:8275aa129384450bf6b1fa98fa30fb2fc1767b2f5307c0fb2476b481f9a9d620",
+    "src/routes/api/public/invoices.$id.submit.ts": "sha256:59b9961ba08dfd3b51c46e0966e4d0b5b3ac920452c6acd90f322213253c2886",
+    "src/routes/api/public/invoices.$id.ts": "sha256:05f4353bffda70f3232f2bdb96f4d05c4443b64ef7f345c545aaed26dc6f1c4a",
+    "src/routes/api/public/invoices.$id.void.ts": "sha256:253f9c59a9764e9ebcf268801925f9dd3effd0a6e3b912d3f433e70a890e7be1",
+    "src/routes/api/public/invoices.ts": "sha256:b327a8fbd8d65752ea5c029318625b4059bce95a3f6838e3cc365a62f5a34ad3",
     "src/routes/api/public/me.ts": "sha256:9cf052f28b73d10e350104d51f74b7ca70bc83978b7dfd491200716ff8eadd7c",
     "src/routes/api/public/order-drafts.$id.create.ts": "sha256:b4bb81251f43dd4a7ca2fa43a7dd411e5d34047c436051e16cd6b69f7f305faf",
     "src/routes/api/public/order-drafts.$id.ts": "sha256:7386bdcd7091dc0dbe2cdaf3c40c916198fe10356e7e7698fbc0cf19f786fc80",
@@ -55926,6 +58370,8 @@
     "src/routes/api/public/orders.$id.work.ts": "sha256:e4f90c1948a5828dc0a06b8f6767a9c90f6a8e8a4db117e1187c28b593aa1cbf",
     "src/routes/api/public/projects.$id.field-reports.ts": "sha256:e7de94992aeff8a2a4a9b1df980810b8183641c51efc2ebfc0f2708770f30c3c",
     "src/routes/api/public/projects.$id.info.ts": "sha256:f76076a9cfb22b3026c889e627f5553417ada3cae1dc263df93b97f3b311cf5c",
+    "src/routes/api/public/projects.$id.invoice-builder.ts": "sha256:9cf3bac03c1ebdcd85f2f13b9dbc0ceedf38ce74fc4bebd0c5f5a0642191a1aa",
+    "src/routes/api/public/projects.$id.invoices.ts": "sha256:859d7b47aa64a13b06591c05d73d4f061cbe5b733d03d1df1a13b79c2ce3da84",
     "src/routes/api/public/projects.$id.order-builder.ts": "sha256:57188383ee3520cc1a538413e73d196d3abcdc81924affeea1996a9901884cea",
     "src/routes/api/public/projects.$id.order-drafts.ts": "sha256:a2902740bedc2c1de689d46bfc0e19c8c568af9a5f3c9f5de77ee7b0bb7dbd08",
     "src/routes/api/public/projects.$id.orders.ts": "sha256:de13efa65a13473f7b6d0a19e25004373d4fef08df4d9040fbfb47294aeae368",
@@ -55957,6 +58403,7 @@
     "src/routes/api/public/today.ts": "sha256:d86bcc514c5cafc6e8f8b6b1f20b2c48c19711c5a47d858c3870017d84b41020",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/start.ts": "sha256:84d2c640d11d27f496c05efcd5d33a8dfe23173b9283ca98f4f6c3475424a330",
+    "src/types/changeOrder.ts": "sha256:71062beddb9297f1427c7dabaa20e9d05a10eb103fcedac07f74d87dfbe73984",
     "src/types/organization.ts": "sha256:6f92c9dd72f629104192959cbeeb68cca57cb639348dd1ec856640e8921be249",
     "src/types/poWizardV2.ts": "sha256:5edd7cee95195d3d360fac5c4e9591047746a364c754dc0d25124f3fad1fd998",
     "src/types/purchaseOrder.ts": "sha256:fe33cc9d6cc21f3aa9dce7e495d7176423e81bef7b6f3715719a5593af4ddf13"

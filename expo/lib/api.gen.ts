@@ -1548,6 +1548,11 @@ export interface ApproveInvoiceOutput {
     canRemoveSent: boolean;
     canRemoveReceived: boolean;
     canRejectLines?: boolean;
+    canSubmit?: boolean;
+    canEdit?: boolean;
+    canDelete?: boolean;
+    canRevise?: boolean;
+    canVoid?: boolean;
   };
   url: string;
 }
@@ -2043,6 +2048,11 @@ export interface ConfirmInvoicePaymentReceivedOutput {
     canRemoveSent: boolean;
     canRemoveReceived: boolean;
     canRejectLines?: boolean;
+    canSubmit?: boolean;
+    canEdit?: boolean;
+    canDelete?: boolean;
+    canRevise?: boolean;
+    canVoid?: boolean;
   };
   url: string;
 }
@@ -2408,6 +2418,18 @@ export interface DeleteFieldReportDraftOutput {
 export function deleteFieldReportDraft(input: DeleteFieldReportDraftInput): Promise<DeleteFieldReportDraftOutput> {
   const { id, ...rest } = input;
   return api.delete<DeleteFieldReportDraftOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface DeleteInvoiceInput {
+  id: string;
+}
+export interface DeleteInvoiceOutput {
+  deleted: boolean;
+}
+/** Deletes the company's own draft invoice with its lines; anything already sent is voided instead. */
+export function deleteInvoice(input: DeleteInvoiceInput): Promise<DeleteInvoiceOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteInvoiceOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface DeleteProposalInput {
@@ -2922,6 +2944,11 @@ export interface GetInvoiceOutput {
     canRemoveSent: boolean;
     canRemoveReceived: boolean;
     canRejectLines?: boolean;
+    canSubmit?: boolean;
+    canEdit?: boolean;
+    canDelete?: boolean;
+    canRevise?: boolean;
+    canVoid?: boolean;
   };
   url: string;
 }
@@ -2929,6 +2956,85 @@ export interface GetInvoiceOutput {
 export function getInvoice(input: GetInvoiceInput): Promise<GetInvoiceOutput> {
   const { id, ...rest } = input;
   return api.get<GetInvoiceOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetInvoiceBuilderInput {
+  id: string;
+  edit?: string;
+}
+export interface GetInvoiceBuilderOutput {
+  projectId: string;
+  projectName: string;
+  orderWord: string;
+  blocker: string | null;
+  orders: {
+    id: string;
+    title: string;
+    number: string | null;
+    reason: string | null;
+    location: string | null;
+    pricing: string;
+    progress: string;
+    balance: string | null;
+    completedItems: boolean;
+    method: "items" | "percent" | "entries" | "__unknown__";
+    items: {
+      id: string;
+      name: string;
+      value: number;
+      billed: number;
+      left: number;
+      maxPct: number;
+    }[];
+    extrasKey: string | null;
+    percent: {
+      value: number;
+      billed: number;
+      maxPct: number;
+      startPct: number;
+    } | null;
+  }[];
+  contracts: {
+    id: string;
+    label: string;
+  }[];
+  contractNote: string | null;
+  start: {
+    /**
+     * @maxItems 200
+     */
+    orderIds: string[];
+    /**
+     * @maxItems 4000
+     */
+    selectedItems: string[];
+    itemPct: {
+      [k: string]: number | undefined;
+    };
+    itemNote: {
+      [k: string]: string | undefined;
+    };
+    percentById: {
+      [k: string]: number | undefined;
+    };
+    workNoteById: {
+      [k: string]: string | undefined;
+    };
+    mode: "per_co" | "aggregate" | "__unknown__";
+    retainagePercent: number;
+    contractId: string;
+    periodStart: string | null;
+    periodEnd: string | null;
+  };
+  edit: {
+    id: string;
+    number: string;
+  } | null;
+}
+/** The orders the signed-in person's company may bill on a project, how each is billed, and the agreements to bill on; with edit, the draft being rebuilt. */
+export function getInvoiceBuilder(input: GetInvoiceBuilderInput): Promise<GetInvoiceBuilderOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetInvoiceBuilderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/invoice-builder` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"orders":{"items":{"props":{"method":{"enum":["items","percent","entries"]}}}},"start":{"props":{"mode":{"enum":["per_co","aggregate"]}}}}}) as GetInvoiceBuilderOutput);
 }
 
 export interface GetMeOutput {
@@ -4349,6 +4455,9 @@ export interface ListInvoicesOutput {
     since: string | null;
     todo: string | null;
   }[];
+  newInvoice?: {
+    label: string;
+  } | null;
 }
 /** The invoices of one project that the signed-in person's companies sent or received. */
 export function listInvoices(input: ListInvoicesInput): Promise<ListInvoicesOutput> {
@@ -4659,6 +4768,46 @@ export interface MarkAlertReadOutput {
 export function markAlertRead(input: MarkAlertReadInput): Promise<MarkAlertReadOutput> {
   const { id, ...rest } = input;
   return api.post<MarkAlertReadOutput>(`/api/public/alerts/${encodeURIComponent(String(id))}/read`, rest);
+}
+
+export interface PreviewInvoiceInput {
+  id: string;
+  edit?: string;
+  /**
+   * @maxItems 200
+   */
+  orderIds: string[];
+  /**
+   * @maxItems 4000
+   */
+  selectedItems: string[];
+  itemPct: {
+    [k: string]: number | undefined;
+  };
+  itemNote: {
+    [k: string]: string | undefined;
+  };
+  percentById: {
+    [k: string]: number | undefined;
+  };
+  workNoteById: {
+    [k: string]: string | undefined;
+  };
+  mode: "per_co" | "aggregate";
+}
+export interface PreviewInvoiceOutput {
+  lines: {
+    description: string;
+    workDone: string | null;
+    type: string;
+    amount: number;
+  }[];
+  subtotal: number;
+}
+/** The lines and subtotal an invoice would carry for the ticked orders and items, worked out with the website's rules. */
+export function previewInvoice(input: PreviewInvoiceInput): Promise<PreviewInvoiceOutput> {
+  const { id, ...rest } = input;
+  return api.post<PreviewInvoiceOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/invoice-builder`, rest);
 }
 
 export interface PreviewPurchaseOrderInput {
@@ -5021,6 +5170,11 @@ export interface RecordInvoicePaymentSentOutput {
     canRemoveSent: boolean;
     canRemoveReceived: boolean;
     canRejectLines?: boolean;
+    canSubmit?: boolean;
+    canEdit?: boolean;
+    canDelete?: boolean;
+    canRevise?: boolean;
+    canVoid?: boolean;
   };
   url: string;
 }
@@ -5094,6 +5248,11 @@ export interface RejectInvoiceOutput {
     canRemoveSent: boolean;
     canRemoveReceived: boolean;
     canRejectLines?: boolean;
+    canSubmit?: boolean;
+    canEdit?: boolean;
+    canDelete?: boolean;
+    canRevise?: boolean;
+    canVoid?: boolean;
   };
   url: string;
 }
@@ -5406,6 +5565,11 @@ export interface RemoveInvoicePaymentOutput {
     canRemoveSent: boolean;
     canRemoveReceived: boolean;
     canRejectLines?: boolean;
+    canSubmit?: boolean;
+    canEdit?: boolean;
+    canDelete?: boolean;
+    canRevise?: boolean;
+    canVoid?: boolean;
   };
   url: string;
 }
@@ -6662,6 +6826,11 @@ export interface ReviewInvoiceLinesOutput {
     canRemoveSent: boolean;
     canRemoveReceived: boolean;
     canRejectLines?: boolean;
+    canSubmit?: boolean;
+    canEdit?: boolean;
+    canDelete?: boolean;
+    canRevise?: boolean;
+    canVoid?: boolean;
   };
   url: string;
 }
@@ -6669,6 +6838,83 @@ export interface ReviewInvoiceLinesOutput {
 export function reviewInvoiceLines(input: ReviewInvoiceLinesInput): Promise<ReviewInvoiceLinesOutput> {
   const { id, ...rest } = input;
   return api.post<ReviewInvoiceLinesOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/review-lines`, rest);
+}
+
+export interface ReviseInvoiceInput {
+  id: string;
+}
+export interface ReviseInvoiceOutput {
+  id: string;
+  number: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  toCompany: string | null;
+  sentByMe: boolean;
+  receivedByMe: boolean;
+  total: number;
+  subtotal: number | null;
+  retainage: number | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  submittedAt: string | null;
+  notes: string | null;
+  rejectionReason: string | null;
+  voidReason: string | null;
+  paymentSent: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  paymentReceived: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  lines: {
+    id: string;
+    description: string;
+    amount: number;
+    note: string | null;
+    rejectionReason: string | null;
+  }[];
+  history: {
+    id: string;
+    label: string;
+    at: string | null;
+    company: string | null;
+    payment: {
+      date: string | null;
+      method: string | null;
+      reference: string | null;
+      note: string | null;
+    };
+    reason: string | null;
+  }[];
+  documentUrl: string | null;
+  actions: {
+    canApprove: boolean;
+    canReject: boolean;
+    canRecordSent: boolean;
+    canConfirmReceived: boolean;
+    canRemoveSent: boolean;
+    canRemoveReceived: boolean;
+    canRejectLines?: boolean;
+    canSubmit?: boolean;
+    canEdit?: boolean;
+    canDelete?: boolean;
+    canRevise?: boolean;
+    canVoid?: boolean;
+  };
+  url: string;
+}
+/** Takes the company's own returned invoice back to a draft so it can be corrected and sent again. */
+export function reviseInvoice(input: ReviseInvoiceInput): Promise<ReviseInvoiceOutput> {
+  const { id, ...rest } = input;
+  return api.post<ReviseInvoiceOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/revise`, rest);
 }
 
 export interface SaveFieldReportTextInput {
@@ -6914,6 +7160,46 @@ export interface SaveFinishingCostsOutput {
 /** Saves the company's own finishing-cost number for a project's report; it replaces the calculated one until removed. */
 export function saveFinishingCosts(input: SaveFinishingCostsInput): Promise<SaveFinishingCostsOutput> {
   return api.put<SaveFinishingCostsOutput>(`/api/public/reports/finishing-costs`, input);
+}
+
+export interface SaveInvoiceInput {
+  id: string;
+  edit?: string;
+  /**
+   * @maxItems 200
+   */
+  orderIds: string[];
+  /**
+   * @maxItems 4000
+   */
+  selectedItems: string[];
+  itemPct: {
+    [k: string]: number | undefined;
+  };
+  itemNote: {
+    [k: string]: string | undefined;
+  };
+  percentById: {
+    [k: string]: number | undefined;
+  };
+  workNoteById: {
+    [k: string]: string | undefined;
+  };
+  mode: "per_co" | "aggregate";
+  periodStart: string;
+  periodEnd: string;
+  retainagePercent: number;
+  contractId: string;
+}
+export interface SaveInvoiceOutput {
+  id: string;
+  number: string;
+  message: string;
+}
+/** Saves a draft invoice made from orders, or rewrites the draft named in edit; the server works out every line and amount. */
+export function saveInvoice(input: SaveInvoiceInput): Promise<SaveInvoiceOutput> {
+  const { id, ...rest } = input;
+  return api.post<SaveInvoiceOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/invoices`, rest);
 }
 
 export interface SavePurchaseOrderPricingInput {
@@ -8202,6 +8488,85 @@ export function submitFieldReport(input: SubmitFieldReportInput): Promise<Submit
   return api.post<SubmitFieldReportOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}/submit`, rest);
 }
 
+export interface SubmitInvoiceInput {
+  id: string;
+  attachPdf: boolean;
+  fullScope?: boolean;
+}
+export interface SubmitInvoiceOutput {
+  id: string;
+  number: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  toCompany: string | null;
+  sentByMe: boolean;
+  receivedByMe: boolean;
+  total: number;
+  subtotal: number | null;
+  retainage: number | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  submittedAt: string | null;
+  notes: string | null;
+  rejectionReason: string | null;
+  voidReason: string | null;
+  paymentSent: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  paymentReceived: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  lines: {
+    id: string;
+    description: string;
+    amount: number;
+    note: string | null;
+    rejectionReason: string | null;
+  }[];
+  history: {
+    id: string;
+    label: string;
+    at: string | null;
+    company: string | null;
+    payment: {
+      date: string | null;
+      method: string | null;
+      reference: string | null;
+      note: string | null;
+    };
+    reason: string | null;
+  }[];
+  documentUrl: string | null;
+  actions: {
+    canApprove: boolean;
+    canReject: boolean;
+    canRecordSent: boolean;
+    canConfirmReceived: boolean;
+    canRemoveSent: boolean;
+    canRemoveReceived: boolean;
+    canRejectLines?: boolean;
+    canSubmit?: boolean;
+    canEdit?: boolean;
+    canDelete?: boolean;
+    canRevise?: boolean;
+    canVoid?: boolean;
+  };
+  url: string;
+}
+/** Sends the company's own draft invoice for approval, with or without a PDF copy on the notification. */
+export function submitInvoice(input: SubmitInvoiceInput): Promise<SubmitInvoiceOutput> {
+  const { id, ...rest } = input;
+  return api.post<SubmitInvoiceOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/submit`, rest);
+}
+
 export interface UpdateFieldReportMaterialInput {
   id: string;
   count: number;
@@ -9111,6 +9476,84 @@ export interface UpdatePurchaseOrderOutput {
 export function updatePurchaseOrder(input: UpdatePurchaseOrderInput): Promise<UpdatePurchaseOrderOutput> {
   const { id, ...rest } = input;
   return api.put<UpdatePurchaseOrderOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/edit`, rest);
+}
+
+export interface VoidInvoiceInput {
+  id: string;
+  reason: string;
+}
+export interface VoidInvoiceOutput {
+  id: string;
+  number: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  toCompany: string | null;
+  sentByMe: boolean;
+  receivedByMe: boolean;
+  total: number;
+  subtotal: number | null;
+  retainage: number | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  submittedAt: string | null;
+  notes: string | null;
+  rejectionReason: string | null;
+  voidReason: string | null;
+  paymentSent: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  paymentReceived: {
+    date: string | null;
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+  } | null;
+  lines: {
+    id: string;
+    description: string;
+    amount: number;
+    note: string | null;
+    rejectionReason: string | null;
+  }[];
+  history: {
+    id: string;
+    label: string;
+    at: string | null;
+    company: string | null;
+    payment: {
+      date: string | null;
+      method: string | null;
+      reference: string | null;
+      note: string | null;
+    };
+    reason: string | null;
+  }[];
+  documentUrl: string | null;
+  actions: {
+    canApprove: boolean;
+    canReject: boolean;
+    canRecordSent: boolean;
+    canConfirmReceived: boolean;
+    canRemoveSent: boolean;
+    canRemoveReceived: boolean;
+    canRejectLines?: boolean;
+    canSubmit?: boolean;
+    canEdit?: boolean;
+    canDelete?: boolean;
+    canRevise?: boolean;
+    canVoid?: boolean;
+  };
+  url: string;
+}
+/** Voids the company's own returned invoice with a reason, keeping it in the history. */
+export function voidInvoice(input: VoidInvoiceInput): Promise<VoidInvoiceOutput> {
+  const { id, ...rest } = input;
+  return api.post<VoidInvoiceOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/void`, rest);
 }
 
 export interface VoidRfiInput {

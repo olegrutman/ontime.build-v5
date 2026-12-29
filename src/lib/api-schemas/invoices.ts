@@ -40,6 +40,12 @@ export const InvoiceActions = z.object({
   canRemoveReceived: z.boolean(),
   // Rejecting some lines and approving the rest; needs at least two lines.
   canRejectLines: z.boolean().optional(),
+  // The sender's own steps: send a draft, rebuild or delete it, take a returned invoice back to a draft, or void it.
+  canSubmit: z.boolean().optional(),
+  canEdit: z.boolean().optional(),
+  canDelete: z.boolean().optional(),
+  canRevise: z.boolean().optional(),
+  canVoid: z.boolean().optional(),
 });
 
 export const InvoiceDetail = z.object({
@@ -87,7 +93,11 @@ export const InvoiceSummary = z.object({
   todo: z.string().nullable(),
 });
 
-export const InvoiceList = z.object({ invoices: z.array(InvoiceSummary) });
+export const InvoiceList = z.object({
+  invoices: z.array(InvoiceSummary),
+  // Set when the person's company can start an invoice from this project's orders in the app.
+  newInvoice: z.object({ label: z.string() }).nullable().optional(),
+});
 
 const reason = z.string().trim().min(3).max(500);
 export const InvoiceIdInput = z.object({ id: z.uuid() });

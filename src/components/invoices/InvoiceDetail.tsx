@@ -1,5 +1,6 @@
 import type { TablesUpdate } from "@/integrations/supabase/types";
 import { CreateInvoiceFromCOs } from './CreateInvoiceFromCOs';
+import { DRAFT_ONLY_DELETE, changeInvoiceStatusWith, deleteDraftInvoiceWith, invoiceReviseFields, invoiceSubmitFields, invoiceVoidFields, voidReasonProblem } from '@/lib/invoiceStatusChange';
 import { InvoiceLineDescription } from './InvoiceLineDescription';
 import { TypedInvoiceSheet } from './TypedInvoiceSheet';
 import { SheetViewSwitch, type SheetView } from '@/components/documents/TypedSheet';
@@ -251,43 +252,7 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
 
     setActionLoading(true);
     try {
-      const { data: updated, error } = await supabase
-        .from('invoices')
-        .update({
-          status: newStatus,
-          ...additionalFields,
-        })
-        .eq('id', invoiceId)
-        .select('id');
-
-      if (error) throw error;
-      if (!updated || updated.length === 0) {
-        throw new Error("You don't have permission to change this invoice's status.");
-      }
-
-
-      // Update SOV billing totals when invoice status affects billing
-      // (SUBMITTED, APPROVED, PAID affect the billed_to_date calculation)
-      if (['SUBMITTED', 'APPROVED', 'PAID', 'REJECTED', 'DRAFT', 'VOIDED'].includes(newStatus)) {
-        await supabase.rpc('update_sov_billing_totals', { p_project_id: projectId });
-      }
-
-      // Log activity
-      const activityDescriptions: Record<InvoiceStatus, string> = {
-        DRAFT: `Invoice ${invoice.invoice_number} reverted to draft`,
-        SUBMITTED: `Invoice ${invoice.invoice_number} submitted for approval`,
-        APPROVED: `Invoice ${invoice.invoice_number} approved`,
-        REJECTED: `Invoice ${invoice.invoice_number} rejected`,
-        PAID: `Invoice ${invoice.invoice_number} marked as paid`,
-        VOIDED: `Invoice ${invoice.invoice_number} voided`,
-      };
-
-      await supabase.from('project_activity').insert({
-        project_id: projectId,
-        activity_type: `INVOICE_${newStatus}`,
-        description: activityDescriptions[newStatus],
-        actor_user_id: user.id,
-      });
+      await changeInvoiceStatusWith(supabase, { invoiceId, invoiceNumber: invoice.invoice_number, projectId, userId: user.id, status: newStatus, fields: additionalFields });
 
       toast.success(`Invoice ${newStatus.toLowerCase()}`);
       fetchInvoice();
@@ -317,10 +282,7 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
       await clearInvoicePdf(invoiceId);
     }
     setActionLoading(false);
-    await updateInvoiceStatus('SUBMITTED', {
-      submitted_at: new Date().toISOString(),
-      submitted_by: user?.id,
-    });
+    await updateInvoiceStatus('SUBMITTED', invoiceSubmitFields(user?.id ?? ''));
   };
 
   const handleApprove = () => {
@@ -405,15 +367,12 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
     );
 
   const handleVoid = () => {
-    if (voidReason.trim().length < 3) {
-      toast.error('Please provide a reason for voiding this invoice');
+    const problem = voidReasonProblem(voidReason);
+    if (problem) {
+      toast.error(problem);
       return;
     }
-    updateInvoiceStatus('VOIDED', {
-      voided_at: new Date().toISOString(),
-      voided_by: user?.id,
-      void_reason: voidReason.trim(),
-    });
+    updateInvoiceStatus('VOIDED', invoiceVoidFields(user?.id ?? '', voidReason));
     setVoidDialogOpen(false);
     setVoidReason('');
   };
@@ -427,7 +386,7 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
       return;
     }
     if (!hasSovLines && invoice?.status === 'REJECTED') {
-      updateInvoiceStatus('DRAFT', { revision_count: ((invoice as any).revision_count || 0) + 1 });
+      updateInvoiceStatus('DRAFT', invoiceReviseFields((invoice as any).revision_count));
       return;
     }
     setReviseDialogOpen(true);
@@ -436,27 +395,13 @@ export function InvoiceDetail({ invoiceId, projectId, onBack, onUpdate, confirmS
   const handleDelete = async () => {
     if (!invoice) return;
     if (invoice.status !== 'DRAFT') {
-      toast.error('Only draft invoices can be deleted. Void this invoice instead to keep the audit trail.');
+      toast.error(DRAFT_ONLY_DELETE);
       setDeleteDialogOpen(false);
       return;
     }
     setDeleteLoading(true);
     try {
-      const { error: lineError } = await supabase
-        .from('invoice_line_items')
-        .delete()
-        .eq('invoice_id', invoiceId);
-      if (lineError) throw lineError;
-
-      const { data: deleted, error: invError } = await supabase
-        .from('invoices')
-        .delete()
-        .eq('id', invoiceId)
-        .select('id');
-      if (invError) throw invError;
-      if (!deleted || deleted.length === 0) {
-        throw new Error("You don't have permission to delete this invoice. Void it instead to keep the audit trail.");
-      }
+      await deleteDraftInvoiceWith(supabase, invoiceId, invoice.status);
 
       toast.success(`Invoice ${invoice.invoice_number} deleted`);
       onUpdate();

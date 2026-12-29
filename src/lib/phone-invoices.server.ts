@@ -1,9 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod/v4";
 
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, TablesUpdate } from "@/integrations/supabase/types";
+import { INVOICE_NO_PERMISSION, type InvoiceStatusCode, changeInvoiceStatusWith } from "@/lib/invoiceStatusChange";
 
 import { apiError } from "./api-route";
+import { refusal } from "./phone-orders.server";
 import {
   documentLink,
   invoiceActions,
@@ -14,6 +16,7 @@ import {
   paymentDay,
   paymentEventLabel,
 } from "./api-schemas/invoices";
+import { invoiceSenderActions } from "./api-schemas/invoice-create";
 import { toIso } from "./api-schemas/today";
 import { siteUrl } from "./api-site";
 
@@ -79,6 +82,7 @@ export async function invoiceParties(
 export interface LoadedInvoice {
   detail: Detail;
   projectId: string;
+  revisionCount: number | null;
 }
 
 /** One invoice as the caller may see it, with what they may do with it from the phone. */
@@ -87,7 +91,7 @@ export async function loadInvoice(supabase: Db, userId: string, request: Request
     supabase
       .from("invoices")
       .select(
-        "id, invoice_number, status, project_id, contract_id, po_id, total_amount, subtotal, retainage_amount, billing_period_start, billing_period_end, submitted_at, notes, rejection_reason, void_reason, payment_sent_at, payment_sent_method, payment_sent_reference, payment_sent_note, paid_at, payment_method, payment_reference, payment_note, invoice_pdf_url, invoice_pdf_generated_at",
+        "id, invoice_number, status, project_id, contract_id, po_id, created_by, revision_count, total_amount, subtotal, retainage_amount, billing_period_start, billing_period_end, submitted_at, notes, rejection_reason, void_reason, payment_sent_at, payment_sent_method, payment_sent_reference, payment_sent_note, paid_at, payment_method, payment_reference, payment_note, invoice_pdf_url, invoice_pdf_generated_at",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -105,7 +109,7 @@ export async function loadInvoice(supabase: Db, userId: string, request: Request
     supabase.from("projects").select("id, name").eq("id", row.project_id).maybeSingle(),
     supabase
       .from("invoice_line_items")
-      .select("id, description, current_billed, line_notes, rejection_reason, sort_order")
+      .select("id, description, current_billed, line_notes, rejection_reason, sort_order, sov_item_id, source_co_id")
       .eq("invoice_id", row.id)
       .order("sort_order", { ascending: true })
       .order("id"),
@@ -175,14 +179,46 @@ export async function loadInvoice(supabase: Db, userId: string, request: Request
       reason: notEmpty(event.reason),
     })),
     documentUrl: documentLink(row.invoice_pdf_url, row.invoice_pdf_generated_at),
-    actions: invoiceActions({ status: row.status, paymentSent: !!row.payment_sent_at, lineCount: lines.data.length, ...sides }),
+    actions: {
+      ...invoiceActions({ status: row.status, paymentSent: !!row.payment_sent_at, lineCount: lines.data.length, ...sides }),
+      ...invoiceSenderActions({
+        status: row.status,
+        isIssuer: sides.isIssuer,
+        createdByMe: row.created_by === userId,
+        hasSovLines: lines.data.some((line) => !!line.sov_item_id),
+        hasOrderLines: lines.data.some((line) => !!line.source_co_id),
+      }),
+    },
     url: `${siteUrl(request)}/project/${row.project_id}/invoices?invoice=${row.id}`,
   };
-  return { detail, projectId: row.project_id };
+  return { detail, projectId: row.project_id, revisionCount: row.revision_count };
 }
 
 /** Billed-to-date on the Schedule of Values follows every invoice decision, as on the website. */
 export async function refreshBilling(supabase: Db, projectId: string): Promise<void> {
   const totals = await supabase.rpc("update_sov_billing_totals", { p_project_id: projectId });
   if (totals.error) console.warn("Billing totals were not refreshed:", totals.error.message);
+}
+
+/** A sender's own status change, refused in plain words when the invoice moved on or the account may not make it. */
+export async function senderStatusChange(
+  supabase: Db,
+  userId: string,
+  invoice: LoadedInvoice,
+  change: { status: InvoiceStatusCode; from: InvoiceStatusCode; fields: TablesUpdate<"invoices"> },
+): Promise<void> {
+  try {
+    await changeInvoiceStatusWith(supabase, {
+      invoiceId: invoice.detail.id,
+      invoiceNumber: invoice.detail.number,
+      projectId: invoice.projectId,
+      userId,
+      status: change.status,
+      from: change.from,
+      fields: change.fields,
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === INVOICE_NO_PERMISSION) throw apiError(409, "This invoice changed or your account can't change it. Refresh and try again.");
+    throw refusal(error as { message?: string; code?: string });
+  }
 }

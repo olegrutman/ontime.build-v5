@@ -1,10 +1,11 @@
-import { Stack } from "expo-router";
+import { Stack, useFocusEffect, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Choice } from "@/components/choice";
+import { Toggle } from "@/components/native";
 import { LoadFailed, RowSeparator, SectionTitle } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -13,14 +14,19 @@ import { useToast } from "@/components/ui/Toast";
 import {
   approveInvoice,
   confirmInvoicePaymentReceived,
+  deleteInvoice,
   getInvoice,
   recordInvoicePaymentSent,
   rejectInvoice,
   removeInvoicePayment,
   reviewInvoiceLines,
+  reviseInvoice,
+  submitInvoice,
+  voidInvoice,
   type GetInvoiceOutput,
 } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
+import { invoicesVersion, markInvoicesStale } from "@/lib/invoice-create";
 import {
   dayLabel,
   invoiceStatus,
@@ -38,7 +44,7 @@ import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 
 type Invoice = GetInvoiceOutput;
-type Step = "idle" | "approving" | "rejecting" | "lines" | "sent" | "received" | "removingSent" | "removingReceived";
+type Step = "idle" | "approving" | "rejecting" | "lines" | "sent" | "received" | "removingSent" | "removingReceived" | "submitting" | "deleting" | "voiding";
 
 const moneyStyle = { fontVariant: ["tabular-nums" as const] };
 
@@ -54,6 +60,19 @@ export function InvoiceScreen({ id }: { id: string }) {
     "This invoice isn't available to your account.",
   );
   const invoice: Invoice | null = load.state === "ready" ? load.data : null;
+  const router = useRouter();
+  // A draft rebuilt on the builder shows when the person comes back.
+  const seen = useRef(invoicesVersion());
+  useFocusEffect(
+    useCallback(() => {
+      if (seen.current !== invoicesVersion()) {
+        seen.current = invoicesVersion();
+        void refresh("pull");
+      }
+    }, [refresh]),
+  );
+  const [attachPdf, setAttachPdf] = useState(true);
+  const [fullScope, setFullScope] = useState(false);
 
   const [step, setStep] = useState<Step>("idle");
   const [saving, setSaving] = useState(false);
@@ -96,6 +115,8 @@ export function InvoiceScreen({ id }: { id: string }) {
     try {
       const saved = await action();
       setData(() => saved);
+      markInvoicesStale();
+      seen.current = invoicesVersion();
       setStep("idle");
       success();
       toast.show({ message: done, symbol: "checkmark" });
@@ -123,6 +144,35 @@ export function InvoiceScreen({ id }: { id: string }) {
         `Approved the rest; ${rejections.length === 1 ? "1 line" : `${rejections.length} lines`} sent back to ${sender}`,
         "Your decisions didn't save. Check your connection and try again.",
       );
+      return;
+    }
+    if (step === "submitting") {
+      void run(() => submitInvoice({ id: invoice.id, attachPdf, fullScope: attachPdf && fullScope }), `Invoice sent to ${payer}`, "The invoice wasn't sent. Check your connection and try again.");
+      return;
+    }
+    if (step === "deleting") {
+      setSaving(true);
+      setProblem(null);
+      deleteInvoice({ id: invoice.id })
+        .then(() => {
+          markInvoicesStale();
+          success();
+          toast.show({ message: `Invoice ${invoice.number} deleted`, symbol: "checkmark" });
+          router.back();
+        })
+        .catch((error: unknown) => {
+          setProblem(decisionFailure(error, "The invoice wasn't deleted. Check your connection and try again."));
+          setSaving(false);
+        });
+      return;
+    }
+    if (step === "voiding") {
+      const why = reason.trim();
+      if (why.length < 3) {
+        setProblem("Please provide a reason for voiding this invoice");
+        return;
+      }
+      void run(() => voidInvoice({ id: invoice.id, reason: why }), "Invoice voided", "The invoice wasn't voided. Check your connection and try again.");
       return;
     }
     if (step === "rejecting" || step === "removingSent" || step === "removingReceived") {
@@ -165,8 +215,17 @@ export function InvoiceScreen({ id }: { id: string }) {
   };
 
   const actions = invoice?.actions;
-  const buttons: { label: string; step: Step; variant: "accent" | "tinted" }[] = actions
+  const revise = () => {
+    if (!invoice || saving) return;
+    void run(() => reviseInvoice({ id: invoice.id }), "Back to a draft. Correct it and send it again.", "The invoice wasn't reopened. Check your connection and try again.");
+  };
+  const buttons: { label: string; step: Step; variant: "accent" | "tinted"; onPress?: () => void }[] = actions
     ? [
+        ...(actions.canEdit ? [{ label: "Edit", step: "idle" as const, variant: "tinted" as const, onPress: () => router.push({ pathname: "/invoice-new/[projectId]", params: { projectId: invoice?.projectId ?? "", edit: invoice?.id ?? "" } }) }] : []),
+        ...(actions.canDelete ? [{ label: "Delete", step: "deleting" as const, variant: "tinted" as const }] : []),
+        ...(actions.canSubmit ? [{ label: "Submit for approval", step: "submitting" as const, variant: "accent" as const }] : []),
+        ...(actions.canVoid ? [{ label: "Void", step: "voiding" as const, variant: "tinted" as const }] : []),
+        ...(actions.canRevise ? [{ label: "Revise & resubmit", step: "idle" as const, variant: "accent" as const, onPress: revise }] : []),
         ...(actions.canReject ? [{ label: "Reject", step: "rejecting" as const, variant: "tinted" as const }] : []),
         ...(actions.canApprove ? [{ label: "Approve", step: "approving" as const, variant: "accent" as const }] : []),
         ...(actions.canRemoveSent ? [{ label: "Remove payment sent", step: "removingSent" as const, variant: "tinted" as const }] : []),
@@ -185,6 +244,9 @@ export function InvoiceScreen({ id }: { id: string }) {
     received: "Confirm payment received",
     removingSent: "Remove payment sent",
     removingReceived: "Remove payment received",
+    submitting: "Submit for approval",
+    deleting: "Delete invoice",
+    voiding: "Void invoice",
   };
 
   const period = invoice ? [dayLabel(invoice.periodStart), dayLabel(invoice.periodEnd)].filter(Boolean).join(" to ") : "";
@@ -505,7 +567,7 @@ export function InvoiceScreen({ id }: { id: string }) {
                   Open this invoice on the website
                 </Button>
                 <Text variant="caption" className="text-center">
-                  Writing, editing, sending and voiding invoices are on the website for now.
+                  Schedule of Values invoices are written and edited on the website for now.
                 </Text>
               </View>
             ) : null}
@@ -521,10 +583,24 @@ export function InvoiceScreen({ id }: { id: string }) {
                 Approve invoice {invoice.number} from {sender} for {amount}?
               </Text>
             ) : null}
-            {step === "rejecting" || step === "removingSent" || step === "removingReceived" ? (
+            {step === "submitting" ? (
               <View className="gap-stack">
                 <Text className="font-body-semibold">
-                  {step === "rejecting"
+                  Send invoice {invoice.number} to {payer} for {amount}?
+                </Text>
+                <Toggle label="Attach a PDF copy" detail="The notification email gets a secure download link to the invoice, good for 14 days." value={attachPdf} onChange={setAttachPdf} disabled={saving} />
+                {attachPdf && invoice.lines.some((line) => line.note && line.note !== line.description) ? <Toggle label="Show full scope" detail="The PDF carries each item's full write-up." value={fullScope} onChange={setFullScope} disabled={saving} /> : null}
+              </View>
+            ) : null}
+            {step === "deleting" ? (
+              <Text className="font-body-semibold">Delete draft invoice {invoice.number}? It can't be brought back.</Text>
+            ) : null}
+            {step === "rejecting" || step === "removingSent" || step === "removingReceived" || step === "voiding" ? (
+              <View className="gap-stack">
+                <Text className="font-body-semibold">
+                  {step === "voiding"
+                    ? `Why is invoice ${invoice.number} being voided? It stays in the history.`
+                    : step === "rejecting"
                     ? `What does ${sender} need to fix?`
                     : step === "removingSent"
                       ? `Why is the payment sent being removed? ${sender} will see this.`
@@ -532,7 +608,7 @@ export function InvoiceScreen({ id }: { id: string }) {
                 </Text>
                 <Input
                   accessibilityLabel="Reason"
-                  placeholder="They will see this reason"
+                  placeholder={step === "voiding" ? "Reason for voiding" : "They will see this reason"}
                   value={reason}
                   onChangeText={(text) => {
                     setReason(text);
@@ -562,7 +638,7 @@ export function InvoiceScreen({ id }: { id: string }) {
               <View className="gap-stack">
                 <View className={sideBySide ? "flex-row gap-stack" : "gap-stack"}>
                   {buttons.map((button) => (
-                    <Button key={button.step} variant={button.variant} className={sideBySide ? "flex-1" : undefined} onPress={() => show(button.step)}>
+                    <Button key={button.label} variant={button.variant} className={sideBySide ? "flex-1" : undefined} onPress={button.onPress ?? (() => show(button.step))}>
                       {button.label}
                     </Button>
                   ))}
@@ -583,7 +659,7 @@ export function InvoiceScreen({ id }: { id: string }) {
                     <ActivityIndicator color={colors.mutedForeground} />
                   </View>
                 ) : (
-                  <Button variant={step === "approving" || paying || choosingLines ? "accent" : "default"} className="flex-1" onPress={confirm}>
+                  <Button variant={step === "approving" || step === "submitting" || paying || choosingLines ? "accent" : "default"} className="flex-1" onPress={confirm}>
                     {confirmLabel[step]}
                   </Button>
                 )}

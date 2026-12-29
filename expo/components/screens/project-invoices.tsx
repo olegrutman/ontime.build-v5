@@ -1,11 +1,13 @@
-import { Stack, useRouter } from "expo-router";
-import { useCallback } from "react";
+import { Stack, useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useRef } from "react";
 import { RefreshControl, SectionList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ListRow, ListSkeleton, LoadFailed, RowSeparator, ScreenTitle, SectionTitle } from "@/components/screen-parts";
+import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { listInvoices } from "@/lib/api.gen";
+import { invoicesVersion } from "@/lib/invoice-create";
 import { invoiceSections, invoiceStatus } from "@/lib/invoice-review";
 import { readable } from "@/lib/layout";
 import { formatMoney } from "@/lib/order-review";
@@ -24,6 +26,17 @@ export function ProjectInvoicesScreen({ projectId }: { projectId: string }) {
     "This project isn't available to your account.",
   );
   const sections = load.state === "ready" ? invoiceSections(load.data.invoices) : [];
+  const newInvoice = load.state === "ready" ? (load.data.newInvoice ?? null) : null;
+  // An invoice made, sent or removed on another screen shows when the person comes back.
+  const seen = useRef(invoicesVersion());
+  useFocusEffect(
+    useCallback(() => {
+      if (seen.current !== invoicesVersion()) {
+        seen.current = invoicesVersion();
+        void refresh("pull");
+      }
+    }, [refresh]),
+  );
 
   return (
     <>
@@ -43,7 +56,7 @@ export function ProjectInvoicesScreen({ projectId }: { projectId: string }) {
         keyExtractor={(invoice) => invoice.id}
         stickySectionHeadersEnabled={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh("pull")} tintColor={colors.mutedForeground} />}
-        contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: insets.bottom + space.group }]}
+        contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: (newInvoice ? 0 : insets.bottom) + space.group }]}
         ListHeaderComponent={
           <View className="px-margin">
             <ScreenTitle>Invoices</ScreenTitle>
@@ -81,6 +94,15 @@ export function ProjectInvoicesScreen({ projectId }: { projectId: string }) {
           );
         }}
       />
+      {newInvoice ? (
+        <View className="bg-background" style={{ paddingBottom: insets.bottom + space.item }}>
+          <View style={readable} className="px-margin pt-item">
+            <Button variant="accent" onPress={() => router.push({ pathname: "/invoice-new/[projectId]", params: { projectId } })}>
+              {newInvoice.label}
+            </Button>
+          </View>
+        </View>
+      ) : null}
     </>
   );
 }

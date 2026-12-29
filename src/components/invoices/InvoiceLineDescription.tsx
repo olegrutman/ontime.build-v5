@@ -1,11 +1,6 @@
-const MARKER = ' — Work done: ';
+import { splitWorkDone } from '@/lib/invoiceLineText';
 
-export function splitWorkDone(text: string | null | undefined): { main: string; note: string | null } {
-  const value = text ?? '';
-  const i = value.lastIndexOf(MARKER);
-  if (i < 0) return { main: value, note: null };
-  return { main: value.slice(0, i), note: value.slice(i + MARKER.length) };
-}
+export { splitWorkDone };
 
 export function InvoiceLineDescription({ text }: { text: string | null | undefined }) {
   const { main, note } = splitWorkDone(text);

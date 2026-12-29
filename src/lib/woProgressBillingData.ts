@@ -1,4 +1,9 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+
 import { supabase } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
+
+type Db = SupabaseClient<Database>;
 
 export interface WoBilledInfo {
   billed: number;
@@ -33,7 +38,13 @@ export function applyWoInvoiceLine(info: WoBilledInfo, status: string, line: WoI
 }
 
 /** Billed and draft amounts per WO for invoices issued or received by the given org; rejected/void are excluded. */
-export async function fetchWoBilledToDate(
+export function fetchWoBilledToDate(projectId: string, orgId: string, coIds: string[], direction: 'issued' | 'received' = 'issued') {
+  return fetchWoBilledToDateWith(supabase, projectId, orgId, coIds, direction);
+}
+
+/** The same read with the caller's database client, for the phone's server. */
+export async function fetchWoBilledToDateWith(
+  db: Db,
   projectId: string,
   orgId: string,
   coIds: string[],
@@ -45,7 +56,7 @@ export async function fetchWoBilledToDate(
 
   // One authorized read avoids the invoice-line RLS chain that also evaluates
   // unrelated purchase-order policies and previously timed out the selector.
-  const { data, error } = await supabase.rpc('get_wo_billing_status', {
+  const { data, error } = await db.rpc('get_wo_billing_status', {
     p_project_id: projectId,
     p_org_id: orgId,
     p_co_ids: coIds,
@@ -65,7 +76,12 @@ export async function fetchWoBilledToDate(
 }
 
 /** Item reservations use the same issuer-contract scope and status rules as WO totals. */
-export async function fetchWoItemBilledToDate(
+export function fetchWoItemBilledToDate(projectId: string, orgId: string, coIds: string[], editingInvoiceId?: string) {
+  return fetchWoItemBilledToDateWith(supabase, projectId, orgId, coIds, editingInvoiceId);
+}
+
+export async function fetchWoItemBilledToDateWith(
+  db: Db,
   projectId: string,
   orgId: string,
   coIds: string[],
@@ -75,7 +91,7 @@ export async function fetchWoItemBilledToDate(
   const taggedByCo = new Map<string, number>();
   if (coIds.length === 0) return { itemBilled, taggedByCo };
 
-  const { data, error } = await supabase.from('invoice_line_items')
+  const { data, error } = await db.from('invoice_line_items')
     .select('source_co_id, source_line_item_id, current_billed, description, invoice_id, invoices!inner(status, project_id, project_contracts!inner(from_org_id))')
     .in('source_co_id', coIds)
     .eq('invoices.project_id', projectId)
