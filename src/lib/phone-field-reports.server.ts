@@ -7,12 +7,16 @@ import {
   FIELD_PHOTO_TYPES,
   fieldDecisionProblem,
   fieldItemProblem,
+  fieldMaterialProblem,
+  fieldMaterialRequest,
   fieldPhotoProblem,
   fieldSortProblem,
   fieldSubmitBlocker,
   fieldVoiceNoteExtension,
   fieldVoiceNoteProblem,
   type FieldItemDecisionInput,
+  type FieldMaterialUpdateInput,
+  type FieldReportMaterialInput,
   type FieldReportDetail,
   type FieldReportItem,
   type FieldReportItemInput,
@@ -22,7 +26,8 @@ import {
   type ProjectFieldReports,
 } from "@/lib/api-schemas/field-reports";
 import { deleteFieldReportDraftWith } from "@/lib/fieldReportDelete.server";
-import { isStructuredMaterialItem } from "@/lib/fieldMaterialRequests";
+import type { PurchaseOrderCatalog, PurchaseOrderCatalogInput } from "@/lib/api-schemas/purchase-order-create";
+import { fieldMaterialSelection, isStructuredMaterialItem } from "@/lib/fieldMaterialRequests";
 import { addFieldItemWith, loadFieldReportRegister, sortFieldReportWith, sortedFieldItemsMessage, startFieldReportWith } from "@/lib/fieldReportsData";
 import {
   FIELD_ITEM_STATUS_LABEL,
@@ -45,6 +50,10 @@ import {
   type FieldItemKind,
 } from "@/lib/fieldReportView";
 import { refusal } from "@/lib/phone-orders.server";
+import { PRODUCT_COLUMNS, browseCatalog } from "@/lib/phone-po-create.server";
+import { productPackaging, quantityLineItem } from "@/lib/poQuantity";
+import { loadPoWizardSuppliers } from "@/lib/poWizardData";
+import type { CatalogProduct } from "@/types/poWizardV2";
 import { adminClient, supabaseServiceKey, supabaseUrl } from "@/lib/supabase.server";
 
 type Db = SupabaseClient<Database>;
@@ -173,15 +182,27 @@ function itemView(item: Row, loaded: Loaded): Item {
     canRemove: loaded.ownDraft && item.status === "draft",
     orderId: item.status === "converted" ? (item.converted_co_id ?? null) : null,
     purchaseOrderId: item.status === "converted" ? (item.converted_po_id ?? null) : null,
+    ...(loaded.ownDraft && item.status === "draft" && isStructuredMaterialItem(item) ? { request: fieldMaterialRequest(item) } : {}),
   };
+}
+
+/** The catalogs a crew picks exact materials from, as the website's picker lists them; none when they can't be read. */
+async function materialCatalogs(db: Db, projectId: string): Promise<{ id: string; name: string }[]> {
+  try {
+    return (await loadPoWizardSuppliers(db, { projectId })).map((supplier) => ({ id: supplier.id, name: supplier.name }));
+  } catch (error) {
+    console.error("Material catalogs were not read:", error instanceof Error ? error.message : error);
+    return [];
+  }
 }
 
 async function detail(db: Db, loaded: Loaded, site: string): Promise<Detail> {
   const { report, items } = loaded;
-  const [project, companies, photos] = await Promise.all([
+  const [project, companies, photos, catalogs] = await Promise.all([
     db.from("projects").select("id, name").eq("id", report.project_id).maybeSingle(),
     db.from("organizations").select("id, name").in("id", [report.crew_org_id, report.reviewer_org_id]),
     db.from("field_report_photos").select("id, storage_path, caption, uploaded_by").eq("report_id", report.id).order("created_at", { ascending: true }),
+    loaded.ownDraft ? materialCatalogs(db, report.project_id) : Promise.resolve([]),
   ]);
   if (project.error) throw project.error;
   if (companies.error) throw companies.error;
@@ -210,6 +231,7 @@ async function detail(db: Db, loaded: Loaded, site: string): Promise<Detail> {
           hasVoiceNote: !!report.audio_path,
           transcript: report.transcript ?? null,
           submitBlocker: fieldSubmitBlocker(items.length),
+          catalogs,
         }
       : null,
     canReview: loaded.reviewer,
@@ -275,6 +297,82 @@ export async function removeFieldReportItem(db: Db, userId: string, itemId: stri
   const removed = await db.from("field_report_items").delete().eq("id", itemId).eq("status", "draft").select("id");
   if (removed.error) throw refusal(removed.error);
   if (!removed.data.length) throw apiError(409, "This item was already submitted, so it can't be removed.");
+  return loadFieldReport(db, userId, item.data.report_id, site);
+}
+
+async function allowedCatalog(db: Db, projectId: string, supplierId: string): Promise<void> {
+  const catalogs = await loadPoWizardSuppliers(db, { projectId });
+  if (!catalogs.some((catalog) => catalog.id === supplierId)) throw apiError(404, "That catalog isn't available on this project.");
+}
+
+/** One screen of a catalog for the reporting company's own draft. No price is read. */
+export async function browseFieldReportCatalog(db: Db, userId: string, input: z.output<typeof PurchaseOrderCatalogInput>): Promise<z.input<typeof PurchaseOrderCatalog>> {
+  const loaded = await ownDraft(db, userId, input.id);
+  await allowedCatalog(db, loaded.report.project_id, input.supplierId);
+  return browseCatalog(db, loaded.report.project_id, input.supplierId, input);
+}
+
+/** The price-free product, quantity and packaging the website's picker saves for this choice. */
+async function materialSelection(db: Db, supplierId: string, catalogItemId: string, choice: { byPackage?: boolean | undefined; count: number; lengthFt?: number | undefined; note?: string | undefined }) {
+  const problem = fieldMaterialProblem(choice.count);
+  if (problem) throw apiError(400, problem);
+  const found = await db.from("catalog_items").select(PRODUCT_COLUMNS).eq("id", catalogItemId).eq("supplier_id", supplierId).eq("is_active", true).maybeSingle();
+  if (found.error) throw found.error;
+  if (!found.data) throw apiError(409, "This product is no longer in the catalog. Remove the request and pick the product again.");
+  const product = found.data as unknown as CatalogProduct;
+  const line = quantityLineItem(product, { byPackage: choice.byPackage ?? productPackaging(product).hasBundle, count: choice.count, lengthFt: choice.lengthFt ?? 12, notes: choice.note ?? "" }, {}, "field-request");
+  return fieldMaterialSelection(line);
+}
+
+/** Adds an exact catalog product and quantity to the reporting company's own draft, saved as the website's picker saves it. */
+export async function addFieldReportMaterial(db: Db, userId: string, input: z.infer<typeof FieldReportMaterialInput>, site: string): Promise<Detail> {
+  const loaded = await ownDraft(db, userId, input.id);
+  const report = loaded.report;
+  if (input.replaceItemId && !loaded.items.some((item) => item.id === input.replaceItemId && item.kind === "material" && item.status === "draft")) {
+    throw apiError(409, "The item this product was for is no longer on the draft.");
+  }
+  await allowedCatalog(db, report.project_id, input.supplierId);
+  const selection = await materialSelection(db, input.supplierId, input.catalogItemId, input);
+  const saved = await db.from("field_report_items").insert({
+    ...selection,
+    supplier_id: input.supplierId,
+    location: input.location?.trim() || null,
+    report_id: report.id,
+    project_id: report.project_id,
+    crew_org_id: report.crew_org_id,
+    reviewer_org_id: report.reviewer_org_id,
+    kind: "material",
+    created_by: userId,
+    status: "draft",
+    ai_generated: false,
+  });
+  if (saved.error) throw refusal(saved.error);
+  if (input.replaceItemId) {
+    const replaced = await db.from("field_report_items").delete().eq("id", input.replaceItemId).eq("report_id", report.id).eq("status", "draft");
+    if (replaced.error) console.error("The replaced material item was not removed:", replaced.error.message);
+  }
+  return loadFieldReport(db, userId, input.id, site);
+}
+
+/** Changes a saved request's quantity, note and place; its product and packaging stay as picked. */
+export async function updateFieldReportMaterial(db: Db, userId: string, input: z.infer<typeof FieldMaterialUpdateInput>, site: string): Promise<Detail> {
+  const item = await db.from("field_report_items").select("id, report_id, status, kind, catalog_item_id, supplier_id, material_context, location").eq("id", input.id).maybeSingle();
+  if (item.error) throw item.error;
+  if (!item.data) throw apiError(404, "Item not found");
+  await ownDraft(db, userId, item.data.report_id);
+  if (item.data.status !== "draft") throw apiError(409, "This item was already submitted, so it can't be changed.");
+  if (!isStructuredMaterialItem(item.data)) throw apiError(409, "Choose the exact product for this request first.");
+  const context = item.data.material_context as { unit_mode?: string; length_ft?: number; item_notes?: string } | null;
+  const selection = await materialSelection(db, item.data.supplier_id!, item.data.catalog_item_id!, {
+    byPackage: context?.unit_mode === "BUNDLE",
+    count: input.count,
+    lengthFt: input.lengthFt ?? context?.length_ft,
+    note: input.note ?? context?.item_notes,
+  });
+  const location = input.location === undefined ? item.data.location : input.location.trim() || null;
+  const saved = await db.from("field_report_items").update({ ...selection, location }).eq("id", input.id).eq("status", "draft").select("id");
+  if (saved.error) throw refusal(saved.error);
+  if (!saved.data.length) throw apiError(409, "This item was already submitted, so it can't be changed.");
   return loadFieldReport(db, userId, item.data.report_id, site);
 }
 

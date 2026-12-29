@@ -204,12 +204,14 @@ export function showAllRequest(current: CatalogRequest, shown: Pick<Catalog, "fi
 /** "new-<project>" or "edit-<purchase order>": the builder a catalog screen belongs to. */
 export const builderKey = (mode: "new" | "edit", id: string) => `${mode}-${id}`;
 
-interface Session {
+export interface Session {
   projectId: string;
   /** The purchase order being edited, when one is. */
   editingId: string | null;
   suppliers: PoBuilder["suppliers"];
   draft: PoDraft;
+  /** Set when the catalog picks a material request for a draft Field Report instead of a purchase order line. */
+  field?: { reportId: string; replaceItemId: string | null };
 }
 
 // The builder's draft, shared with the catalog screens pushed on top of it.

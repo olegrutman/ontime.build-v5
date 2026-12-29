@@ -1,5 +1,6 @@
 import { z } from "zod/v4";
 
+import type { FieldMaterialContext } from "@/lib/fieldMaterialRequests";
 import { fieldPhotoValidationError } from "@/lib/fieldReportPhotos";
 import { FIELD_MANUAL_KINDS } from "@/lib/fieldReportView";
 
@@ -64,6 +65,20 @@ export const FieldReportItem = z.object({
   // The order it was turned into.
   orderId: z.uuid().nullable(),
   purchaseOrderId: z.uuid().nullable(),
+  // An exact catalog request on the company's own draft, as its quantity is edited. No price.
+  request: z
+    .object({
+      // "package", "each" or "engineered".
+      kind: z.string(),
+      // Packages, single units, or pieces of engineered lumber.
+      count: z.number(),
+      lengthFt: z.number().nullable(),
+      packageName: z.string().nullable(),
+      packageSize: z.number().nullable(),
+      unit: z.string(),
+      note: z.string().nullable(),
+    })
+    .optional(),
 });
 
 export const FieldReportDetail = z.object({
@@ -88,6 +103,8 @@ export const FieldReportDetail = z.object({
       transcript: z.string().nullable().optional(),
       // Why it can't be submitted yet; null when it can.
       submitBlocker: z.string().nullable(),
+      // The catalogs exact material requests are picked from: the project's suppliers, then the Ontime Master Catalog.
+      catalogs: z.array(z.object({ id: z.uuid(), name: z.string() })).optional(),
     })
     .nullable(),
   canReview: z.boolean(),
@@ -124,6 +141,33 @@ export const FieldReportPhotoInput = z.object({ id: z.string(), image: z.string(
 export const FieldReportVoiceNoteInput = z.object({ id: z.string(), audio: z.string().min(1).max(1_000_000), type: z.string().max(60) });
 // A link to listen to the voice note; it expires after ten minutes.
 export const FieldReportVoiceNote = z.object({ url: z.string() });
+
+// One exact product from a catalog, with how many. `id` is the report. Names and packaging are read on the server; no price is.
+export const FieldReportMaterialInput = z.object({
+  id: z.string(),
+  supplierId: z.uuid(),
+  catalogItemId: z.uuid(),
+  // Whole packages rather than single units, for a product sold in packages.
+  byPackage: z.boolean().optional(),
+  // Packages, single units, or pieces of engineered lumber.
+  count: z.number().positive().max(1_000_000),
+  // Length of each engineered piece, in feet.
+  lengthFt: z.number().int().min(1).max(60).optional(),
+  note: z.string().trim().max(500).optional(),
+  // Where it is needed.
+  location: z.string().trim().max(120).optional(),
+  // The free-text material item this exact product replaces.
+  replaceItemId: z.uuid().optional(),
+});
+
+// A saved request's new quantity. `id` is the item; its product and packaging stay as picked.
+export const FieldMaterialUpdateInput = z.object({
+  id: z.string(),
+  count: z.number().positive().max(1_000_000),
+  lengthFt: z.number().int().min(1).max(60).optional(),
+  note: z.string().trim().max(500).optional(),
+  location: z.string().trim().max(120).optional(),
+});
 
 export const FieldItemDecisionInput = z.object({
   id: z.string(),
@@ -178,4 +222,27 @@ export function fieldVoiceNoteProblem(type: string, bytes: number): string | nul
   if (!fieldVoiceNoteExtension(type)) return "This recording can't be used. Record the voice note again.";
   if (bytes < 1000) return "Nothing was recorded. Hold the phone closer and try again.";
   return null;
+}
+
+/** Why a material quantity can't be saved; null when it can. Catalog products are requested in whole numbers. */
+export function fieldMaterialProblem(count: number): string | null {
+  return Number.isInteger(count) && count > 0 ? null : "Enter the quantity as a whole number.";
+}
+
+interface SavedMaterial {
+  quantity?: number | string | null;
+  unit?: string | null;
+  material_context?: FieldMaterialContext | null;
+}
+
+/** How a saved request's quantity is edited: by packages, by pieces and length, or by plain units. */
+export function fieldMaterialRequest(item: SavedMaterial): NonNullable<z.input<typeof FieldReportItem>["request"]> {
+  const context = item.material_context ?? {};
+  const quantity = Number(item.quantity) || 0;
+  const note = context.item_notes?.trim() || null;
+  if (context.is_engineered && context.length_ft) return { kind: "engineered", count: quantity, lengthFt: context.length_ft, packageName: null, packageSize: null, unit: "LF", note };
+  if (context.unit_mode === "BUNDLE" && (context.bundle_count ?? 0) > 0) {
+    return { kind: "package", count: quantity / context.bundle_count!, lengthFt: null, packageName: context.bundle_name ?? "Package", packageSize: context.bundle_count!, unit: item.unit ?? "EA", note };
+  }
+  return { kind: "each", count: quantity, lengthFt: null, packageName: null, packageSize: null, unit: item.unit ?? "EA", note };
 }

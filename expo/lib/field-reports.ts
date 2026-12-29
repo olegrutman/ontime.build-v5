@@ -1,4 +1,5 @@
 import type { GetFieldReportOutput, ListProjectFieldReportsOutput } from "./api.gen";
+import type { CatalogProduct, PoDraft, Quantity, Session } from "./po-builder";
 import type { Tone } from "./projects-view";
 
 export type FieldReportRow = ListProjectFieldReportsOutput["reports"][number];
@@ -140,4 +141,53 @@ export function recordingProblem(audio: string): string | null {
   if (!audio) return "Nothing was recorded. Try again.";
   if (audio.length > VOICE_MAX_CHARS) return `This voice note is too long to send. Record a shorter one, up to ${VOICE_MAX_SECONDS / 60} minutes.`;
   return null;
+}
+
+/** The catalog screens' name for the material request being picked for a report. */
+export const materialSessionKey = (reportId: string) => `field-${reportId}`;
+
+/** What the catalog screens need to pick a material for a report: its catalogs, the first one chosen, nothing else. */
+export function materialSession(report: Pick<FieldReport, "id" | "projectId">, catalogs: { id: string; name: string }[], replaceItemId: string | null): Session {
+  const draft: PoDraft = { supplierId: catalogs[0]?.id ?? null, dayText: "", savedDay: null, notes: "", taxText: null, pack: null, packModified: false, lines: [] };
+  return {
+    projectId: report.projectId,
+    editingId: null,
+    suppliers: catalogs.map((catalog) => ({ ...catalog, note: null, hasEstimate: false, taxPercent: 0 })),
+    draft,
+    field: { reportId: report.id, replaceItemId },
+  };
+}
+
+/** A draft material item that still needs its exact product picked from a catalog. */
+export function needsProduct(item: FieldItem): boolean {
+  return item.kind === "material" && item.canRemove && !item.product;
+}
+
+/** The request the add operation takes for a picked product; blank optional fields are left out. */
+export function materialAddInput(product: Pick<CatalogProduct, "id" | "engineered" | "packageSize">, quantity: Quantity, location: string, replaceItemId: string | null) {
+  return {
+    catalogItemId: product.id,
+    count: quantity.count,
+    ...(product.engineered ? { lengthFt: quantity.lengthFt } : {}),
+    ...(product.packageSize && !product.engineered ? { byPackage: quantity.byPackage } : {}),
+    ...(quantity.note.trim() ? { note: quantity.note.trim() } : {}),
+    ...(location.trim() ? { location: location.trim() } : {}),
+    ...(replaceItemId ? { replaceItemId } : {}),
+  };
+}
+
+/** A saved request as its quantity is edited: how the product is packed, and how many now. Null for anything else. */
+export function materialEdit(item: FieldItem): { product: { packageName: string | null; packageSize: number | null; engineered: boolean; unit: string }; quantity: Quantity; location: string } | null {
+  const request = item.request;
+  if (!request) return null;
+  return {
+    product: { packageName: request.packageName, packageSize: request.packageSize, engineered: request.kind === "engineered", unit: request.unit },
+    quantity: { byPackage: request.kind === "package", count: request.count, lengthFt: request.lengthFt ?? 12, note: request.note ?? "" },
+    location: item.location ?? "",
+  };
+}
+
+/** The changed request as the update operation takes it. A cleared note or place is sent empty so it is cleared. */
+export function materialUpdateInput(engineered: boolean, quantity: Quantity, location: string) {
+  return { count: quantity.count, ...(engineered ? { lengthFt: quantity.lengthFt } : {}), note: quantity.note.trim(), location: location.trim() };
 }

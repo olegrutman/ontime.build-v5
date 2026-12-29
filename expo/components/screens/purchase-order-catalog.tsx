@@ -3,7 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Choice } from "@/components/choice";
 import { ActionBar, StepIntro } from "@/components/order-create-parts";
+import { Field } from "@/components/order-pricing";
 import { Pill } from "@/components/pill";
 import { OpenRow, QuantityFields } from "@/components/po-builder-parts";
 import { ListSkeleton, LoadFailed } from "@/components/screen-parts";
@@ -11,8 +13,10 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { browsePurchaseOrderCatalog, getPurchaseOrderPacks } from "@/lib/api.gen";
+import { addFieldReportMaterial, browseFieldReportCatalog, browsePurchaseOrderCatalog, getPurchaseOrderPacks } from "@/lib/api.gen";
+import { materialAddInput } from "@/lib/field-reports";
 import { success, tick } from "@/lib/haptics";
+import { decisionFailure } from "@/lib/order-failure";
 import { readable } from "@/lib/layout";
 import {
   type Catalog,
@@ -116,6 +120,9 @@ export function PurchaseOrderCatalogScreen({ sessionKey, at, packs }: { sessionK
   const supplier = session?.suppliers.find((entry) => entry.id === session.draft.supplierId) ?? null;
   const projectId = session?.projectId ?? "";
   const supplierId = supplier?.id ?? "";
+  // A material request for a draft Field Report: same catalog, saved to the report instead of an order.
+  const field = session?.field ?? null;
+  const reportId = field?.reportId ?? "";
 
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
@@ -129,25 +136,31 @@ export function PurchaseOrderCatalogScreen({ sessionKey, at, packs }: { sessionK
       const found = await getPurchaseOrderPacks({ id: projectId, supplierId });
       return { catalog: null, estimate: found.estimate, packs: found.packs };
     }
-    return { catalog: await browsePurchaseOrderCatalog({ id: projectId, supplierId, ...request, ...(search ? { search } : {}) }), estimate: null, packs: [] };
+    const asked = { supplierId, ...request, ...(search ? { search } : {}) };
+    return { catalog: reportId ? await browseFieldReportCatalog({ id: reportId, ...asked }) : await browsePurchaseOrderCatalog({ id: projectId, ...asked }), estimate: null, packs: [] };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [packs, projectId, supplierId, at, search]);
+  }, [packs, projectId, reportId, supplierId, at, search]);
   const { load, refresh } = useLoad(fetcher, "Couldn't load the catalog. Check your connection.", "This catalog isn't available to your account.");
-  const searched = useRef(search);
+  const searched = useRef(`${supplierId} ${search}`);
   useEffect(() => {
-    if (searched.current === search) return;
-    searched.current = search;
+    if (searched.current === `${supplierId} ${search}`) return;
+    searched.current = `${supplierId} ${search}`;
     void refresh("first");
-  }, [search, refresh]);
+  }, [supplierId, search, refresh]);
 
   const data = load.state === "ready" ? load.data : null;
   const catalog = data?.catalog ?? null;
   const [picked, setPicked] = useState<CatalogProduct | null>(null);
   const [quantity, setQuantity] = useState<Quantity | null>(null);
   const [asking, setAsking] = useState<Pack | null>(null);
+  const [location, setLocation] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
   const home = () =>
-    sessionKey.startsWith("edit-")
+    field
+      ? router.dismissTo({ pathname: "/field-report/[id]", params: { id: field.reportId } })
+      : sessionKey.startsWith("edit-")
       ? router.dismissTo({ pathname: "/purchase-order-edit/[id]", params: { id: sessionKey.slice(5) } })
       : router.dismissTo({ pathname: "/purchase-order-new/[projectId]", params: { projectId: sessionKey.slice(4) } });
   const open = (next: CatalogRequest) => router.push({ pathname: "/purchase-order-catalog/[key]", params: { key: sessionKey, at: JSON.stringify(next) } });
@@ -157,8 +170,22 @@ export function PurchaseOrderCatalogScreen({ sessionKey, at, packs }: { sessionK
     setPicked(product);
     setQuantity(startingQuantity(product));
   };
-  const add = () => {
-    if (!picked || !quantity) return;
+  const add = async () => {
+    if (!picked || !quantity || saving) return;
+    if (field) {
+      setSaving(true);
+      setProblem(null);
+      try {
+        await addFieldReportMaterial({ id: field.reportId, supplierId, ...materialAddInput(picked, quantity, location, field.replaceItemId) });
+        success();
+        toast.show({ message: "Material added to report", symbol: "checkmark" });
+        home();
+      } catch (error) {
+        setProblem(decisionFailure(error, "The material wasn't added. Check your connection and try again."));
+        setSaving(false);
+      }
+      return;
+    }
     updateDraft(sessionKey, (draft) => addProduct(draft, picked, quantity, Date.now()));
     success();
     toast.show({ message: "Item added", symbol: "checkmark" });
@@ -192,7 +219,7 @@ export function PurchaseOrderCatalogScreen({ sessionKey, at, packs }: { sessionK
     }
   }
 
-  const title = packs ? "From estimate" : picked ? "Order quantity" : (catalog?.title ?? "Add Materials");
+  const title = packs ? "From estimate" : picked ? (field ? "How many?" : "Order quantity") : field && catalog?.view === "home" ? "Choose materials" : (catalog?.title ?? (field ? "Choose materials" : "Add Materials"));
   const trail = catalog?.applied.map((entry) => `${entry.label}: ${entry.value}`).join(" › ") ?? "";
   const detail = packs
     ? data?.estimate
@@ -200,7 +227,9 @@ export function PurchaseOrderCatalogScreen({ sessionKey, at, packs }: { sessionK
       : undefined
     : picked
       ? undefined
-      : [catalog?.caption, trail].filter(Boolean).join(" · ") || undefined;
+      : field && catalog?.view === "home"
+        ? "Select the exact product and quantity. Prices are not shown or saved."
+        : [catalog?.caption, trail].filter(Boolean).join(" · ") || undefined;
   const empty = !!data && rows.length === 0;
   const canSkip = !picked && !!catalog?.choice;
   const hasBar = !!session && (!!picked || !!asking || canSkip);
@@ -227,7 +256,7 @@ export function PurchaseOrderCatalogScreen({ sessionKey, at, packs }: { sessionK
           <View className="gap-item px-margin pb-stack">
             {!session || !supplier ? (
               <View className="gap-item">
-                <Text>This purchase order is no longer open. Go back and start it again.</Text>
+                <Text>{sessionKey.startsWith("field-") ? "This material request is no longer open. Go back to the report and start it again." : "This purchase order is no longer open. Go back and start it again."}</Text>
                 <Button variant="tinted" onPress={() => router.back()}>
                   Go back
                 </Button>
@@ -235,6 +264,18 @@ export function PurchaseOrderCatalogScreen({ sessionKey, at, packs }: { sessionK
             ) : (
               <>
                 <StepIntro eyebrow={supplier.name} title={title} {...(detail ? { detail } : {})} />
+                {field && !picked && !search && catalog?.view === "home" && session.suppliers.length > 1 ? (
+                  <View className="gap-inline">
+                    <Text variant="caption" className="font-body-semibold">
+                      Catalog
+                    </Text>
+                    <View accessibilityRole="radiogroup" accessibilityLabel="Catalog" className="flex-row flex-wrap gap-stack">
+                      {session.suppliers.map((entry) => (
+                        <Choice key={entry.id} label={entry.name} selected={entry.id === supplierId} onPress={() => updateDraft(sessionKey, (draft) => ({ ...draft, supplierId: entry.id }))} />
+                      ))}
+                    </View>
+                  </View>
+                ) : null}
                 {!packs && !picked ? (
                   <Input
                     accessibilityLabel="Search catalog"
@@ -310,8 +351,9 @@ export function PurchaseOrderCatalogScreen({ sessionKey, at, packs }: { sessionK
         }}
         ListFooterComponent={
           picked && quantity ? (
-            <View className="px-margin pt-item">
+            <View className="gap-item px-margin pt-item">
               <QuantityFields product={picked} quantity={quantity} onChange={setQuantity} />
+              {field ? <Field label="Where is it needed? (optional)" placeholder="For example: front elevation" value={location} onChangeText={setLocation} maxLength={120} /> : null}
             </View>
           ) : undefined
         }
@@ -335,9 +377,9 @@ export function PurchaseOrderCatalogScreen({ sessionKey, at, packs }: { sessionK
             </View>
           </ActionBar>
         ) : picked ? (
-          <ActionBar>
-            <Button variant="accent" className="flex-1" onPress={add}>
-              Add to PO
+          <ActionBar problem={problem} saving={saving}>
+            <Button variant="accent" className="flex-1" onPress={() => void add()}>
+              {field ? "Add to report" : "Add to PO"}
             </Button>
           </ActionBar>
         ) : (

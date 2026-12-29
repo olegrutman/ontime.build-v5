@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { apiDelete, apiError, apiHandlers, apiPost } from "@/lib/api-route";
-import { FieldItemDecisionInput, FieldReportDetail, FieldReportInput } from "@/lib/api-schemas/field-reports";
+import { apiDelete, apiError, apiHandlers, apiPatch, apiPost } from "@/lib/api-route";
+import { FieldItemDecisionInput, FieldMaterialUpdateInput, FieldReportDetail, FieldReportInput } from "@/lib/api-schemas/field-reports";
 import { siteUrl } from "@/lib/api-site";
-import { decideFieldReportItem, removeFieldReportItem } from "@/lib/phone-field-reports.server";
+import { decideFieldReportItem, removeFieldReportItem, updateFieldReportMaterial } from "@/lib/phone-field-reports.server";
 
 export const Route = createFileRoute("/api/public/field-report-items/$id")({
   server: {
@@ -17,6 +17,16 @@ export const Route = createFileRoute("/api/public/field-report-items/$id")({
         handler: async ({ input, supabase, userId, request }) => {
           if (!z.uuid().safeParse(input.id).success) throw apiError(404, "Item not found");
           return decideFieldReportItem(supabase, userId, input, siteUrl(request));
+        },
+      }),
+      apiPatch({
+        name: "updateFieldReportMaterial",
+        summary: "Changes the quantity, note and place of an exact material request on the reporting company's own draft.",
+        input: FieldMaterialUpdateInput,
+        output: FieldReportDetail,
+        handler: async ({ input, supabase, userId, request }) => {
+          if (!z.uuid().safeParse(input.id).success) throw apiError(404, "Item not found");
+          return updateFieldReportMaterial(supabase, userId, input, siteUrl(request));
         },
       }),
       apiDelete({

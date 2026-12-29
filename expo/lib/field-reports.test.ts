@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { clock, emptyItemDraft, filterFieldReports, type FieldItem, type FieldReportRow, holdProblem, itemDraftInput, itemDraftProblem, itemTone, PHOTO_ATTEMPTS, PHOTO_MAX_CHARS, photoBatchResult, photoProgress, photoResize, recordingProblem, recordingText, reportDay, reportTone, restorable } from "./field-reports";
+import { clock, emptyItemDraft, filterFieldReports, type FieldItem, type FieldReportRow, holdProblem, itemDraftInput, itemDraftProblem, itemTone, materialAddInput, materialEdit, materialSession, materialUpdateInput, needsProduct, PHOTO_ATTEMPTS, PHOTO_MAX_CHARS, photoBatchResult, photoProgress, photoResize, recordingProblem, recordingText, reportDay, reportTone, restorable } from "./field-reports";
 
 const row = (over: Partial<FieldReportRow>): FieldReportRow => ({
   id: "1", date: "2026-12-28", company: "Pacifico Builders", status: "Reviewed", title: "Siding", itemCount: 1, hours: 0, photoCount: 0, action: "Open report", yourMove: false, search: "pacifico builders 1 siding on the front wall", ...over,
@@ -95,5 +95,36 @@ describe("field report voice notes", () => {
     expect(recordingProblem("")).toBe("Nothing was recorded. Try again.");
     expect(recordingProblem("a".repeat(900_001))).toBe("This voice note is too long to send. Record a shorter one, up to 3 minutes.");
     expect(recordingProblem("a".repeat(5000))).toBeNull();
+  });
+});
+
+describe("Field Report material requests", () => {
+  const quantity = { byPackage: true, count: 3, lengthFt: 12, note: " north wall " };
+  test("a packaged product is requested in whole packages, with its note and place", () => {
+    expect(materialAddInput({ id: "p", engineered: false, packageSize: 50 }, quantity, " Level 2 ", null)).toEqual({ catalogItemId: "p", count: 3, byPackage: true, note: "north wall", location: "Level 2" });
+  });
+  test("engineered lumber sends pieces and length, and a written item it replaces", () => {
+    expect(materialAddInput({ id: "p", engineered: true, packageSize: null }, { byPackage: false, count: 4, lengthFt: 16, note: "" }, "", "old")).toEqual({ catalogItemId: "p", count: 4, lengthFt: 16, replaceItemId: "old" });
+  });
+  test("only a written material item on the draft still needs its product", () => {
+    expect(needsProduct(item({ kind: "material" }))).toBe(true);
+    expect(needsProduct(item({ kind: "material", product: "SKU 1" }))).toBe(false);
+    expect(needsProduct(item({ kind: "material", canRemove: false }))).toBe(false);
+    expect(needsProduct(item({ kind: "progress" }))).toBe(false);
+  });
+  test("a saved request reopens with its packaging and count", () => {
+    const edit = materialEdit(item({ kind: "material", location: "Garage", request: { kind: "package", count: 3, lengthFt: null, packageName: "Box", packageSize: 50, unit: "EA", note: null } }));
+    expect(edit).toEqual({ product: { packageName: "Box", packageSize: 50, engineered: false, unit: "EA" }, quantity: { byPackage: true, count: 3, lengthFt: 12, note: "" }, location: "Garage" });
+    expect(materialEdit(item({ kind: "material" }))).toBeNull();
+  });
+  test("a cleared note or place is sent empty, so it is cleared", () => {
+    expect(materialUpdateInput(false, { byPackage: true, count: 4, lengthFt: 12, note: " " }, "")).toEqual({ count: 4, note: "", location: "" });
+    expect(materialUpdateInput(true, { byPackage: false, count: 5, lengthFt: 20, note: "x" }, "Deck")).toEqual({ count: 5, lengthFt: 20, note: "x", location: "Deck" });
+  });
+  test("the catalog opens on the first catalog, tied to the report", () => {
+    const session = materialSession({ id: "r", projectId: "p" }, [{ id: "s1", name: "Supplier" }, { id: "s2", name: "Ontime Master Catalog" }], "old");
+    expect(session.draft.supplierId).toBe("s1");
+    expect(session.field).toEqual({ reportId: "r", replaceItemId: "old" });
+    expect(session.suppliers.every((entry) => !entry.hasEstimate)).toBe(true);
   });
 });

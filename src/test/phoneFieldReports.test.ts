@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { fieldDecisionProblem, fieldItemProblem, fieldPhotoProblem, fieldVoiceNoteExtension, fieldVoiceNoteProblem, fieldSortProblem, fieldSubmitBlocker } from "@/lib/api-schemas/field-reports";
+import { fieldDecisionProblem, fieldItemProblem, fieldMaterialProblem, fieldMaterialRequest, fieldPhotoProblem, fieldVoiceNoteExtension, fieldVoiceNoteProblem, fieldSortProblem, fieldSubmitBlocker } from "@/lib/api-schemas/field-reports";
 import {
   buildFieldRegister,
   fieldItemMeta,
@@ -123,5 +123,25 @@ describe("phone Field Report saves", () => {
     expect(fieldVoiceNoteProblem("audio/mp4", 40_000)).toBeNull();
     expect(fieldVoiceNoteProblem("audio/mp4", 200)).toBe("Nothing was recorded. Hold the phone closer and try again.");
     expect(fieldVoiceNoteProblem("text/plain", 40_000)).toBe("This recording can't be used. Record the voice note again.");
+  });
+});
+
+describe("phone Field Report material requests", () => {
+  it("asks for whole numbers, as catalog products are requested", () => {
+    expect(fieldMaterialProblem(3)).toBeNull();
+    expect(fieldMaterialProblem(1.5)).toBe("Enter the quantity as a whole number.");
+    expect(fieldMaterialProblem(0)).toBe("Enter the quantity as a whole number.");
+  });
+
+  it("reopens a saved request by packages, by pieces and length, or by plain units", () => {
+    expect(fieldMaterialRequest({ quantity: 150, unit: "EA", material_context: { unit_mode: "BUNDLE", bundle_count: 50, bundle_name: "Box" } })).toMatchObject({ kind: "package", count: 3, packageName: "Box", packageSize: 50, unit: "EA" });
+    expect(fieldMaterialRequest({ quantity: 4, unit: "LF", material_context: { is_engineered: true, length_ft: 16, computed_lf: 64, item_notes: " headers " } })).toMatchObject({ kind: "engineered", count: 4, lengthFt: 16, unit: "LF", note: "headers" });
+    expect(fieldMaterialRequest({ quantity: "7", unit: "EA", material_context: { unit_mode: "EACH" } })).toMatchObject({ kind: "each", count: 7, packageSize: null, note: null });
+  });
+
+  it("words a request's amount by its packaging, never pieces as linear feet", () => {
+    expect(fieldItemMeta({ kind: "material", location: "Garage", quantity: 150, unit: "EA", material_context: { unit_mode: "BUNDLE", bundle_count: 50, bundle_name: "Box" } })).toBe("Garage · 3 × Box (50 EA) · 150 EA");
+    expect(fieldItemMeta({ kind: "material", quantity: 4, unit: "LF", material_context: { is_engineered: true, length_ft: 16, computed_lf: 64 } })).toBe("4 pcs × 16 ft = 64 LF");
+    expect(fieldItemMeta({ kind: "material", quantity: 20, unit: "EA" })).toBe("20 EA");
   });
 });

@@ -173,6 +173,10 @@ export interface AddFieldReportItemOutput {
     hasVoiceNote: boolean;
     transcript?: string | null;
     submitBlocker: string | null;
+    catalogs?: {
+      id: string;
+      name: string;
+    }[];
   } | null;
   canReview: boolean;
   items: {
@@ -192,6 +196,15 @@ export interface AddFieldReportItemOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    request?: {
+      kind: string;
+      count: number;
+      lengthFt: number | null;
+      packageName: string | null;
+      packageSize: number | null;
+      unit: string;
+      note: string | null;
+    };
   }[];
   lanes: {
     key: string;
@@ -214,6 +227,15 @@ export interface AddFieldReportItemOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      request?: {
+        kind: string;
+        count: number;
+        lengthFt: number | null;
+        packageName: string | null;
+        packageSize: number | null;
+        unit: string;
+        note: string | null;
+      };
     }[];
   }[];
   source: {
@@ -238,6 +260,128 @@ export interface AddFieldReportItemOutput {
 export function addFieldReportItem(input: AddFieldReportItemInput): Promise<AddFieldReportItemOutput> {
   const { id, ...rest } = input;
   return api.post<AddFieldReportItemOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}/items`, rest);
+}
+
+export interface AddFieldReportMaterialInput {
+  id: string;
+  supplierId: string;
+  catalogItemId: string;
+  byPackage?: boolean;
+  count: number;
+  lengthFt?: number;
+  note?: string;
+  location?: string;
+  replaceItemId?: string;
+}
+export interface AddFieldReportMaterialOutput {
+  id: string;
+  projectId: string;
+  projectName: string;
+  date: string;
+  number: string;
+  crew: string;
+  reviewer: string;
+  status: string;
+  stats: {
+    value: string;
+    label: string;
+  }[];
+  draft: {
+    text: string;
+    kinds: {
+      key: string;
+      label: string;
+    }[];
+    hasVoiceNote: boolean;
+    transcript?: string | null;
+    submitBlocker: string | null;
+    catalogs?: {
+      id: string;
+      name: string;
+    }[];
+  } | null;
+  canReview: boolean;
+  items: {
+    id: string;
+    kind: string;
+    kindLabel: string;
+    description: string;
+    status: string;
+    statusLabel: string;
+    meta: string | null;
+    location: string | null;
+    quantity: number | null;
+    unit: string | null;
+    product: string | null;
+    holdReason: string | null;
+    canDecide: boolean;
+    canRemove: boolean;
+    orderId: string | null;
+    purchaseOrderId: string | null;
+    request?: {
+      kind: string;
+      count: number;
+      lengthFt: number | null;
+      packageName: string | null;
+      packageSize: number | null;
+      unit: string;
+      note: string | null;
+    };
+  }[];
+  lanes: {
+    key: string;
+    title: string;
+    description: string;
+    items: {
+      id: string;
+      kind: string;
+      kindLabel: string;
+      description: string;
+      status: string;
+      statusLabel: string;
+      meta: string | null;
+      location: string | null;
+      quantity: number | null;
+      unit: string | null;
+      product: string | null;
+      holdReason: string | null;
+      canDecide: boolean;
+      canRemove: boolean;
+      orderId: string | null;
+      purchaseOrderId: string | null;
+      request?: {
+        kind: string;
+        count: number;
+        lengthFt: number | null;
+        packageName: string | null;
+        packageSize: number | null;
+        unit: string;
+        note: string | null;
+      };
+    }[];
+  }[];
+  source: {
+    text: string | null;
+    transcript: string | null;
+    hasVoiceNote: boolean;
+  } | null;
+  photos: {
+    id: string;
+    url: string;
+    caption: string | null;
+    canRemove?: boolean;
+  }[];
+  summary: {
+    released: number;
+    total: number;
+    note: string;
+  };
+  url: string;
+}
+/** Adds an exact catalog product and quantity to the reporting company's own draft as a material request. No price is read or saved. */
+export function addFieldReportMaterial(input: AddFieldReportMaterialInput): Promise<AddFieldReportMaterialOutput> {
+  const { id, ...rest } = input;
+  return api.post<AddFieldReportMaterialOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}/materials`, rest);
 }
 
 export interface AddFieldReportPhotoInput {
@@ -267,6 +411,10 @@ export interface AddFieldReportPhotoOutput {
     hasVoiceNote: boolean;
     transcript?: string | null;
     submitBlocker: string | null;
+    catalogs?: {
+      id: string;
+      name: string;
+    }[];
   } | null;
   canReview: boolean;
   items: {
@@ -286,6 +434,15 @@ export interface AddFieldReportPhotoOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    request?: {
+      kind: string;
+      count: number;
+      lengthFt: number | null;
+      packageName: string | null;
+      packageSize: number | null;
+      unit: string;
+      note: string | null;
+    };
   }[];
   lanes: {
     key: string;
@@ -308,6 +465,15 @@ export interface AddFieldReportPhotoOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      request?: {
+        kind: string;
+        count: number;
+        lengthFt: number | null;
+        packageName: string | null;
+        packageSize: number | null;
+        unit: string;
+        note: string | null;
+      };
     }[];
   }[];
   source: {
@@ -1216,6 +1382,81 @@ export function approveOrder(input: ApproveOrderInput): Promise<ApproveOrderOutp
   return api.post<ApproveOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/approve`, rest);
 }
 
+export interface BrowseFieldReportCatalogInput {
+  id: string;
+  supplierId: string;
+  search?: string;
+  category?: string;
+  type?: string;
+  filters?: {
+    [k: string]: string | undefined;
+  };
+  /**
+   * @maxItems 20
+   */
+  passed?: string[];
+  showAll?: boolean;
+}
+export interface BrowseFieldReportCatalogOutput {
+  view: string;
+  title: string;
+  caption: string | null;
+  categories: {
+    key: string;
+    name: string;
+    count: number;
+  }[];
+  recent: {
+    id: string;
+    sku: string;
+    name: string;
+    detail: string | null;
+    description: string | null;
+    unit: string;
+    packageName: string | null;
+    packageSize: number | null;
+    engineered: boolean;
+  }[];
+  types: {
+    value: string;
+    label: string;
+    count: number;
+  }[];
+  choice: {
+    field: string;
+    options: {
+      value: string;
+      label: string;
+      count: number;
+    }[];
+    total: number;
+  } | null;
+  filters: {
+    [k: string]: string | undefined;
+  };
+  passed: string[];
+  applied: {
+    label: string;
+    value: string;
+  }[];
+  products: {
+    id: string;
+    sku: string;
+    name: string;
+    detail: string | null;
+    description: string | null;
+    unit: string;
+    packageName: string | null;
+    packageSize: number | null;
+    engineered: boolean;
+  }[];
+}
+/** One screen of a catalog for a material request on the reporting company's own draft: categories, a type list, the next question, or the matching products. No price. */
+export function browseFieldReportCatalog(input: BrowseFieldReportCatalogInput): Promise<BrowseFieldReportCatalogOutput> {
+  const { id, ...rest } = input;
+  return api.get<BrowseFieldReportCatalogOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}/catalog` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface BrowsePurchaseOrderCatalogInput {
   id: string;
   supplierId: string;
@@ -1500,6 +1741,10 @@ export interface DecideFieldReportItemOutput {
     hasVoiceNote: boolean;
     transcript?: string | null;
     submitBlocker: string | null;
+    catalogs?: {
+      id: string;
+      name: string;
+    }[];
   } | null;
   canReview: boolean;
   items: {
@@ -1519,6 +1764,15 @@ export interface DecideFieldReportItemOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    request?: {
+      kind: string;
+      count: number;
+      lengthFt: number | null;
+      packageName: string | null;
+      packageSize: number | null;
+      unit: string;
+      note: string | null;
+    };
   }[];
   lanes: {
     key: string;
@@ -1541,6 +1795,15 @@ export interface DecideFieldReportItemOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      request?: {
+        kind: string;
+        count: number;
+        lengthFt: number | null;
+        packageName: string | null;
+        packageSize: number | null;
+        unit: string;
+        note: string | null;
+      };
     }[];
   }[];
   source: {
@@ -1822,6 +2085,10 @@ export interface GetFieldReportOutput {
     hasVoiceNote: boolean;
     transcript?: string | null;
     submitBlocker: string | null;
+    catalogs?: {
+      id: string;
+      name: string;
+    }[];
   } | null;
   canReview: boolean;
   items: {
@@ -1841,6 +2108,15 @@ export interface GetFieldReportOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    request?: {
+      kind: string;
+      count: number;
+      lengthFt: number | null;
+      packageName: string | null;
+      packageSize: number | null;
+      unit: string;
+      note: string | null;
+    };
   }[];
   lanes: {
     key: string;
@@ -1863,6 +2139,15 @@ export interface GetFieldReportOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      request?: {
+        kind: string;
+        count: number;
+        lengthFt: number | null;
+        packageName: string | null;
+        packageSize: number | null;
+        unit: string;
+        note: string | null;
+      };
     }[];
   }[];
   source: {
@@ -3296,6 +3581,10 @@ export interface RemoveFieldReportItemOutput {
     hasVoiceNote: boolean;
     transcript?: string | null;
     submitBlocker: string | null;
+    catalogs?: {
+      id: string;
+      name: string;
+    }[];
   } | null;
   canReview: boolean;
   items: {
@@ -3315,6 +3604,15 @@ export interface RemoveFieldReportItemOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    request?: {
+      kind: string;
+      count: number;
+      lengthFt: number | null;
+      packageName: string | null;
+      packageSize: number | null;
+      unit: string;
+      note: string | null;
+    };
   }[];
   lanes: {
     key: string;
@@ -3337,6 +3635,15 @@ export interface RemoveFieldReportItemOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      request?: {
+        kind: string;
+        count: number;
+        lengthFt: number | null;
+        packageName: string | null;
+        packageSize: number | null;
+        unit: string;
+        note: string | null;
+      };
     }[];
   }[];
   source: {
@@ -3388,6 +3695,10 @@ export interface RemoveFieldReportPhotoOutput {
     hasVoiceNote: boolean;
     transcript?: string | null;
     submitBlocker: string | null;
+    catalogs?: {
+      id: string;
+      name: string;
+    }[];
   } | null;
   canReview: boolean;
   items: {
@@ -3407,6 +3718,15 @@ export interface RemoveFieldReportPhotoOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    request?: {
+      kind: string;
+      count: number;
+      lengthFt: number | null;
+      packageName: string | null;
+      packageSize: number | null;
+      unit: string;
+      note: string | null;
+    };
   }[];
   lanes: {
     key: string;
@@ -3429,6 +3749,15 @@ export interface RemoveFieldReportPhotoOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      request?: {
+        kind: string;
+        count: number;
+        lengthFt: number | null;
+        packageName: string | null;
+        packageSize: number | null;
+        unit: string;
+        note: string | null;
+      };
     }[];
   }[];
   source: {
@@ -4435,6 +4764,10 @@ export interface SaveFieldReportTextOutput {
     hasVoiceNote: boolean;
     transcript?: string | null;
     submitBlocker: string | null;
+    catalogs?: {
+      id: string;
+      name: string;
+    }[];
   } | null;
   canReview: boolean;
   items: {
@@ -4454,6 +4787,15 @@ export interface SaveFieldReportTextOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    request?: {
+      kind: string;
+      count: number;
+      lengthFt: number | null;
+      packageName: string | null;
+      packageSize: number | null;
+      unit: string;
+      note: string | null;
+    };
   }[];
   lanes: {
     key: string;
@@ -4476,6 +4818,15 @@ export interface SaveFieldReportTextOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      request?: {
+        kind: string;
+        count: number;
+        lengthFt: number | null;
+        packageName: string | null;
+        packageSize: number | null;
+        unit: string;
+        note: string | null;
+      };
     }[];
   }[];
   source: {
@@ -4529,6 +4880,10 @@ export interface SaveFieldReportVoiceNoteOutput {
     hasVoiceNote: boolean;
     transcript?: string | null;
     submitBlocker: string | null;
+    catalogs?: {
+      id: string;
+      name: string;
+    }[];
   } | null;
   canReview: boolean;
   items: {
@@ -4548,6 +4903,15 @@ export interface SaveFieldReportVoiceNoteOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    request?: {
+      kind: string;
+      count: number;
+      lengthFt: number | null;
+      packageName: string | null;
+      packageSize: number | null;
+      unit: string;
+      note: string | null;
+    };
   }[];
   lanes: {
     key: string;
@@ -4570,6 +4934,15 @@ export interface SaveFieldReportVoiceNoteOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      request?: {
+        kind: string;
+        count: number;
+        lengthFt: number | null;
+        packageName: string | null;
+        packageSize: number | null;
+        unit: string;
+        note: string | null;
+      };
     }[];
   }[];
   source: {
@@ -5311,6 +5684,10 @@ export interface SortFieldReportOutput {
       hasVoiceNote: boolean;
       transcript?: string | null;
       submitBlocker: string | null;
+      catalogs?: {
+        id: string;
+        name: string;
+      }[];
     } | null;
     canReview: boolean;
     items: {
@@ -5330,6 +5707,15 @@ export interface SortFieldReportOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      request?: {
+        kind: string;
+        count: number;
+        lengthFt: number | null;
+        packageName: string | null;
+        packageSize: number | null;
+        unit: string;
+        note: string | null;
+      };
     }[];
     lanes: {
       key: string;
@@ -5352,6 +5738,15 @@ export interface SortFieldReportOutput {
         canRemove: boolean;
         orderId: string | null;
         purchaseOrderId: string | null;
+        request?: {
+          kind: string;
+          count: number;
+          lengthFt: number | null;
+          packageName: string | null;
+          packageSize: number | null;
+          unit: string;
+          note: string | null;
+        };
       }[];
     }[];
     source: {
@@ -5433,6 +5828,10 @@ export interface SubmitFieldReportOutput {
     hasVoiceNote: boolean;
     transcript?: string | null;
     submitBlocker: string | null;
+    catalogs?: {
+      id: string;
+      name: string;
+    }[];
   } | null;
   canReview: boolean;
   items: {
@@ -5452,6 +5851,15 @@ export interface SubmitFieldReportOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    request?: {
+      kind: string;
+      count: number;
+      lengthFt: number | null;
+      packageName: string | null;
+      packageSize: number | null;
+      unit: string;
+      note: string | null;
+    };
   }[];
   lanes: {
     key: string;
@@ -5474,6 +5882,15 @@ export interface SubmitFieldReportOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      request?: {
+        kind: string;
+        count: number;
+        lengthFt: number | null;
+        packageName: string | null;
+        packageSize: number | null;
+        unit: string;
+        note: string | null;
+      };
     }[];
   }[];
   source: {
@@ -5498,6 +5915,124 @@ export interface SubmitFieldReportOutput {
 export function submitFieldReport(input: SubmitFieldReportInput): Promise<SubmitFieldReportOutput> {
   const { id, ...rest } = input;
   return api.post<SubmitFieldReportOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}/submit`, rest);
+}
+
+export interface UpdateFieldReportMaterialInput {
+  id: string;
+  count: number;
+  lengthFt?: number;
+  note?: string;
+  location?: string;
+}
+export interface UpdateFieldReportMaterialOutput {
+  id: string;
+  projectId: string;
+  projectName: string;
+  date: string;
+  number: string;
+  crew: string;
+  reviewer: string;
+  status: string;
+  stats: {
+    value: string;
+    label: string;
+  }[];
+  draft: {
+    text: string;
+    kinds: {
+      key: string;
+      label: string;
+    }[];
+    hasVoiceNote: boolean;
+    transcript?: string | null;
+    submitBlocker: string | null;
+    catalogs?: {
+      id: string;
+      name: string;
+    }[];
+  } | null;
+  canReview: boolean;
+  items: {
+    id: string;
+    kind: string;
+    kindLabel: string;
+    description: string;
+    status: string;
+    statusLabel: string;
+    meta: string | null;
+    location: string | null;
+    quantity: number | null;
+    unit: string | null;
+    product: string | null;
+    holdReason: string | null;
+    canDecide: boolean;
+    canRemove: boolean;
+    orderId: string | null;
+    purchaseOrderId: string | null;
+    request?: {
+      kind: string;
+      count: number;
+      lengthFt: number | null;
+      packageName: string | null;
+      packageSize: number | null;
+      unit: string;
+      note: string | null;
+    };
+  }[];
+  lanes: {
+    key: string;
+    title: string;
+    description: string;
+    items: {
+      id: string;
+      kind: string;
+      kindLabel: string;
+      description: string;
+      status: string;
+      statusLabel: string;
+      meta: string | null;
+      location: string | null;
+      quantity: number | null;
+      unit: string | null;
+      product: string | null;
+      holdReason: string | null;
+      canDecide: boolean;
+      canRemove: boolean;
+      orderId: string | null;
+      purchaseOrderId: string | null;
+      request?: {
+        kind: string;
+        count: number;
+        lengthFt: number | null;
+        packageName: string | null;
+        packageSize: number | null;
+        unit: string;
+        note: string | null;
+      };
+    }[];
+  }[];
+  source: {
+    text: string | null;
+    transcript: string | null;
+    hasVoiceNote: boolean;
+  } | null;
+  photos: {
+    id: string;
+    url: string;
+    caption: string | null;
+    canRemove?: boolean;
+  }[];
+  summary: {
+    released: number;
+    total: number;
+    note: string;
+  };
+  url: string;
+}
+/** Changes the quantity, note and place of an exact material request on the reporting company's own draft. */
+export function updateFieldReportMaterial(input: UpdateFieldReportMaterialInput): Promise<UpdateFieldReportMaterialOutput> {
+  const { id, ...rest } = input;
+  return api.patch<UpdateFieldReportMaterialOutput>(`/api/public/field-report-items/${encodeURIComponent(String(id))}`, rest);
 }
 
 export interface UpdateOrderEquipmentInput {

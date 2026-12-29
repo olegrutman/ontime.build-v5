@@ -128,8 +128,19 @@ export function fieldReportStats(items: Array<{ kind: string; status: string; qu
 }
 
 /** Where and how much, on one line; progress never shows a quantity. */
-export function fieldItemMeta(item: { kind: string; location?: string | null | undefined; quantity?: number | string | null | undefined; unit?: string | null | undefined }) {
-  const amount = item.quantity != null && item.kind !== 'progress' ? `${item.quantity} ${item.unit || ''}`.trim() : '';
+interface MaterialPacking { unit_mode?: string | undefined; bundle_count?: number | undefined; bundle_name?: string | undefined; length_ft?: number | undefined; computed_lf?: number | undefined; is_engineered?: boolean | undefined }
+
+/** How much of an exact catalog product: pieces and length for engineered lumber, whole packages, or plain units. */
+export function fieldMaterialAmount(quantity: number, unit: string, packing: MaterialPacking | null | undefined): string {
+  if (packing?.is_engineered && packing.length_ft) return `${quantity} pcs × ${packing.length_ft} ft = ${packing.computed_lf ?? quantity * packing.length_ft} LF`;
+  if (packing?.unit_mode === 'BUNDLE' && (packing.bundle_count ?? 0) > 0) {
+    return `${quantity / packing.bundle_count!} × ${packing.bundle_name || 'package'} (${packing.bundle_count} ${unit}) · ${quantity} ${unit}`;
+  }
+  return `${quantity} ${unit}`.trim();
+}
+
+export function fieldItemMeta(item: { kind: string; location?: string | null | undefined; quantity?: number | string | null | undefined; unit?: string | null | undefined; material_context?: MaterialPacking | null | undefined }) {
+  const amount = item.quantity == null || item.kind === 'progress' ? '' : item.kind === 'material' ? fieldMaterialAmount(Number(item.quantity), item.unit || '', item.material_context) : `${item.quantity} ${item.unit || ''}`.trim();
   return [item.location, amount].filter(Boolean).join(' · ') || null;
 }
 

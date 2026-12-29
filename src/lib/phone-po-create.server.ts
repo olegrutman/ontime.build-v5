@@ -191,7 +191,7 @@ export async function loadPurchaseOrderPacks(db: Db, userId: string, projectId: 
 
 // ── Catalog ─────────────────────────────────────────────────────────────────
 
-const PRODUCT_COLUMNS = "id, supplier_sku, name, description, category, secondary_category, dimension, length, color, thickness, wood_species, finish, manufacturer, bundle_type, bundle_qty, uom_default";
+export const PRODUCT_COLUMNS = "id, supplier_sku, name, description, category, secondary_category, dimension, length, color, thickness, wood_species, finish, manufacturer, bundle_type, bundle_qty, uom_default";
 const HARDWARE_HEADINGS = ["What are you connecting?", "Application / mount style", "Member / hardware size"];
 const HARDWARE_LABELS: Record<string, string> = { family: "Connecting", application: "Application", size: "Size" };
 
@@ -218,7 +218,11 @@ export async function browsePurchaseOrderCatalog(db: Db, userId: string, input: 
   const ctx = await context(db, userId, input.id);
   const supplier = ctx.suppliers.find((s) => s.id === input.supplierId);
   if (!supplier) throw apiError(404, "That supplier isn't available on this project.");
-  const supplierId = supplier.id;
+  return browseCatalog(db, ctx.project.id, supplier.id, input);
+}
+
+/** The catalog itself, once the caller has checked that this person may browse this supplier for this project. No price is read. */
+export async function browseCatalog(db: Db, projectId: string, supplierId: string, input: Omit<z.output<typeof PurchaseOrderCatalogInput>, "id" | "supplierId">): Promise<Catalog> {
   const config = input.category ? CATEGORY_FUNNELS[input.category] : undefined;
   if (input.category && !config) throw apiError(404, "That part of the catalog isn't available.");
 
@@ -240,7 +244,7 @@ export async function browsePurchaseOrderCatalog(db: Db, userId: string, input: 
   if (!config) {
     const [facets, recent] = await Promise.allSettled([
       db.rpc("catalog_facets", { p_supplier_id: supplierId }),
-      db.rpc("recent_catalog_items", { p_supplier_id: supplierId, p_project_id: ctx.project.id, p_days: 90, p_limit: 12 }),
+      db.rpc("recent_catalog_items", { p_supplier_id: supplierId, p_project_id: projectId, p_days: 90, p_limit: 12 }),
     ]);
     const byDb = new Map<string, number>();
     if (facets.status === "fulfilled") {

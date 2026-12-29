@@ -6,7 +6,9 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshCo
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ActionBar } from "@/components/order-create-parts";
+import { Field } from "@/components/order-pricing";
 import { Pill } from "@/components/pill";
+import { QuantityFields } from "@/components/po-builder-parts";
 import { ListSkeleton, LoadFailed } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
 import { VoiceNotePlayer, VoiceNoteRecorder } from "@/components/voice-note";
@@ -24,18 +26,22 @@ import {
   saveFieldReportText,
   sortFieldReport,
   submitFieldReport,
+  updateFieldReportMaterial,
 } from "@/lib/api.gen";
-import { emptyItemDraft, type FieldItem, type FieldPhoto, type FieldReport, holdProblem, type ItemDraft, itemDraftInput, itemDraftProblem, itemTone, photoBatchResult, photoProgress, reportDay, reportTone, restorable } from "@/lib/field-reports";
+import { emptyItemDraft, type FieldItem, type FieldPhoto, type FieldReport, holdProblem, type ItemDraft, itemDraftInput, itemDraftProblem, itemTone, materialEdit, materialSession, materialSessionKey, materialUpdateInput, needsProduct, photoBatchResult, photoProgress, reportDay, reportTone, restorable } from "@/lib/field-reports";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { decisionFailure } from "@/lib/order-failure";
 import { photosAvailable, pickPhotos, preparePhoto } from "@/lib/photos";
+import { closeSession, openSession } from "@/lib/po-builder";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 import { cn } from "@/lib/utils";
 
 const mono = { fontVariant: ["tabular-nums" as const] };
 const FAILED = "It didn't save. Check your connection and try again.";
+
+type MaterialEdit = NonNullable<ReturnType<typeof materialEdit>>;
 
 /** The navy header the website's report opens with: day and number, who reports to whom, status and the four figures. */
 function Header({ report }: { report: FieldReport }) {
@@ -80,6 +86,12 @@ function ItemRow({
   onCancelHold,
   onRemove,
   onOpenOrder,
+  editing,
+  onEdit,
+  onEditChange,
+  onSaveEdit,
+  onCancelEdit,
+  onChoose,
 }: {
   item: FieldItem;
   draft: boolean;
@@ -94,6 +106,14 @@ function ItemRow({
   onCancelHold: () => void;
   onRemove: () => void;
   onOpenOrder: () => void;
+  /** The request's quantity while it is being changed. */
+  editing: MaterialEdit | null;
+  onEdit: () => void;
+  onEditChange: (next: MaterialEdit) => void;
+  onSaveEdit: () => void;
+  onCancelEdit: () => void;
+  /** Opens the catalog to pick this item's exact product; absent when the project has no catalog. */
+  onChoose: (() => void) | undefined;
 }) {
   const colors = useThemeColors();
   return (
@@ -112,7 +132,9 @@ function ItemRow({
       ) : null}
       {item.meta ? <Text variant="caption">{item.meta}</Text> : null}
       {item.holdReason ? <Text className="text-[15px] leading-[20px] text-destructive">{`Held: ${item.holdReason}`}</Text> : null}
-      {draft && item.kind === "material" && !item.product ? <Text variant="caption">The exact product for this request is chosen on the website.</Text> : null}
+      {draft && needsProduct(item) ? (
+        <Text variant="caption">{onChoose ? "Choose the exact product and quantity so this can be ordered." : "No material catalog is available for this project, so this stays a written request."}</Text>
+      ) : null}
       {problem ? (
         <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-destructive">
           {problem}
@@ -151,8 +173,31 @@ function ItemRow({
             Hold
           </Button>
         </View>
+      ) : editing ? (
+        <View className="gap-item">
+          <QuantityFields product={editing.product} quantity={editing.quantity} canSwitch={false} onChange={(quantity) => onEditChange({ ...editing, quantity })} />
+          <Field label="Where is it needed? (optional)" placeholder="For example: front elevation" value={editing.location} onChangeText={(location) => onEditChange({ ...editing, location })} maxLength={120} />
+          <View className="flex-row gap-stack">
+            <Button variant="ghost" className="min-w-[96px]" onPress={onCancelEdit}>
+              Cancel
+            </Button>
+            <Button variant="accent" className="flex-1" onPress={onSaveEdit}>
+              Update request
+            </Button>
+          </View>
+        </View>
       ) : item.canRemove ? (
-        <View className="flex-row">
+        <View className="flex-row flex-wrap gap-stack">
+          {item.request ? (
+            <Button variant="tinted" accessibilityLabel={`Edit request: ${item.description}`} onPress={onEdit}>
+              Edit request
+            </Button>
+          ) : null}
+          {needsProduct(item) && onChoose ? (
+            <Button variant="tinted" accessibilityLabel={`Choose product: ${item.description}`} onPress={onChoose}>
+              Choose product
+            </Button>
+          ) : null}
           <Button variant="ghost" accessibilityLabel={`Remove: ${item.description}`} onPress={onRemove}>
             Remove
           </Button>
@@ -200,6 +245,9 @@ export function FieldReportScreen({ id }: { id: string }) {
   const [busyPhoto, setBusyPhoto] = useState(false);
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [noteVersion, setNoteVersion] = useState(0);
+  const [edit, setEdit] = useState<({ id: string } & MaterialEdit) | null>(null);
+  const catalogs = draft?.catalogs ?? [];
+  useEffect(() => () => closeSession(materialSessionKey(id)), [id]);
   useEffect(() => setEntryProblem(null), [entry]);
   useEffect(() => setProblem(null), [typed]);
 
@@ -211,6 +259,30 @@ export function FieldReportScreen({ id }: { id: string }) {
       show(await saveFieldReportText({ id, text: typed }));
     } catch {
       // Kept on screen; Sort and Submit send the text again.
+    }
+  };
+
+  /** Opens the catalog to pick an exact product, as a new request or in place of a written one. */
+  const chooseMaterials = (replaceItemId: string | null) => {
+    if (!report || catalogs.length === 0) return;
+    void saveText();
+    openSession(materialSessionKey(id), materialSession(report, catalogs, replaceItemId));
+    router.push({ pathname: "/purchase-order-catalog/[key]", params: { key: materialSessionKey(id) } });
+  };
+
+  const saveEdit = async (item: FieldItem) => {
+    if (busyItem || !edit || edit.id !== item.id) return;
+    setBusyItem(item.id);
+    setItemProblem(null);
+    try {
+      show(await updateFieldReportMaterial({ id: item.id, ...materialUpdateInput(edit.product.engineered, edit.quantity, edit.location) }));
+      setEdit(null);
+      success();
+      toast.show({ message: "Material request updated", symbol: "checkmark" });
+    } catch (error) {
+      setItemProblem({ id: item.id, text: decisionFailure(error, FAILED) });
+    } finally {
+      setBusyItem(null);
     }
   };
 
@@ -503,6 +575,25 @@ export function FieldReportScreen({ id }: { id: string }) {
                     </Button>
                   )}
                 </View>
+                {draft.catalogs ? (
+                  <View className="gap-stack rounded-card bg-card p-inset">
+                    <Text variant="caption" className="font-body-semibold uppercase tracking-wide">
+                      Material needed
+                    </Text>
+                    {catalogs.length > 0 ? (
+                      <>
+                        <Text className="text-[15px] leading-[20px] text-muted-foreground">
+                          {`Pick the exact product and quantity from the catalog. ${report.reviewer} reviews the request and sends the order. Prices are not shown or saved.`}
+                        </Text>
+                        <Button variant="tinted" onPress={() => chooseMaterials(null)}>
+                          Choose materials
+                        </Button>
+                      </>
+                    ) : (
+                      <Text className="text-[15px] leading-[20px] text-muted-foreground">No material catalog is available for this project.</Text>
+                    )}
+                  </View>
+                ) : null}
               </View>
             ) : null}
           </View>
@@ -543,6 +634,16 @@ export function FieldReportScreen({ id }: { id: string }) {
               setItemProblem(null);
             }}
             onRemove={() => void remove(item)}
+            editing={edit?.id === item.id ? edit : null}
+            onEdit={() => {
+              const next = materialEdit(item);
+              if (next) setEdit({ id: item.id, ...next });
+              setItemProblem(null);
+            }}
+            onEditChange={(next) => setEdit({ id: item.id, ...next })}
+            onSaveEdit={() => void saveEdit(item)}
+            onCancelEdit={() => setEdit(null)}
+            onChoose={catalogs.length > 0 ? () => chooseMaterials(item.id) : undefined}
             onOpenOrder={() => {
               if (item.orderId) router.push({ pathname: "/order/[id]", params: { id: item.orderId } });
               else if (item.purchaseOrderId) router.push({ pathname: "/purchase-order/[id]", params: { id: item.purchaseOrderId } });
@@ -653,7 +754,6 @@ export function FieldReportScreen({ id }: { id: string }) {
                     <Text variant="caption">Photos need the latest version of the app. Update Ontime.Build, or add photos on the website.</Text>
                   </View>
                 ) : null}
-                {draft ? <Text variant="caption">Exact material requests are added on the website for now.</Text> : null}
               </View>
               {!draft ? (
                 <View className="gap-inline rounded-card bg-card p-inset">
