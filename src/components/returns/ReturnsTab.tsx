@@ -9,24 +9,14 @@ import { Plus } from 'lucide-react';
 import { ReturnCard } from './ReturnCard';
 import { ReturnDetail } from './ReturnDetail';
 import { CreateReturnWizard } from './CreateReturnWizard';
-import { Return, ReturnStatus } from '@/types/return';
+import { loadReturns } from '@/lib/returnsData';
+import { RETURN_FILTERS, returnPricingVisibility } from '@/lib/returnView';
 
 interface ReturnsTabProps {
   projectId: string;
 }
 
-const STATUS_FILTER_OPTIONS: { value: string; label: string }[] = [
-  { value: 'all', label: 'All Returns' },
-  { value: 'DRAFT', label: 'Draft' },
-  { value: 'SUBMITTED', label: 'Submitted' },
-  { value: 'SUPPLIER_REVIEW', label: 'Supplier Review' },
-  { value: 'APPROVED', label: 'Approved' },
-  { value: 'REJECTED', label: 'Rejected' },
-  { value: 'SCHEDULED', label: 'Scheduled' },
-  { value: 'PICKED_UP', label: 'Picked Up' },
-  { value: 'PRICED', label: 'Priced' },
-  { value: 'CLOSED', label: 'Closed' },
-];
+const STATUS_FILTER_OPTIONS = RETURN_FILTERS;
 
 export function ReturnsTab({ projectId }: ReturnsTabProps) {
   const { userOrgRoles } = useAuth();
@@ -39,21 +29,7 @@ export function ReturnsTab({ projectId }: ReturnsTabProps) {
 
   const { data: returns = [], isLoading } = useQuery({
     queryKey: ['returns', projectId, statusFilter],
-    queryFn: async () => {
-      let query = supabase
-        .from('returns')
-        .select('*, return_items(*)')
-        .eq('project_id', projectId)
-        .order('created_at', { ascending: false });
-
-      if (statusFilter !== 'all') {
-        query = query.eq('status', statusFilter);
-      }
-
-      const { data, error } = await query;
-      if (error) throw error;
-      return (data || []) as unknown as Return[];
-    },
+    queryFn: () => loadReturns(supabase, projectId, statusFilter),
   });
 
   if (selectedReturnId) {
@@ -107,9 +83,7 @@ export function ReturnsTab({ projectId }: ReturnsTabProps) {
               key={ret.id}
               returnData={ret}
               onClick={() => setSelectedReturnId(ret.id)}
-              canViewPricing={
-                ret.pricing_owner_org_id === userOrgId || ret.supplier_org_id === userOrgId
-              }
+              canViewPricing={returnPricingVisibility(ret, userOrgId).canViewPricing}
             />
           ))}
         </div>

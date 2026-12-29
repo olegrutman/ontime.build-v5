@@ -1,3 +1,4 @@
+import { returnPricingVisibility } from '@/lib/returnView';
 import { Return } from '@/types/return';
 
 interface ReturnPricingVisibility {
@@ -25,30 +26,5 @@ export function useReturnPricingVisibility(
   userOrgId: string | null,
   supplierOrgId?: string | null
 ): ReturnPricingVisibility {
-  if (!returnData || !userOrgId) {
-    return {
-      canViewPricing: false,
-      canEditPricing: false,
-      canCloseReturn: false,
-      isSupplier: false,
-      isPricingOwner: false,
-    };
-  }
-
-  const isPricingOwner = returnData.pricing_owner_org_id === userOrgId;
-  const isSupplier = supplierOrgId
-    ? supplierOrgId === userOrgId
-    : returnData.supplier_org_id === userOrgId;
-
-  const canEditPricing = isSupplier && returnData.status === 'PICKED_UP';
-  const canCloseReturn = isPricingOwner && returnData.status === 'PRICED';
-  const canViewPricing = isPricingOwner || isSupplier;
-
-  return {
-    canViewPricing,
-    canEditPricing,
-    canCloseReturn,
-    isSupplier,
-    isPricingOwner,
-  };
+  return returnPricingVisibility(returnData, userOrgId, supplierOrgId);
 }

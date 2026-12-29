@@ -17,6 +17,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Search, ArrowLeft, AlertTriangle } from 'lucide-react';
 import { WizardProgress } from '@/components/ui/wizard-progress';
 import { VIRTUAL_CATEGORIES, CategoryCount } from '@/types/poWizardV2';
+import { createReturn, loadDeliveredItems, loadReturnSuppliers, type DeliveredLineItem } from '@/lib/returnsData';
+import { returnItemComplete, returnLogisticsComplete } from '@/lib/returnView';
 import {
   ReturnReason,
   WrongType,
@@ -38,19 +40,6 @@ interface CreateReturnWizardProps {
   onOpenChange: (open: boolean) => void;
 }
 
-interface DeliveredLineItem {
-  id: string;
-  po_id: string;
-  po_number: string;
-  description: string;
-  quantity: number;
-  uom: string;
-  already_returned: number;
-  available: number;
-  supplier_sku: string | null;
-  category: string;
-  unit_price: number;
-}
 
 interface SelectedItem extends DeliveredLineItem {
   qty_requested: number;
@@ -108,20 +97,7 @@ export function CreateReturnWizard({ projectId, open, onOpenChange }: CreateRetu
   const { data: suppliers = [] } = useQuery({
     queryKey: ['return-team-suppliers', projectId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('project_team')
-        .select('org_id, organizations!inner(id, name)')
-        .eq('project_id', projectId)
-        .eq('role', 'Supplier')
-        .eq('status', 'Accepted');
-      if (error) throw error;
-      const map = new Map<string, string>();
-      (data || []).forEach((row: any) => {
-        if (row.organizations?.id) {
-          map.set(row.organizations.id, row.organizations.name);
-        }
-      });
-      const result = Array.from(map.entries()).map(([orgId, name]) => ({ orgId, supplierName: name }));
+      const result = await loadReturnSuppliers(supabase, projectId);
       if (result.length === 1 && !supplierOrgId) {
         setSupplierOrgId(result[0]!.orgId);
       }
@@ -133,78 +109,7 @@ export function CreateReturnWizard({ projectId, open, onOpenChange }: CreateRetu
   const { data: deliveredItems = [] } = useQuery({
     queryKey: ['delivered-items', projectId, supplierOrgId],
     enabled: !!supplierOrgId,
-    queryFn: async () => {
-      const { data: pos, error: poErr } = await supabase
-        .from('purchase_orders')
-        .select('id, po_number, supplier_id, suppliers!inner(organization_id)')
-        .eq('project_id', projectId)
-        .eq('status', 'DELIVERED');
-      if (poErr) throw poErr;
-
-      const supplierPOs = (pos || []).filter(
-        (po: any) => po.suppliers?.organization_id === supplierOrgId
-      );
-      if (supplierPOs.length === 0) return [];
-
-      const poIds = supplierPOs.map((po: any) => po.id);
-
-      const { data: lineItems, error: liErr } = await supabase
-        .from('po_line_items')
-        .select('*')
-        .in('po_id', poIds);
-      if (liErr) throw liErr;
-
-      // Lookup categories
-      const skus = [...new Set((lineItems || []).map((li: any) => li.supplier_sku).filter(Boolean))];
-      const skuCategoryMap = new Map<string, string>();
-      if (skus.length > 0) {
-        for (let i = 0; i < skus.length; i += 100) {
-          const chunk = skus.slice(i, i + 100);
-          const { data: catalogRows } = await supabase
-            .from('catalog_items')
-            .select('supplier_sku, category')
-            .in('supplier_sku', chunk);
-          (catalogRows || []).forEach((row: any) => {
-            if (row.category) skuCategoryMap.set(row.supplier_sku, row.category);
-          });
-        }
-      }
-
-      const { data: existingReturns } = await supabase
-        .from('return_items')
-        .select('po_line_item_id, qty_requested, return_id, returns!inner(status)')
-        .in('po_line_item_id', (lineItems || []).map((li: any) => li.id));
-
-      const returnedMap = new Map<string, number>();
-      if (existingReturns) {
-        existingReturns.forEach((ri: any) => {
-          if (ri.returns?.status && ri.returns.status !== 'DRAFT') {
-            const current = returnedMap.get(ri.po_line_item_id) || 0;
-            returnedMap.set(ri.po_line_item_id, current + Number(ri.qty_requested));
-          }
-        });
-      }
-
-      const poMap = new Map(supplierPOs.map((po: any) => [po.id, po.po_number]));
-
-      return (lineItems || []).map((li: any) => {
-        const alreadyReturned = returnedMap.get(li.id) || 0;
-        const category = (li.supplier_sku && skuCategoryMap.get(li.supplier_sku)) || 'Uncategorized';
-        return {
-          id: li.id,
-          po_id: li.po_id,
-          po_number: poMap.get(li.po_id) || '',
-          description: li.description,
-          quantity: li.quantity,
-          uom: li.uom,
-          already_returned: alreadyReturned,
-          available: li.quantity - alreadyReturned,
-          supplier_sku: li.supplier_sku,
-          category,
-          unit_price: Number(li.unit_price) || 0,
-        } as DeliveredLineItem;
-      }).filter((item: DeliveredLineItem) => item.available > 0);
-    },
+    queryFn: () => loadDeliveredItems(supabase, projectId, supplierOrgId!),
   });
 
   // Category grid
@@ -300,70 +205,25 @@ export function CreateReturnWizard({ projectId, open, onOpenChange }: CreateRetu
 
   // Validation
   const canProceedStep0 = supplierOrgId && selectedItems.length > 0 && selectedItems.every(i => i.qty_requested > 0);
-  const canProceedStep1 = selectedItems.every(i =>
-    i.reason &&
-    i.condition &&
-    (!CONDITIONS_REQUIRING_NOTES.includes(i.condition) || i.condition_notes.trim()) &&
-    (i.reason !== 'Other' || i.reason_notes.trim()) &&
-    (i.reason !== 'Wrong' || i.wrong_type)
-  );
-  const canProceedStep2 = pickupType && contactName.trim() && contactPhone.trim();
+  const canProceedStep1 = selectedItems.every(returnItemComplete);
+  const canProceedStep2 = returnLogisticsComplete({ pickupType, contactName, contactPhone });
 
-  // The return header carries a single reason; use the first selected item as
-  // the primary reason and carry its qualifiers (wrong_type / notes) with it.
-  const primaryItem = selectedItems[0];
 
   const createMutation = useMutation({
     mutationFn: async () => {
-      const { data: returnRecord, error: retErr } = await supabase
-        .from('returns')
-        .insert({
-          project_id: projectId,
-          supplier_org_id: supplierOrgId!,
-          created_by_org_id: userOrgId!,
-          created_by_user_id: user!.id,
-          reason: primaryItem?.reason || 'Other',
-          wrong_type: primaryItem?.reason === 'Wrong' ? primaryItem.wrong_type : null,
-          reason_notes: primaryItem?.reason === 'Other'
-            ? (primaryItem.reason_notes || 'See item-level notes')
-            : (primaryItem?.reason_notes || null),
-          pickup_type: pickupType as string,
-          pickup_date: pickupDate || null,
-          contact_name: contactName,
-          contact_phone: contactPhone,
-          instructions: instructions || null,
-          urgency: urgency,
-          status: 'SUBMITTED',
-          pricing_owner_org_id: userOrgId,
-          credit_subtotal: creditSubtotal,
-          net_credit_total: creditSubtotal,
-        })
-        .select()
-        .single();
-      if (retErr) throw retErr;
-
-      const items = selectedItems.map(si => ({
-        return_id: returnRecord.id,
-        po_line_item_id: si.id,
-        po_id: si.po_id,
-        description_snapshot: si.description,
-        uom: si.uom,
-        qty_requested: si.qty_requested,
-        condition: si.condition,
-        condition_notes: CONDITIONS_REQUIRING_NOTES.includes(si.condition) ? si.condition_notes : null,
-        reason: si.reason || null,
-        reason_notes: si.reason === 'Other'
-          ? si.reason_notes
-          : si.reason === 'Wrong'
-          ? si.wrong_type || null
-          : null,
-        original_unit_price: si.unit_price,
-        credit_unit_price: si.unit_price,
-        credit_line_total: si.qty_requested * si.unit_price,
-      }));
-
-      const { error: itemsErr } = await supabase.from('return_items').insert(items);
-      if (itemsErr) throw itemsErr;
+      await createReturn(supabase, {
+        projectId,
+        supplierOrgId: supplierOrgId!,
+        orgId: userOrgId!,
+        userId: user!.id,
+        items: selectedItems,
+        pickupType,
+        urgency,
+        pickupDate: pickupDate || null,
+        contactName,
+        contactPhone,
+        instructions: instructions || null,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['returns', projectId] });

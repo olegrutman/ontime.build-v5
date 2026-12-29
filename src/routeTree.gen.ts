@@ -90,6 +90,7 @@ import { Route as ApiPublicProjectsIdRouteImport } from './routes/api/public/pro
 import { Route as ApiPublicProposalsIdRouteImport } from './routes/api/public/proposals.$id'
 import { Route as ApiPublicPurchaseOrdersIdRouteImport } from './routes/api/public/purchase-orders.$id'
 import { Route as ApiPublicReportsFinishingCostsRouteImport } from './routes/api/public/reports.finishing-costs'
+import { Route as ApiPublicReturnsIdRouteImport } from './routes/api/public/returns.$id'
 import { Route as ApiPublicRfisIdRouteImport } from './routes/api/public/rfis.$id'
 import { Route as ProjectIdChangeOrdersBuilderRouteImport } from './routes/project/$id/change-orders/builder'
 import { Route as ProjectIdChangeOrdersGuidedRouteImport } from './routes/project/$id/change-orders/guided'
@@ -150,6 +151,8 @@ import { Route as ApiPublicProjectsIdPurchaseOrderCatalogRouteImport } from './r
 import { Route as ApiPublicProjectsIdPurchaseOrderPacksRouteImport } from './routes/api/public/projects.$id.purchase-order-packs'
 import { Route as ApiPublicProjectsIdPurchaseOrderPreviewRouteImport } from './routes/api/public/projects.$id.purchase-order-preview'
 import { Route as ApiPublicProjectsIdPurchaseOrdersRouteImport } from './routes/api/public/projects.$id.purchase-orders'
+import { Route as ApiPublicProjectsIdReturnBuilderRouteImport } from './routes/api/public/projects.$id.return-builder'
+import { Route as ApiPublicProjectsIdReturnsRouteImport } from './routes/api/public/projects.$id.returns'
 import { Route as ApiPublicProjectsIdRfisRouteImport } from './routes/api/public/projects.$id.rfis'
 import { Route as ApiPublicProjectsIdScheduleInvoiceRouteImport } from './routes/api/public/projects.$id.schedule-invoice'
 import { Route as ApiPublicProjectsIdSovRouteImport } from './routes/api/public/projects.$id.sov'
@@ -159,6 +162,9 @@ import { Route as ApiPublicProposalsIdStatusRouteImport } from './routes/api/pub
 import { Route as ApiPublicPurchaseOrdersIdActionRouteImport } from './routes/api/public/purchase-orders.$id.action'
 import { Route as ApiPublicPurchaseOrdersIdEditRouteImport } from './routes/api/public/purchase-orders.$id.edit'
 import { Route as ApiPublicPurchaseOrdersIdPricingRouteImport } from './routes/api/public/purchase-orders.$id.pricing'
+import { Route as ApiPublicReturnsIdActionRouteImport } from './routes/api/public/returns.$id.action'
+import { Route as ApiPublicReturnsIdPriceRouteImport } from './routes/api/public/returns.$id.price'
+import { Route as ApiPublicReturnsIdReviewRouteImport } from './routes/api/public/returns.$id.review'
 import { Route as ApiPublicRfisIdAnswerRouteImport } from './routes/api/public/rfis.$id.answer'
 import { Route as ApiPublicRfisIdCloseRouteImport } from './routes/api/public/rfis.$id.close'
 import { Route as ApiPublicRfisIdVoidRouteImport } from './routes/api/public/rfis.$id.void'
@@ -585,6 +591,11 @@ const ApiPublicReportsFinishingCostsRoute =
     path: '/finishing-costs',
     getParentRoute: () => ApiPublicReportsRoute,
   } as any)
+const ApiPublicReturnsIdRoute = ApiPublicReturnsIdRouteImport.update({
+  id: '/api/public/returns/$id',
+  path: '/api/public/returns/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicRfisIdRoute = ApiPublicRfisIdRouteImport.update({
   id: '/api/public/rfis/$id',
   path: '/api/public/rfis/$id',
@@ -933,6 +944,18 @@ const ApiPublicProjectsIdPurchaseOrdersRoute =
     path: '/purchase-orders',
     getParentRoute: () => ApiPublicProjectsIdRoute,
   } as any)
+const ApiPublicProjectsIdReturnBuilderRoute =
+  ApiPublicProjectsIdReturnBuilderRouteImport.update({
+    id: '/return-builder',
+    path: '/return-builder',
+    getParentRoute: () => ApiPublicProjectsIdRoute,
+  } as any)
+const ApiPublicProjectsIdReturnsRoute =
+  ApiPublicProjectsIdReturnsRouteImport.update({
+    id: '/returns',
+    path: '/returns',
+    getParentRoute: () => ApiPublicProjectsIdRoute,
+  } as any)
 const ApiPublicProjectsIdRfisRoute = ApiPublicProjectsIdRfisRouteImport.update({
   id: '/rfis',
   path: '/rfis',
@@ -982,6 +1005,23 @@ const ApiPublicPurchaseOrdersIdPricingRoute =
     id: '/pricing',
     path: '/pricing',
     getParentRoute: () => ApiPublicPurchaseOrdersIdRoute,
+  } as any)
+const ApiPublicReturnsIdActionRoute =
+  ApiPublicReturnsIdActionRouteImport.update({
+    id: '/action',
+    path: '/action',
+    getParentRoute: () => ApiPublicReturnsIdRoute,
+  } as any)
+const ApiPublicReturnsIdPriceRoute = ApiPublicReturnsIdPriceRouteImport.update({
+  id: '/price',
+  path: '/price',
+  getParentRoute: () => ApiPublicReturnsIdRoute,
+} as any)
+const ApiPublicReturnsIdReviewRoute =
+  ApiPublicReturnsIdReviewRouteImport.update({
+    id: '/review',
+    path: '/review',
+    getParentRoute: () => ApiPublicReturnsIdRoute,
   } as any)
 const ApiPublicRfisIdAnswerRoute = ApiPublicRfisIdAnswerRouteImport.update({
   id: '/answer',
@@ -1135,6 +1175,7 @@ export interface FileRoutesByFullPath {
   '/api/public/proposals/$id': typeof ApiPublicProposalsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
   '/api/public/reports/finishing-costs': typeof ApiPublicReportsFinishingCostsRoute
+  '/api/public/returns/$id': typeof ApiPublicReturnsIdRouteWithChildren
   '/api/public/rfis/$id': typeof ApiPublicRfisIdRouteWithChildren
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
   '/project/$id/change-orders/guided': typeof ProjectIdChangeOrdersGuidedRoute
@@ -1195,6 +1236,8 @@ export interface FileRoutesByFullPath {
   '/api/public/projects/$id/purchase-order-packs': typeof ApiPublicProjectsIdPurchaseOrderPacksRoute
   '/api/public/projects/$id/purchase-order-preview': typeof ApiPublicProjectsIdPurchaseOrderPreviewRoute
   '/api/public/projects/$id/purchase-orders': typeof ApiPublicProjectsIdPurchaseOrdersRoute
+  '/api/public/projects/$id/return-builder': typeof ApiPublicProjectsIdReturnBuilderRoute
+  '/api/public/projects/$id/returns': typeof ApiPublicProjectsIdReturnsRoute
   '/api/public/projects/$id/rfis': typeof ApiPublicProjectsIdRfisRoute
   '/api/public/projects/$id/schedule-invoice': typeof ApiPublicProjectsIdScheduleInvoiceRoute
   '/api/public/projects/$id/sov': typeof ApiPublicProjectsIdSovRoute
@@ -1204,6 +1247,9 @@ export interface FileRoutesByFullPath {
   '/api/public/purchase-orders/$id/action': typeof ApiPublicPurchaseOrdersIdActionRoute
   '/api/public/purchase-orders/$id/edit': typeof ApiPublicPurchaseOrdersIdEditRoute
   '/api/public/purchase-orders/$id/pricing': typeof ApiPublicPurchaseOrdersIdPricingRoute
+  '/api/public/returns/$id/action': typeof ApiPublicReturnsIdActionRoute
+  '/api/public/returns/$id/price': typeof ApiPublicReturnsIdPriceRoute
+  '/api/public/returns/$id/review': typeof ApiPublicReturnsIdReviewRoute
   '/api/public/rfis/$id/answer': typeof ApiPublicRfisIdAnswerRoute
   '/api/public/rfis/$id/close': typeof ApiPublicRfisIdCloseRoute
   '/api/public/rfis/$id/void': typeof ApiPublicRfisIdVoidRoute
@@ -1299,6 +1345,7 @@ export interface FileRoutesByTo {
   '/api/public/proposals/$id': typeof ApiPublicProposalsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
   '/api/public/reports/finishing-costs': typeof ApiPublicReportsFinishingCostsRoute
+  '/api/public/returns/$id': typeof ApiPublicReturnsIdRouteWithChildren
   '/api/public/rfis/$id': typeof ApiPublicRfisIdRouteWithChildren
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
   '/project/$id/change-orders/guided': typeof ProjectIdChangeOrdersGuidedRoute
@@ -1359,6 +1406,8 @@ export interface FileRoutesByTo {
   '/api/public/projects/$id/purchase-order-packs': typeof ApiPublicProjectsIdPurchaseOrderPacksRoute
   '/api/public/projects/$id/purchase-order-preview': typeof ApiPublicProjectsIdPurchaseOrderPreviewRoute
   '/api/public/projects/$id/purchase-orders': typeof ApiPublicProjectsIdPurchaseOrdersRoute
+  '/api/public/projects/$id/return-builder': typeof ApiPublicProjectsIdReturnBuilderRoute
+  '/api/public/projects/$id/returns': typeof ApiPublicProjectsIdReturnsRoute
   '/api/public/projects/$id/rfis': typeof ApiPublicProjectsIdRfisRoute
   '/api/public/projects/$id/schedule-invoice': typeof ApiPublicProjectsIdScheduleInvoiceRoute
   '/api/public/projects/$id/sov': typeof ApiPublicProjectsIdSovRoute
@@ -1368,6 +1417,9 @@ export interface FileRoutesByTo {
   '/api/public/purchase-orders/$id/action': typeof ApiPublicPurchaseOrdersIdActionRoute
   '/api/public/purchase-orders/$id/edit': typeof ApiPublicPurchaseOrdersIdEditRoute
   '/api/public/purchase-orders/$id/pricing': typeof ApiPublicPurchaseOrdersIdPricingRoute
+  '/api/public/returns/$id/action': typeof ApiPublicReturnsIdActionRoute
+  '/api/public/returns/$id/price': typeof ApiPublicReturnsIdPriceRoute
+  '/api/public/returns/$id/review': typeof ApiPublicReturnsIdReviewRoute
   '/api/public/rfis/$id/answer': typeof ApiPublicRfisIdAnswerRoute
   '/api/public/rfis/$id/close': typeof ApiPublicRfisIdCloseRoute
   '/api/public/rfis/$id/void': typeof ApiPublicRfisIdVoidRoute
@@ -1464,6 +1516,7 @@ export interface FileRoutesById {
   '/api/public/proposals/$id': typeof ApiPublicProposalsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
   '/api/public/reports/finishing-costs': typeof ApiPublicReportsFinishingCostsRoute
+  '/api/public/returns/$id': typeof ApiPublicReturnsIdRouteWithChildren
   '/api/public/rfis/$id': typeof ApiPublicRfisIdRouteWithChildren
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
   '/project/$id/change-orders/guided': typeof ProjectIdChangeOrdersGuidedRoute
@@ -1524,6 +1577,8 @@ export interface FileRoutesById {
   '/api/public/projects/$id/purchase-order-packs': typeof ApiPublicProjectsIdPurchaseOrderPacksRoute
   '/api/public/projects/$id/purchase-order-preview': typeof ApiPublicProjectsIdPurchaseOrderPreviewRoute
   '/api/public/projects/$id/purchase-orders': typeof ApiPublicProjectsIdPurchaseOrdersRoute
+  '/api/public/projects/$id/return-builder': typeof ApiPublicProjectsIdReturnBuilderRoute
+  '/api/public/projects/$id/returns': typeof ApiPublicProjectsIdReturnsRoute
   '/api/public/projects/$id/rfis': typeof ApiPublicProjectsIdRfisRoute
   '/api/public/projects/$id/schedule-invoice': typeof ApiPublicProjectsIdScheduleInvoiceRoute
   '/api/public/projects/$id/sov': typeof ApiPublicProjectsIdSovRoute
@@ -1533,6 +1588,9 @@ export interface FileRoutesById {
   '/api/public/purchase-orders/$id/action': typeof ApiPublicPurchaseOrdersIdActionRoute
   '/api/public/purchase-orders/$id/edit': typeof ApiPublicPurchaseOrdersIdEditRoute
   '/api/public/purchase-orders/$id/pricing': typeof ApiPublicPurchaseOrdersIdPricingRoute
+  '/api/public/returns/$id/action': typeof ApiPublicReturnsIdActionRoute
+  '/api/public/returns/$id/price': typeof ApiPublicReturnsIdPriceRoute
+  '/api/public/returns/$id/review': typeof ApiPublicReturnsIdReviewRoute
   '/api/public/rfis/$id/answer': typeof ApiPublicRfisIdAnswerRoute
   '/api/public/rfis/$id/close': typeof ApiPublicRfisIdCloseRoute
   '/api/public/rfis/$id/void': typeof ApiPublicRfisIdVoidRoute
@@ -1630,6 +1688,7 @@ export interface FileRouteTypes {
     | '/api/public/proposals/$id'
     | '/api/public/purchase-orders/$id'
     | '/api/public/reports/finishing-costs'
+    | '/api/public/returns/$id'
     | '/api/public/rfis/$id'
     | '/project/$id/change-orders/builder'
     | '/project/$id/change-orders/guided'
@@ -1690,6 +1749,8 @@ export interface FileRouteTypes {
     | '/api/public/projects/$id/purchase-order-packs'
     | '/api/public/projects/$id/purchase-order-preview'
     | '/api/public/projects/$id/purchase-orders'
+    | '/api/public/projects/$id/return-builder'
+    | '/api/public/projects/$id/returns'
     | '/api/public/projects/$id/rfis'
     | '/api/public/projects/$id/schedule-invoice'
     | '/api/public/projects/$id/sov'
@@ -1699,6 +1760,9 @@ export interface FileRouteTypes {
     | '/api/public/purchase-orders/$id/action'
     | '/api/public/purchase-orders/$id/edit'
     | '/api/public/purchase-orders/$id/pricing'
+    | '/api/public/returns/$id/action'
+    | '/api/public/returns/$id/price'
+    | '/api/public/returns/$id/review'
     | '/api/public/rfis/$id/answer'
     | '/api/public/rfis/$id/close'
     | '/api/public/rfis/$id/void'
@@ -1794,6 +1858,7 @@ export interface FileRouteTypes {
     | '/api/public/proposals/$id'
     | '/api/public/purchase-orders/$id'
     | '/api/public/reports/finishing-costs'
+    | '/api/public/returns/$id'
     | '/api/public/rfis/$id'
     | '/project/$id/change-orders/builder'
     | '/project/$id/change-orders/guided'
@@ -1854,6 +1919,8 @@ export interface FileRouteTypes {
     | '/api/public/projects/$id/purchase-order-packs'
     | '/api/public/projects/$id/purchase-order-preview'
     | '/api/public/projects/$id/purchase-orders'
+    | '/api/public/projects/$id/return-builder'
+    | '/api/public/projects/$id/returns'
     | '/api/public/projects/$id/rfis'
     | '/api/public/projects/$id/schedule-invoice'
     | '/api/public/projects/$id/sov'
@@ -1863,6 +1930,9 @@ export interface FileRouteTypes {
     | '/api/public/purchase-orders/$id/action'
     | '/api/public/purchase-orders/$id/edit'
     | '/api/public/purchase-orders/$id/pricing'
+    | '/api/public/returns/$id/action'
+    | '/api/public/returns/$id/price'
+    | '/api/public/returns/$id/review'
     | '/api/public/rfis/$id/answer'
     | '/api/public/rfis/$id/close'
     | '/api/public/rfis/$id/void'
@@ -1958,6 +2028,7 @@ export interface FileRouteTypes {
     | '/api/public/proposals/$id'
     | '/api/public/purchase-orders/$id'
     | '/api/public/reports/finishing-costs'
+    | '/api/public/returns/$id'
     | '/api/public/rfis/$id'
     | '/project/$id/change-orders/builder'
     | '/project/$id/change-orders/guided'
@@ -2018,6 +2089,8 @@ export interface FileRouteTypes {
     | '/api/public/projects/$id/purchase-order-packs'
     | '/api/public/projects/$id/purchase-order-preview'
     | '/api/public/projects/$id/purchase-orders'
+    | '/api/public/projects/$id/return-builder'
+    | '/api/public/projects/$id/returns'
     | '/api/public/projects/$id/rfis'
     | '/api/public/projects/$id/schedule-invoice'
     | '/api/public/projects/$id/sov'
@@ -2027,6 +2100,9 @@ export interface FileRouteTypes {
     | '/api/public/purchase-orders/$id/action'
     | '/api/public/purchase-orders/$id/edit'
     | '/api/public/purchase-orders/$id/pricing'
+    | '/api/public/returns/$id/action'
+    | '/api/public/returns/$id/price'
+    | '/api/public/returns/$id/review'
     | '/api/public/rfis/$id/answer'
     | '/api/public/rfis/$id/close'
     | '/api/public/rfis/$id/void'
@@ -2120,6 +2196,7 @@ export interface RootRouteChildren {
   ApiPublicOwnerBillingsIdRoute: typeof ApiPublicOwnerBillingsIdRoute
   ApiPublicProposalsIdRoute: typeof ApiPublicProposalsIdRouteWithChildren
   ApiPublicPurchaseOrdersIdRoute: typeof ApiPublicPurchaseOrdersIdRouteWithChildren
+  ApiPublicReturnsIdRoute: typeof ApiPublicReturnsIdRouteWithChildren
   ApiPublicRfisIdRoute: typeof ApiPublicRfisIdRouteWithChildren
   ProjectIdChangeOrdersBuilderRoute: typeof ProjectIdChangeOrdersBuilderRoute
   ProjectIdChangeOrdersGuidedRoute: typeof ProjectIdChangeOrdersGuidedRoute
@@ -2706,6 +2783,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicReportsFinishingCostsRouteImport
       parentRoute: typeof ApiPublicReportsRoute
     }
+    '/api/public/returns/$id': {
+      id: '/api/public/returns/$id'
+      path: '/api/public/returns/$id'
+      fullPath: '/api/public/returns/$id'
+      preLoaderRoute: typeof ApiPublicReturnsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/rfis/$id': {
       id: '/api/public/rfis/$id'
       path: '/api/public/rfis/$id'
@@ -3126,6 +3210,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicProjectsIdPurchaseOrdersRouteImport
       parentRoute: typeof ApiPublicProjectsIdRoute
     }
+    '/api/public/projects/$id/return-builder': {
+      id: '/api/public/projects/$id/return-builder'
+      path: '/return-builder'
+      fullPath: '/api/public/projects/$id/return-builder'
+      preLoaderRoute: typeof ApiPublicProjectsIdReturnBuilderRouteImport
+      parentRoute: typeof ApiPublicProjectsIdRoute
+    }
+    '/api/public/projects/$id/returns': {
+      id: '/api/public/projects/$id/returns'
+      path: '/returns'
+      fullPath: '/api/public/projects/$id/returns'
+      preLoaderRoute: typeof ApiPublicProjectsIdReturnsRouteImport
+      parentRoute: typeof ApiPublicProjectsIdRoute
+    }
     '/api/public/projects/$id/rfis': {
       id: '/api/public/projects/$id/rfis'
       path: '/rfis'
@@ -3188,6 +3286,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/purchase-orders/$id/pricing'
       preLoaderRoute: typeof ApiPublicPurchaseOrdersIdPricingRouteImport
       parentRoute: typeof ApiPublicPurchaseOrdersIdRoute
+    }
+    '/api/public/returns/$id/action': {
+      id: '/api/public/returns/$id/action'
+      path: '/action'
+      fullPath: '/api/public/returns/$id/action'
+      preLoaderRoute: typeof ApiPublicReturnsIdActionRouteImport
+      parentRoute: typeof ApiPublicReturnsIdRoute
+    }
+    '/api/public/returns/$id/price': {
+      id: '/api/public/returns/$id/price'
+      path: '/price'
+      fullPath: '/api/public/returns/$id/price'
+      preLoaderRoute: typeof ApiPublicReturnsIdPriceRouteImport
+      parentRoute: typeof ApiPublicReturnsIdRoute
+    }
+    '/api/public/returns/$id/review': {
+      id: '/api/public/returns/$id/review'
+      path: '/review'
+      fullPath: '/api/public/returns/$id/review'
+      preLoaderRoute: typeof ApiPublicReturnsIdReviewRouteImport
+      parentRoute: typeof ApiPublicReturnsIdRoute
     }
     '/api/public/rfis/$id/answer': {
       id: '/api/public/rfis/$id/answer'
@@ -3346,6 +3465,8 @@ interface ApiPublicProjectsIdRouteChildren {
   ApiPublicProjectsIdPurchaseOrderPacksRoute: typeof ApiPublicProjectsIdPurchaseOrderPacksRoute
   ApiPublicProjectsIdPurchaseOrderPreviewRoute: typeof ApiPublicProjectsIdPurchaseOrderPreviewRoute
   ApiPublicProjectsIdPurchaseOrdersRoute: typeof ApiPublicProjectsIdPurchaseOrdersRoute
+  ApiPublicProjectsIdReturnBuilderRoute: typeof ApiPublicProjectsIdReturnBuilderRoute
+  ApiPublicProjectsIdReturnsRoute: typeof ApiPublicProjectsIdReturnsRoute
   ApiPublicProjectsIdRfisRoute: typeof ApiPublicProjectsIdRfisRoute
   ApiPublicProjectsIdScheduleInvoiceRoute: typeof ApiPublicProjectsIdScheduleInvoiceRoute
   ApiPublicProjectsIdSovRoute: typeof ApiPublicProjectsIdSovRoute
@@ -3377,6 +3498,8 @@ const ApiPublicProjectsIdRouteChildren: ApiPublicProjectsIdRouteChildren = {
     ApiPublicProjectsIdPurchaseOrderPreviewRoute,
   ApiPublicProjectsIdPurchaseOrdersRoute:
     ApiPublicProjectsIdPurchaseOrdersRoute,
+  ApiPublicProjectsIdReturnBuilderRoute: ApiPublicProjectsIdReturnBuilderRoute,
+  ApiPublicProjectsIdReturnsRoute: ApiPublicProjectsIdReturnsRoute,
   ApiPublicProjectsIdRfisRoute: ApiPublicProjectsIdRfisRoute,
   ApiPublicProjectsIdScheduleInvoiceRoute:
     ApiPublicProjectsIdScheduleInvoiceRoute,
@@ -3578,6 +3701,21 @@ const ApiPublicPurchaseOrdersIdRouteWithChildren =
     ApiPublicPurchaseOrdersIdRouteChildren,
   )
 
+interface ApiPublicReturnsIdRouteChildren {
+  ApiPublicReturnsIdActionRoute: typeof ApiPublicReturnsIdActionRoute
+  ApiPublicReturnsIdPriceRoute: typeof ApiPublicReturnsIdPriceRoute
+  ApiPublicReturnsIdReviewRoute: typeof ApiPublicReturnsIdReviewRoute
+}
+
+const ApiPublicReturnsIdRouteChildren: ApiPublicReturnsIdRouteChildren = {
+  ApiPublicReturnsIdActionRoute: ApiPublicReturnsIdActionRoute,
+  ApiPublicReturnsIdPriceRoute: ApiPublicReturnsIdPriceRoute,
+  ApiPublicReturnsIdReviewRoute: ApiPublicReturnsIdReviewRoute,
+}
+
+const ApiPublicReturnsIdRouteWithChildren =
+  ApiPublicReturnsIdRoute._addFileChildren(ApiPublicReturnsIdRouteChildren)
+
 interface ApiPublicRfisIdRouteChildren {
   ApiPublicRfisIdAnswerRoute: typeof ApiPublicRfisIdAnswerRoute
   ApiPublicRfisIdCloseRoute: typeof ApiPublicRfisIdCloseRoute
@@ -3674,6 +3812,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicOwnerBillingsIdRoute: ApiPublicOwnerBillingsIdRoute,
   ApiPublicProposalsIdRoute: ApiPublicProposalsIdRouteWithChildren,
   ApiPublicPurchaseOrdersIdRoute: ApiPublicPurchaseOrdersIdRouteWithChildren,
+  ApiPublicReturnsIdRoute: ApiPublicReturnsIdRouteWithChildren,
   ApiPublicRfisIdRoute: ApiPublicRfisIdRouteWithChildren,
   ProjectIdChangeOrdersBuilderRoute: ProjectIdChangeOrdersBuilderRoute,
   ProjectIdChangeOrdersGuidedRoute: ProjectIdChangeOrdersGuidedRoute,

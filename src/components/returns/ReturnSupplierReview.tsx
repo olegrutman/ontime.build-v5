@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { ReturnItem, ReturnableFlag, RestockingType } from '@/types/return';
+import { approveReturnReview, rejectReturn } from '@/lib/returnsData';
+import { reviewDecisionStart, reviewReady, reviewSubtotal, returnTotals, type ReviewDecision } from '@/lib/returnView';
+import { ReturnItem, RestockingType } from '@/types/return';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,12 +18,7 @@ interface ReturnSupplierReviewProps {
   projectId: string;
 }
 
-interface ItemDecision {
-  flag: ReturnableFlag;
-  reason: string;
-  accepted_qty: number;
-  unit_credit: number;
-}
+type ItemDecision = ReviewDecision;
 
 export function ReturnSupplierReview({ returnId, items, projectId }: ReturnSupplierReviewProps) {
   const { toast } = useToast();
@@ -30,12 +27,7 @@ export function ReturnSupplierReview({ returnId, items, projectId }: ReturnSuppl
   const [decisions, setDecisions] = useState<Record<string, ItemDecision>>(() => {
     const m: Record<string, ItemDecision> = {};
     items.forEach(i => {
-      m[i.id] = {
-        flag: i.returnable_flag as ReturnableFlag,
-        reason: i.nonreturnable_reason || '',
-        accepted_qty: i.accepted_qty ?? i.qty_requested,
-        unit_credit: i.credit_unit_price || i.original_unit_price || 0,
-      };
+      m[i.id] = reviewDecisionStart(i);
     });
     return m;
   });
@@ -43,25 +35,8 @@ export function ReturnSupplierReview({ returnId, items, projectId }: ReturnSuppl
   const [restockingType, setRestockingType] = useState<RestockingType>('None');
   const [restockingValue, setRestockingValue] = useState(0);
 
-  const allDecided = items.every(i => {
-    const d = decisions[i.id];
-    return d && d.flag !== 'Pending' && (d.flag !== 'No' || d.reason.trim());
-  });
-
-  // Compute totals
-  const creditSubtotal = items.reduce((sum, item) => {
-    const d = decisions[item.id];
-    if (!d || d.flag === 'No') return sum;
-    return sum + d.accepted_qty * d.unit_credit;
-  }, 0);
-
-  const restockingTotal = restockingType === 'Percent'
-    ? creditSubtotal * (restockingValue / 100)
-    : restockingType === 'Flat'
-    ? restockingValue
-    : 0;
-
-  const netCredit = creditSubtotal - restockingTotal;
+  const allDecided = reviewReady(items, decisions);
+  const { creditSubtotal, restockingTotal, netCredit } = returnTotals(reviewSubtotal(items, decisions), restockingType, restockingValue);
 
   const updateDecision = (itemId: string, field: keyof ItemDecision, value: any) => {
     setDecisions(prev => ({
@@ -72,42 +47,7 @@ export function ReturnSupplierReview({ returnId, items, projectId }: ReturnSuppl
 
   const approveMutation = useMutation({
     mutationFn: async () => {
-      for (const item of items) {
-        const d = decisions[item.id];
-        const isReturnable = d!.flag === 'Yes';
-        const { data, error } = await supabase
-          .from('return_items')
-          .update({
-            returnable_flag: d!.flag,
-            nonreturnable_reason: d!.flag === 'No' ? d!.reason : null,
-            accepted_qty: isReturnable ? d!.accepted_qty : 0,
-            credit_unit_price: isReturnable ? d!.unit_credit : 0,
-            credit_line_total: isReturnable ? d!.accepted_qty * d!.unit_credit : 0,
-          })
-          .eq('id', item.id)
-          .select('id');
-        if (error) throw error;
-        if (!data || data.length === 0) {
-          throw new Error('Item update blocked — this return is no longer open for supplier review.');
-        }
-      }
-
-      const { data, error } = await supabase
-        .from('returns')
-        .update({
-          status: 'APPROVED',
-          credit_subtotal: creditSubtotal,
-          restocking_type: restockingType,
-          restocking_value: restockingValue,
-          restocking_total: restockingTotal,
-          net_credit_total: netCredit,
-        })
-        .eq('id', returnId)
-        .select('id');
-      if (error) throw error;
-      if (!data || data.length === 0) {
-        throw new Error('Approval blocked — this return is no longer in supplier review.');
-      }
+      await approveReturnReview(supabase, returnId, items, decisions, { type: restockingType, value: restockingValue });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['return-detail', returnId] });
@@ -121,15 +61,7 @@ export function ReturnSupplierReview({ returnId, items, projectId }: ReturnSuppl
 
   const rejectMutation = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase
-        .from('returns')
-        .update({ status: 'REJECTED' })
-        .eq('id', returnId)
-        .select('id');
-      if (error) throw error;
-      if (!data || data.length === 0) {
-        throw new Error('Rejection blocked — this return is no longer in supplier review.');
-      }
+      await rejectReturn(supabase, returnId);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['return-detail', returnId] });

@@ -1,11 +1,10 @@
-import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { useReturnPricingVisibility } from '@/hooks/useReturnPricingVisibility';
-import { Return, ReturnItem, ReturnStatus, RETURN_STATUS_LABELS, UrgencyType, URGENCY_COLORS } from '@/types/return';
+import { ReturnItem, ReturnStatus, UrgencyType, URGENCY_COLORS } from '@/types/return';
 import { ReturnStatusBadge } from './ReturnStatusBadge';
 import { ReturnPricingPanel } from './ReturnPricingPanel';
 import { ReturnSupplierReview } from './ReturnSupplierReview';
@@ -17,6 +16,8 @@ import { ArrowLeft, Trash2, Send, CalendarCheck, Package, Download, Loader2, Bel
 import { Input } from '@/components/ui/input';
 import { format } from 'date-fns';
 import { useNudge } from '@/hooks/useNudge';
+import { changeReturnStatus, deleteReturn, loadReturn, scheduleReturn } from '@/lib/returnsData';
+import { restockingLabel, returnActions, returnCreditPending, returnHeaderLine, returnQtyParts } from '@/lib/returnView';
 
 interface ReturnDetailProps {
   returnId: string;
@@ -36,40 +37,19 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
   const { data: returnData, isLoading } = useQuery({
     queryKey: ['return-detail', returnId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('returns')
-        .select(`
-          *,
-          return_items(*),
-          supplier_org:supplier_org_id(id, name),
-          created_by_org:created_by_org_id(id, name)
-        `)
-        .eq('id', returnId)
-        .single();
-      if (error) throw error;
-      return data as unknown as Return;
+      const found = await loadReturn(supabase, returnId);
+      if (!found) throw new Error('Return not found');
+      return found;
     },
   });
 
   const pricing = useReturnPricingVisibility(returnData || null, userOrgId);
 
-  const isCreatorOrg = returnData?.created_by_org_id === userOrgId;
-  const isSupplierOrg = returnData?.supplier_org_id === userOrgId;
 
   // Status transition mutation
   const statusMutation = useMutation({
     mutationFn: async ({ newStatus, extraFields }: { newStatus: ReturnStatus; extraFields?: Record<string, any> | undefined }) => {
-      const update: Record<string, any> = { status: newStatus, ...extraFields };
-      if (newStatus === 'CLOSED') update["closed_at"] = new Date().toISOString();
-      const { data, error } = await supabase
-        .from('returns')
-        .update(update as TablesUpdate<"returns">)
-        .eq('id', returnId)
-        .select('id');
-      if (error) throw error;
-      if (!data || data.length === 0) {
-        throw new Error('Update blocked: your role cannot make this change at the current status.');
-      }
+      await changeReturnStatus(supabase, returnId, newStatus, extraFields);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['return-detail', returnId] });
@@ -83,8 +63,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from('returns').delete().eq('id', returnId);
-      if (error) throw error;
+      await deleteReturn(supabase, returnId);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['returns', projectId] });
@@ -104,14 +83,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
 
   const scheduleMutation = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.from('returns').update({
-        pickup_date: pickupDate,
-        status: 'SCHEDULED',
-      }).eq('id', returnId).select('id');
-      if (error) throw error;
-      if (!data || data.length === 0) {
-        throw new Error('Scheduling blocked: your role cannot schedule this return at its current status.');
-      }
+      await scheduleReturn(supabase, returnId, pickupDate);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['return-detail', returnId] });
@@ -159,6 +131,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
   }
 
   const items = (returnData.return_items || []) as ReturnItem[];
+  const can = returnActions(returnData, userOrgId);
 
   return (
     <div className="space-y-4">
@@ -174,8 +147,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
           </div>
           <div className="flex items-center gap-2 mt-0.5">
             <p className="text-xs text-muted-foreground">
-              {returnData.reason}{returnData.wrong_type ? ` – ${returnData.wrong_type}` : ''}
-              {returnData.reason_notes ? ` • ${returnData.reason_notes}` : ''}
+              {returnHeaderLine(returnData)}
             </p>
             {returnData.urgency && returnData.urgency !== 'Standard' && (
               <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${URGENCY_COLORS[returnData.urgency as UrgencyType] || ''}`}>
@@ -232,9 +204,9 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
                     <TableCell className="text-sm">{item.description_snapshot}</TableCell>
                     <TableCell className="text-xs">{item.reason || '—'}</TableCell>
                     <TableCell>
-                      {item.accepted_qty != null && item.accepted_qty !== item.qty_requested
-                        ? <span>{item.accepted_qty} <span className="text-muted-foreground text-[10px]">/ {item.qty_requested}</span></span>
-                        : item.qty_requested
+                      {returnQtyParts(item).of != null
+                        ? <span>{returnQtyParts(item).shown} <span className="text-muted-foreground text-[10px]">/ {returnQtyParts(item).of}</span></span>
+                        : returnQtyParts(item).shown
                       }
                     </TableCell>
                     <TableCell>{item.uom}</TableCell>
@@ -286,7 +258,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">
-                Restocking Fee ({returnData.restocking_type === 'Percent' ? `${returnData.restocking_value}%` : returnData.restocking_type === 'Flat' ? 'Flat' : 'None'})
+                {restockingLabel(returnData)}
               </span>
               <span className="text-destructive">-${returnData.restocking_total.toFixed(2)}</span>
             </div>
@@ -294,7 +266,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
               <span>Net Credit</span>
               <span className="text-state-approved-foreground">${returnData.net_credit_total.toFixed(2)}</span>
             </div>
-            {!['PRICED', 'CLOSED'].includes(returnData.status) && (
+            {returnCreditPending(returnData.status) && (
               <p className="text-[10px] text-muted-foreground text-right">(subject to final pricing adjustment)</p>
             )}
           </CardContent>
@@ -302,7 +274,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
       )}
 
       {/* Supplier Review panel */}
-      {isSupplierOrg && returnData.status === 'SUPPLIER_REVIEW' && (
+      {can.canReview && (
         <ReturnSupplierReview
           returnId={returnId}
           items={items}
@@ -311,7 +283,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
       )}
 
       {/* Supplier Pricing panel */}
-      {pricing.canEditPricing && returnData.status === 'PICKED_UP' && (
+      {can.canPrice && (
         <ReturnPricingPanel
           returnId={returnId}
           items={items}
@@ -322,7 +294,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
       {/* Action buttons */}
       <div className="flex flex-wrap gap-2">
         {/* Creator: Submit (DRAFT) */}
-        {isCreatorOrg && returnData.status === 'DRAFT' && (
+        {can.canSubmit && (
           <>
             <Button
               size="sm"
@@ -343,7 +315,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
         )}
 
         {/* Creator: Send Reminder (SUBMITTED) */}
-        {isCreatorOrg && returnData.status === 'SUBMITTED' && (
+        {can.canRemind && (
           <Button
             size="sm"
             variant="outline"
@@ -356,7 +328,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
         )}
 
         {/* Supplier: Begin Review (SUBMITTED) */}
-        {isSupplierOrg && returnData.status === 'SUBMITTED' && (
+        {can.canBeginReview && (
           <Button
             size="sm"
             onClick={() => statusMutation.mutate({ newStatus: 'SUPPLIER_REVIEW' })}
@@ -367,7 +339,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
         )}
 
         {/* Creator: Schedule Pickup (APPROVED) */}
-        {isCreatorOrg && returnData.status === 'APPROVED' && (
+        {can.canSchedule && (
           <div className="flex items-center gap-2">
             <Input
               type="date"
@@ -386,7 +358,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
         )}
 
         {/* Supplier: Mark Picked Up (SCHEDULED) */}
-        {isSupplierOrg && returnData.status === 'SCHEDULED' && (
+        {can.canMarkPickedUp && (
           <Button
             size="sm"
             onClick={() => statusMutation.mutate({ newStatus: 'PICKED_UP' })}
@@ -397,7 +369,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
         )}
 
         {/* Creator/Pricing owner: Close Return (PRICED) */}
-        {pricing.canCloseReturn && returnData.status === 'PRICED' && (
+        {can.canClose && (
           <Button
             size="sm"
             onClick={() => statusMutation.mutate({ newStatus: 'CLOSED' })}
@@ -408,7 +380,7 @@ export function ReturnDetail({ returnId, projectId, onBack }: ReturnDetailProps)
         )}
 
         {/* Download credit memo (PRICED or CLOSED) */}
-        {pricing.canViewPricing && ['PRICED', 'CLOSED'].includes(returnData.status) && (
+        {can.canMemo && (
           <Button
             size="sm"
             variant="outline"

@@ -2306,6 +2306,112 @@ export function createPurchaseOrder(input: CreatePurchaseOrderInput): Promise<Cr
   return api.post<CreatePurchaseOrderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-orders`, rest);
 }
 
+export interface CreateReturnInput {
+  id: string;
+  supplierId: string;
+  /**
+   * @minItems 1
+   * @maxItems 200
+   */
+  items: {
+    lineId: string;
+    qty: number;
+    reason: "Extra" | "Wrong" | "Estimate Over" | "Damaged" | "Other";
+    wrongType: "Supplier Error" | "Contractor Error" | null;
+    reasonNotes: string;
+    condition: "New Unopened" | "New Opened" | "Good" | "Damaged" | "Wet" | "Cut" | "Painted" | "Mixed" | "Unknown";
+    conditionNotes: string;
+  }[];
+  pickupType: "Supplier Pickup" | "Contractor Drop-off";
+  urgency: "Standard" | "Priority" | "Urgent" | "Emergency";
+  pickupDate: string | null;
+  contactName: string;
+  contactPhone: string;
+  instructions: string;
+}
+export interface CreateReturnOutput {
+  id: string;
+  number: string;
+  status: string;
+  statusLabel: string;
+  tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+  reasonLine: string;
+  itemCount: number;
+  pickupDate: string | null;
+  urgency: string | null;
+  credit: string | null;
+  projectId: string;
+  projectName: string;
+  headerLine: string;
+  supplierName: string | null;
+  createdByName: string | null;
+  logistics: {
+    label: string;
+    value: string;
+  }[];
+  items: {
+    id: string;
+    description: string;
+    reason: string | null;
+    qty: number;
+    qtyOf: number | null;
+    uom: string;
+    condition: string;
+    conditionNotes: string | null;
+    returnable: string;
+    returnableTone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+    nonreturnableReason: string | null;
+    originalPrice: string | null;
+    unitCredit: string | null;
+    lineTotal: string | null;
+  }[];
+  money: {
+    subtotal: string;
+    restockingLabel: string;
+    restocking: string;
+    net: string;
+    pending: boolean;
+  } | null;
+  actions: {
+    canSubmit: boolean;
+    canDelete: boolean;
+    canRemind: boolean;
+    canBeginReview: boolean;
+    canReview: boolean;
+    canSchedule: boolean;
+    canMarkPickedUp: boolean;
+    canPrice: boolean;
+    canClose: boolean;
+  };
+  review:
+    | {
+        id: string;
+        description: string;
+        detail: string;
+        requested: number;
+        uom: string;
+        flag: string;
+        reason: string;
+        acceptedQty: number;
+        unitCredit: number;
+      }[]
+    | null;
+  pricing:
+    | {
+        id: string;
+        description: string;
+        qty: number;
+        unitPrice: number;
+      }[]
+    | null;
+  url: string;
+}
+/** Submits a return of delivered material to a supplier on the project. */
+export function createReturn(input: CreateReturnInput): Promise<CreateReturnOutput> {
+  const { id, ...rest } = input;
+  return api.post<CreateReturnOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/returns`, rest).then((data) => _knownEnums(data, {"props":{"tone":{"enum":["green","amber","red","neutral"]},"items":{"items":{"props":{"returnableTone":{"enum":["green","amber","red","neutral"]}}}}}}) as CreateReturnOutput);
+}
+
 export interface CreateRfiInput {
   id: string;
   title: string;
@@ -2522,6 +2628,18 @@ export interface DeleteProposalOutput {
 export function deleteProposal(input: DeleteProposalInput): Promise<DeleteProposalOutput> {
   const { id, ...rest } = input;
   return api.delete<DeleteProposalOutput>(`/api/public/proposals/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface DeleteReturnInput {
+  id: string;
+}
+export interface DeleteReturnOutput {
+  deleted: boolean;
+}
+/** Deletes the company's own draft return. */
+export function deleteReturn(input: DeleteReturnInput): Promise<DeleteReturnOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteReturnOutput>(`/api/public/returns/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface ForwardOrderInput {
@@ -4607,6 +4725,140 @@ export function getReport(input: GetReportInput): Promise<GetReportOutput> {
   return api.get<GetReportOutput>(`/api/public/reports` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetReturnInput {
+  id: string;
+}
+export interface GetReturnOutput {
+  id: string;
+  number: string;
+  status: string;
+  statusLabel: string;
+  tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+  reasonLine: string;
+  itemCount: number;
+  pickupDate: string | null;
+  urgency: string | null;
+  credit: string | null;
+  projectId: string;
+  projectName: string;
+  headerLine: string;
+  supplierName: string | null;
+  createdByName: string | null;
+  logistics: {
+    label: string;
+    value: string;
+  }[];
+  items: {
+    id: string;
+    description: string;
+    reason: string | null;
+    qty: number;
+    qtyOf: number | null;
+    uom: string;
+    condition: string;
+    conditionNotes: string | null;
+    returnable: string;
+    returnableTone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+    nonreturnableReason: string | null;
+    originalPrice: string | null;
+    unitCredit: string | null;
+    lineTotal: string | null;
+  }[];
+  money: {
+    subtotal: string;
+    restockingLabel: string;
+    restocking: string;
+    net: string;
+    pending: boolean;
+  } | null;
+  actions: {
+    canSubmit: boolean;
+    canDelete: boolean;
+    canRemind: boolean;
+    canBeginReview: boolean;
+    canReview: boolean;
+    canSchedule: boolean;
+    canMarkPickedUp: boolean;
+    canPrice: boolean;
+    canClose: boolean;
+  };
+  review:
+    | {
+        id: string;
+        description: string;
+        detail: string;
+        requested: number;
+        uom: string;
+        flag: string;
+        reason: string;
+        acceptedQty: number;
+        unitCredit: number;
+      }[]
+    | null;
+  pricing:
+    | {
+        id: string;
+        description: string;
+        qty: number;
+        unitPrice: number;
+      }[]
+    | null;
+  url: string;
+}
+/** One return as the signed-in person's company sees it, with its items, credit and what it may do next. */
+export function getReturn(input: GetReturnInput): Promise<GetReturnOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetReturnOutput>(`/api/public/returns/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"tone":{"enum":["green","amber","red","neutral"]},"items":{"items":{"props":{"returnableTone":{"enum":["green","amber","red","neutral"]}}}}}}) as GetReturnOutput);
+}
+
+export interface GetReturnBuilderInput {
+  id: string;
+  supplierId?: string;
+}
+export interface GetReturnBuilderOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  blocked: string | null;
+  suppliers: {
+    id: string;
+    name: string;
+  }[];
+  supplierId: string | null;
+  showPrices: boolean;
+  items: {
+    id: string;
+    poNumber: string;
+    description: string;
+    available: number;
+    uom: string;
+    category: string;
+    categoryLabel: string;
+    unitPrice: number | null;
+  }[];
+  reasons: {
+    value: string;
+    label: string;
+    description: string;
+  }[];
+  wrongTypes: {
+    value: string;
+    label: string;
+  }[];
+  conditions: {
+    value: string;
+    needsNotes: boolean;
+  }[];
+  pickupTypes: string[];
+  urgencies: string[];
+}
+/** What the return form needs: the project's suppliers, one supplier's delivered items still open to return, and the choices. */
+export function getReturnBuilder(input: GetReturnBuilderInput): Promise<GetReturnBuilderOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetReturnBuilderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/return-builder` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetRfiInput {
   id: string;
 }
@@ -4988,6 +5240,40 @@ export function listProjectPurchaseOrders(input: ListProjectPurchaseOrdersInput)
   return api.get<ListProjectPurchaseOrdersOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-orders` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface ListProjectReturnsInput {
+  id: string;
+}
+export interface ListProjectReturnsOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  returns: {
+    id: string;
+    number: string;
+    status: string;
+    statusLabel: string;
+    tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+    reasonLine: string;
+    itemCount: number;
+    pickupDate: string | null;
+    urgency: string | null;
+    credit: string | null;
+  }[];
+  filters: {
+    key: string;
+    label: string;
+    count: number;
+  }[];
+  canCreate: boolean;
+  url: string;
+}
+/** A project's material returns as the signed-in person's company sees them, newest first, with the status filter. */
+export function listProjectReturns(input: ListProjectReturnsInput): Promise<ListProjectReturnsOutput> {
+  const { id, ...rest } = input;
+  return api.get<ListProjectReturnsOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/returns` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"returns":{"items":{"props":{"tone":{"enum":["green","amber","red","neutral"]}}}}}}) as ListProjectReturnsOutput);
+}
+
 export interface ListProjectRfisInput {
   id: string;
 }
@@ -5184,6 +5470,101 @@ export interface PreviewPurchaseOrderOutput {
 export function previewPurchaseOrder(input: PreviewPurchaseOrderInput): Promise<PreviewPurchaseOrderOutput> {
   const { id, ...rest } = input;
   return api.post<PreviewPurchaseOrderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-order-preview`, rest);
+}
+
+export interface PriceReturnInput {
+  id: string;
+  /**
+   * @maxItems 200
+   */
+  prices: {
+    id: string;
+    unitPrice: number;
+  }[];
+  restockingType: "None" | "Percent" | "Flat";
+  restockingValue: number;
+}
+export interface PriceReturnOutput {
+  id: string;
+  number: string;
+  status: string;
+  statusLabel: string;
+  tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+  reasonLine: string;
+  itemCount: number;
+  pickupDate: string | null;
+  urgency: string | null;
+  credit: string | null;
+  projectId: string;
+  projectName: string;
+  headerLine: string;
+  supplierName: string | null;
+  createdByName: string | null;
+  logistics: {
+    label: string;
+    value: string;
+  }[];
+  items: {
+    id: string;
+    description: string;
+    reason: string | null;
+    qty: number;
+    qtyOf: number | null;
+    uom: string;
+    condition: string;
+    conditionNotes: string | null;
+    returnable: string;
+    returnableTone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+    nonreturnableReason: string | null;
+    originalPrice: string | null;
+    unitCredit: string | null;
+    lineTotal: string | null;
+  }[];
+  money: {
+    subtotal: string;
+    restockingLabel: string;
+    restocking: string;
+    net: string;
+    pending: boolean;
+  } | null;
+  actions: {
+    canSubmit: boolean;
+    canDelete: boolean;
+    canRemind: boolean;
+    canBeginReview: boolean;
+    canReview: boolean;
+    canSchedule: boolean;
+    canMarkPickedUp: boolean;
+    canPrice: boolean;
+    canClose: boolean;
+  };
+  review:
+    | {
+        id: string;
+        description: string;
+        detail: string;
+        requested: number;
+        uom: string;
+        flag: string;
+        reason: string;
+        acceptedQty: number;
+        unitCredit: number;
+      }[]
+    | null;
+  pricing:
+    | {
+        id: string;
+        description: string;
+        qty: number;
+        unitPrice: number;
+      }[]
+    | null;
+  url: string;
+}
+/** The supplier's final credit for a picked-up return. */
+export function priceReturn(input: PriceReturnInput): Promise<PriceReturnOutput> {
+  const { id, ...rest } = input;
+  return api.post<PriceReturnOutput>(`/api/public/returns/${encodeURIComponent(String(id))}/price`, rest).then((data) => _knownEnums(data, {"props":{"tone":{"enum":["green","amber","red","neutral"]},"items":{"items":{"props":{"returnableTone":{"enum":["green","amber","red","neutral"]}}}}}}) as PriceReturnOutput);
 }
 
 export interface RecallOrderInput {
@@ -6896,6 +7277,94 @@ export function resendProjectInvitation(input: ResendProjectInvitationInput): Pr
   return api.post<ResendProjectInvitationOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/team`, rest);
 }
 
+export interface ReturnActionInput {
+  id: string;
+  action: "submit" | "remind" | "begin_review" | "reject" | "schedule" | "picked_up" | "close";
+  pickupDate?: string;
+}
+export interface ReturnActionOutput {
+  id: string;
+  number: string;
+  status: string;
+  statusLabel: string;
+  tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+  reasonLine: string;
+  itemCount: number;
+  pickupDate: string | null;
+  urgency: string | null;
+  credit: string | null;
+  projectId: string;
+  projectName: string;
+  headerLine: string;
+  supplierName: string | null;
+  createdByName: string | null;
+  logistics: {
+    label: string;
+    value: string;
+  }[];
+  items: {
+    id: string;
+    description: string;
+    reason: string | null;
+    qty: number;
+    qtyOf: number | null;
+    uom: string;
+    condition: string;
+    conditionNotes: string | null;
+    returnable: string;
+    returnableTone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+    nonreturnableReason: string | null;
+    originalPrice: string | null;
+    unitCredit: string | null;
+    lineTotal: string | null;
+  }[];
+  money: {
+    subtotal: string;
+    restockingLabel: string;
+    restocking: string;
+    net: string;
+    pending: boolean;
+  } | null;
+  actions: {
+    canSubmit: boolean;
+    canDelete: boolean;
+    canRemind: boolean;
+    canBeginReview: boolean;
+    canReview: boolean;
+    canSchedule: boolean;
+    canMarkPickedUp: boolean;
+    canPrice: boolean;
+    canClose: boolean;
+  };
+  review:
+    | {
+        id: string;
+        description: string;
+        detail: string;
+        requested: number;
+        uom: string;
+        flag: string;
+        reason: string;
+        acceptedQty: number;
+        unitCredit: number;
+      }[]
+    | null;
+  pricing:
+    | {
+        id: string;
+        description: string;
+        qty: number;
+        unitPrice: number;
+      }[]
+    | null;
+  url: string;
+}
+/** Runs one of a return's buttons: submit, remind, begin review, reject, schedule pickup, mark picked up or close. */
+export function returnAction(input: ReturnActionInput): Promise<ReturnActionOutput> {
+  const { id, ...rest } = input;
+  return api.post<ReturnActionOutput>(`/api/public/returns/${encodeURIComponent(String(id))}/action`, rest).then((data) => _knownEnums(data, {"props":{"tone":{"enum":["green","amber","red","neutral"]},"items":{"items":{"props":{"returnableTone":{"enum":["green","amber","red","neutral"]}}}}}}) as ReturnActionOutput);
+}
+
 export interface ReviewCrewHoursInput {
   id: string;
   submissionId: string;
@@ -7217,6 +7686,105 @@ export interface ReviewInvoiceLinesOutput {
 export function reviewInvoiceLines(input: ReviewInvoiceLinesInput): Promise<ReviewInvoiceLinesOutput> {
   const { id, ...rest } = input;
   return api.post<ReviewInvoiceLinesOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/review-lines`, rest);
+}
+
+export interface ReviewReturnInput {
+  id: string;
+  /**
+   * @minItems 1
+   * @maxItems 200
+   */
+  items: {
+    id: string;
+    returnable: boolean;
+    reason: string;
+    acceptedQty: number;
+    unitCredit: number;
+  }[];
+  restockingType: "None" | "Percent" | "Flat";
+  restockingValue: number;
+}
+export interface ReviewReturnOutput {
+  id: string;
+  number: string;
+  status: string;
+  statusLabel: string;
+  tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+  reasonLine: string;
+  itemCount: number;
+  pickupDate: string | null;
+  urgency: string | null;
+  credit: string | null;
+  projectId: string;
+  projectName: string;
+  headerLine: string;
+  supplierName: string | null;
+  createdByName: string | null;
+  logistics: {
+    label: string;
+    value: string;
+  }[];
+  items: {
+    id: string;
+    description: string;
+    reason: string | null;
+    qty: number;
+    qtyOf: number | null;
+    uom: string;
+    condition: string;
+    conditionNotes: string | null;
+    returnable: string;
+    returnableTone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+    nonreturnableReason: string | null;
+    originalPrice: string | null;
+    unitCredit: string | null;
+    lineTotal: string | null;
+  }[];
+  money: {
+    subtotal: string;
+    restockingLabel: string;
+    restocking: string;
+    net: string;
+    pending: boolean;
+  } | null;
+  actions: {
+    canSubmit: boolean;
+    canDelete: boolean;
+    canRemind: boolean;
+    canBeginReview: boolean;
+    canReview: boolean;
+    canSchedule: boolean;
+    canMarkPickedUp: boolean;
+    canPrice: boolean;
+    canClose: boolean;
+  };
+  review:
+    | {
+        id: string;
+        description: string;
+        detail: string;
+        requested: number;
+        uom: string;
+        flag: string;
+        reason: string;
+        acceptedQty: number;
+        unitCredit: number;
+      }[]
+    | null;
+  pricing:
+    | {
+        id: string;
+        description: string;
+        qty: number;
+        unitPrice: number;
+      }[]
+    | null;
+  url: string;
+}
+/** The supplier's decision on every item of a return with the credit it offers, which approves the return. */
+export function reviewReturn(input: ReviewReturnInput): Promise<ReviewReturnOutput> {
+  const { id, ...rest } = input;
+  return api.post<ReviewReturnOutput>(`/api/public/returns/${encodeURIComponent(String(id))}/review`, rest).then((data) => _knownEnums(data, {"props":{"tone":{"enum":["green","amber","red","neutral"]},"items":{"items":{"props":{"returnableTone":{"enum":["green","amber","red","neutral"]}}}}}}) as ReviewReturnOutput);
 }
 
 export interface ReviseInvoiceInput {

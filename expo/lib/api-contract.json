@@ -13714,6 +13714,594 @@
       }
     },
     {
+      "name": "createReturn",
+      "method": "POST",
+      "path": "/api/public/projects/$id/returns",
+      "file": "src/routes/api/public/projects.$id.returns.ts",
+      "summary": "Submits a return of delivered material to a supplier on the project.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "qty": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "Extra",
+                    "Wrong",
+                    "Estimate Over",
+                    "Damaged",
+                    "Other"
+                  ]
+                },
+                "wrongType": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "Supplier Error",
+                        "Contractor Error"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reasonNotes": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "condition": {
+                  "type": "string",
+                  "enum": [
+                    "New Unopened",
+                    "New Opened",
+                    "Good",
+                    "Damaged",
+                    "Wet",
+                    "Cut",
+                    "Painted",
+                    "Mixed",
+                    "Unknown"
+                  ]
+                },
+                "conditionNotes": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              },
+              "required": [
+                "lineId",
+                "qty",
+                "reason",
+                "wrongType",
+                "reasonNotes",
+                "condition",
+                "conditionNotes"
+              ]
+            }
+          },
+          "pickupType": {
+            "type": "string",
+            "enum": [
+              "Supplier Pickup",
+              "Contractor Drop-off"
+            ]
+          },
+          "urgency": {
+            "type": "string",
+            "enum": [
+              "Standard",
+              "Priority",
+              "Urgent",
+              "Emergency"
+            ]
+          },
+          "pickupDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contactName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "contactPhone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "id",
+          "supplierId",
+          "items",
+          "pickupType",
+          "urgency",
+          "pickupDate",
+          "contactName",
+          "contactPhone",
+          "instructions"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "amber",
+              "red",
+              "neutral"
+            ]
+          },
+          "reasonLine": {
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "pickupDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "urgency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "headerLine": {
+            "type": "string"
+          },
+          "supplierName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logistics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "qty": {
+                  "type": "number"
+                },
+                "qtyOf": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uom": {
+                  "type": "string"
+                },
+                "condition": {
+                  "type": "string"
+                },
+                "conditionNotes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "returnable": {
+                  "type": "string"
+                },
+                "returnableTone": {
+                  "type": "string",
+                  "enum": [
+                    "green",
+                    "amber",
+                    "red",
+                    "neutral"
+                  ]
+                },
+                "nonreturnableReason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "originalPrice": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unitCredit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lineTotal": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "description",
+                "reason",
+                "qty",
+                "qtyOf",
+                "uom",
+                "condition",
+                "conditionNotes",
+                "returnable",
+                "returnableTone",
+                "nonreturnableReason",
+                "originalPrice",
+                "unitCredit",
+                "lineTotal"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "money": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "subtotal": {
+                    "type": "string"
+                  },
+                  "restockingLabel": {
+                    "type": "string"
+                  },
+                  "restocking": {
+                    "type": "string"
+                  },
+                  "net": {
+                    "type": "string"
+                  },
+                  "pending": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "subtotal",
+                  "restockingLabel",
+                  "restocking",
+                  "net",
+                  "pending"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRemind": {
+                "type": "boolean"
+              },
+              "canBeginReview": {
+                "type": "boolean"
+              },
+              "canReview": {
+                "type": "boolean"
+              },
+              "canSchedule": {
+                "type": "boolean"
+              },
+              "canMarkPickedUp": {
+                "type": "boolean"
+              },
+              "canPrice": {
+                "type": "boolean"
+              },
+              "canClose": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canSubmit",
+              "canDelete",
+              "canRemind",
+              "canBeginReview",
+              "canReview",
+              "canSchedule",
+              "canMarkPickedUp",
+              "canPrice",
+              "canClose"
+            ],
+            "additionalProperties": false
+          },
+          "review": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requested": {
+                      "type": "number"
+                    },
+                    "uom": {
+                      "type": "string"
+                    },
+                    "flag": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "acceptedQty": {
+                      "type": "number"
+                    },
+                    "unitCredit": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "description",
+                    "detail",
+                    "requested",
+                    "uom",
+                    "flag",
+                    "reason",
+                    "acceptedQty",
+                    "unitCredit"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "qty": {
+                      "type": "number"
+                    },
+                    "unitPrice": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "description",
+                    "qty",
+                    "unitPrice"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "statusLabel",
+          "tone",
+          "reasonLine",
+          "itemCount",
+          "pickupDate",
+          "urgency",
+          "credit",
+          "projectId",
+          "projectName",
+          "headerLine",
+          "supplierName",
+          "createdByName",
+          "logistics",
+          "items",
+          "money",
+          "actions",
+          "review",
+          "pricing",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createRfi",
       "method": "POST",
       "path": "/api/public/projects/$id/rfis",
@@ -14897,6 +15485,41 @@
         },
         "required": [
           "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteReturn",
+      "method": "DELETE",
+      "path": "/api/public/returns/$id",
+      "file": "src/routes/api/public/returns.$id.ts",
+      "summary": "Deletes the company's own draft return.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
         ],
         "additionalProperties": false
       }
@@ -26701,6 +27324,702 @@
       }
     },
     {
+      "name": "getReturn",
+      "method": "GET",
+      "path": "/api/public/returns/$id",
+      "file": "src/routes/api/public/returns.$id.ts",
+      "summary": "One return as the signed-in person's company sees it, with its items, credit and what it may do next.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "amber",
+              "red",
+              "neutral"
+            ]
+          },
+          "reasonLine": {
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "pickupDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "urgency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "headerLine": {
+            "type": "string"
+          },
+          "supplierName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logistics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "qty": {
+                  "type": "number"
+                },
+                "qtyOf": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uom": {
+                  "type": "string"
+                },
+                "condition": {
+                  "type": "string"
+                },
+                "conditionNotes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "returnable": {
+                  "type": "string"
+                },
+                "returnableTone": {
+                  "type": "string",
+                  "enum": [
+                    "green",
+                    "amber",
+                    "red",
+                    "neutral"
+                  ]
+                },
+                "nonreturnableReason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "originalPrice": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unitCredit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lineTotal": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "description",
+                "reason",
+                "qty",
+                "qtyOf",
+                "uom",
+                "condition",
+                "conditionNotes",
+                "returnable",
+                "returnableTone",
+                "nonreturnableReason",
+                "originalPrice",
+                "unitCredit",
+                "lineTotal"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "money": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "subtotal": {
+                    "type": "string"
+                  },
+                  "restockingLabel": {
+                    "type": "string"
+                  },
+                  "restocking": {
+                    "type": "string"
+                  },
+                  "net": {
+                    "type": "string"
+                  },
+                  "pending": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "subtotal",
+                  "restockingLabel",
+                  "restocking",
+                  "net",
+                  "pending"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRemind": {
+                "type": "boolean"
+              },
+              "canBeginReview": {
+                "type": "boolean"
+              },
+              "canReview": {
+                "type": "boolean"
+              },
+              "canSchedule": {
+                "type": "boolean"
+              },
+              "canMarkPickedUp": {
+                "type": "boolean"
+              },
+              "canPrice": {
+                "type": "boolean"
+              },
+              "canClose": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canSubmit",
+              "canDelete",
+              "canRemind",
+              "canBeginReview",
+              "canReview",
+              "canSchedule",
+              "canMarkPickedUp",
+              "canPrice",
+              "canClose"
+            ],
+            "additionalProperties": false
+          },
+          "review": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requested": {
+                      "type": "number"
+                    },
+                    "uom": {
+                      "type": "string"
+                    },
+                    "flag": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "acceptedQty": {
+                      "type": "number"
+                    },
+                    "unitCredit": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "description",
+                    "detail",
+                    "requested",
+                    "uom",
+                    "flag",
+                    "reason",
+                    "acceptedQty",
+                    "unitCredit"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "qty": {
+                      "type": "number"
+                    },
+                    "unitPrice": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "description",
+                    "qty",
+                    "unitPrice"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "statusLabel",
+          "tone",
+          "reasonLine",
+          "itemCount",
+          "pickupDate",
+          "urgency",
+          "credit",
+          "projectId",
+          "projectName",
+          "headerLine",
+          "supplierName",
+          "createdByName",
+          "logistics",
+          "items",
+          "money",
+          "actions",
+          "review",
+          "pricing",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getReturnBuilder",
+      "method": "GET",
+      "path": "/api/public/projects/$id/return-builder",
+      "file": "src/routes/api/public/projects.$id.return-builder.ts",
+      "summary": "What the return form needs: the project's suppliers, one supplier's delivered items still open to return, and the choices.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suppliers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "supplierId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "showPrices": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "poNumber": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "available": {
+                  "type": "number"
+                },
+                "uom": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "categoryLabel": {
+                  "type": "string"
+                },
+                "unitPrice": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "poNumber",
+                "description",
+                "available",
+                "uom",
+                "category",
+                "categoryLabel",
+                "unitPrice"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label",
+                "description"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "wrongTypes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "needsNotes": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "value",
+                "needsNotes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "pickupTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "urgencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "project",
+          "blocked",
+          "suppliers",
+          "supplierId",
+          "showPrices",
+          "items",
+          "reasons",
+          "wrongTypes",
+          "conditions",
+          "pickupTypes",
+          "urgencies"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getRfi",
       "method": "GET",
       "path": "/api/public/rfis/$id",
@@ -28677,6 +29996,169 @@
       }
     },
     {
+      "name": "listProjectReturns",
+      "method": "GET",
+      "path": "/api/public/projects/$id/returns",
+      "file": "src/routes/api/public/projects.$id.returns.ts",
+      "summary": "A project's material returns as the signed-in person's company sees them, newest first, with the status filter.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "returns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "statusLabel": {
+                  "type": "string"
+                },
+                "tone": {
+                  "type": "string",
+                  "enum": [
+                    "green",
+                    "amber",
+                    "red",
+                    "neutral"
+                  ]
+                },
+                "reasonLine": {
+                  "type": "string"
+                },
+                "itemCount": {
+                  "type": "number"
+                },
+                "pickupDate": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "urgency": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "credit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "status",
+                "statusLabel",
+                "tone",
+                "reasonLine",
+                "itemCount",
+                "pickupDate",
+                "urgency",
+                "credit"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "canCreate": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "returns",
+          "filters",
+          "canCreate",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listProjectRfis",
       "method": "GET",
       "path": "/api/public/projects/$id/rfis",
@@ -29643,6 +31125,503 @@
           "lines",
           "totals",
           "summary"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "priceReturn",
+      "method": "POST",
+      "path": "/api/public/returns/$id/price",
+      "file": "src/routes/api/public/returns.$id.price.ts",
+      "summary": "The supplier's final credit for a picked-up return.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "prices": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "unitPrice": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "unitPrice"
+              ]
+            }
+          },
+          "restockingType": {
+            "type": "string",
+            "enum": [
+              "None",
+              "Percent",
+              "Flat"
+            ]
+          },
+          "restockingValue": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "prices",
+          "restockingType",
+          "restockingValue"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "amber",
+              "red",
+              "neutral"
+            ]
+          },
+          "reasonLine": {
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "pickupDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "urgency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "headerLine": {
+            "type": "string"
+          },
+          "supplierName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logistics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "qty": {
+                  "type": "number"
+                },
+                "qtyOf": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uom": {
+                  "type": "string"
+                },
+                "condition": {
+                  "type": "string"
+                },
+                "conditionNotes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "returnable": {
+                  "type": "string"
+                },
+                "returnableTone": {
+                  "type": "string",
+                  "enum": [
+                    "green",
+                    "amber",
+                    "red",
+                    "neutral"
+                  ]
+                },
+                "nonreturnableReason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "originalPrice": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unitCredit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lineTotal": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "description",
+                "reason",
+                "qty",
+                "qtyOf",
+                "uom",
+                "condition",
+                "conditionNotes",
+                "returnable",
+                "returnableTone",
+                "nonreturnableReason",
+                "originalPrice",
+                "unitCredit",
+                "lineTotal"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "money": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "subtotal": {
+                    "type": "string"
+                  },
+                  "restockingLabel": {
+                    "type": "string"
+                  },
+                  "restocking": {
+                    "type": "string"
+                  },
+                  "net": {
+                    "type": "string"
+                  },
+                  "pending": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "subtotal",
+                  "restockingLabel",
+                  "restocking",
+                  "net",
+                  "pending"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRemind": {
+                "type": "boolean"
+              },
+              "canBeginReview": {
+                "type": "boolean"
+              },
+              "canReview": {
+                "type": "boolean"
+              },
+              "canSchedule": {
+                "type": "boolean"
+              },
+              "canMarkPickedUp": {
+                "type": "boolean"
+              },
+              "canPrice": {
+                "type": "boolean"
+              },
+              "canClose": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canSubmit",
+              "canDelete",
+              "canRemind",
+              "canBeginReview",
+              "canReview",
+              "canSchedule",
+              "canMarkPickedUp",
+              "canPrice",
+              "canClose"
+            ],
+            "additionalProperties": false
+          },
+          "review": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requested": {
+                      "type": "number"
+                    },
+                    "uom": {
+                      "type": "string"
+                    },
+                    "flag": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "acceptedQty": {
+                      "type": "number"
+                    },
+                    "unitCredit": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "description",
+                    "detail",
+                    "requested",
+                    "uom",
+                    "flag",
+                    "reason",
+                    "acceptedQty",
+                    "unitCredit"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "qty": {
+                      "type": "number"
+                    },
+                    "unitPrice": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "description",
+                    "qty",
+                    "unitPrice"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "statusLabel",
+          "tone",
+          "reasonLine",
+          "itemCount",
+          "pickupDate",
+          "urgency",
+          "credit",
+          "projectId",
+          "projectName",
+          "headerLine",
+          "supplierName",
+          "createdByName",
+          "logistics",
+          "items",
+          "money",
+          "actions",
+          "review",
+          "pricing",
+          "url"
         ],
         "additionalProperties": false
       }
@@ -40565,6 +42544,483 @@
       }
     },
     {
+      "name": "returnAction",
+      "method": "POST",
+      "path": "/api/public/returns/$id/action",
+      "file": "src/routes/api/public/returns.$id.action.ts",
+      "summary": "Runs one of a return's buttons: submit, remind, begin review, reject, schedule pickup, mark picked up or close.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "submit",
+              "remind",
+              "begin_review",
+              "reject",
+              "schedule",
+              "picked_up",
+              "close"
+            ]
+          },
+          "pickupDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "id",
+          "action"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "amber",
+              "red",
+              "neutral"
+            ]
+          },
+          "reasonLine": {
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "pickupDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "urgency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "headerLine": {
+            "type": "string"
+          },
+          "supplierName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logistics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "qty": {
+                  "type": "number"
+                },
+                "qtyOf": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uom": {
+                  "type": "string"
+                },
+                "condition": {
+                  "type": "string"
+                },
+                "conditionNotes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "returnable": {
+                  "type": "string"
+                },
+                "returnableTone": {
+                  "type": "string",
+                  "enum": [
+                    "green",
+                    "amber",
+                    "red",
+                    "neutral"
+                  ]
+                },
+                "nonreturnableReason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "originalPrice": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unitCredit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lineTotal": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "description",
+                "reason",
+                "qty",
+                "qtyOf",
+                "uom",
+                "condition",
+                "conditionNotes",
+                "returnable",
+                "returnableTone",
+                "nonreturnableReason",
+                "originalPrice",
+                "unitCredit",
+                "lineTotal"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "money": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "subtotal": {
+                    "type": "string"
+                  },
+                  "restockingLabel": {
+                    "type": "string"
+                  },
+                  "restocking": {
+                    "type": "string"
+                  },
+                  "net": {
+                    "type": "string"
+                  },
+                  "pending": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "subtotal",
+                  "restockingLabel",
+                  "restocking",
+                  "net",
+                  "pending"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRemind": {
+                "type": "boolean"
+              },
+              "canBeginReview": {
+                "type": "boolean"
+              },
+              "canReview": {
+                "type": "boolean"
+              },
+              "canSchedule": {
+                "type": "boolean"
+              },
+              "canMarkPickedUp": {
+                "type": "boolean"
+              },
+              "canPrice": {
+                "type": "boolean"
+              },
+              "canClose": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canSubmit",
+              "canDelete",
+              "canRemind",
+              "canBeginReview",
+              "canReview",
+              "canSchedule",
+              "canMarkPickedUp",
+              "canPrice",
+              "canClose"
+            ],
+            "additionalProperties": false
+          },
+          "review": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requested": {
+                      "type": "number"
+                    },
+                    "uom": {
+                      "type": "string"
+                    },
+                    "flag": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "acceptedQty": {
+                      "type": "number"
+                    },
+                    "unitCredit": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "description",
+                    "detail",
+                    "requested",
+                    "uom",
+                    "flag",
+                    "reason",
+                    "acceptedQty",
+                    "unitCredit"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "qty": {
+                      "type": "number"
+                    },
+                    "unitPrice": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "description",
+                    "qty",
+                    "unitPrice"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "statusLabel",
+          "tone",
+          "reasonLine",
+          "itemCount",
+          "pickupDate",
+          "urgency",
+          "credit",
+          "projectId",
+          "projectName",
+          "headerLine",
+          "supplierName",
+          "createdByName",
+          "logistics",
+          "items",
+          "money",
+          "actions",
+          "review",
+          "pricing",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "reviewCrewHours",
       "method": "POST",
       "path": "/api/public/orders/$id/crew-hours",
@@ -42628,6 +45084,518 @@
           "history",
           "documentUrl",
           "actions",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "reviewReturn",
+      "method": "POST",
+      "path": "/api/public/returns/$id/review",
+      "file": "src/routes/api/public/returns.$id.review.ts",
+      "summary": "The supplier's decision on every item of a return with the credit it offers, which approves the return.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "returnable": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "acceptedQty": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "unitCredit": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "returnable",
+                "reason",
+                "acceptedQty",
+                "unitCredit"
+              ]
+            }
+          },
+          "restockingType": {
+            "type": "string",
+            "enum": [
+              "None",
+              "Percent",
+              "Flat"
+            ]
+          },
+          "restockingValue": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "items",
+          "restockingType",
+          "restockingValue"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "amber",
+              "red",
+              "neutral"
+            ]
+          },
+          "reasonLine": {
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "pickupDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "urgency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "headerLine": {
+            "type": "string"
+          },
+          "supplierName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logistics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "qty": {
+                  "type": "number"
+                },
+                "qtyOf": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uom": {
+                  "type": "string"
+                },
+                "condition": {
+                  "type": "string"
+                },
+                "conditionNotes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "returnable": {
+                  "type": "string"
+                },
+                "returnableTone": {
+                  "type": "string",
+                  "enum": [
+                    "green",
+                    "amber",
+                    "red",
+                    "neutral"
+                  ]
+                },
+                "nonreturnableReason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "originalPrice": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unitCredit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lineTotal": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "description",
+                "reason",
+                "qty",
+                "qtyOf",
+                "uom",
+                "condition",
+                "conditionNotes",
+                "returnable",
+                "returnableTone",
+                "nonreturnableReason",
+                "originalPrice",
+                "unitCredit",
+                "lineTotal"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "money": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "subtotal": {
+                    "type": "string"
+                  },
+                  "restockingLabel": {
+                    "type": "string"
+                  },
+                  "restocking": {
+                    "type": "string"
+                  },
+                  "net": {
+                    "type": "string"
+                  },
+                  "pending": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "subtotal",
+                  "restockingLabel",
+                  "restocking",
+                  "net",
+                  "pending"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "canSubmit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canRemind": {
+                "type": "boolean"
+              },
+              "canBeginReview": {
+                "type": "boolean"
+              },
+              "canReview": {
+                "type": "boolean"
+              },
+              "canSchedule": {
+                "type": "boolean"
+              },
+              "canMarkPickedUp": {
+                "type": "boolean"
+              },
+              "canPrice": {
+                "type": "boolean"
+              },
+              "canClose": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canSubmit",
+              "canDelete",
+              "canRemind",
+              "canBeginReview",
+              "canReview",
+              "canSchedule",
+              "canMarkPickedUp",
+              "canPrice",
+              "canClose"
+            ],
+            "additionalProperties": false
+          },
+          "review": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requested": {
+                      "type": "number"
+                    },
+                    "uom": {
+                      "type": "string"
+                    },
+                    "flag": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "acceptedQty": {
+                      "type": "number"
+                    },
+                    "unitCredit": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "description",
+                    "detail",
+                    "requested",
+                    "uom",
+                    "flag",
+                    "reason",
+                    "acceptedQty",
+                    "unitCredit"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "qty": {
+                      "type": "number"
+                    },
+                    "unitPrice": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "description",
+                    "qty",
+                    "unitPrice"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "statusLabel",
+          "tone",
+          "reasonLine",
+          "itemCount",
+          "pickupDate",
+          "urgency",
+          "credit",
+          "projectId",
+          "projectName",
+          "headerLine",
+          "supplierName",
+          "createdByName",
+          "logistics",
+          "items",
+          "money",
+          "actions",
+          "review",
+          "pricing",
           "url"
         ],
         "additionalProperties": false
@@ -60452,12 +63420,13 @@
     "src/lib/api-schemas/orders.ts": "sha256:e66a4f78e4d8d9f6340b20fb8e12447391079703415e73f8274e092f7bab673e",
     "src/lib/api-schemas/project-info.ts": "sha256:2ddd2f7441670cddc70b33c8bb8d276738284f1f0027c532cf67b10ee5ea869e",
     "src/lib/api-schemas/project-money.ts": "sha256:be8cf6d5a507b6ce0fe44442e1da79420c3458309bccbe6e65f39988592f2034",
-    "src/lib/api-schemas/project-overview.ts": "sha256:0975ad3858aff19404c203270e76f934958ce81e23e6e7bd6831c27e953f374a",
+    "src/lib/api-schemas/project-overview.ts": "sha256:86585e6e6c78dfc51541bd0620d1a0c1c4811207da238afe50beea256a7eb08a",
     "src/lib/api-schemas/projects.ts": "sha256:a96371b565c1f9eb2d3dc6e5d19fb278474df191c80acba9c2709f836f88ce4e",
     "src/lib/api-schemas/proposals.ts": "sha256:dc3e9d91d587834cf4c9bc2e27ae8dc895dbfadfb63ab5bf4ce16cf005180d59",
     "src/lib/api-schemas/purchase-order-create.ts": "sha256:61a8649fb1d5f5e40a802d4e0efd78735e3525cd6aae6aa626e7198ab7bed91c",
     "src/lib/api-schemas/purchase-orders.ts": "sha256:70f3eecd01826ecdcce1af2a7d77d5323e067523cd129fc2810ba965143a2c74",
     "src/lib/api-schemas/reports.ts": "sha256:17dcbc8fdbca093dd79c02730d6d9e5af593f1043ab778eb56c3a2117680dfe5",
+    "src/lib/api-schemas/returns.ts": "sha256:c4b546c583c064a31552a266b16a66c4090e7bd504a9047f797fecdab2c6c221",
     "src/lib/api-schemas/rfis.ts": "sha256:c545b00b1e8ddb1487f57ed82d118f33a209b768e417f7821f3b6731162de8d2",
     "src/lib/api-schemas/sov.ts": "sha256:d8b16aab035accdead861a75f399f05a6a3de403846d4fd80d9188a1ee8dd3a6",
     "src/lib/api-schemas/today.ts": "sha256:cf3854850e8726907f76ca6ba9672fc8c0874aa86fba23ef5903d5a40b181250",
@@ -60517,6 +63486,7 @@
     "src/lib/fieldReportView.ts": "sha256:40903d6404e5444c574c93212953dcce5c055d01e028e8fba7103142cd6eeac3",
     "src/lib/fieldReportsData.ts": "sha256:c68867267a83e56fbe0365e9d09db10c444d59aae4537e86fa38e6c506542de8",
     "src/lib/fixedWork.ts": "sha256:99c0515f86fdf9e39fffa742e84d5c40d24ed2caff329c27d148decda2724b1f",
+    "src/lib/formatPhone.ts": "sha256:0c006648b89c071507a53a29cce08571be744d8d0c38ebbea43f50608403fecd",
     "src/lib/generateCONumber.ts": "sha256:a2b7f4ad47b9341f412f9a847c27e59d120dee692316970564fb46c437c48b68",
     "src/lib/hardwareFunnel.ts": "sha256:6f033dc6662ee374f8cfba93d6a24a33c59c03f3af8dfc94a2ea7d6cf1d1dcf6",
     "src/lib/invoiceIntegrity.ts": "sha256:179ee5596359376332457944b64cff2f7b572321f8b2e1b972044beaf7896fe8",
@@ -60553,6 +63523,7 @@
     "src/lib/phone-proposals.server.ts": "sha256:fb9af67a73a292aa759aa2f73b25e66703833743f04cf58ee9bad7c4b703d321",
     "src/lib/phone-purchase-orders.server.ts": "sha256:c36920f06325765c0e41ea47fb769cb1646baea07df3aea954c7dc02e2cdeb00",
     "src/lib/phone-reports.server.ts": "sha256:d8521ce363b426fafc53cc14622687415e939cd8a2d6bc3c7fd60ba4a5e1eaa2",
+    "src/lib/phone-returns.server.ts": "sha256:5b305677d49be95ac54fa60c9bc5068e094cfb6688392ed4f67e9e6379414048",
     "src/lib/phone-rfis.server.ts": "sha256:141a34d9ada3cae51ea91cc53bdd0767d02994d6b150540d63edb87d85d4abc6",
     "src/lib/phone-sov.server.ts": "sha256:cf77b98291c10c1d1aea9bf7071d764ee9238f09d1bcf39edc9ea5b4e9bf1a2d",
     "src/lib/poQuantity.ts": "sha256:4b4121b8c41494ee522a4904ab9bbb7dc6d271bf39767a117b02a62328b3bd52",
@@ -60568,6 +63539,8 @@
     "src/lib/projectTeamView.ts": "sha256:02d11d181844025b88837518c2299c0edc9d2d990a1eaa3daaf583ebf96786a7",
     "src/lib/publicLinks.ts": "sha256:296f659eddb5b7827f69a6ebc88005c65042693cd5eaad288e50913c10c34a98",
     "src/lib/purchaseOrdersData.ts": "sha256:b226465aa45bb5b6d6bf5f5554b60fe6f946320b61ac3f9ebfca04fc727bca62",
+    "src/lib/returnView.ts": "sha256:05976e07214609475f121f6a4e31e97baa07ae190c25362c97333bd1f510b77b",
+    "src/lib/returnsData.ts": "sha256:6933200a02d0ba9522a5bc0c3242c71cc43f4cbdb7757374bbae51243a5e38f2",
     "src/lib/rfiView.ts": "sha256:e3bdd83d9f346ff2df9a01aba3de9530436d61753c387862cd4a0ec53f4b656f",
     "src/lib/scenarioSystems.ts": "sha256:8ff5c9da0c1711a2b789b2e7794f5412c91786b956925a59db8a135fc7accc87",
     "src/lib/sidebarAttention.ts": "sha256:a70c004aee161ff9e4072ee740a847d5a791fb805c6839ed2747dcdb224df0df",
@@ -60655,6 +63628,8 @@
     "src/routes/api/public/projects.$id.purchase-order-packs.ts": "sha256:ffeecc195e995627b6d174573d2c40d7e914bb8e2e4066cd6e236b0366e0c9cb",
     "src/routes/api/public/projects.$id.purchase-order-preview.ts": "sha256:57911808fbc54c48d89605faf07180accc0c7d4b0a679e74c40d816a271267b7",
     "src/routes/api/public/projects.$id.purchase-orders.ts": "sha256:67ddf1705b9cf05865ca5ec40b9ffd28501ec07eef7986544f1e5ac56346e282",
+    "src/routes/api/public/projects.$id.return-builder.ts": "sha256:af0c20fb051b9900f25b736ae7e579938030ba1615f986c9cbf707b4b71d190b",
+    "src/routes/api/public/projects.$id.returns.ts": "sha256:8cfff628a2b7d26605b8e2f98c89985f29c85c3f341202b6fcf4cc1c2aab5403",
     "src/routes/api/public/projects.$id.rfis.ts": "sha256:049e340583843c0de3597f68fc112349afc3c08dc18870e98c909d631bb065fe",
     "src/routes/api/public/projects.$id.schedule-invoice.ts": "sha256:1f5ca0176d5ff46b38a4da758ac423413bd4a805c394c5e0387a82f29688a10e",
     "src/routes/api/public/projects.$id.sov.ts": "sha256:cf31f95397326df02b42036af92c73c9e327d0896f6a5c29377d8fd7dae1aea5",
@@ -60670,6 +63645,10 @@
     "src/routes/api/public/purchase-orders.$id.ts": "sha256:a7ab7fcec03a0cd1009b980177d5974af08c397341e63e0b7f23574229f74373",
     "src/routes/api/public/reports.finishing-costs.ts": "sha256:94cf4a42ee03c8b11b6ded56242783758f82fb6faa862de83303f784e8882fd6",
     "src/routes/api/public/reports.ts": "sha256:5dceac4dc748219bd141e0c5d3ab72c9195b84e33df864e2b3c6bc6f2a563eb0",
+    "src/routes/api/public/returns.$id.action.ts": "sha256:a2c7f44aab7db38ccabe22e303d3eb85b09cc7c667db3c821c8549592deee183",
+    "src/routes/api/public/returns.$id.price.ts": "sha256:4ac17b62be51c06b04528d013f976089543f57fefedc1316b707eaf11a68122d",
+    "src/routes/api/public/returns.$id.review.ts": "sha256:95c60085e07c8bd4538c1c2795b01a774a875d7c3c9bdf2ba7d14c20ab7452dc",
+    "src/routes/api/public/returns.$id.ts": "sha256:8fc4dc002955aa2823b61d0fee1047a76b3badcf8f022d10186eecd31b23b29a",
     "src/routes/api/public/rfis.$id.answer.ts": "sha256:9c56953fe513ff285966511474e75136da6b14b4b32b0cfb08f46816ccd07a3b",
     "src/routes/api/public/rfis.$id.close.ts": "sha256:4ff2c18de8fece4af0e8bf71706a532a652c672320b3d6b74cf8ec07338448cf",
     "src/routes/api/public/rfis.$id.ts": "sha256:1428abba7b296dadd3967e7635b91094638a461f980e2c31762b6a9c1ea07e28",
@@ -60680,6 +63659,7 @@
     "src/types/changeOrder.ts": "sha256:71062beddb9297f1427c7dabaa20e9d05a10eb103fcedac07f74d87dfbe73984",
     "src/types/organization.ts": "sha256:6f92c9dd72f629104192959cbeeb68cca57cb639348dd1ec856640e8921be249",
     "src/types/poWizardV2.ts": "sha256:5edd7cee95195d3d360fac5c4e9591047746a364c754dc0d25124f3fad1fd998",
-    "src/types/purchaseOrder.ts": "sha256:fe33cc9d6cc21f3aa9dce7e495d7176423e81bef7b6f3715719a5593af4ddf13"
+    "src/types/purchaseOrder.ts": "sha256:fe33cc9d6cc21f3aa9dce7e495d7176423e81bef7b6f3715719a5593af4ddf13",
+    "src/types/return.ts": "sha256:885ba99d92f4a9fa09abf41a0db8f0d2c8ebd53824fd458e7d08483bfe19bcc3"
   }
 }

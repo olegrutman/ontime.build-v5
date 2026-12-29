@@ -1,6 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { ReturnStatusBadge } from './ReturnStatusBadge';
 import { Return, UrgencyType, URGENCY_COLORS } from '@/types/return';
+import { returnCardCredit, returnReasonLine } from '@/lib/returnView';
 import { Badge } from '@/components/ui/badge';
 import { Package, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
@@ -13,6 +14,7 @@ interface ReturnCardProps {
 
 export function ReturnCard({ returnData, onClick, canViewPricing }: ReturnCardProps) {
   const itemCount = returnData.return_items?.length ?? 0;
+  const credit = returnCardCredit(returnData, canViewPricing);
 
   return (
     <Card
@@ -27,7 +29,7 @@ export function ReturnCard({ returnData, onClick, canViewPricing }: ReturnCardPr
         </div>
 
         <p className="text-xs text-muted-foreground line-clamp-1">
-          {returnData.reason}{returnData.wrong_type ? ` – ${returnData.wrong_type}` : ''}
+          {returnReasonLine(returnData)}
         </p>
 
         <div className="flex items-center gap-2 flex-wrap text-xs text-muted-foreground">
@@ -48,9 +50,9 @@ export function ReturnCard({ returnData, onClick, canViewPricing }: ReturnCardPr
           )}
         </div>
 
-        {canViewPricing && ['SUBMITTED', 'SUPPLIER_REVIEW', 'APPROVED', 'PRICED', 'CLOSED'].includes(returnData.status) && returnData.net_credit_total > 0 && (
+        {credit && (
           <div className="text-xs font-medium text-state-approved-foreground">
-            {['PRICED', 'CLOSED'].includes(returnData.status) ? 'Net Credit' : 'Est. Credit'}: ${returnData.net_credit_total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            {credit.label}: ${credit.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
           </div>
         )}
       </CardContent>

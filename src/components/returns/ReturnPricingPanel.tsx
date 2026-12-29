@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { priceReturn } from '@/lib/returnsData';
+import { pricingItems, pricingReady, pricingSubtotal, returnTotals } from '@/lib/returnView';
 import { ReturnItem } from '@/types/return';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,7 +22,7 @@ export function ReturnPricingPanel({ returnId, items, projectId }: ReturnPricing
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const returnableItems = items.filter(i => i.returnable_flag === 'Yes');
+  const returnableItems = pricingItems(items);
 
   const [prices, setPrices] = useState<Record<string, number>>(() => {
     const m: Record<string, number> = {};
@@ -31,58 +33,13 @@ export function ReturnPricingPanel({ returnId, items, projectId }: ReturnPricing
   const [restockingType, setRestockingType] = useState<'Percent' | 'Flat' | 'None'>('None');
   const [restockingValue, setRestockingValue] = useState(0);
 
-  const creditSubtotal = returnableItems.reduce((sum, item) => {
-    const qty = item.accepted_qty ?? item.qty_requested;
-    return sum + (prices[item.id] || 0) * qty;
-  }, 0);
+  const { creditSubtotal, restockingTotal, netCredit } = returnTotals(pricingSubtotal(returnableItems, prices), restockingType, restockingValue);
 
-  const restockingTotal = restockingType === 'Percent'
-    ? creditSubtotal * (restockingValue / 100)
-    : restockingType === 'Flat'
-    ? restockingValue
-    : 0;
-
-  const netCredit = creditSubtotal - restockingTotal;
-
-  const canSubmit = returnableItems.every(i => prices[i.id]! > 0);
+  const canSubmit = pricingReady(returnableItems, prices);
 
   const priceMutation = useMutation({
     mutationFn: async () => {
-      // Update each line item price
-      for (const item of returnableItems) {
-        const unitPrice = prices[item.id] || 0;
-        const qty = item.accepted_qty ?? item.qty_requested;
-        const { data, error } = await supabase
-          .from('return_items')
-          .update({
-            credit_unit_price: unitPrice,
-            credit_line_total: unitPrice * qty,
-          })
-          .eq('id', item.id)
-          .select('id');
-        if (error) throw error;
-        if (!data || data.length === 0) {
-          throw new Error('Pricing blocked — you cannot edit credits for this return at its current status.');
-        }
-      }
-
-      // Update return totals and status
-      const { data, error } = await supabase
-        .from('returns')
-        .update({
-          credit_subtotal: creditSubtotal,
-          restocking_type: restockingType,
-          restocking_value: restockingValue,
-          restocking_total: restockingTotal,
-          net_credit_total: netCredit,
-          status: 'PRICED',
-        })
-        .eq('id', returnId)
-        .select('id');
-      if (error) throw error;
-      if (!data || data.length === 0) {
-        throw new Error('Pricing blocked — this return is not ready to be priced.');
-      }
+      await priceReturn(supabase, returnId, items, prices, { type: restockingType, value: restockingValue });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['return-detail', returnId] });
