@@ -14,13 +14,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useRFIs, type RFIRow } from '@/hooks/useRFIs';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-
-const STATUS_MAP: Record<string, { variant: 'healthy' | 'watch' | 'at_risk' | 'info' | 'neutral'; label: string }> = {
-  open: { variant: 'watch', label: 'Open' },
-  answered: { variant: 'healthy', label: 'Answered' },
-  closed: { variant: 'neutral', label: 'Closed' },
-  void: { variant: 'at_risk', label: 'Void' },
-};
+import { isRFIBlocking, rfiRights, rfiStatusMark } from '@/lib/rfiView';
 
 const URGENCY_BADGE: Record<string, string> = {
   critical: 'bg-destructive/10 text-destructive',
@@ -63,11 +57,9 @@ export default function RFIDetailPage() {
     );
   }
 
-  const canAnswer = rfi.status === 'open' && currentOrgId === rfi.submitted_to_org_id;
-  const canClose = rfi.status === 'answered';
-  const canVoid = rfi.status === 'open';
+  const { canAnswer, canClose, canVoid } = rfiRights(rfi, [currentOrgId]);
 
-  const pill = STATUS_MAP[rfi.status] ?? STATUS_MAP["open"];
+  const pill = rfiStatusMark(rfi.status);
 
   const handleAnswer = async () => {
     if (!answer.trim() || !user) return;
@@ -157,7 +149,7 @@ export default function RFIDetailPage() {
       </div>
 
       {/* Blocked COs banner */}
-      {blockedCOs.length > 0 && rfi.status !== 'answered' && rfi.status !== 'closed' && (
+      {blockedCOs.length > 0 && isRFIBlocking(rfi.status) && (
         <div className="bg-state-open-bg border border-state-open/30 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-2">
             <AlertTriangle className="h-4 w-4 text-state-open" />

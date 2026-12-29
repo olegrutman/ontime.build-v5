@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { formatInfoValue as formatDisplay } from '@/lib/projectInfoView';
 
 export type RowFieldType = 'text' | 'number' | 'currency' | 'percent' | 'date' | 'select' | 'boolean';
 
@@ -23,21 +24,6 @@ export interface EditableInfoRowProps {
   placeholder?: string | undefined;
   valueClassName?: string | undefined;
   mono?: boolean | undefined;
-}
-
-function formatDisplay(value: unknown, type: RowFieldType, options?: { value: string; label: string }[]): string {
-  if (value === null || value === undefined || value === '') return '—';
-  if (type === 'boolean') return value ? 'Yes' : 'No';
-  if (type === 'currency') return `$${Number(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  if (type === 'percent') return `${value}%`;
-  if (type === 'date') {
-    try { return new Date(value as string).toLocaleDateString(); } catch { return String(value); }
-  }
-  if (type === 'select' && options) {
-    return options.find(o => o.value === String(value))?.label ?? String(value);
-  }
-  if (type === 'number') return Number(value).toLocaleString();
-  return String(value);
 }
 
 export function EditableInfoRow({

@@ -1110,6 +1110,47 @@ export function addOrderMaterial(input: AddOrderMaterialInput): Promise<AddOrder
   return api.post<AddOrderMaterialOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/materials`, rest);
 }
 
+export interface AnswerRfiInput {
+  id: string;
+  answer: string;
+}
+export interface AnswerRfiOutput {
+  id: string;
+  number: string;
+  title: string;
+  question: string;
+  status: string;
+  statusLabel: string;
+  tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+  urgencyLabel: string | null;
+  fromCompany: string | null;
+  toCompany: string | null;
+  dueDate: string | null;
+  yourMove: boolean;
+  projectId: string;
+  projectName: string;
+  urgency: string;
+  askedAt: string | null;
+  answer: string | null;
+  answeredAt: string | null;
+  blockedOrders: {
+    id: string;
+    number: string;
+    title: string;
+  }[];
+  actions: {
+    canAnswer: boolean;
+    canClose: boolean;
+    canVoid: boolean;
+  };
+  url: string;
+}
+/** Answers an open RFI sent to the caller's company. */
+export function answerRfi(input: AnswerRfiInput): Promise<AnswerRfiOutput> {
+  const { id, ...rest } = input;
+  return api.post<AnswerRfiOutput>(`/api/public/rfis/${encodeURIComponent(String(id))}/answer`, rest).then((data) => _knownEnums(data, {"props":{"tone":{"enum":["green","amber","red","neutral"]}}}) as AnswerRfiOutput);
+}
+
 export interface ApproveInvoiceInput {
   id: string;
 }
@@ -1532,6 +1573,46 @@ export function browsePurchaseOrderCatalog(input: BrowsePurchaseOrderCatalogInpu
   return api.get<BrowsePurchaseOrderCatalogOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-order-catalog` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface CloseRfiInput {
+  id: string;
+}
+export interface CloseRfiOutput {
+  id: string;
+  number: string;
+  title: string;
+  question: string;
+  status: string;
+  statusLabel: string;
+  tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+  urgencyLabel: string | null;
+  fromCompany: string | null;
+  toCompany: string | null;
+  dueDate: string | null;
+  yourMove: boolean;
+  projectId: string;
+  projectName: string;
+  urgency: string;
+  askedAt: string | null;
+  answer: string | null;
+  answeredAt: string | null;
+  blockedOrders: {
+    id: string;
+    number: string;
+    title: string;
+  }[];
+  actions: {
+    canAnswer: boolean;
+    canClose: boolean;
+    canVoid: boolean;
+  };
+  url: string;
+}
+/** Closes an answered RFI. */
+export function closeRfi(input: CloseRfiInput): Promise<CloseRfiOutput> {
+  const { id, ...rest } = input;
+  return api.post<CloseRfiOutput>(`/api/public/rfis/${encodeURIComponent(String(id))}/close`, rest).then((data) => _knownEnums(data, {"props":{"tone":{"enum":["green","amber","red","neutral"]}}}) as CloseRfiOutput);
+}
+
 export interface ConfirmInvoicePaymentReceivedInput {
   id: string;
   date: string;
@@ -1712,6 +1793,51 @@ export interface CreatePurchaseOrderOutput {
 export function createPurchaseOrder(input: CreatePurchaseOrderInput): Promise<CreatePurchaseOrderOutput> {
   const { id, ...rest } = input;
   return api.post<CreatePurchaseOrderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-orders`, rest);
+}
+
+export interface CreateRfiInput {
+  id: string;
+  title: string;
+  question: string;
+  urgency: "low" | "normal" | "high" | "critical";
+  toCompanyId: string;
+  dueDate?: string | null;
+}
+export interface CreateRfiOutput {
+  id: string;
+  number: string;
+  title: string;
+  question: string;
+  status: string;
+  statusLabel: string;
+  tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+  urgencyLabel: string | null;
+  fromCompany: string | null;
+  toCompany: string | null;
+  dueDate: string | null;
+  yourMove: boolean;
+  projectId: string;
+  projectName: string;
+  urgency: string;
+  askedAt: string | null;
+  answer: string | null;
+  answeredAt: string | null;
+  blockedOrders: {
+    id: string;
+    number: string;
+    title: string;
+  }[];
+  actions: {
+    canAnswer: boolean;
+    canClose: boolean;
+    canVoid: boolean;
+  };
+  url: string;
+}
+/** Asks another company on the project a question. */
+export function createRfi(input: CreateRfiInput): Promise<CreateRfiOutput> {
+  const { id, ...rest } = input;
+  return api.post<CreateRfiOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/rfis`, rest).then((data) => _knownEnums(data, {"props":{"tone":{"enum":["green","amber","red","neutral"]}}}) as CreateRfiOutput);
 }
 
 export interface DecideFieldReportItemInput {
@@ -2729,6 +2855,48 @@ export function getProject(input: GetProjectInput): Promise<GetProjectOutput> {
   return api.get<GetProjectOutput>(`/api/public/projects/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"money":{"anyOf":{"object":{"props":{"health":{"enum":["green","amber","red","neutral"]}}}}},"nextAction":{"anyOf":{"object":{"props":{"tone":{"enum":["urgent","normal","neutral"]},"opens":{"enum":["order","invoice","project"]}}}}}}}) as GetProjectOutput);
 }
 
+export interface GetProjectInfoInput {
+  id: string;
+}
+export interface GetProjectInfoOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  location: string;
+  tags: {
+    label: string;
+    isStatus: boolean;
+  }[];
+  stats: {
+    label: string;
+    value: string;
+    mono: boolean;
+  }[];
+  subtitle: string;
+  cards: {
+    title: string;
+    count: string;
+    rows: {
+      label: string;
+      value: string;
+    }[];
+    missing: string[];
+    chips: {
+      label: string;
+      on: boolean;
+    }[];
+    empty: string | null;
+    note: string | null;
+  }[];
+  url: string;
+}
+/** Project Info as the website's card reads it: details, building, the caller's own agreements, scope answers and team. */
+export function getProjectInfo(input: GetProjectInfoInput): Promise<GetProjectInfoOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetProjectInfoOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/info` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetProjectOverviewInput {
   id: string;
   today: string;
@@ -2837,6 +3005,33 @@ export interface GetProjectOverviewOutput {
 export function getProjectOverview(input: GetProjectOverviewInput): Promise<GetProjectOverviewOutput> {
   const { id, ...rest } = input;
   return api.get<GetProjectOverviewOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/overview` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"project":{"props":{"headerHealth":{"anyOf":{"string":{"enum":["healthy","watch","at_risk"]}}}}},"hero":{"anyOf":{"object":{"props":{"health":{"enum":["green","amber","red","neutral"]},"stats":{"items":{"props":{"tone":{"enum":["pos","neg","neutral"]}}}}}}}},"attention":{"items":{"props":{"tone":{"enum":["green","amber","red","neutral"]},"opens":{"enum":["invoices","website"]}}}},"field":{"anyOf":{"object":{"props":{"row":{"props":{"tone":{"enum":["attention","done","quiet"]},"pulse":{"items":{"props":{"status":{"enum":["blocker","pending","released","draft","none"]}}}},"action":{"enum":["review","continue_draft","view_report","new_report","none"]}}}}}}},"cards":{"items":{"props":{"pills":{"items":{"props":{"tone":{"enum":["green","amber","red","neutral"]}}}}}}},"menu":{"items":{"props":{"items":{"items":{"props":{"opens":{"enum":["overview","invoices","website"]}}}}}}}}}) as GetProjectOverviewOutput);
+}
+
+export interface GetProjectTeamInput {
+  id: string;
+}
+export interface GetProjectTeamOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  subtitle: string;
+  members: {
+    id: string;
+    role: string;
+    name: string;
+    invited: boolean;
+    carriesMaterials: boolean;
+    canResend: boolean;
+  }[];
+  materials: string | null;
+  supplier: string | null;
+  url: string;
+}
+/** The companies invited to or on a project, who provides materials and the designated supplier. */
+export function getProjectTeam(input: GetProjectTeamInput): Promise<GetProjectTeamOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetProjectTeamOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/team` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetPurchaseOrderInput {
@@ -3484,6 +3679,46 @@ export function getReport(input: GetReportInput): Promise<GetReportOutput> {
   return api.get<GetReportOutput>(`/api/public/reports` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetRfiInput {
+  id: string;
+}
+export interface GetRfiOutput {
+  id: string;
+  number: string;
+  title: string;
+  question: string;
+  status: string;
+  statusLabel: string;
+  tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+  urgencyLabel: string | null;
+  fromCompany: string | null;
+  toCompany: string | null;
+  dueDate: string | null;
+  yourMove: boolean;
+  projectId: string;
+  projectName: string;
+  urgency: string;
+  askedAt: string | null;
+  answer: string | null;
+  answeredAt: string | null;
+  blockedOrders: {
+    id: string;
+    number: string;
+    title: string;
+  }[];
+  actions: {
+    canAnswer: boolean;
+    canClose: boolean;
+    canVoid: boolean;
+  };
+  url: string;
+}
+/** One RFI with its answer, the orders it holds up and what the caller may do with it. */
+export function getRfi(input: GetRfiInput): Promise<GetRfiOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetRfiOutput>(`/api/public/rfis/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"tone":{"enum":["green","amber","red","neutral"]}}}) as GetRfiOutput);
+}
+
 export interface GetTodayOutput {
   items: {
     id: string;
@@ -3715,6 +3950,50 @@ export interface ListProjectPurchaseOrdersOutput {
 export function listProjectPurchaseOrders(input: ListProjectPurchaseOrdersInput): Promise<ListProjectPurchaseOrdersOutput> {
   const { id, ...rest } = input;
   return api.get<ListProjectPurchaseOrdersOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-orders` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ListProjectRfisInput {
+  id: string;
+}
+export interface ListProjectRfisOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  rfis: {
+    id: string;
+    number: string;
+    title: string;
+    question: string;
+    status: string;
+    statusLabel: string;
+    tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+    urgencyLabel: string | null;
+    fromCompany: string | null;
+    toCompany: string | null;
+    dueDate: string | null;
+    yourMove: boolean;
+  }[];
+  filters: {
+    key: string;
+    label: string;
+    count: number;
+  }[];
+  canCreate: boolean;
+  recipients: {
+    id: string;
+    name: string;
+  }[];
+  urgencies: {
+    value: string;
+    label: string;
+  }[];
+  url: string;
+}
+/** A project's RFIs, newest first, with the status tabs and the companies a new one can go to. */
+export function listProjectRfis(input: ListProjectRfisInput): Promise<ListProjectRfisOutput> {
+  const { id, ...rest } = input;
+  return api.get<ListProjectRfisOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/rfis` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"rfis":{"items":{"props":{"tone":{"enum":["green","amber","red","neutral"]}}}}}}) as ListProjectRfisOutput);
 }
 
 export interface ListProjectsOutput {
@@ -4884,6 +5163,34 @@ export interface RemoveOrderMaterialOutput {
 export function removeOrderMaterial(input: RemoveOrderMaterialInput): Promise<RemoveOrderMaterialOutput> {
   const { id, rowId, ...rest } = input;
   return api.delete<RemoveOrderMaterialOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/materials/${encodeURIComponent(String(rowId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ResendProjectInvitationInput {
+  id: string;
+  memberId: string;
+}
+export interface ResendProjectInvitationOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  subtitle: string;
+  members: {
+    id: string;
+    role: string;
+    name: string;
+    invited: boolean;
+    carriesMaterials: boolean;
+    canResend: boolean;
+  }[];
+  materials: string | null;
+  supplier: string | null;
+  url: string;
+}
+/** Sends an unanswered project invitation again. */
+export function resendProjectInvitation(input: ResendProjectInvitationInput): Promise<ResendProjectInvitationOutput> {
+  const { id, ...rest } = input;
+  return api.post<ResendProjectInvitationOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/team`, rest);
 }
 
 export interface ReviewCrewHoursInput {
@@ -7130,4 +7437,44 @@ export interface UpdatePurchaseOrderOutput {
 export function updatePurchaseOrder(input: UpdatePurchaseOrderInput): Promise<UpdatePurchaseOrderOutput> {
   const { id, ...rest } = input;
   return api.put<UpdatePurchaseOrderOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/edit`, rest);
+}
+
+export interface VoidRfiInput {
+  id: string;
+}
+export interface VoidRfiOutput {
+  id: string;
+  number: string;
+  title: string;
+  question: string;
+  status: string;
+  statusLabel: string;
+  tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+  urgencyLabel: string | null;
+  fromCompany: string | null;
+  toCompany: string | null;
+  dueDate: string | null;
+  yourMove: boolean;
+  projectId: string;
+  projectName: string;
+  urgency: string;
+  askedAt: string | null;
+  answer: string | null;
+  answeredAt: string | null;
+  blockedOrders: {
+    id: string;
+    number: string;
+    title: string;
+  }[];
+  actions: {
+    canAnswer: boolean;
+    canClose: boolean;
+    canVoid: boolean;
+  };
+  url: string;
+}
+/** Voids an open RFI; it cannot be reopened. */
+export function voidRfi(input: VoidRfiInput): Promise<VoidRfiOutput> {
+  const { id, ...rest } = input;
+  return api.post<VoidRfiOutput>(`/api/public/rfis/${encodeURIComponent(String(id))}/void`, rest).then((data) => _knownEnums(data, {"props":{"tone":{"enum":["green","amber","red","neutral"]}}}) as VoidRfiOutput);
 }

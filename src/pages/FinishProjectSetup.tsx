@@ -19,6 +19,7 @@ import { isInfoCreator, ownInfoContracts, infoContractValue, canEditInfoContract
 import { OrgType } from '@/types/organization';
 import { useSetupWizardV2 } from '@/hooks/useSetupWizardV2';
 import { EditableInfoRow, type RowFieldType } from '@/components/project-setup/EditableInfoRow';
+import { INFO_FEATURES, infoApprovalFields, infoBuildingFields, infoCompleteness, infoContractLabel, infoDetailFields, infoFinancialFields, infoLocation, infoMoney, infoStats, infoSubtitle, infoTags, type InfoField } from '@/lib/projectInfoView';
 
 import { BuildingTypeSelector } from '@/components/setup-wizard-v2/BuildingTypeSelector';
 import { ScopeQuestionsPanel } from '@/components/setup-wizard-v2/ScopeQuestionsPanel';
@@ -507,7 +508,7 @@ export default function FinishProjectSetup() {
     const addr = (p.address && typeof p.address === 'object') ? p.address : null;
 
     const visibleContracts = ownInfoContracts(ctx.contracts, currentOrgId);
-    const fmt$ = (n: number | null | undefined) => `$${Number(n || 0).toLocaleString()}`;
+    const fmt$ = infoMoney;
 
     const invalidate = () => qc.invalidateQueries({ queryKey: ['finish_setup_ctx', projectId, currentOrgId] });
 
@@ -549,101 +550,25 @@ export default function FinishProjectSetup() {
       invalidate();
     };
 
-    const opts = (arr: string[]) => arr.map(v => ({ value: v, label: v.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) }));
-    const projectTypeOpts = opts(['residential', 'commercial', 'mixed_use', 'Remodel / T&M']);
-    const buildTypeOpts = opts(['new_construction', 'renovation', 'addition']);
-    const contractModeOpts = [{ value: 'fixed', label: 'Fixed Price' }, { value: 'tm', label: 'T&M / Remodel' }];
-    const statusOpts = opts(['draft', 'setup', 'active', 'on_hold', 'closed', 'archived']);
-    const homeTypeOpts = opts(['custom_home', 'track_home', 'townhomes', 'apartments_mf', 'hotel_hospitality', 'senior_living']);
-    const foundationOpts = ['Slab', 'Crawl', 'Basement', 'Pier'].map(v => ({ value: v, label: v }));
-    const garageOpts = opts(['attached', 'detached', 'none']);
-    const markupVisOpts = opts(['hidden', 'summary', 'detailed']);
-
-    const has = (v: any) => v !== null && v !== undefined && v !== '' && v !== 0;
     const F = (filled: boolean, node: React.ReactElement) => ({ filled, node: React.cloneElement(node as React.ReactElement<Record<string, unknown>>, { locked: !canEditProjectInfo, lockReason: 'Only the project creator can edit project information' }) });
-    const prettify = (v?: string | null) => (v ? String(v).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : null);
     const team = (teamData || []) as any[];
-    const contractTotal = infoContractValue(visibleContracts, currentOrgId, creatorOrgType);
-    const location = [addr?.street, p.city, p.state, p.zip].filter(Boolean).join(', ');
+    const src = { project: p, scope: s };
+    // Each field's label, value and "filled" rule come from the shared list; this page adds where it saves.
+    const row = (f: InfoField) => F(f.filled, <EditableInfoRow label={f.label} value={f.value} type={f.type} options={f.options} mono={f.mono} placeholder={f.placeholder}
+      onSave={f.source === 'project' ? saveProject(f.key) : f.source === 'scope' ? saveScope(f.key) : saveAddress(f.key as 'street' | 'city' | 'state' | 'zip')} />);
+    const location = infoLocation(src);
 
-    const detailFields = [
-      F(has(p.name), <EditableInfoRow label="Name" value={p.name} type="text" onSave={saveProject('name')} />),
-      F(has(p.status), <EditableInfoRow label="Status" value={p.status} type="select" options={statusOpts} onSave={saveProject('status')} />),
-      F(true, <EditableInfoRow label="Contract Mode" value={p.contract_mode || 'fixed'} type="select" options={contractModeOpts} onSave={saveProject('contract_mode')} />),
-      F(has(p.project_type), <EditableInfoRow label="Project Type" value={p.project_type} type="select" options={projectTypeOpts} onSave={saveProject('project_type')} />),
-      F(has(p.build_type), <EditableInfoRow label="Build Type" value={p.build_type} type="select" options={buildTypeOpts} onSave={saveProject('build_type')} />),
-      F(has(p.start_date), <EditableInfoRow label="Start Date" value={p.start_date} type="date" onSave={saveProject('start_date')} />),
-      F(has(addr?.street), <EditableInfoRow label="Street" value={addr?.street ?? ''} type="text" onSave={saveAddress('street')} placeholder="123 Main St" />),
-      F(has(p.city), <EditableInfoRow label="City" value={p.city} type="text" onSave={saveAddress('city')} />),
-      F(has(p.state), <EditableInfoRow label="State" value={p.state} type="text" onSave={saveAddress('state')} />),
-      F(has(p.zip), <EditableInfoRow label="Zip" value={p.zip} type="text" onSave={saveAddress('zip')} />),
-      F(has(p.description), <EditableInfoRow label="Description" value={p.description} type="text" onSave={saveProject('description')} />),
-    ];
-
-    const buildingFields = [
-      F(has(s?.home_type), <EditableInfoRow label="Building Type" value={s?.home_type} type="select" options={homeTypeOpts} onSave={saveScope('home_type')} />),
-      F(has(s?.stories ?? s?.floors), <EditableInfoRow label="Stories" value={s?.stories ?? s?.floors} type="number" onSave={saveScope('stories')} />),
-      F(has(s?.total_sqft), <EditableInfoRow label="Total Sqft" value={s?.total_sqft} type="number" mono onSave={saveScope('total_sqft')} />),
-      F(has(s?.foundation_type), <EditableInfoRow label="Foundation" value={s?.foundation_type} type="select" options={foundationOpts} onSave={saveScope('foundation_type')} />),
-      ...(s?.foundation_type === 'Basement' ? [
-        F(has(s?.basement_type), <EditableInfoRow label="Basement Type" value={s?.basement_type} type="text" onSave={saveScope('basement_type')} />),
-        F(has(s?.basement_finish), <EditableInfoRow label="Basement Finish" value={s?.basement_finish} type="text" onSave={saveScope('basement_finish')} />),
-      ] : []),
-      F(has(s?.construction_type), <EditableInfoRow label="Construction" value={s?.construction_type} type="text" onSave={saveScope('construction_type')} />),
-      F(has(s?.framing_method), <EditableInfoRow label="Framing" value={s?.framing_method} type="text" onSave={saveScope('framing_method')} />),
-      F(has(s?.roof_type), <EditableInfoRow label="Roof Type" value={s?.roof_type} type="text" onSave={saveScope('roof_type')} />),
-      F(has(s?.stairs_type), <EditableInfoRow label="Stairs" value={s?.stairs_type} type="text" onSave={saveScope('stairs_type')} />),
-      F(has(s?.num_buildings), <EditableInfoRow label="# Buildings" value={s?.num_buildings} type="number" onSave={saveScope('num_buildings')} />),
-      F(has(s?.num_units), <EditableInfoRow label="# Units" value={s?.num_units} type="number" onSave={saveScope('num_units')} />),
-      F(has(s?.stories_per_unit), <EditableInfoRow label="Stories / Unit" value={s?.stories_per_unit} type="number" onSave={saveScope('stories_per_unit')} />),
-      F(!!s?.has_shared_walls, <EditableInfoRow label="Shared Walls" value={!!s?.has_shared_walls} type="boolean" onSave={saveScope('has_shared_walls')} />),
-      F(has(s?.bedrooms), <EditableInfoRow label="Bedrooms" value={s?.bedrooms} type="number" onSave={saveScope('bedrooms')} />),
-      F(has(s?.bathrooms), <EditableInfoRow label="Bathrooms" value={s?.bathrooms} type="number" onSave={saveScope('bathrooms')} />),
-      F(has(s?.garage_type), <EditableInfoRow label="Garage" value={s?.garage_type} type="select" options={garageOpts} onSave={saveScope('garage_type')} />),
-      F(has(s?.garage_cars), <EditableInfoRow label="Garage Cars" value={s?.garage_cars} type="number" onSave={saveScope('garage_cars')} />),
-      F(has(s?.lot_size_acres), <EditableInfoRow label="Lot (acres)" value={s?.lot_size_acres} type="number" onSave={saveScope('lot_size_acres')} />),
-      F(has(s?.scope_description), <EditableInfoRow label="Scope Notes" value={s?.scope_description} type="text" onSave={saveScope('scope_description')} />),
-    ];
-
-    const features: { key: string; label: string }[] = [
-      { key: 'has_elevator', label: 'Elevator' }, { key: 'has_roof_deck', label: 'Roof Deck' },
-      { key: 'has_covered_porches', label: 'Covered Porches' }, { key: 'has_balconies', label: 'Balconies' },
-      { key: 'decking_included', label: 'Decking' }, { key: 'siding_included', label: 'Siding' },
-      { key: 'fascia_included', label: 'Fascia' }, { key: 'soffit_included', label: 'Soffit' },
-      { key: 'windows_included', label: 'Windows' }, { key: 'ext_doors_included', label: 'Exterior Doors' },
-      { key: 'wrb_included', label: 'WRB / Housewrap' }, { key: 'decorative_included', label: 'Decorative' },
-    ];
+    const detailFields = infoDetailFields(src).map(row);
+    const buildingFields = infoBuildingFields(src).map(row);
+    const features = INFO_FEATURES;
     const featuresOn = features.filter(f => !!s?.[f.key]).length;
-
-    const financialFields = [
-      F(true, <EditableInfoRow label="Sales Tax" value={p.sales_tax_rate} type="percent" mono onSave={saveProject('sales_tax_rate')} />),
-      F(has(p.tax_jurisdiction_label), <EditableInfoRow label="Tax Jurisdiction" value={p.tax_jurisdiction_label} type="text" onSave={saveProject('tax_jurisdiction_label')} />),
-      F(true, <EditableInfoRow label="Labor Taxable" value={!!p.labor_taxable} type="boolean" onSave={saveProject('labor_taxable')} />),
-      ...(isGC ? [F(true, <EditableInfoRow label="Retainage" value={p.retainage_percent} type="percent" mono onSave={saveProject('retainage_percent')} />),
-      F(has(p.retainage_release_trigger), <EditableInfoRow label="Retainage Release" value={p.retainage_release_trigger} type="text" onSave={saveProject('retainage_release_trigger')} />),
-      F(true, <EditableInfoRow label="Mobilization" value={!!p.mobilization_enabled} type="boolean" onSave={saveProject('mobilization_enabled')} />),
-      F(true, <EditableInfoRow label="Markup Visibility" value={p.tc_markup_visibility} type="select" options={markupVisOpts} onSave={saveProject('tc_markup_visibility')} />)] : []),
-    ];
-
-    const approvalFields = [
-      F(has(p.owner_approval_threshold), <EditableInfoRow label="Owner Threshold" value={p.owner_approval_threshold} type="currency" mono onSave={saveProject('owner_approval_threshold')} />),
-      F(has(p.owner_approval_email), <EditableInfoRow label="Owner Email" value={p.owner_approval_email} type="text" onSave={saveProject('owner_approval_email')} />),
-      F(true, <EditableInfoRow label="Architect Approval" value={!!p.architect_approval_required} type="boolean" onSave={saveProject('architect_approval_required')} />),
-      F(has(p.architect_approval_email), <EditableInfoRow label="Architect Email" value={p.architect_approval_email} type="text" onSave={saveProject('architect_approval_email')} />),
-      F(true, <EditableInfoRow label="Photos on Submit" value={!!p.require_photos_on_submit} type="boolean" onSave={saveProject('require_photos_on_submit')} />),
-    ];
+    const financialFields = infoFinancialFields(src, isGC).map(row);
+    const approvalFields = infoApprovalFields(src).map(row);
 
     const allFields = [...detailFields, ...buildingFields, ...financialFields, ...(isGC ? approvalFields : [])];
-    const completeness = Math.round((allFields.filter(f => f.filled).length / allFields.length) * 100);
-
-    const stats: { label: string; value: string; mono?: boolean | undefined }[] = [
-      { label: isGC ? 'Owner contract' : creatorOrgType === 'SUPPLIER' ? 'Supply contract' : 'Your contract', value: contractTotal !== null ? fmt$(contractTotal) : '—', mono: true },
-      { label: 'Building', value: [prettify(s?.home_type), (s?.stories ?? s?.floors) ? `${s?.stories ?? s?.floors} story` : null].filter(Boolean).join(' · ') || '—' },
-      { label: 'Size', value: s?.total_sqft ? `${Number(s.total_sqft).toLocaleString()} sq ft` : '—', mono: true },
-      { label: 'Start', value: p.start_date ? new Date(p.start_date + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—' },
-      { label: 'Team', value: `${team.length} ${team.length === 1 ? 'company' : 'companies'}` },
-      { label: 'Info complete', value: `${completeness}%`, mono: true },
-    ];
+    const completeness = infoCompleteness(allFields);
+    const tags = infoTags(src);
+    const stats = infoStats(src, { contracts: visibleContracts, orgId: currentOrgId, orgType: creatorOrgType, teamCount: team.length, completeness });
     const statIcons = [Wallet, Home, Ruler, CalendarDays, Users, CircleCheck];
 
     return (
@@ -667,8 +592,8 @@ export default function FinishProjectSetup() {
                     <p className="text-sm text-command-muted mt-1 flex items-start gap-1.5"><MapPin className="h-4 w-4 shrink-0 mt-0.5" /><span className="min-w-0 break-words">{location || 'No address yet'}</span></p>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {[prettify(p.status), p.contract_mode === 'tm' ? 'T&M / Remodel' : 'Fixed Price', prettify(p.project_type), prettify(p.build_type)].filter(Boolean).map(t => (
-                      <span key={t as string} className={cn('max-w-full break-words text-[10px] font-bold px-2 py-1 rounded-md uppercase tracking-normal border', t === prettify(p.status) ? 'bg-state-approved-bg text-state-approved border-state-approved/30' : 'bg-command-foreground/10 text-command-foreground border-command-border')}>{t}</span>
+                    {tags.map(t => (
+                      <span key={t.label} className={cn('max-w-full break-words text-[10px] font-bold px-2 py-1 rounded-md uppercase tracking-normal border', t.isStatus ? 'bg-state-approved-bg text-state-approved border-state-approved/30' : 'bg-command-foreground/10 text-command-foreground border-command-border')}>{t.label}</span>
                     ))}
                   </div>
                 </div>
@@ -683,7 +608,7 @@ export default function FinishProjectSetup() {
                     </div>
                   );})}
                 </div>
-                <p className="text-[11px] text-command-muted mt-3">{canEditProjectInfo ? 'Project creator' : 'Read-only · Project details are managed by the creator'}</p>
+                <p className="text-[11px] text-command-muted mt-3">{infoSubtitle(canEditProjectInfo)}</p>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -727,7 +652,7 @@ export default function FinishProjectSetup() {
                   <div className="divide-y divide-border/40 px-1">
                     {visibleContracts.map(c => (
                       <div key={c.id}>
-                        <EditableInfoRow label={`${c.from_org?.name || c.from_role} → ${c.to_org?.name || c.to_role}`}
+                        <EditableInfoRow label={infoContractLabel(c)}
                           value={c.contract_sum} type="currency" mono
                           display={<span className="font-mono">{fmt$(c.contract_sum)}</span>}
                           onSave={saveContract(c.id, 'contract_sum')}

@@ -25,9 +25,7 @@ export type RFIRow = {
   submitted_to_org?: { name: string } | null | undefined;
 };
 
-export function isRFIBlocking(status: string | null | undefined) {
-  return status !== 'answered' && status !== 'closed';
-}
+export { isRFIBlocking } from '@/lib/rfiView';
 
 export function useLinkedRFI(rfiId: string | null | undefined) {
   const queryClient = useQueryClient();

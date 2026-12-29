@@ -6842,6 +6842,229 @@
       }
     },
     {
+      "name": "answerRfi",
+      "method": "POST",
+      "path": "/api/public/rfis/$id/answer",
+      "file": "src/routes/api/public/rfis.$id.answer.ts",
+      "summary": "Answers an open RFI sent to the caller's company.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "id",
+          "answer"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "amber",
+              "red",
+              "neutral"
+            ]
+          },
+          "urgencyLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fromCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dueDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yourMove": {
+            "type": "boolean"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "urgency": {
+            "type": "string"
+          },
+          "askedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answeredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blockedOrders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "canAnswer": {
+                "type": "boolean"
+              },
+              "canClose": {
+                "type": "boolean"
+              },
+              "canVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canAnswer",
+              "canClose",
+              "canVoid"
+            ],
+            "additionalProperties": false
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "question",
+          "status",
+          "statusLabel",
+          "tone",
+          "urgencyLabel",
+          "fromCompany",
+          "toCompany",
+          "dueDate",
+          "yourMove",
+          "projectId",
+          "projectName",
+          "urgency",
+          "askedAt",
+          "answer",
+          "answeredAt",
+          "blockedOrders",
+          "actions",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "approveInvoice",
       "method": "POST",
       "path": "/api/public/invoices/$id/approve",
@@ -9410,6 +9633,223 @@
       }
     },
     {
+      "name": "closeRfi",
+      "method": "POST",
+      "path": "/api/public/rfis/$id/close",
+      "file": "src/routes/api/public/rfis.$id.close.ts",
+      "summary": "Closes an answered RFI.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "amber",
+              "red",
+              "neutral"
+            ]
+          },
+          "urgencyLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fromCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dueDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yourMove": {
+            "type": "boolean"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "urgency": {
+            "type": "string"
+          },
+          "askedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answeredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blockedOrders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "canAnswer": {
+                "type": "boolean"
+              },
+              "canClose": {
+                "type": "boolean"
+              },
+              "canVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canAnswer",
+              "canClose",
+              "canVoid"
+            ],
+            "additionalProperties": false
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "question",
+          "status",
+          "statusLabel",
+          "tone",
+          "urgencyLabel",
+          "fromCompany",
+          "toCompany",
+          "dueDate",
+          "yourMove",
+          "projectId",
+          "projectName",
+          "urgency",
+          "askedAt",
+          "answer",
+          "answeredAt",
+          "blockedOrders",
+          "actions",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "confirmInvoicePaymentReceived",
       "method": "POST",
       "path": "/api/public/invoices/$id/payment-received",
@@ -10340,6 +10780,261 @@
           "number",
           "message",
           "sent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createRfi",
+      "method": "POST",
+      "path": "/api/public/projects/$id/rfis",
+      "file": "src/routes/api/public/projects.$id.rfis.ts",
+      "summary": "Asks another company on the project a question.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "urgency": {
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high",
+              "critical"
+            ]
+          },
+          "toCompanyId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "dueDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "question",
+          "urgency",
+          "toCompanyId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "amber",
+              "red",
+              "neutral"
+            ]
+          },
+          "urgencyLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fromCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dueDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yourMove": {
+            "type": "boolean"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "urgency": {
+            "type": "string"
+          },
+          "askedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answeredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blockedOrders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "canAnswer": {
+                "type": "boolean"
+              },
+              "canClose": {
+                "type": "boolean"
+              },
+              "canVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canAnswer",
+              "canClose",
+              "canVoid"
+            ],
+            "additionalProperties": false
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "question",
+          "status",
+          "statusLabel",
+          "tone",
+          "urgencyLabel",
+          "fromCompany",
+          "toCompany",
+          "dueDate",
+          "yourMove",
+          "projectId",
+          "projectName",
+          "urgency",
+          "askedAt",
+          "answer",
+          "answeredAt",
+          "blockedOrders",
+          "actions",
+          "url"
         ],
         "additionalProperties": false
       }
@@ -16468,6 +17163,201 @@
       }
     },
     {
+      "name": "getProjectInfo",
+      "method": "GET",
+      "path": "/api/public/projects/$id/info",
+      "file": "src/routes/api/public/projects.$id.info.ts",
+      "summary": "Project Info as the website's card reads it: details, building, the caller's own agreements, scope answers and team.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "location": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "isStatus": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "label",
+                "isStatus"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "stats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "mono": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "label",
+                "value",
+                "mono"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "string"
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "missing": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "chips": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "on": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "on"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "empty": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "title",
+                "count",
+                "rows",
+                "missing",
+                "chips",
+                "empty",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "location",
+          "tags",
+          "stats",
+          "subtitle",
+          "cards",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getProjectOverview",
       "method": "GET",
       "path": "/api/public/projects/$id/overview",
@@ -17125,6 +18015,124 @@
           "cards",
           "menu",
           "companies"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getProjectTeam",
+      "method": "GET",
+      "path": "/api/public/projects/$id/team",
+      "file": "src/routes/api/public/projects.$id.team.ts",
+      "summary": "The companies invited to or on a project, who provides materials and the designated supplier.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "invited": {
+                  "type": "boolean"
+                },
+                "carriesMaterials": {
+                  "type": "boolean"
+                },
+                "canResend": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "role",
+                "name",
+                "invited",
+                "carriesMaterials",
+                "canResend"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "materials": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "supplier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "subtitle",
+          "members",
+          "materials",
+          "supplier",
+          "url"
         ],
         "additionalProperties": false
       }
@@ -20705,6 +21713,223 @@
       }
     },
     {
+      "name": "getRfi",
+      "method": "GET",
+      "path": "/api/public/rfis/$id",
+      "file": "src/routes/api/public/rfis.$id.ts",
+      "summary": "One RFI with its answer, the orders it holds up and what the caller may do with it.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "amber",
+              "red",
+              "neutral"
+            ]
+          },
+          "urgencyLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fromCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dueDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yourMove": {
+            "type": "boolean"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "urgency": {
+            "type": "string"
+          },
+          "askedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answeredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blockedOrders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "canAnswer": {
+                "type": "boolean"
+              },
+              "canClose": {
+                "type": "boolean"
+              },
+              "canVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canAnswer",
+              "canClose",
+              "canVoid"
+            ],
+            "additionalProperties": false
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "question",
+          "status",
+          "statusLabel",
+          "tone",
+          "urgencyLabel",
+          "fromCompany",
+          "toCompany",
+          "dueDate",
+          "yourMove",
+          "projectId",
+          "projectName",
+          "urgency",
+          "askedAt",
+          "answer",
+          "answeredAt",
+          "blockedOrders",
+          "actions",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getToday",
       "method": "GET",
       "path": "/api/public/today",
@@ -21898,6 +23123,226 @@
           "groups",
           "filters",
           "orders"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listProjectRfis",
+      "method": "GET",
+      "path": "/api/public/projects/$id/rfis",
+      "file": "src/routes/api/public/projects.$id.rfis.ts",
+      "summary": "A project's RFIs, newest first, with the status tabs and the companies a new one can go to.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "rfis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "statusLabel": {
+                  "type": "string"
+                },
+                "tone": {
+                  "type": "string",
+                  "enum": [
+                    "green",
+                    "amber",
+                    "red",
+                    "neutral"
+                  ]
+                },
+                "urgencyLabel": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fromCompany": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "toCompany": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "dueDate": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "yourMove": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "title",
+                "question",
+                "status",
+                "statusLabel",
+                "tone",
+                "urgencyLabel",
+                "fromCompany",
+                "toCompany",
+                "dueDate",
+                "yourMove"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "canCreate": {
+            "type": "boolean"
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "urgencies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "rfis",
+          "filters",
+          "canCreate",
+          "recipients",
+          "urgencies",
+          "url"
         ],
         "additionalProperties": false
       }
@@ -29400,6 +30845,130 @@
           "sentBackNote",
           "items",
           "review",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "resendProjectInvitation",
+      "method": "POST",
+      "path": "/api/public/projects/$id/team",
+      "file": "src/routes/api/public/projects.$id.team.ts",
+      "summary": "Sends an unanswered project invitation again.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "memberId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id",
+          "memberId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "invited": {
+                  "type": "boolean"
+                },
+                "carriesMaterials": {
+                  "type": "boolean"
+                },
+                "canResend": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "role",
+                "name",
+                "invited",
+                "carriesMaterials",
+                "canResend"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "materials": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "supplier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "subtitle",
+          "members",
+          "materials",
+          "supplier",
           "url"
         ],
         "additionalProperties": false
@@ -43586,6 +45155,223 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "voidRfi",
+      "method": "POST",
+      "path": "/api/public/rfis/$id/void",
+      "file": "src/routes/api/public/rfis.$id.void.ts",
+      "summary": "Voids an open RFI; it cannot be reopened.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "amber",
+              "red",
+              "neutral"
+            ]
+          },
+          "urgencyLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fromCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dueDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yourMove": {
+            "type": "boolean"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "urgency": {
+            "type": "string"
+          },
+          "askedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answeredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blockedOrders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "canAnswer": {
+                "type": "boolean"
+              },
+              "canClose": {
+                "type": "boolean"
+              },
+              "canVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canAnswer",
+              "canClose",
+              "canVoid"
+            ],
+            "additionalProperties": false
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "question",
+          "status",
+          "statusLabel",
+          "tone",
+          "urgencyLabel",
+          "fromCompany",
+          "toCompany",
+          "dueDate",
+          "yourMove",
+          "projectId",
+          "projectName",
+          "urgency",
+          "askedAt",
+          "answer",
+          "answeredAt",
+          "blockedOrders",
+          "actions",
+          "url"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
@@ -43611,11 +45397,13 @@
     "src/lib/api-schemas/order-create.ts": "sha256:baee85548bd3ceec0df1812284d1b83204a9aab42ac5d0ea6dc357339f0b09af",
     "src/lib/api-schemas/order-pricing.ts": "sha256:f5476341af95257ef44f1fb2ad7265eef983d9445158b746e1953092a2dbfe32",
     "src/lib/api-schemas/orders.ts": "sha256:50788ac8f67a3b792f83511251ec5fc56caa0392fd6e2272dab591646ecf595d",
-    "src/lib/api-schemas/project-overview.ts": "sha256:e416169a11eb59e154721ba0a28d0af50b63d317d3ab8cc2226663c0613e140a",
+    "src/lib/api-schemas/project-info.ts": "sha256:2ddd2f7441670cddc70b33c8bb8d276738284f1f0027c532cf67b10ee5ea869e",
+    "src/lib/api-schemas/project-overview.ts": "sha256:3f246d9693cfac40e639da7bae42d7c4c000a0de92cd7057289fa4383ab525d3",
     "src/lib/api-schemas/projects.ts": "sha256:a96371b565c1f9eb2d3dc6e5d19fb278474df191c80acba9c2709f836f88ce4e",
     "src/lib/api-schemas/purchase-order-create.ts": "sha256:61a8649fb1d5f5e40a802d4e0efd78735e3525cd6aae6aa626e7198ab7bed91c",
     "src/lib/api-schemas/purchase-orders.ts": "sha256:70f3eecd01826ecdcce1af2a7d77d5323e067523cd129fc2810ba965143a2c74",
     "src/lib/api-schemas/reports.ts": "sha256:17dcbc8fdbca093dd79c02730d6d9e5af593f1043ab778eb56c3a2117680dfe5",
+    "src/lib/api-schemas/rfis.ts": "sha256:c545b00b1e8ddb1487f57ed82d118f33a209b768e417f7821f3b6731162de8d2",
     "src/lib/api-schemas/today.ts": "sha256:cf3854850e8726907f76ca6ba9672fc8c0874aa86fba23ef5903d5a40b181250",
     "src/lib/api-site.ts": "sha256:7e1dbf2883b7688ebcc92e52472fb91399c5e6de8d3b8d3c3628ae19d3e1cd8e",
     "src/lib/canonicalKpi.ts": "sha256:3ec80b7608d48e8aa45c7f200f8e5b98f2f2049aa15f7829dee410b2d47279c4",
@@ -43687,9 +45475,11 @@
     "src/lib/phone-order-pricing.server.ts": "sha256:d3d06a9a7c36ba9a5809f2e57efa86f82f7059b146ad361a91fc2d9d5faa710f",
     "src/lib/phone-orders.server.ts": "sha256:4f2779005031665750b89ac08e33327a151fd9c48fc9d9db14197e9267dc2399",
     "src/lib/phone-po-create.server.ts": "sha256:1e021dc4579ed0f6858d3459880d393d1fdf3cbe070784e48d0648f566777d44",
+    "src/lib/phone-project-info.server.ts": "sha256:2795545a0629119f909a09f8827cce0ba3cb859eee57be60f7abf2e9f878780e",
     "src/lib/phone-project.server.ts": "sha256:deb4bee6ca93cb3c7493f47cb1acfac76d1b618b95835314484fb6971207addc",
     "src/lib/phone-purchase-orders.server.ts": "sha256:c36920f06325765c0e41ea47fb769cb1646baea07df3aea954c7dc02e2cdeb00",
     "src/lib/phone-reports.server.ts": "sha256:d8521ce363b426fafc53cc14622687415e939cd8a2d6bc3c7fd60ba4a5e1eaa2",
+    "src/lib/phone-rfis.server.ts": "sha256:141a34d9ada3cae51ea91cc53bdd0767d02994d6b150540d63edb87d85d4abc6",
     "src/lib/poQuantity.ts": "sha256:4b4121b8c41494ee522a4904ab9bbb7dc6d271bf39767a117b02a62328b3bd52",
     "src/lib/poView.ts": "sha256:bb0995585e43a313889140b0797151d6754c20d6eca8e23face3730683070b16",
     "src/lib/poWizardData.ts": "sha256:5a3d6b0c5a7fdcbc3015a9888eb7371c4d8f2765c6d2277b5df18f520a7d636b",
@@ -43697,8 +45487,12 @@
     "src/lib/pricingTypeChoice.ts": "sha256:76d4758c1bf3f93293c15a2a35c46b74fba7d3afd796bc2c4684ee3c7d0a3f4d",
     "src/lib/projectFinancialsData.ts": "sha256:79a82f1b2a5ac97d56375a6f41b6b669923c1dcfafd8afb69d83507aa8142eac",
     "src/lib/projectHealth.ts": "sha256:1856a9cc2c61e068da5a1131717270f0c0b96f8b8eff2c3e9ccc3f8faceac924",
+    "src/lib/projectInfoAccess.ts": "sha256:95c5e064b927d80537c6e4ed0c12faef4dd9a4bdc9a3e8831e3b534ff902d47d",
+    "src/lib/projectInfoView.ts": "sha256:6793ad4f61d72fe6ccbdeeabaf1c77b9747f5db2c3fd654d19ec64812ea7b44d",
     "src/lib/projectNav.ts": "sha256:0fd977cb99dd89c6fb7e4b6290d10c0e3d3c6de6175e8a31152643b375098a95",
+    "src/lib/projectTeamView.ts": "sha256:02d11d181844025b88837518c2299c0edc9d2d990a1eaa3daaf583ebf96786a7",
     "src/lib/purchaseOrdersData.ts": "sha256:b226465aa45bb5b6d6bf5f5554b60fe6f946320b61ac3f9ebfca04fc727bca62",
+    "src/lib/rfiView.ts": "sha256:e3bdd83d9f346ff2df9a01aba3de9530436d61753c387862cd4a0ec53f4b656f",
     "src/lib/scenarioSystems.ts": "sha256:8ff5c9da0c1711a2b789b2e7794f5412c91786b956925a59db8a135fc7accc87",
     "src/lib/sidebarAttention.ts": "sha256:a70c004aee161ff9e4072ee740a847d5a791fb805c6839ed2747dcdb224df0df",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
@@ -43753,6 +45547,7 @@
     "src/routes/api/public/orders.$id.ts": "sha256:4ea32c8d2d3a797b7f42707c505b8bf9b9793c692a10811de23a36d7411d0dbc",
     "src/routes/api/public/orders.$id.work.ts": "sha256:e4f90c1948a5828dc0a06b8f6767a9c90f6a8e8a4db117e1187c28b593aa1cbf",
     "src/routes/api/public/projects.$id.field-reports.ts": "sha256:e7de94992aeff8a2a4a9b1df980810b8183641c51efc2ebfc0f2708770f30c3c",
+    "src/routes/api/public/projects.$id.info.ts": "sha256:f76076a9cfb22b3026c889e627f5553417ada3cae1dc263df93b97f3b311cf5c",
     "src/routes/api/public/projects.$id.order-builder.ts": "sha256:57188383ee3520cc1a538413e73d196d3abcdc81924affeea1996a9901884cea",
     "src/routes/api/public/projects.$id.order-drafts.ts": "sha256:a2902740bedc2c1de689d46bfc0e19c8c568af9a5f3c9f5de77ee7b0bb7dbd08",
     "src/routes/api/public/projects.$id.orders.ts": "sha256:de13efa65a13473f7b6d0a19e25004373d4fef08df4d9040fbfb47294aeae368",
@@ -43762,6 +45557,8 @@
     "src/routes/api/public/projects.$id.purchase-order-packs.ts": "sha256:ffeecc195e995627b6d174573d2c40d7e914bb8e2e4066cd6e236b0366e0c9cb",
     "src/routes/api/public/projects.$id.purchase-order-preview.ts": "sha256:57911808fbc54c48d89605faf07180accc0c7d4b0a679e74c40d816a271267b7",
     "src/routes/api/public/projects.$id.purchase-orders.ts": "sha256:67ddf1705b9cf05865ca5ec40b9ffd28501ec07eef7986544f1e5ac56346e282",
+    "src/routes/api/public/projects.$id.rfis.ts": "sha256:049e340583843c0de3597f68fc112349afc3c08dc18870e98c909d631bb065fe",
+    "src/routes/api/public/projects.$id.team.ts": "sha256:2fba5d0e609371c1e437ae5e3fdc3c30f9b72552790df872d1f0f47a1b6836d5",
     "src/routes/api/public/projects.$id.ts": "sha256:bc2d8ffc7d887ddbcf834f1c99441b2a0f0af78fb01ca4b4259b62d12ec2869c",
     "src/routes/api/public/projects.ts": "sha256:7c8525880e052c952724b71eb5786514bcbca82e0230cbdc737d8830e7e26b1b",
     "src/routes/api/public/purchase-orders.$id.action.ts": "sha256:49d8ec0e940f28cfa4652bf58f63a5d76dbd7787e973447cdc30087611a719af",
@@ -43770,6 +45567,10 @@
     "src/routes/api/public/purchase-orders.$id.ts": "sha256:a7ab7fcec03a0cd1009b980177d5974af08c397341e63e0b7f23574229f74373",
     "src/routes/api/public/reports.finishing-costs.ts": "sha256:94cf4a42ee03c8b11b6ded56242783758f82fb6faa862de83303f784e8882fd6",
     "src/routes/api/public/reports.ts": "sha256:5dceac4dc748219bd141e0c5d3ab72c9195b84e33df864e2b3c6bc6f2a563eb0",
+    "src/routes/api/public/rfis.$id.answer.ts": "sha256:9c56953fe513ff285966511474e75136da6b14b4b32b0cfb08f46816ccd07a3b",
+    "src/routes/api/public/rfis.$id.close.ts": "sha256:4ff2c18de8fece4af0e8bf71706a532a652c672320b3d6b74cf8ec07338448cf",
+    "src/routes/api/public/rfis.$id.ts": "sha256:1428abba7b296dadd3967e7635b91094638a461f980e2c31762b6a9c1ea07e28",
+    "src/routes/api/public/rfis.$id.void.ts": "sha256:ffdde9a963efa46514b4f900d50e505c3aee67faea5722f32026a530ef84950c",
     "src/routes/api/public/today.ts": "sha256:d86bcc514c5cafc6e8f8b6b1f20b2c48c19711c5a47d858c3870017d84b41020",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/start.ts": "sha256:84d2c640d11d27f496c05efcd5d33a8dfe23173b9283ca98f4f6c3475424a330",

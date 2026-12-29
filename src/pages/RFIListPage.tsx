@@ -10,13 +10,7 @@ import { StatusPill } from '@/components/ui/status-pill';
 import { useRFIs, type RFIRow } from '@/hooks/useRFIs';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
-
-const STATUS_PILL_MAP: Record<string, { variant: 'healthy' | 'watch' | 'at_risk' | 'info' | 'neutral'; label: string }> = {
-  open: { variant: 'watch', label: 'Open' },
-  answered: { variant: 'healthy', label: 'Answered' },
-  closed: { variant: 'neutral', label: 'Closed' },
-  void: { variant: 'at_risk', label: 'Void' },
-};
+import { filterRfis, rfiCounts, rfiStatusMark } from '@/lib/rfiView';
 
 const URGENCY_COLORS: Record<string, string> = {
   critical: 'bg-destructive',
@@ -26,7 +20,7 @@ const URGENCY_COLORS: Record<string, string> = {
 };
 
 function RFIListCard({ rfi, onClick }: { rfi: RFIRow; onClick: () => void }) {
-  const pill = STATUS_PILL_MAP[rfi.status] ?? STATUS_PILL_MAP["open"];
+  const pill = rfiStatusMark(rfi.status);
   return (
     <div
       className="relative bg-card border border-border rounded-xl cursor-pointer hover:shadow-md transition-all group"
@@ -66,16 +60,8 @@ export default function RFIListPage() {
   const [filter, setFilter] = useState<'ALL' | 'open' | 'answered' | 'closed' | 'void'>('ALL');
   const [search, setSearch] = useState('');
 
-  const filtered = rfis
-    .filter(r => filter === 'ALL' || r.status === filter)
-    .filter(r => !search || r.title.toLowerCase().includes(search.toLowerCase()) || r.rfi_number.toLowerCase().includes(search.toLowerCase()));
-
-  const counts = {
-    all: rfis.length,
-    open: rfis.filter(r => r.status === 'open').length,
-    answered: rfis.filter(r => r.status === 'answered').length,
-    closed: rfis.filter(r => r.status === 'closed').length,
-  };
+  const filtered = filterRfis(rfis, filter, search);
+  const counts = rfiCounts(rfis);
 
   if (isLoading) {
     return <div className="space-y-3 p-1">{[1, 2, 3].map(i => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}</div>;

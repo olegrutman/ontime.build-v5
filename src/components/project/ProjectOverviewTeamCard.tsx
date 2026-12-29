@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { AddTeamMemberDialog } from '@/components/project/AddTeamMemberDialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { OrgType } from '@/types/organization';
+import { canInviteToProject, materialsLine, teamMemberOrgType, teamSubtitle } from '@/lib/projectTeamView';
 
 interface ProjectOverviewTeamCardProps {
   projectId: string;
@@ -50,7 +51,7 @@ export function ProjectOverviewTeamCard({ projectId }: ProjectOverviewTeamCardPr
   const { userOrgRoles } = useAuth();
   const { toast } = useToast();
   const viewerOrgType = (userOrgRoles[0]?.organization?.type as OrgType) ?? null;
-  const canInvite = viewerOrgType === 'GC' || viewerOrgType === 'TC';
+  const canInvite = canInviteToProject(viewerOrgType);
 
   const fetchData = useCallback(async () => {
     const [teamRes, contractRes, supplierRes] = await Promise.all([
@@ -81,10 +82,7 @@ export function ProjectOverviewTeamCard({ projectId }: ProjectOverviewTeamCardPr
 
   if (loading) return <Skeleton className="h-40 rounded-2xl" />;
 
-  const acceptedCount = team.filter(m => m.status === 'Accepted').length;
-  const subtitle = team.length === acceptedCount
-    ? `${acceptedCount} member${acceptedCount !== 1 ? 's' : ''}`
-    : `${acceptedCount}/${team.length} accepted`;
+  const subtitle = teamSubtitle(team);
 
   return (
     <SurfaceCard>
@@ -93,7 +91,7 @@ export function ProjectOverviewTeamCard({ projectId }: ProjectOverviewTeamCardPr
         <TooltipProvider delayDuration={300}>
           {team.map((member) => {
             const label = roleLabel[member.role] || member.role;
-            const memberOrgType = member.role === 'General Contractor' ? 'GC' : member.role === 'Subcontractor' ? 'TC' : member.role === 'Crew' ? 'FC' : 'SUPPLIER';
+            const memberOrgType = teamMemberOrgType(member.role);
             const hasMaterial = materialResp === memberOrgType;
             const isInvited = member.status === 'Invited';
             const isResending = resending === member.id;
@@ -139,7 +137,7 @@ export function ProjectOverviewTeamCard({ projectId }: ProjectOverviewTeamCardPr
         {materialResp && (
           <div className="pt-2.5 border-t border-border/40 flex items-center gap-2 text-[0.75rem] text-muted-foreground">
             <Package className="h-3 w-3" />
-            <span>Materials: {materialResp === 'GC' ? 'General Contractor' : 'Subcontractor'}</span>
+            <span>{materialsLine(materialResp)}</span>
           </div>
         )}
 
