@@ -10,11 +10,14 @@ import {
   fieldPhotoProblem,
   fieldSortProblem,
   fieldSubmitBlocker,
+  fieldVoiceNoteExtension,
+  fieldVoiceNoteProblem,
   type FieldItemDecisionInput,
   type FieldReportDetail,
   type FieldReportItem,
   type FieldReportItemInput,
   type FieldReportPhotoInput,
+  type FieldReportVoiceNoteInput,
   type FieldReportSorted,
   type ProjectFieldReports,
 } from "@/lib/api-schemas/field-reports";
@@ -205,6 +208,7 @@ async function detail(db: Db, loaded: Loaded, site: string): Promise<Detail> {
           text,
           kinds: FIELD_MANUAL_KINDS.map((key) => ({ key, label: FIELD_KIND_LABEL[key] })),
           hasVoiceNote: !!report.audio_path,
+          transcript: report.transcript ?? null,
           submitBlocker: fieldSubmitBlocker(items.length),
         }
       : null,
@@ -274,7 +278,7 @@ export async function removeFieldReportItem(db: Db, userId: string, itemId: stri
   return loadFieldReport(db, userId, item.data.report_id, site);
 }
 
-function imageBytes(image: string): Uint8Array | null {
+function fileBytes(image: string): Uint8Array | null {
   try {
     const raw = atob(image.replace(/\s/g, ""));
     const bytes = new Uint8Array(raw.length);
@@ -287,7 +291,7 @@ function imageBytes(image: string): Uint8Array | null {
 
 /** Attaches one jobsite photo to the reporting company's own draft, stored where the website stores them. */
 export async function addFieldReportPhoto(db: Db, userId: string, input: z.infer<typeof FieldReportPhotoInput>, site: string): Promise<Detail> {
-  const bytes = imageBytes(input.image);
+  const bytes = fileBytes(input.image);
   if (!bytes) throw apiError(400, "This photo couldn't be read. Try another one.");
   const problem = fieldPhotoProblem(input.type, bytes.length);
   if (problem) throw apiError(400, problem);
@@ -320,6 +324,43 @@ export async function removeFieldReportPhoto(db: Db, userId: string, photoId: st
   const cleared = await db.storage.from("field-report-photos").remove([photo.data.storage_path]);
   if (cleared.error) console.error("Field photo file was not removed:", cleared.error.message);
   return detail(db, loaded, site);
+}
+
+/** Saves a recording as the draft's voice note, replacing an earlier one; the sorter reads it on the next sort. */
+export async function saveFieldReportVoiceNote(db: Db, userId: string, input: z.infer<typeof FieldReportVoiceNoteInput>, site: string): Promise<Detail> {
+  const bytes = fileBytes(input.audio);
+  if (!bytes) throw apiError(400, "This recording couldn't be read. Record the voice note again.");
+  const problem = fieldVoiceNoteProblem(input.type, bytes.length);
+  if (problem) throw apiError(400, problem);
+  const extension = fieldVoiceNoteExtension(input.type)!;
+  const loaded = await ownDraft(db, userId, input.id);
+  const path = `${loaded.report.id}/${Date.now()}.${extension}`;
+  const stored = await db.storage.from("field-audio").upload(path, bytes, { contentType: extension === "m4a" ? "audio/mp4" : "audio/webm", upsert: false });
+  if (stored.error) {
+    console.error("Voice note was not stored:", stored.error.message);
+    throw apiError(409, "The voice note couldn't be saved to this report.");
+  }
+  const previous: string | null = loaded.report.audio_path ?? null;
+  const saved = await db.from("field_reports").update({ audio_path: path, transcript: null }).eq("id", loaded.report.id).eq("status", "draft").select("id");
+  if (saved.error || !saved.data.length) {
+    await db.storage.from("field-audio").remove([path]);
+    if (saved.error) throw refusal(saved.error);
+    throw apiError(409, "This report was already submitted, so it can't be changed.");
+  }
+  // The replaced recording is cleared when this person made it; someone else's stays, as on the website.
+  if (previous) await db.storage.from("field-audio").remove([previous]);
+  loaded.report.audio_path = path;
+  loaded.report.transcript = null;
+  return detail(db, loaded, site);
+}
+
+/** A short-lived link to listen to the voice note; only the report's own two companies get one. */
+export async function fieldReportVoiceNoteLink(db: Db, userId: string, reportId: string): Promise<{ url: string }> {
+  const loaded = await loadReport(db, userId, reportId);
+  if (!loaded.party || !loaded.report.audio_path) throw apiError(404, "This report has no voice note.");
+  const signed = await db.storage.from("field-audio").createSignedUrl(loaded.report.audio_path, 600);
+  if (signed.error || !signed.data?.signedUrl) throw apiError(404, "The voice note couldn't be opened.");
+  return { url: signed.data.signedUrl };
 }
 
 /** Saves what was typed, then has the website's sorter turn it into draft items. */

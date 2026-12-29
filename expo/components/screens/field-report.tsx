@@ -9,6 +9,7 @@ import { ActionBar } from "@/components/order-create-parts";
 import { Pill } from "@/components/pill";
 import { ListSkeleton, LoadFailed } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
+import { VoiceNotePlayer, VoiceNoteRecorder } from "@/components/voice-note";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
@@ -197,6 +198,8 @@ export function FieldReportScreen({ id }: { id: string }) {
   const [photoProblem, setPhotoProblem] = useState<string | null>(null);
   const [removingPhoto, setRemovingPhoto] = useState<string | null>(null);
   const [busyPhoto, setBusyPhoto] = useState(false);
+  const [voiceBusy, setVoiceBusy] = useState(false);
+  const [noteVersion, setNoteVersion] = useState(0);
   useEffect(() => setEntryProblem(null), [entry]);
   useEffect(() => setProblem(null), [typed]);
 
@@ -213,7 +216,8 @@ export function FieldReportScreen({ id }: { id: string }) {
 
   const sort = async () => {
     if (working) return;
-    if (!typed.trim() && !draft?.hasVoiceNote) return setProblem("Type an update first.");
+    if (voiceBusy) return setProblem("Finish the voice note first.");
+    if (!typed.trim() && !draft?.hasVoiceNote) return setProblem("Type an update or record a voice note first.");
     setWorking("sort");
     setProblem(null);
     try {
@@ -423,7 +427,23 @@ export function FieldReportScreen({ id }: { id: string }) {
                     Sort into items
                   </Button>
                 )}
-                <Text variant="caption">Sort into items reads your update and adds items below. Use the keyboard's microphone to dictate.</Text>
+                <Text variant="caption">Sort into items reads what you typed and your voice note, and adds items below.</Text>
+                <VoiceNoteRecorder
+                  reportId={id}
+                  hasNote={draft.hasVoiceNote}
+                  onSaved={(next) => {
+                    show(next);
+                    setNoteVersion((version) => version + 1);
+                  }}
+                  onBusy={setVoiceBusy}
+                />
+                {draft.hasVoiceNote && !voiceBusy ? (
+                  <View className="gap-inline">
+                    <Text variant="caption">Voice note attached. It is sent with the report.</Text>
+                    <VoiceNotePlayer key={noteVersion} reportId={id} />
+                  </View>
+                ) : null}
+                {draft.transcript ? <Text variant="caption">{`Voice note text: ${draft.transcript}`}</Text> : null}
                 <View className="gap-stack rounded-card bg-card p-inset">
                   <Text variant="caption" className="font-body-semibold uppercase tracking-wide">
                     Add another update
@@ -539,7 +559,7 @@ export function FieldReportScreen({ id }: { id: string }) {
                   </Text>
                   {report.source.text ? <Text>{report.source.text}</Text> : null}
                   {report.source.transcript ? <Text variant="caption">{`Voice note text: ${report.source.transcript}`}</Text> : null}
-                  {report.source.hasVoiceNote ? <Text variant="caption">The voice note plays on the website.</Text> : null}
+                  {report.source.hasVoiceNote ? <VoiceNotePlayer reportId={id} /> : null}
                 </View>
               ) : null}
               <View className="gap-stack">
@@ -633,7 +653,7 @@ export function FieldReportScreen({ id }: { id: string }) {
                     <Text variant="caption">Photos need the latest version of the app. Update Ontime.Build, or add photos on the website.</Text>
                   </View>
                 ) : null}
-                {draft ? <Text variant="caption">Voice notes and exact material requests are added on the website for now.</Text> : null}
+                {draft ? <Text variant="caption">Exact material requests are added on the website for now.</Text> : null}
               </View>
               {!draft ? (
                 <View className="gap-inline rounded-card bg-card p-inset">
@@ -682,6 +702,7 @@ export function FieldReportScreen({ id }: { id: string }) {
                 variant="accent"
                 className="flex-1"
                 onPress={() => {
+                  if (voiceBusy) return setProblem("Finish the voice note first.");
                   if (draft.submitBlocker) return setProblem(draft.submitBlocker);
                   setProblem(null);
                   setConfirming("submit");

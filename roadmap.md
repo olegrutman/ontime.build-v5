@@ -259,4 +259,5 @@
 - [ ] Phone app: project invitations (accept/decline), sending an approved crew order to the General Contractor, rejecting only some invoice lines — still on the website.
 - [ ] Phone app next slices: supplier material workflows (purchase orders, returns), then Field Reports and project numbers.
 - [x] Phone Field Report photos: Take photo / Choose photos on a draft report, shrunk on the phone and saved where the website keeps them; remove asks first. Added, removed and read back on a temporary draft in Quick view (light and dark), then deleted; 3,067 tests pass. Not tried with a real camera on a phone; the iPhone app needs a rebuild before the camera works there.
+- [x] Phone Field Report voice notes: record (up to 3 minutes), discard, re-record and play on a draft; sorted into items by the website's sorter; reviewers can play a submitted note. Recorded, played and sorted on a temporary draft in Quick view (light and dark), a phone-format recording sorted correctly, a real reviewed report's note played; draft deleted; 3,068 tests pass. Not tried with a real microphone on a phone; the phone apps need a rebuild first.
 

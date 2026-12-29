@@ -84,6 +84,8 @@ export const FieldReportDetail = z.object({
       // The kinds a person adds by hand.
       kinds: z.array(z.object({ key: z.string(), label: z.string() })),
       hasVoiceNote: z.boolean(),
+      // The words the sorter heard in the voice note, once it was sorted.
+      transcript: z.string().nullable().optional(),
       // Why it can't be submitted yet; null when it can.
       submitBlocker: z.string().nullable(),
     })
@@ -117,6 +119,11 @@ export const FieldReportItemInput = z.object({
 
 // One photo as base64 image data (no "data:" prefix). A request stops at 1 MB, so the phone shrinks it to fit first.
 export const FieldReportPhotoInput = z.object({ id: z.string(), image: z.string().min(1).max(1_000_000), type: z.string().max(40) });
+
+// One recording as base64 audio data (no "data:" prefix). A request stops at 1 MB, so the phone keeps recordings short.
+export const FieldReportVoiceNoteInput = z.object({ id: z.string(), audio: z.string().min(1).max(1_000_000), type: z.string().max(60) });
+// A link to listen to the voice note; it expires after ten minutes.
+export const FieldReportVoiceNote = z.object({ url: z.string() });
 
 export const FieldItemDecisionInput = z.object({
   id: z.string(),
@@ -156,4 +163,19 @@ export function fieldPhotoProblem(type: string, bytes: number): string | null {
   if (!FIELD_PHOTO_TYPES[type]) return "Choose a JPEG, PNG or WebP photo.";
   if (bytes <= 0) return "This photo is empty. Try another one.";
   return fieldPhotoValidationError({ type, size: bytes });
+}
+
+/** The file ending a voice note is stored under, as the website and its transcriber expect; null for anything that isn't a phone or browser recording. */
+export function fieldVoiceNoteExtension(type: string): "m4a" | "webm" | null {
+  const kind = type.split(";")[0]!.trim().toLowerCase();
+  if (["audio/mp4", "audio/m4a", "audio/x-m4a", "audio/aac"].includes(kind)) return "m4a";
+  if (kind === "audio/webm") return "webm";
+  return null;
+}
+
+/** Why a voice note can't be saved; null when it can. */
+export function fieldVoiceNoteProblem(type: string, bytes: number): string | null {
+  if (!fieldVoiceNoteExtension(type)) return "This recording can't be used. Record the voice note again.";
+  if (bytes < 1000) return "Nothing was recorded. Hold the phone closer and try again.";
+  return null;
 }

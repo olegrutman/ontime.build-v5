@@ -171,6 +171,7 @@ export interface AddFieldReportItemOutput {
       label: string;
     }[];
     hasVoiceNote: boolean;
+    transcript?: string | null;
     submitBlocker: string | null;
   } | null;
   canReview: boolean;
@@ -264,6 +265,7 @@ export interface AddFieldReportPhotoOutput {
       label: string;
     }[];
     hasVoiceNote: boolean;
+    transcript?: string | null;
     submitBlocker: string | null;
   } | null;
   canReview: boolean;
@@ -1496,6 +1498,7 @@ export interface DecideFieldReportItemOutput {
       label: string;
     }[];
     hasVoiceNote: boolean;
+    transcript?: string | null;
     submitBlocker: string | null;
   } | null;
   canReview: boolean;
@@ -1817,6 +1820,7 @@ export interface GetFieldReportOutput {
       label: string;
     }[];
     hasVoiceNote: boolean;
+    transcript?: string | null;
     submitBlocker: string | null;
   } | null;
   canReview: boolean;
@@ -1883,6 +1887,18 @@ export interface GetFieldReportOutput {
 export function getFieldReport(input: GetFieldReportInput): Promise<GetFieldReportOutput> {
   const { id, ...rest } = input;
   return api.get<GetFieldReportOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetFieldReportVoiceNoteInput {
+  id: string;
+}
+export interface GetFieldReportVoiceNoteOutput {
+  url: string;
+}
+/** A ten-minute link to listen to the report's voice note, for the reporting and reviewing companies only. */
+export function getFieldReportVoiceNote(input: GetFieldReportVoiceNoteInput): Promise<GetFieldReportVoiceNoteOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetFieldReportVoiceNoteOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}/voice-note` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetHomeInput {
@@ -3278,6 +3294,7 @@ export interface RemoveFieldReportItemOutput {
       label: string;
     }[];
     hasVoiceNote: boolean;
+    transcript?: string | null;
     submitBlocker: string | null;
   } | null;
   canReview: boolean;
@@ -3369,6 +3386,7 @@ export interface RemoveFieldReportPhotoOutput {
       label: string;
     }[];
     hasVoiceNote: boolean;
+    transcript?: string | null;
     submitBlocker: string | null;
   } | null;
   canReview: boolean;
@@ -4415,6 +4433,7 @@ export interface SaveFieldReportTextOutput {
       label: string;
     }[];
     hasVoiceNote: boolean;
+    transcript?: string | null;
     submitBlocker: string | null;
   } | null;
   canReview: boolean;
@@ -4481,6 +4500,100 @@ export interface SaveFieldReportTextOutput {
 export function saveFieldReportText(input: SaveFieldReportTextInput): Promise<SaveFieldReportTextOutput> {
   const { id, ...rest } = input;
   return api.put<SaveFieldReportTextOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}`, rest);
+}
+
+export interface SaveFieldReportVoiceNoteInput {
+  id: string;
+  audio: string;
+  type: string;
+}
+export interface SaveFieldReportVoiceNoteOutput {
+  id: string;
+  projectId: string;
+  projectName: string;
+  date: string;
+  number: string;
+  crew: string;
+  reviewer: string;
+  status: string;
+  stats: {
+    value: string;
+    label: string;
+  }[];
+  draft: {
+    text: string;
+    kinds: {
+      key: string;
+      label: string;
+    }[];
+    hasVoiceNote: boolean;
+    transcript?: string | null;
+    submitBlocker: string | null;
+  } | null;
+  canReview: boolean;
+  items: {
+    id: string;
+    kind: string;
+    kindLabel: string;
+    description: string;
+    status: string;
+    statusLabel: string;
+    meta: string | null;
+    location: string | null;
+    quantity: number | null;
+    unit: string | null;
+    product: string | null;
+    holdReason: string | null;
+    canDecide: boolean;
+    canRemove: boolean;
+    orderId: string | null;
+    purchaseOrderId: string | null;
+  }[];
+  lanes: {
+    key: string;
+    title: string;
+    description: string;
+    items: {
+      id: string;
+      kind: string;
+      kindLabel: string;
+      description: string;
+      status: string;
+      statusLabel: string;
+      meta: string | null;
+      location: string | null;
+      quantity: number | null;
+      unit: string | null;
+      product: string | null;
+      holdReason: string | null;
+      canDecide: boolean;
+      canRemove: boolean;
+      orderId: string | null;
+      purchaseOrderId: string | null;
+    }[];
+  }[];
+  source: {
+    text: string | null;
+    transcript: string | null;
+    hasVoiceNote: boolean;
+  } | null;
+  photos: {
+    id: string;
+    url: string;
+    caption: string | null;
+    canRemove?: boolean;
+  }[];
+  summary: {
+    released: number;
+    total: number;
+    note: string;
+  };
+  url: string;
+}
+/** Saves a recording as the voice note of the reporting company's own draft, replacing an earlier one. */
+export function saveFieldReportVoiceNote(input: SaveFieldReportVoiceNoteInput): Promise<SaveFieldReportVoiceNoteOutput> {
+  const { id, ...rest } = input;
+  return api.post<SaveFieldReportVoiceNoteOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}/voice-note`, rest);
 }
 
 export interface SavePurchaseOrderPricingInput {
@@ -5196,6 +5309,7 @@ export interface SortFieldReportOutput {
         label: string;
       }[];
       hasVoiceNote: boolean;
+      transcript?: string | null;
       submitBlocker: string | null;
     } | null;
     canReview: boolean;
@@ -5317,6 +5431,7 @@ export interface SubmitFieldReportOutput {
       label: string;
     }[];
     hasVoiceNote: boolean;
+    transcript?: string | null;
     submitBlocker: string | null;
   } | null;
   canReview: boolean;

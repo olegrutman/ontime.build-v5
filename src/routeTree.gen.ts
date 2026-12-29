@@ -98,6 +98,7 @@ import { Route as ApiPublicFieldReportsIdItemsRouteImport } from './routes/api/p
 import { Route as ApiPublicFieldReportsIdPhotosRouteImport } from './routes/api/public/field-reports.$id.photos'
 import { Route as ApiPublicFieldReportsIdSortRouteImport } from './routes/api/public/field-reports.$id.sort'
 import { Route as ApiPublicFieldReportsIdSubmitRouteImport } from './routes/api/public/field-reports.$id.submit'
+import { Route as ApiPublicFieldReportsIdVoiceNoteRouteImport } from './routes/api/public/field-reports.$id.voice-note'
 import { Route as ApiPublicInvitationsProjectIdAcceptRouteImport } from './routes/api/public/invitations.$projectId.accept'
 import { Route as ApiPublicInvitationsProjectIdDeclineRouteImport } from './routes/api/public/invitations.$projectId.decline'
 import { Route as ApiPublicInvoicesIdApproveRouteImport } from './routes/api/public/invoices.$id.approve'
@@ -598,6 +599,12 @@ const ApiPublicFieldReportsIdSubmitRoute =
     path: '/submit',
     getParentRoute: () => ApiPublicFieldReportsIdRoute,
   } as any)
+const ApiPublicFieldReportsIdVoiceNoteRoute =
+  ApiPublicFieldReportsIdVoiceNoteRouteImport.update({
+    id: '/voice-note',
+    path: '/voice-note',
+    getParentRoute: () => ApiPublicFieldReportsIdRoute,
+  } as any)
 const ApiPublicInvitationsProjectIdAcceptRoute =
   ApiPublicInvitationsProjectIdAcceptRouteImport.update({
     id: '/accept',
@@ -927,6 +934,7 @@ export interface FileRoutesByFullPath {
   '/api/public/field-reports/$id/photos': typeof ApiPublicFieldReportsIdPhotosRoute
   '/api/public/field-reports/$id/sort': typeof ApiPublicFieldReportsIdSortRoute
   '/api/public/field-reports/$id/submit': typeof ApiPublicFieldReportsIdSubmitRoute
+  '/api/public/field-reports/$id/voice-note': typeof ApiPublicFieldReportsIdVoiceNoteRoute
   '/api/public/invitations/$projectId/accept': typeof ApiPublicInvitationsProjectIdAcceptRoute
   '/api/public/invitations/$projectId/decline': typeof ApiPublicInvitationsProjectIdDeclineRoute
   '/api/public/invoices/$id/approve': typeof ApiPublicInvoicesIdApproveRoute
@@ -1058,6 +1066,7 @@ export interface FileRoutesByTo {
   '/api/public/field-reports/$id/photos': typeof ApiPublicFieldReportsIdPhotosRoute
   '/api/public/field-reports/$id/sort': typeof ApiPublicFieldReportsIdSortRoute
   '/api/public/field-reports/$id/submit': typeof ApiPublicFieldReportsIdSubmitRoute
+  '/api/public/field-reports/$id/voice-note': typeof ApiPublicFieldReportsIdVoiceNoteRoute
   '/api/public/invitations/$projectId/accept': typeof ApiPublicInvitationsProjectIdAcceptRoute
   '/api/public/invitations/$projectId/decline': typeof ApiPublicInvitationsProjectIdDeclineRoute
   '/api/public/invoices/$id/approve': typeof ApiPublicInvoicesIdApproveRoute
@@ -1190,6 +1199,7 @@ export interface FileRoutesById {
   '/api/public/field-reports/$id/photos': typeof ApiPublicFieldReportsIdPhotosRoute
   '/api/public/field-reports/$id/sort': typeof ApiPublicFieldReportsIdSortRoute
   '/api/public/field-reports/$id/submit': typeof ApiPublicFieldReportsIdSubmitRoute
+  '/api/public/field-reports/$id/voice-note': typeof ApiPublicFieldReportsIdVoiceNoteRoute
   '/api/public/invitations/$projectId/accept': typeof ApiPublicInvitationsProjectIdAcceptRoute
   '/api/public/invitations/$projectId/decline': typeof ApiPublicInvitationsProjectIdDeclineRoute
   '/api/public/invoices/$id/approve': typeof ApiPublicInvoicesIdApproveRoute
@@ -1323,6 +1333,7 @@ export interface FileRouteTypes {
     | '/api/public/field-reports/$id/photos'
     | '/api/public/field-reports/$id/sort'
     | '/api/public/field-reports/$id/submit'
+    | '/api/public/field-reports/$id/voice-note'
     | '/api/public/invitations/$projectId/accept'
     | '/api/public/invitations/$projectId/decline'
     | '/api/public/invoices/$id/approve'
@@ -1454,6 +1465,7 @@ export interface FileRouteTypes {
     | '/api/public/field-reports/$id/photos'
     | '/api/public/field-reports/$id/sort'
     | '/api/public/field-reports/$id/submit'
+    | '/api/public/field-reports/$id/voice-note'
     | '/api/public/invitations/$projectId/accept'
     | '/api/public/invitations/$projectId/decline'
     | '/api/public/invoices/$id/approve'
@@ -1585,6 +1597,7 @@ export interface FileRouteTypes {
     | '/api/public/field-reports/$id/photos'
     | '/api/public/field-reports/$id/sort'
     | '/api/public/field-reports/$id/submit'
+    | '/api/public/field-reports/$id/voice-note'
     | '/api/public/invitations/$projectId/accept'
     | '/api/public/invitations/$projectId/decline'
     | '/api/public/invoices/$id/approve'
@@ -2343,6 +2356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFieldReportsIdSubmitRouteImport
       parentRoute: typeof ApiPublicFieldReportsIdRoute
     }
+    '/api/public/field-reports/$id/voice-note': {
+      id: '/api/public/field-reports/$id/voice-note'
+      path: '/voice-note'
+      fullPath: '/api/public/field-reports/$id/voice-note'
+      preLoaderRoute: typeof ApiPublicFieldReportsIdVoiceNoteRouteImport
+      parentRoute: typeof ApiPublicFieldReportsIdRoute
+    }
     '/api/public/invitations/$projectId/accept': {
       id: '/api/public/invitations/$projectId/accept'
       path: '/accept'
@@ -2721,6 +2741,7 @@ interface ApiPublicFieldReportsIdRouteChildren {
   ApiPublicFieldReportsIdPhotosRoute: typeof ApiPublicFieldReportsIdPhotosRoute
   ApiPublicFieldReportsIdSortRoute: typeof ApiPublicFieldReportsIdSortRoute
   ApiPublicFieldReportsIdSubmitRoute: typeof ApiPublicFieldReportsIdSubmitRoute
+  ApiPublicFieldReportsIdVoiceNoteRoute: typeof ApiPublicFieldReportsIdVoiceNoteRoute
 }
 
 const ApiPublicFieldReportsIdRouteChildren: ApiPublicFieldReportsIdRouteChildren =
@@ -2729,6 +2750,8 @@ const ApiPublicFieldReportsIdRouteChildren: ApiPublicFieldReportsIdRouteChildren
     ApiPublicFieldReportsIdPhotosRoute: ApiPublicFieldReportsIdPhotosRoute,
     ApiPublicFieldReportsIdSortRoute: ApiPublicFieldReportsIdSortRoute,
     ApiPublicFieldReportsIdSubmitRoute: ApiPublicFieldReportsIdSubmitRoute,
+    ApiPublicFieldReportsIdVoiceNoteRoute:
+      ApiPublicFieldReportsIdVoiceNoteRoute,
   }
 
 const ApiPublicFieldReportsIdRouteWithChildren =

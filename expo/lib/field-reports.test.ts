@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { emptyItemDraft, filterFieldReports, type FieldItem, type FieldReportRow, holdProblem, itemDraftInput, itemDraftProblem, itemTone, PHOTO_ATTEMPTS, PHOTO_MAX_CHARS, photoBatchResult, photoProgress, photoResize, reportDay, reportTone, restorable } from "./field-reports";
+import { clock, emptyItemDraft, filterFieldReports, type FieldItem, type FieldReportRow, holdProblem, itemDraftInput, itemDraftProblem, itemTone, PHOTO_ATTEMPTS, PHOTO_MAX_CHARS, photoBatchResult, photoProgress, photoResize, recordingProblem, recordingText, reportDay, reportTone, restorable } from "./field-reports";
 
 const row = (over: Partial<FieldReportRow>): FieldReportRow => ({
   id: "1", date: "2026-12-28", company: "Pacifico Builders", status: "Reviewed", title: "Siding", itemCount: 1, hours: 0, photoCount: 0, action: "Open report", yourMove: false, search: "pacifico builders 1 siding on the front wall", ...over,
@@ -79,5 +79,21 @@ describe("field report photos", () => {
     expect(photoBatchResult(3, 0)).toEqual({ toast: "3 photos added", problem: null });
     expect(photoBatchResult(1, 2)).toEqual({ toast: "1 photo added", problem: "2 photos weren't added. Check your connection and try again." });
     expect(photoBatchResult(0, 1)).toEqual({ toast: null, problem: "1 photo wasn't added. Check your connection and try again." });
+  });
+});
+
+describe("field report voice notes", () => {
+  test("times read as minutes and seconds", () => {
+    expect(clock(0)).toBe("0:00");
+    expect(clock(65.9)).toBe("1:05");
+    expect(clock(Number.NaN)).toBe("0:00");
+    expect(recordingText(42)).toBe("Recording 0:42 of 3:00");
+    expect(recordingText(500)).toBe("Recording 3:00 of 3:00");
+  });
+
+  test("an empty or oversized recording is not sent", () => {
+    expect(recordingProblem("")).toBe("Nothing was recorded. Try again.");
+    expect(recordingProblem("a".repeat(900_001))).toBe("This voice note is too long to send. Record a shorter one, up to 3 minutes.");
+    expect(recordingProblem("a".repeat(5000))).toBeNull();
   });
 });

@@ -35,7 +35,16 @@
         {
           "cameraPermission": "Ontime.Build uses the camera so you can take jobsite photos and attach them to your Field Report.",
           "photosPermission": "Ontime.Build opens your photo library so you can attach jobsite photos you already took to your Field Report.",
-          "microphonePermission": false
+          "microphonePermission": "Ontime.Build uses the microphone so you can record a voice note for your Field Report instead of typing it."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Ontime.Build uses the microphone so you can record a voice note for your Field Report instead of typing it.",
+          "recordAudioAndroid": true,
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
         }
       ]
     ],

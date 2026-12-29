@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { fieldDecisionProblem, fieldItemProblem, fieldPhotoProblem, fieldSortProblem, fieldSubmitBlocker } from "@/lib/api-schemas/field-reports";
+import { fieldDecisionProblem, fieldItemProblem, fieldPhotoProblem, fieldVoiceNoteExtension, fieldVoiceNoteProblem, fieldSortProblem, fieldSubmitBlocker } from "@/lib/api-schemas/field-reports";
 import {
   buildFieldRegister,
   fieldItemMeta,
@@ -113,5 +113,15 @@ describe("phone Field Report saves", () => {
     expect(fieldPhotoProblem("application/pdf", 1000)).toBe("Choose a JPEG, PNG or WebP photo.");
     expect(fieldPhotoProblem("image/svg+xml", 1000)).toBe("Choose a JPEG, PNG or WebP photo.");
     expect(fieldPhotoProblem("image/jpeg", 0)).toBe("This photo is empty. Try another one.");
+  });
+
+  it("stores voice notes under the endings the transcriber reads and refuses anything else", () => {
+    expect(fieldVoiceNoteExtension("audio/mp4")).toBe("m4a");
+    expect(fieldVoiceNoteExtension("audio/x-m4a")).toBe("m4a");
+    expect(fieldVoiceNoteExtension("audio/webm;codecs=opus")).toBe("webm");
+    expect(fieldVoiceNoteExtension("video/mp4")).toBeNull();
+    expect(fieldVoiceNoteProblem("audio/mp4", 40_000)).toBeNull();
+    expect(fieldVoiceNoteProblem("audio/mp4", 200)).toBe("Nothing was recorded. Hold the phone closer and try again.");
+    expect(fieldVoiceNoteProblem("text/plain", 40_000)).toBe("This recording can't be used. Record the voice note again.");
   });
 });

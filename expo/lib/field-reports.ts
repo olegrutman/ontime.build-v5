@@ -119,3 +119,25 @@ export function photoBatchResult(added: number, failed: number): { toast: string
     problem: failed > 0 ? `${failed === 1 ? "1 photo wasn't" : `${failed} photos weren't`} added. Check your connection and try again.` : null,
   };
 }
+
+/** The longest voice note the app records; longer ones would not fit in one request. */
+export const VOICE_MAX_SECONDS = 180;
+export const VOICE_MAX_CHARS = 900_000;
+
+/** "1:05" from a number of seconds. */
+export function clock(seconds: number): string {
+  const whole = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
+/** What the recorder shows while it runs: the time so far against the limit. */
+export function recordingText(seconds: number): string {
+  return `Recording ${clock(Math.min(seconds, VOICE_MAX_SECONDS))} of ${clock(VOICE_MAX_SECONDS)}`;
+}
+
+/** Why a finished recording can't be sent; null when it can. */
+export function recordingProblem(audio: string): string | null {
+  if (!audio) return "Nothing was recorded. Try again.";
+  if (audio.length > VOICE_MAX_CHARS) return `This voice note is too long to send. Record a shorter one, up to ${VOICE_MAX_SECONDS / 60} minutes.`;
+  return null;
+}
