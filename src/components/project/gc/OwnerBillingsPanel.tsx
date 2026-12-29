@@ -3,17 +3,10 @@ import { toast } from 'sonner';
 import { Trash2, Plus, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { type OwnerBilling, addOwnerBilling, deleteOwnerBilling, loadOwnerBillings, markOwnerBillingCollected, newOwnerBillingProblem, ownerBillingCollected, ownerBillingTotals, ownerCollectedProblem, setOwnerBillingCollected } from '@/lib/ownerBillings';
 import { C, fontLabel, fontMono, fmt, THead, TdN, TdM, TRow } from '@/components/shared/KpiCard';
 
-type Billing = {
-  id: string;
-  billing_number: string | null;
-  billed_amount: number;
-  collected_amount: number;
-  billed_at: string;
-  collected_at: string | null;
-  notes: string | null;
-};
+type Billing = OwnerBilling;
 
 interface Props {
   projectId: string;
@@ -45,12 +38,7 @@ export function OwnerBillingsPanel({ projectId, gcOrgId, onChanged }: Props) {
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from('gc_owner_billings')
-      .select('id, billing_number, billed_amount, collected_amount, billed_at, collected_at, notes')
-      .eq('project_id', projectId)
-      .eq('gc_org_id', gcOrgId)
-      .order('billed_at', { ascending: false });
+    const { rows: data, error } = await loadOwnerBillings(supabase, projectId, gcOrgId);
     if (error) {
       console.error('Failed to load owner billings:', error);
       toast.error(
@@ -59,7 +47,7 @@ export function OwnerBillingsPanel({ projectId, gcOrgId, onChanged }: Props) {
           : 'Could not load owner billings',
       );
     }
-    setRows((data || []) as Billing[]);
+    setRows(data);
     setLoading(false);
   };
 
@@ -71,33 +59,15 @@ export function OwnerBillingsPanel({ projectId, gcOrgId, onChanged }: Props) {
   const addBilling = async () => {
     const billed = Number(draft.billed_amount);
     const collected = Number(draft.collected_amount || 0);
-    if (!isFinite(billed) || billed <= 0) {
-      toast.error('Billed amount must be greater than 0');
-      return;
-    }
-    if (!isFinite(collected) || collected < 0) {
-      toast.error('Collected amount cannot be negative');
-      return;
-    }
-    if (collected > billed) {
-      toast.error("Collected can't exceed the billed amount");
-      return;
-    }
-    if (draft.billing_number && rows.some((r) => r.billing_number === draft.billing_number)) {
-      toast.error(`Billing #${draft.billing_number} already exists on this project`);
+    const problem = newOwnerBillingProblem({ billingNumber: draft.billing_number, billed, collected }, rows);
+    if (problem) {
+      toast.error(problem);
       return;
     }
     setBusy(true);
-    const { error } = await supabase.from('gc_owner_billings').insert({
-      project_id: projectId,
-      gc_org_id: gcOrgId,
-      billing_number: draft.billing_number || null,
-      billed_amount: billed,
-      collected_amount: collected,
-      billed_at: draft.billed_at,
-      collected_at: collected > 0 ? (draft.collected_at || draft.billed_at) : null,
-      notes: draft.notes || null,
-      created_by_user_id: user?.id ?? null,
+    const { error } = await addOwnerBilling(supabase, {
+      projectId, gcOrgId, userId: user?.id ?? null, billingNumber: draft.billing_number, billed, collected,
+      billedAt: draft.billed_at, collectedAt: draft.collected_at, notes: draft.notes,
     });
     setBusy(false);
     if (error) {
@@ -124,22 +94,13 @@ export function OwnerBillingsPanel({ projectId, gcOrgId, onChanged }: Props) {
 
   const saveCollected = async (row: Billing, raw: string) => {
     const amount = Number(raw);
-    if (!isFinite(amount) || amount < 0) {
-      toast.error('Collected amount must be 0 or more');
-      return;
-    }
-    if (amount > Number(row.billed_amount)) {
-      toast.error("Collected can't exceed the billed amount");
+    const problem = ownerCollectedProblem(amount, Number(row.billed_amount));
+    if (problem) {
+      toast.error(problem);
       return;
     }
     setBusy(true);
-    const { error } = await supabase
-      .from('gc_owner_billings')
-      .update({
-        collected_amount: amount,
-        collected_at: amount > 0 ? (row.collected_at || new Date().toISOString().slice(0, 10)) : null,
-      })
-      .eq('id', row.id);
+    const { error } = await setOwnerBillingCollected(supabase, row, amount);
     setBusy(false);
     setEditing(null);
     if (error) {
@@ -152,13 +113,7 @@ export function OwnerBillingsPanel({ projectId, gcOrgId, onChanged }: Props) {
 
   const markCollected = async (row: Billing) => {
     setBusy(true);
-    const { error } = await supabase
-      .from('gc_owner_billings')
-      .update({
-        collected_amount: row.billed_amount,
-        collected_at: new Date().toISOString().slice(0, 10),
-      })
-      .eq('id', row.id);
+    const { error } = await markOwnerBillingCollected(supabase, row);
     setBusy(false);
     if (error) {
       toast.error('Could not update billing');
@@ -173,7 +128,7 @@ export function OwnerBillingsPanel({ projectId, gcOrgId, onChanged }: Props) {
   const remove = async (id: string) => {
     if (!confirm('Delete this owner billing record?')) return;
     setBusy(true);
-    const { error } = await supabase.from('gc_owner_billings').delete().eq('id', id);
+    const { error } = await deleteOwnerBilling(supabase, id);
     setBusy(false);
     if (error) {
       toast.error('Could not delete');
@@ -183,8 +138,7 @@ export function OwnerBillingsPanel({ projectId, gcOrgId, onChanged }: Props) {
     onChanged?.();
   };
 
-  const totalBilled = rows.reduce((s, r) => s + Number(r.billed_amount || 0), 0);
-  const totalCollected = rows.reduce((s, r) => s + Number(r.collected_amount || 0), 0);
+  const { billed: totalBilled, collected: totalCollected } = ownerBillingTotals(rows);
 
   const inputStyle: React.CSSProperties = {
     padding: '6px 8px',
@@ -246,7 +200,7 @@ export function OwnerBillingsPanel({ projectId, gcOrgId, onChanged }: Props) {
           <THead cols={['Billing #', 'Date', 'Billed', 'Collected', 'Notes', '']} />
           <tbody>
             {rows.map((r) => {
-              const fullyCollected = Number(r.collected_amount) >= Number(r.billed_amount);
+              const fullyCollected = ownerBillingCollected(r);
               return (
                 <TRow key={r.id} cells={[
                   <TdN>{r.billing_number || '—'}</TdN>,

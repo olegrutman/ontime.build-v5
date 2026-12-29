@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import type { COCostBreakdown } from '@/hooks/coAggregation';
 import type { ProjectLedger } from '@/lib/kpiLedger';
-import { findOwnerContractRow } from '@/lib/ownerContract';
+import { saveOwnerPriceWith } from '@/lib/ownerPriceData';
 import {
   deriveProjectFinancials,
   emptyProjectFinancialsState,
@@ -248,31 +248,8 @@ export function useProjectFinancials(projectId: string, isSupplier?: boolean, su
   // skipped the optional setup question must still be able to record the price.
   const setOwnerPrice = async (value: number): Promise<boolean> => {
     const amount = Number(value);
-    if (!Number.isFinite(amount) || amount <= 0) return false;
-    const existing = findOwnerContractRow(contracts, gcOrgId);
-    const payload = { owner_contract_value: amount, contract_sum: amount };
-    if (existing?.id) {
-      const { error } = await supabase
-        .from('project_contracts')
-        .update(payload)
-        .eq('id', existing.id)
-        .select('id')
-        .maybeSingle();
-      if (error) { console.error('Failed to update owner price:', error); return false; }
-    } else {
-      if (!gcOrgId) return false;
-      const { error } = await supabase.from('project_contracts').insert({
-        project_id: projectId,
-        from_org_id: null,
-        from_role: 'Owner',
-        to_org_id: gcOrgId,
-        to_role: 'General Contractor',
-        status: 'Active',
-        created_by_user_id: user?.id ?? null,
-        ...payload,
-      });
-      if (error) { console.error('Failed to create owner contract:', error); return false; }
-    }
+    const saved = await saveOwnerPriceWith(supabase, { projectId, gcOrgId, userId: user?.id ?? null, contracts, amount });
+    if (!saved) return false;
     setState(prev => ({ ...prev, ownerContractValue: amount }));
     return true;
   };

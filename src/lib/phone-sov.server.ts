@@ -170,6 +170,8 @@ interface Revision {
   id: string;
   number: string;
   contractId: string;
+  /** The schedule the invoice was billed on: the agreement's base schedule or a change order's own. */
+  sovId: string | null;
   revisionCount: number;
   periodStart: string | null;
   periodEnd: string | null;
@@ -180,7 +182,7 @@ interface Revision {
 /** The company's own Schedule of Values invoice, as a draft or returned, ready to be rewritten and sent again. */
 async function revisionOf(db: Db, userId: string, projectId: string, orgId: string, invoiceId: string): Promise<Revision> {
   const [invoice, lines] = await Promise.all([
-    db.from("invoices").select("id, invoice_number, status, project_id, contract_id, billing_period_start, billing_period_end, notes, revision_count, created_by").eq("id", invoiceId).maybeSingle(),
+    db.from("invoices").select("id, invoice_number, status, project_id, contract_id, sov_id, billing_period_start, billing_period_end, notes, revision_count, created_by").eq("id", invoiceId).maybeSingle(),
     db.from("invoice_line_items").select("sov_item_id, billed_percent, current_billed").eq("invoice_id", invoiceId).order("sort_order"),
   ]);
   if (invoice.error) throw invoice.error;
@@ -198,6 +200,7 @@ async function revisionOf(db: Db, userId: string, projectId: string, orgId: stri
     id: row.id,
     number: row.invoice_number,
     contractId: row.contract_id,
+    sovId: row.sov_id,
     revisionCount: row.revision_count || 0,
     periodStart: row.billing_period_start,
     periodEnd: row.billing_period_end,
@@ -248,6 +251,17 @@ function billLine(item: SovBillingItem, revision: SovRevisionLine | null) {
   };
 }
 
+/** The schedule a revision is rewritten on: the invoice's own, which must hold every line it bills; never a fallback to another schedule. */
+function revisionSchedule(data: SovBillingData, revision: Revision) {
+  const lineIds = new Set(revision.lines.map((line) => line.sov_item_id));
+  const sov = data.sovs.find((entry) => entry.id === revision.sovId) ?? data.sovs.find((entry) => data.items.some((item) => item.sov_id === entry.id && lineIds.has(item.id)));
+  if (!sov || [...lineIds].some((id) => !data.items.some((item) => item.id === id && item.sov_id === sov.id))) {
+    throw apiError(409, "This invoice's schedule changed, so it can't be revised here. Revise it on the website.");
+  }
+  const orderId = sov.sov_kind === "change_order" ? (sov.source_co_id ?? null) : null;
+  return { sov, orderId, key: orderId ? `order:${orderId}` : `contract:${revision.contractId}` };
+}
+
 /** What can be billed on a fixed-price project: each agreement's schedule, each approved change order, and several orders at once. */
 export async function loadScheduleBuilder(db: Db, userId: string, projectId: string, editId: string | undefined): Promise<Builder> {
   const s = await setup(db, userId, projectId, editId);
@@ -256,26 +270,28 @@ export async function loadScheduleBuilder(db: Db, userId: string, projectId: str
   const { data, revision } = s;
   const upstream = upstreamSovContracts(data.contracts, s.viewer.orgId, s.viewer.orgType);
   const shown = revision ? upstream.filter((contract) => contract.id === revision.contractId) : upstream;
-  if (revision && shown.length === 0) throw apiError(409, "This invoice's contract is no longer one your company bills on.");
+  const shownAll = revision ? data.contracts.filter((contract) => contract.id === revision.contractId && contract.from_org_id === s.viewer.orgId) : [];
+  if (revision && shown.length === 0 && shownAll.length === 0) throw apiError(409, "This invoice's contract is no longer one your company bills on.");
   if (!revision && upstream.length === 0 && data.cos.length === 0) {
     return { ...base, blocker: "No contracts available for invoicing. You can only create invoices for contracts where your organization is the contractor (Subcontractor or Crew). Please accept a contract first." };
   }
   if (!revision && data.sovs.length === 0 && data.cos.length === 0) return { ...base, blocker: "No SOV or approved Change Orders found. Create an SOV or get a CO approved first." };
 
-  const targets: Builder["targets"] = shown.map((contract) => {
-    const sov = sovForBilling(data.sovs, contract.id, null);
+  const revised = revision ? revisionSchedule(data, revision) : null;
+  const targets: Builder["targets"] = (revision && shown.length === 0 ? shownAll : shown).map((contract) => {
+    const sov = revised ? revised.sov : sovForBilling(data.sovs, contract.id, null);
     const items = sovBillingItems(data.items, sov, revision?.lines);
     const workOrder = contract.trade === "Work Order" || contract.trade === "Work Order Labor";
     return {
-      key: `contract:${contract.id}`,
-      group: "Base Contracts",
+      key: revised ? revised.key : `contract:${contract.id}`,
+      group: revised?.orderId ? "Approved Change Orders" : "Base Contracts",
       label: `${workOrder ? "[Work Order]" : "[Contract]"} ${contractName(contract)} — ${currency(contract.contract_sum || 0)}`,
       disabled: false,
       method: "lines" as const,
       retainagePct: contract.retainage_percent || 0,
       problem: !sov || items.length === 0
         ? "No SOV items found for this contract. Create an SOV first."
-        : !sov.is_locked
+        : !sov.is_locked && !revised?.orderId
           ? "The SOV for this contract is not locked yet. Lock the SOV before creating invoices to prevent billing against draft values."
           : null,
       lines: items.map((item) => billLine(item, revision?.lines.find((line) => line.sov_item_id === item.id) ?? null)),
@@ -333,7 +349,7 @@ export async function loadScheduleBuilder(db: Db, userId: string, projectId: str
             : `${partiallyBilled.length === 1 ? "1 partially billed order is not included in this bulk invoice." : `${partiallyBilled.length} partially billed orders are not included in this bulk invoice.`} Use New invoice for progress billing: ${partiallyBilled.map((co) => invoiceOrderReference(co.co_number)).join(", ")}.`,
         }
       : null,
-    edit: revision ? { id: revision.id, number: revision.number, targetKey: `contract:${revision.contractId}`, periodStart: revision.periodStart, periodEnd: revision.periodEnd, notes: revision.notes } : null,
+    edit: revision ? { id: revision.id, number: revision.number, targetKey: revised?.key ?? `contract:${revision.contractId}`, periodStart: revision.periodStart, periodEnd: revision.periodEnd, notes: revision.notes } : null,
   };
 }
 
@@ -351,16 +367,19 @@ export async function saveScheduleInvoice(db: Db, userId: string, input: z.infer
   const upstream = upstreamSovContracts(data.contracts, s.viewer.orgId, s.viewer.orgType);
   const [kind, targetId = ""] = input.target.split(":");
   const co = kind === "order" ? (data.cos.find((entry) => entry.co_id === targetId) ?? null) : null;
-  if (kind !== "contract" && !co) throw apiError(409, "What can be billed changed. Go back and choose again.");
-  if (revision && (kind !== "contract" || targetId !== revision.contractId)) throw apiError(409, "Contract is locked for revision.");
-  const contractId = co ? co.contract_id : targetId;
-  const contract = contractForBilling(upstream, data.contracts, contractId, !!co);
+  const revised = revision ? revisionSchedule(data, revision) : null;
+  if (revised && input.target !== revised.key) throw apiError(409, "Contract is locked for revision.");
+  if (kind !== "contract" && !co && !revised) throw apiError(409, "What can be billed changed. Go back and choose again.");
+  const contractId = revision ? revision.contractId : co ? co.contract_id : targetId;
+  const contract = revised
+    ? data.contracts.find((entry) => entry.id === contractId && entry.from_org_id === s.viewer.orgId)
+    : contractForBilling(upstream, data.contracts, contractId, !!co);
   if (!contract) throw apiError(409, "What can be billed changed. Go back and choose again.");
-  const sov = sovForBilling(data.sovs, contractId, co);
+  const sov = revised ? revised.sov : sovForBilling(data.sovs, contractId, co);
   const notes = input.notes?.trim() || null;
 
   // A change order without its own schedule on this agreement: one amount.
-  if (co && !sov) {
+  if (co && !sov && !revised) {
     const amount = Math.round((input.amount ?? 0) * 100) / 100;
     if (amount <= 0) throw apiError(400, "Enter an amount to bill for this Change Order");
     if (coLumpFigures(co, amount).overbilling) throw apiError(409, "Bill amount exceeds the CO's remaining balance");
@@ -370,7 +389,7 @@ export async function saveScheduleInvoice(db: Db, userId: string, input: z.infer
   }
 
   if (!sov) throw apiError(409, "No SOV items found for this contract. Create an SOV first.");
-  if (!co && !sov.is_locked) throw apiError(409, "SOV must be locked before creating invoices");
+  if (!co && !revised?.orderId && !sov.is_locked) throw apiError(409, "SOV must be locked before creating invoices");
   const typed = new Map(input.lines.map((line) => [line.id, line]));
   const items = sovBillingItems(data.items, sov, revision?.lines);
   if ([...typed.keys()].some((id) => !items.some((item) => item.id === id))) throw apiError(409, "The schedule changed. Go back and choose the lines again.");

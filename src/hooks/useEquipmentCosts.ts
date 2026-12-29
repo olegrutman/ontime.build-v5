@@ -2,11 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import type { Tables } from '@/integrations/supabase/types';
-import { CREW_EQUIPMENT_CATEGORY } from '@/lib/equipmentCost';
+import { type EquipmentCost, EQUIPMENT_BUCKET, deleteEquipmentCost, equipmentCompanyOn, equipmentDocument, insertEquipmentCost, loadEquipmentCosts } from '@/lib/equipmentCostData';
 
-export type EquipmentCost = Tables<'actual_cost_entries'>;
-const BUCKET = 'equipment-invoices';
+export type { EquipmentCost };
+
+const BUCKET = EQUIPMENT_BUCKET;
 
 export interface NewEquipmentCost {
   vendor: string;
@@ -28,37 +28,15 @@ export async function saveEquipmentCost(v: NewEquipmentCost & { orgId: string; p
     const { error } = await supabase.storage.from(BUCKET).upload(path, v.file, { contentType: v.file.type || undefined });
     if (error) throw new Error(`The invoice file could not be uploaded: ${error.message}`);
   }
-  const { error } = await supabase.from('actual_cost_entries').insert({
-    organization_id: v.orgId,
-    project_id: v.projectId,
-    entered_by: v.userId,
-    entry_date: v.entryDate,
-    cost_type: 'lump_sum',
-    description: v.description.trim(),
-    lump_amount: v.amount,
-    total_amount: v.amount,
-    cost_category: 'equipment',
-    equipment_vendor: v.vendor.trim(),
-    equipment_invoice_number: v.invoiceNumber.trim() || null,
-    rental_start: v.rentalStart || null,
-    rental_end: v.rentalEnd || null,
-    equipment_document_path: path,
-    equipment_document_name: v.file?.name ?? null,
-    // Crew companies keep one spending ledger: the same row is their Crew Tracker equipment expense.
-    ...(v.isCrew ? { tracker_category: CREW_EQUIPMENT_CATEGORY } : {}),
-  });
-  if (error) {
+  try {
+    await insertEquipmentCost(supabase, { ...v, documentPath: path, documentName: v.file?.name ?? null });
+  } catch (error) {
     if (path) await supabase.storage.from(BUCKET).remove([path]);
     throw error;
   }
 }
 
-/** Where an entry's attached invoice or receipt lives, if it has one. */
-export function equipmentDocument(entry: EquipmentCost): { bucket: string; path: string } | null {
-  if (entry.equipment_document_path) return { bucket: BUCKET, path: entry.equipment_document_path };
-  if (entry.tracker_receipt_path) return { bucket: 'crew-receipts', path: entry.tracker_receipt_path };
-  return null;
-}
+export { equipmentDocument };
 
 /**
  * Equipment costs a company logged against one project. Private to that
@@ -73,12 +51,7 @@ export function useEquipmentCosts(projectId: string) {
   const access = useQuery({
     queryKey: ['equipment-cost-access', projectId, user?.id, orgIds.join(',')],
     enabled: !!user && !!projectId && orgIds.length > 0,
-    queryFn: async () => {
-      const { data, error } = await supabase.from('project_participants').select('organization_id')
-        .eq('project_id', projectId).eq('invite_status', 'ACCEPTED').in('organization_id', orgIds);
-      if (error) throw error;
-      return data?.[0]?.organization_id ?? null;
-    },
+    queryFn: () => equipmentCompanyOn(supabase, projectId, orgIds),
   });
   const orgId = access.data ?? null;
   const viewerOrgType = orgs.find(o => o.id === orgId)?.type;
@@ -88,15 +61,7 @@ export function useEquipmentCosts(projectId: string) {
   const costs = useQuery({
     queryKey: ['equipment-costs', orgId, projectId],
     enabled: !!orgId,
-    queryFn: async () => {
-      if (!orgId) return [];
-      const { data, error } = await supabase.from('actual_cost_entries').select('*')
-        .eq('organization_id', orgId).eq('project_id', projectId)
-        .or(`cost_category.eq.equipment,tracker_category.eq."${CREW_EQUIPMENT_CATEGORY}"`)
-        .order('entry_date', { ascending: false }).order('id');
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => (orgId ? loadEquipmentCosts(supabase, orgId, projectId) : Promise.resolve([])),
   });
 
   const refresh = () => {
@@ -118,12 +83,7 @@ export function useEquipmentCosts(projectId: string) {
   const remove = useMutation({
     mutationFn: async (entry: EquipmentCost) => {
       if (!orgId) throw new Error('Your company is not on this project');
-      const { data, error } = await supabase.from('actual_cost_entries').delete()
-        .eq('id', entry.id).eq('organization_id', orgId).select('id');
-      if (error) throw error;
-      if (!data?.length) throw new Error('This cost could not be removed.');
-      const doc = equipmentDocument(entry);
-      if (doc) await supabase.storage.from(doc.bucket).remove([doc.path]);
+      await deleteEquipmentCost(supabase, entry, orgId);
     },
     onSuccess: () => { refresh(); toast.success('Equipment cost removed'); },
     onError: (e: Error) => toast.error(e.message),

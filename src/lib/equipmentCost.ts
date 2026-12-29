@@ -1,3 +1,5 @@
+import { format, parseISO } from 'date-fns';
+
 import { toCents } from '@/lib/money';
 import { money, type ProjectLedger } from '@/lib/kpiLedger';
 
@@ -80,5 +82,35 @@ export function withEquipmentSpending(ledger: ProjectLedger, actual: number): Pr
     },
     marginToDatePct: ledger.billed.value > 0 ? (marginToDate / ledger.billed.value) * 100 : 0,
     marginToDateMeaningful: earnedKnown,
+  };
+}
+
+/** "Jun 18, 2026" for a saved day; empty when there is none. */
+export const equipmentDay = (day: string | null | undefined) => (day ? format(parseISO(day), 'MMM d, yyyy') : '');
+
+/** "On rent Jun 1, 2026 – Jun 18, 2026" or "On rent since Jun 1, 2026"; empty when no rental dates were entered. */
+export function equipmentRentalPeriod(entry: Pick<EquipmentCostLike, 'rental_start' | 'rental_end'>): string {
+  if (!entry.rental_start) return '';
+  return entry.rental_end ? `On rent ${equipmentDay(entry.rental_start)} – ${equipmentDay(entry.rental_end)}` : `On rent since ${equipmentDay(entry.rental_start)}`;
+}
+
+/** "Sunbelt Rentals · Invoice 4411 · Jun 18, 2026". */
+export function equipmentEntryDetails(entry: { equipment_vendor?: string | null | undefined; equipment_invoice_number?: string | null | undefined; entry_date?: string | null | undefined }): string {
+  return [entry.equipment_vendor, entry.equipment_invoice_number && `Invoice ${entry.equipment_invoice_number}`, equipmentDay(entry.entry_date)].filter(Boolean).join(' · ');
+}
+
+/** The line under the Equipment cost figure. */
+export function equipmentCardSub(summary: { count: number; latest: { entry_date?: string | null | undefined } | null }, state: { isError?: boolean; isLoading?: boolean } = {}): string {
+  if (state.isError) return 'Equipment costs could not be loaded';
+  if (state.isLoading) return 'Loading equipment costs…';
+  if (summary.count === 0) return 'No equipment costs logged yet. Open to add a rental invoice.';
+  return `${summary.count} invoice${summary.count === 1 ? '' : 's'} logged${summary.latest?.entry_date ? ` · latest ${equipmentDay(summary.latest.entry_date)}` : ''}`;
+}
+
+/** What the card tells the company about who sees these costs and how they count. */
+export function equipmentPrivacyNote(isCrew: boolean): { main: string; avoid: string } {
+  return {
+    main: `Only your company sees these costs. Each one counts once in your project cost and margin${isCrew ? ', and it also appears in your Crew Tracker spending.' : '.'}`,
+    avoid: 'Leave out equipment already priced on a change order or work order, so it is not counted twice.',
   };
 }

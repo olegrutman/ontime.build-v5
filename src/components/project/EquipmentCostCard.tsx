@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 import { FileText, Plus, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,18 +7,14 @@ import { Label } from '@/components/ui/label';
 import { C, fontMono, KpiCard, type PillType } from '@/components/shared/KpiCard';
 import { money } from '@/lib/kpiLedger';
 import { parseMoney } from '@/lib/money';
-import { equipmentFormError, equipmentSummary, isOnRent } from '@/lib/equipmentCost';
+import { equipmentCardSub, equipmentDay, equipmentEntryDetails, equipmentFormError, equipmentPrivacyNote, equipmentRentalPeriod, equipmentSummary, isOnRent } from '@/lib/equipmentCost';
 import { equipmentDocument, type EquipmentCost, type useEquipmentCosts } from '@/hooks/useEquipmentCosts';
 import { EquipmentInvoiceUploadPanel } from '@/components/project/EquipmentInvoiceUploadPanel';
 
 const exact = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-const day = (d: string | null | undefined) => (d ? format(parseISO(d), 'MMM d, yyyy') : '');
+const day = equipmentDay;
 const todayIso = () => format(new Date(), 'yyyy-MM-dd');
-
-function rentalPeriod(e: EquipmentCost) {
-  if (!e.rental_start) return '';
-  return e.rental_end ? `On rent ${day(e.rental_start)} – ${day(e.rental_end)}` : `On rent since ${day(e.rental_start)}`;
-}
+const rentalPeriod = equipmentRentalPeriod;
 
 const blank = () => ({ vendor: '', description: '', invoiceNumber: '', entryDate: todayIso(), rentalStart: '', rentalEnd: '', amount: '' });
 
@@ -54,19 +50,16 @@ export function EquipmentCostCard({ equipment, idx = 6 }: { equipment: ReturnTyp
     ...(summary.onRent > 0 ? [{ type: 'pw' as const, text: `${summary.onRent} on rent` }] : []),
     { type: 'pm', text: 'Private' },
   ];
-  const sub = equipment.isError ? 'Equipment costs could not be loaded'
-    : equipment.isLoading ? 'Loading equipment costs…'
-    : summary.count === 0 ? 'No equipment costs logged yet. Open to add a rental invoice.'
-    : `${summary.count} invoice${summary.count === 1 ? '' : 's'} logged${summary.latest?.entry_date ? ` · latest ${day(summary.latest.entry_date)}` : ''}`;
+  const sub = equipmentCardSub(summary, { isError: equipment.isError, isLoading: equipment.isLoading });
+  const privacy = equipmentPrivacyNote(equipment.isCrew);
 
   return (
     <KpiCard label="EQUIPMENT COST" value={equipment.isLoading ? '…' : money(summary.total)} sub={sub}
       accent={C.yellow} icon="🏗️" iconBg={C.yellowBg} idx={idx} pills={pills}>
       <div className="space-y-4 p-4 sm:p-6">
         <div className="rounded-lg border border-border bg-accent p-3 text-xs text-muted-foreground [overflow-wrap:anywhere]">
-          Only your company sees these costs. Each one counts once in your project cost and margin
-          {equipment.isCrew ? ', and it also appears in your Crew Tracker spending.' : '.'}
-          <div className="mt-1">Leave out equipment already priced on a change order or work order, so it is not counted twice.</div>
+          {privacy.main}
+          <div className="mt-1">{privacy.avoid}</div>
         </div>
 
         {uploadOpen && equipment.orgId ? (
@@ -127,7 +120,7 @@ export function EquipmentCostCard({ equipment, idx = 6 }: { equipment: ReturnTyp
             </div>
             <ul className="divide-y divide-border">
               {equipment.entries.map(e => {
-                const details = [e.equipment_vendor, e.equipment_invoice_number && `Invoice ${e.equipment_invoice_number}`, day(e.entry_date)].filter(Boolean).join(' · ');
+                const details = equipmentEntryDetails(e);
                 return (
                   <li key={e.id} className="flex flex-wrap items-start gap-x-3 gap-y-2 py-3">
                     <div className="min-w-0 flex-1 basis-48 [overflow-wrap:anywhere]">
