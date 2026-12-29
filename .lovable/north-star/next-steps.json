@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "run_id": "01a2c340-1f03-7b39-8ff4-a240f4752167",
+  "refreshed_at": "2026-12-29T19:23:52.529149216Z",
+  "nudged_at": "2026-12-29T19:21:27.489Z",
+  "title": "Next steps to get contractors paid in full",
+  "period": "December 22 to December 29, 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 78
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "one-billable-balance-for-invoices",
+      "lane": "polish",
+      "title": "Show the same billable work wherever an invoice starts",
+      "status": "open",
+      "problem": "Contractors may leave billable work off their invoices",
+      "cause": "A Work Order can look ready to invoice in one place but be missing or show a different amount left in another, and editing a draft can show more left to bill than there is.",
+      "kind": "change",
+      "source": "dreaming",
+      "target": {
+        "metric": "Invoices marked paid each week",
+        "window_days": 28
+      },
+      "cta": "Make invoice balances match",
+      "change": "Make every way to start or edit an invoice use one list of billable work and one balance.",
+      "message": "Make every way of starting or editing an invoice show the same billable Work Orders and the same amount left to bill, without counting drafts as billed. Earlier code reviews found the invoice builder and the Work Order page can disagree. Step one-billable-balance-for-invoices in .lovable/north-star/next-steps.json.",
+      "journey_step": "Opened invoices",
+      "context": "Rests on two fragile-code findings from earlier code reviews, re-read in the code on 2026-12-29: the invoice builder (src/lib/coInvoiceBuild.ts, used by src/components/invoices/CreateInvoiceFromCOs.tsx) still filters orders with its own local rules and falls back to local balances, while CODetailLayout and other entry points read the database's billable list. Finding OA3N36TCZXEDMC7L, files: drizzle/migrations/0097_fix_crew_procurement_billing_balance_columns.sql, drizzle/migrations/0130_guard_invoice_line_own_price.sql, src/components/invoices/CreateInvoiceFromCOs.tsx; fix: Return eligible work and its balance together from the database for each agreement and have the builder and other invoice entry points use that result. Finding ARI3RKUKKK2OKFHW, files: drizzle/migrations/0097_fix_crew_procurement_billing_balance_columns.sql, drizzle/migrations/0102_fix_wo_billing_status_legacy_alias.sql, src/lib/woInvoiceEdit.ts, src/lib/woProgressBillingData.ts; fix: Share invoice-line attribution and status classification in the database with an option to exclude the draft being edited while keeping billed amounts, reservations, item totals and legacy indicators distinct. Both are large; plan with the user before building. Visits 2026-12-22 to 2026-12-29: 78 visits, 31 opened a project, 13 opened Work Orders, 2 opened invoices."
+    },
+    {
+      "id": "remind-unpaid-approved-invoices",
+      "lane": "polish",
+      "title": "Email reminders for approved invoices still unpaid",
+      "status": "open",
+      "problem": "Approved invoices can sit unpaid with nobody reminded",
+      "cause": "Emails go out once when an invoice is approved or a payment is sent, then nothing follows, so a late payment or an unconfirmed receipt waits until someone remembers.",
+      "kind": "feature",
+      "source": "code",
+      "target": {
+        "metric": "Invoices marked paid each week",
+        "window_days": 28
+      },
+      "cta": "Add unpaid invoice reminders",
+      "change": "Email payers about approved invoices left unpaid, and issuers to confirm a sent payment.",
+      "message": "Add reminder emails for invoices that are approved but not yet marked paid: remind the paying company after a few days, and remind the issuing company to confirm receipt once payment is marked sent. Today the app emails only once at approval and at payment sent. Ask me how many days to wait before each reminder. Step remind-unpaid-approved-invoices in .lovable/north-star/next-steps.json.",
+      "context": "An invoice counts as paid only when the issuing company confirms receipt (canConfirmReceived in src/lib/invoicePayment.ts). send-notification-email sends one email per event (INVOICE_APPROVED, INVOICE_PAYMENT_SENT) through Lovable's managed email; no scheduled reminder exists for invoices awaiting payment, while field reports and fixed-work completion already have scheduled reminders (drizzle/migrations/0140 and 0148) to copy the pattern from. Respect each person's existing invoice notification settings. No Resend connection is needed since emails already send."
+    },
+    {
+      "id": "same-password-rule-at-signup",
+      "lane": "polish",
+      "title": "Use one password rule on every sign-up screen",
+      "status": "open",
+      "problem": "New contractors can be told different password rules",
+      "cause": "The Create your account step accepts a 6-character password, while the other sign-up screen and password reset ask for 8, so a new account may stall or confuse later.",
+      "kind": "change",
+      "source": "dreaming",
+      "cta": "Match the password rules",
+      "change": "Require the same minimum password length, with the same message, on both sign-up screens and reset.",
+      "message": "Make both sign-up screens and password reset show and enforce the same minimum password length. The Create your account step allows 6 characters while the other screens require 8. Step same-password-rule-at-signup in .lovable/north-star/next-steps.json.",
+      "context": "Finding 7RO6AF3IFGG5YKD7, files: src/components/auth/SignUpScreen.tsx, src/components/signup-wizard/AccountStep.tsx, src/pages/AuthPage.tsx; fix: Use one public-account password rule and message for both sign-up forms and password reset. Confirmed 2026-12-29: AccountStep requires min 6, SignUpScreen and AuthPage require 8. Visits 2026-12-22 to 2026-12-29: 11 opened the sign-in page, 2 opened the sign-up wizard."
+    },
+    {
+      "id": "run-deep-security-scan",
+      "lane": "launch",
+      "title": "Run a deep security check of company data",
+      "status": "open",
+      "problem": "No check yet that each company sees only its own numbers",
+      "cause": "The app keeps contracts, invoices and margins for several companies on one project and signs people in, and no deep security check has run on it yet.",
+      "kind": "change",
+      "source": "security-scan",
+      "cta": "Run a security check",
+      "change": "Run a deep security check, so you know each company sees only the projects and prices it should.",
+      "message": "Run a deep security scan of my app to check that each company can only see and change its own projects, invoices and pricing. No deep scan has run yet. Step run-deep-security-scan in .lovable/north-star/next-steps.json.",
+      "context": "Project facts on 2026-12-29: last deep security scan never. The app signs people in and keeps data for general contractors, subcontractors, crews and suppliers, with role-based privacy on margins and pricing per the project's memory."
+    }
+  ]
+}
