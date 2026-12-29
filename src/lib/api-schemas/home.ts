@@ -30,6 +30,8 @@ export const FieldRow = z.object({
   action: z.enum(["review", "continue_draft", "view_report", "new_report", "none"]),
   // The website page for that action.
   url: z.string(),
+  // The report that action opens in the app; absent when it opens the project's Field Reports list.
+  reportId: z.uuid().nullable().optional(),
 });
 
 export const Home = z.object({

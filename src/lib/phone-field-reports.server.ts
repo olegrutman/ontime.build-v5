@@ -1,0 +1,323 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { z } from "zod/v4";
+
+import type { Database } from "@/integrations/supabase/types";
+import { apiError } from "@/lib/api-route";
+import {
+  fieldDecisionProblem,
+  fieldItemProblem,
+  fieldSortProblem,
+  fieldSubmitBlocker,
+  type FieldItemDecisionInput,
+  type FieldReportDetail,
+  type FieldReportItem,
+  type FieldReportItemInput,
+  type FieldReportSorted,
+  type ProjectFieldReports,
+} from "@/lib/api-schemas/field-reports";
+import { deleteFieldReportDraftWith } from "@/lib/fieldReportDelete.server";
+import { isStructuredMaterialItem } from "@/lib/fieldMaterialRequests";
+import { addFieldItemWith, loadFieldReportRegister, sortFieldReportWith, sortedFieldItemsMessage, startFieldReportWith } from "@/lib/fieldReportsData";
+import {
+  FIELD_ITEM_STATUS_LABEL,
+  FIELD_KIND_LABEL,
+  FIELD_MANUAL_KINDS,
+  FIELD_REPORT_FILTERS,
+  fieldItemMeta,
+  fieldRegisterTiles,
+  fieldReportColumns,
+  fieldReportNeedsReview,
+  fieldReportHours,
+  fieldReportNumber,
+  fieldReportOpenLabel,
+  fieldReportPrivacyNote,
+  fieldReportStats,
+  fieldReportStatus,
+  fieldReportTitle,
+  isFieldReportParty,
+  isOwnFieldDraft,
+  type FieldItemKind,
+} from "@/lib/fieldReportView";
+import { refusal } from "@/lib/phone-orders.server";
+import { adminClient, supabaseServiceKey, supabaseUrl } from "@/lib/supabase.server";
+
+type Db = SupabaseClient<Database>;
+type Detail = z.input<typeof FieldReportDetail>;
+type Item = z.input<typeof FieldReportItem>;
+// Field Report rows as the shared register reads them.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Row = any;
+
+/** Every company the person belongs to, and those that can report from the field (Subcontractor and Crew), as the website reads them. */
+async function viewer(db: Db, userId: string) {
+  const roles = await db.from("user_org_roles").select("organization_id, organization:organizations(id, type)").eq("user_id", userId).order("created_at", { ascending: true });
+  if (roles.error) throw roles.error;
+  const orgIds = roles.data.map((row) => row.organization_id);
+  if (orgIds.length === 0) throw apiError(403, "Your account isn't part of a company yet.");
+  const crewIds = roles.data.filter((row) => ["FC", "TC"].includes(String(row.organization?.type).toUpperCase())).map((row) => row.organization_id);
+  return { orgIds, crewIds };
+}
+
+async function projectOf(db: Db, projectId: string) {
+  const project = await db.from("projects").select("id, name").eq("id", projectId).maybeSingle();
+  if (project.error) throw project.error;
+  if (!project.data) throw apiError(404, "Project not found");
+  return project.data;
+}
+
+/** A project's Field Reports the way the website's register shows them to this company. */
+export async function loadFieldReports(db: Db, userId: string, projectId: string, today: string, site: string): Promise<z.input<typeof ProjectFieldReports>> {
+  const [project, me] = await Promise.all([projectOf(db, projectId), viewer(db, userId)]);
+  const register = await loadFieldReportRegister(db, { projectId, ...me });
+  const name = new Map(register.companies.map((company) => [company.id, company.name]));
+  const entriesOf = (id: string) => register.items.filter((item: Row) => item.report_id === id);
+  const reports = register.reports.map((report: Row) => {
+    const entries = entriesOf(report.id);
+    const company = name.get(report.crew_org_id) ?? "Crew";
+    return {
+      id: report.id as string,
+      date: report.report_date as string,
+      company,
+      status: fieldReportStatus(report, me.orgIds),
+      title: fieldReportTitle(entries),
+      itemCount: entries.length,
+      hours: fieldReportHours(entries),
+      photoCount: register.photos.filter((photo: Row) => photo.report_id === report.id).length,
+      action: fieldReportOpenLabel(report, entries, me.orgIds, me.crewIds),
+      yourMove: isOwnFieldDraft(report, me.crewIds) || fieldReportNeedsReview(report, entries, me.orgIds),
+      search: `${company} ${report.id} ${entries.map((item: Row) => item.description).join(" ")}`.toLowerCase(),
+    };
+  });
+  const tiles = fieldRegisterTiles(register.reports, register.items, me.orgIds, today);
+  const draft = register.reports.find((report: Row) => isOwnFieldDraft(report, me.crewIds) && report.report_date === today);
+  return {
+    project: { id: project.id, name: project.name },
+    url: `${site}/project/${projectId}/daily-reports`,
+    tiles: [
+      { label: "Reports today", value: String(tiles.reportsToday), sub: "Reports visible to your company", alert: false },
+      { label: "Reported crew hours", value: `${tiles.hoursToday} h`, sub: "Reported today · not payroll", alert: false },
+      { label: "Released updates", value: String(tiles.releasedToday), sub: "From today’s reports", alert: false },
+      { label: "Awaiting your review", value: String(tiles.pending.length), sub: "Reports with undecided items", alert: tiles.pending.length > 0 },
+    ],
+    filters: FIELD_REPORT_FILTERS.map((label) => ({ key: label, label, count: label === "All reports" ? reports.length : reports.filter((report) => report.status === label).length })),
+    reports,
+    ...(register.pair ? { start: "New Field Report" } : {}),
+    draftId: draft?.id ?? null,
+  };
+}
+
+/** Opens today's own draft, starting it when there is none yet. */
+export async function startFieldReport(db: Db, userId: string, projectId: string, today: string): Promise<{ id: string }> {
+  const [, me] = await Promise.all([projectOf(db, projectId), viewer(db, userId)]);
+  const register = await loadFieldReportRegister(db, { projectId, ...me });
+  if (!register.pair) throw apiError(403, "Your company doesn't report from the field on this project.");
+  const existing = register.reports.find((report: Row) => isOwnFieldDraft(report, me.crewIds) && report.report_date === today);
+  if (existing) return { id: existing.id };
+  try {
+    return { id: await startFieldReportWith(db, { projectId, pair: register.pair, date: today, userId }) };
+  } catch (error) {
+    throw refusal(error as { code?: string; message?: string });
+  }
+}
+
+interface Loaded {
+  report: Row;
+  items: Row[];
+  party: boolean;
+  ownDraft: boolean;
+  reviewer: boolean;
+  orgIds: string[];
+}
+
+/** One report as this company may read it: its own in full, another company's by its released items only. */
+async function loadReport(db: Db, userId: string, reportId: string): Promise<Loaded> {
+  const me = await viewer(db, userId);
+  const [header, rows] = await Promise.all([
+    db.from("field_reports").select("*").eq("id", reportId).maybeSingle(),
+    db.from("field_report_items").select("*").eq("report_id", reportId).order("created_at", { ascending: true }).order("id", { ascending: true }),
+  ]);
+  if (header.error) throw header.error;
+  if (rows.error) throw rows.error;
+  const all = rows.data as Row[];
+  // Row policies return a header only to its own companies; anyone else gets the released items under a minimal one.
+  const report: Row | null = header.data ?? (all[0] ? { id: reportId, project_id: all[0].project_id, crew_org_id: all[0].crew_org_id, reviewer_org_id: all[0].reviewer_org_id, report_date: String(all[0].released_at || all[0].created_at).slice(0, 10), status: "released" } : null);
+  if (!report) throw apiError(404, "Field Report not found");
+  const party = !!header.data && isFieldReportParty(report, me.orgIds);
+  const items = party ? all : all.filter((item) => item.status === "released" || item.status === "converted");
+  if (!party && items.length === 0) throw apiError(404, "Field Report not found");
+  return { report, items, party, ownDraft: party && isOwnFieldDraft(report, me.crewIds), reviewer: party && me.orgIds.includes(report.reviewer_org_id), orgIds: me.orgIds };
+}
+
+function itemView(item: Row, loaded: Loaded): Item {
+  return {
+    id: item.id,
+    kind: item.kind,
+    kindLabel: FIELD_KIND_LABEL[item.kind as FieldItemKind] ?? item.kind,
+    description: item.description,
+    status: item.status,
+    statusLabel: FIELD_ITEM_STATUS_LABEL[item.status] ?? item.status,
+    meta: fieldItemMeta(item),
+    location: item.location ?? null,
+    quantity: item.quantity == null ? null : Number(item.quantity),
+    unit: item.unit ?? null,
+    product: isStructuredMaterialItem(item) ? `SKU ${item.material_context?.sku || "Catalog selection"} · Exact catalog product` : null,
+    holdReason: item.hold_reason ?? null,
+    canDecide: loaded.reviewer && item.status === "crew_confirmed",
+    canRemove: loaded.ownDraft && item.status === "draft",
+    orderId: item.status === "converted" ? (item.converted_co_id ?? null) : null,
+    purchaseOrderId: item.status === "converted" ? (item.converted_po_id ?? null) : null,
+  };
+}
+
+async function detail(db: Db, loaded: Loaded, site: string): Promise<Detail> {
+  const { report, items } = loaded;
+  const [project, companies, photos] = await Promise.all([
+    db.from("projects").select("id, name").eq("id", report.project_id).maybeSingle(),
+    db.from("organizations").select("id, name").in("id", [report.crew_org_id, report.reviewer_org_id]),
+    db.from("field_report_photos").select("id, storage_path, caption").eq("report_id", report.id).order("created_at", { ascending: true }),
+  ]);
+  if (project.error) throw project.error;
+  if (companies.error) throw companies.error;
+  if (photos.error) throw photos.error;
+  const name = (id: string, fallback: string) => companies.data.find((company) => company.id === id)?.name ?? fallback;
+  const paths = photos.data.map((photo) => photo.storage_path);
+  const signed = paths.length ? await db.storage.from("field-report-photos").createSignedUrls(paths, 3600) : { data: [], error: null };
+  if (signed.error) console.error("Field photo links were not signed:", signed.error.message);
+  const link = new Map((signed.data ?? []).map((entry) => [entry.path, entry.signedUrl]));
+  const views = items.map((item) => itemView(item, loaded));
+  const text = String(report.raw_text ?? "");
+  return {
+    id: report.id,
+    projectId: report.project_id,
+    projectName: project.data?.name ?? "Project",
+    date: report.report_date,
+    number: fieldReportNumber(report.id),
+    crew: name(report.crew_org_id, "Crew"),
+    reviewer: name(report.reviewer_org_id, "Subcontractor"),
+    status: fieldReportStatus(report, loaded.orgIds),
+    stats: fieldReportStats(items, photos.data.length),
+    draft: loaded.ownDraft
+      ? {
+          text,
+          kinds: FIELD_MANUAL_KINDS.map((key) => ({ key, label: FIELD_KIND_LABEL[key] })),
+          hasVoiceNote: !!report.audio_path,
+          submitBlocker: fieldSubmitBlocker(items.length),
+        }
+      : null,
+    canReview: loaded.reviewer,
+    items: loaded.ownDraft ? views : [],
+    lanes: loaded.ownDraft ? [] : fieldReportColumns(views).map((lane) => ({ key: lane.id, title: lane.title, description: lane.description, items: lane.items })),
+    source: loaded.party && !loaded.ownDraft && (report.raw_text || report.audio_path) ? { text: report.raw_text ?? null, transcript: report.transcript ?? null, hasVoiceNote: !!report.audio_path } : null,
+    photos: photos.data.flatMap((photo) => {
+      const url = link.get(photo.storage_path);
+      return url ? [{ id: photo.id, url, caption: photo.caption ?? null }] : [];
+    }),
+    summary: {
+      released: items.filter((item) => item.status === "released" || item.status === "converted").length,
+      total: items.length,
+      note: loaded.ownDraft ? "Nothing is shared with the project until the reviewer releases it." : fieldReportPrivacyNote(loaded.party),
+    },
+    url: `${site}/project/${report.project_id}/daily-reports?report=${report.id}`,
+  };
+}
+
+export async function loadFieldReport(db: Db, userId: string, reportId: string, site: string): Promise<Detail> {
+  return detail(db, await loadReport(db, userId, reportId), site);
+}
+
+/** The reporting company's own unsubmitted draft, or a refusal in plain words. */
+async function ownDraft(db: Db, userId: string, reportId: string): Promise<Loaded> {
+  const loaded = await loadReport(db, userId, reportId);
+  if (!loaded.party || !loaded.orgIds.includes(loaded.report.crew_org_id)) throw apiError(403, "Only the reporting company can change this report.");
+  if (!loaded.ownDraft) throw apiError(409, "This report was already submitted, so it can't be changed.");
+  return loaded;
+}
+
+async function saveText(db: Db, loaded: Loaded, text: string) {
+  if (text === String(loaded.report.raw_text ?? "")) return;
+  const saved = await db.from("field_reports").update({ raw_text: text }).eq("id", loaded.report.id).eq("status", "draft").select("id");
+  if (saved.error) throw refusal(saved.error);
+  if (!saved.data.length) throw apiError(409, "This report was already submitted, so it can't be changed.");
+  loaded.report.raw_text = text;
+}
+
+export async function saveFieldReportText(db: Db, userId: string, reportId: string, text: string, site: string): Promise<Detail> {
+  const loaded = await ownDraft(db, userId, reportId);
+  await saveText(db, loaded, text);
+  return detail(db, loaded, site);
+}
+
+export async function addFieldReportItem(db: Db, userId: string, input: z.infer<typeof FieldReportItemInput>, site: string): Promise<Detail> {
+  const problem = fieldItemProblem(input);
+  if (problem) throw apiError(400, problem);
+  const loaded = await ownDraft(db, userId, input.id);
+  try {
+    await addFieldItemWith(db, loaded.report, { kind: input.kind, description: input.description, location: input.location, quantity: input.quantity ?? null, unit: input.unit }, userId);
+  } catch (error) {
+    throw refusal(error as { code?: string; message?: string });
+  }
+  return loadFieldReport(db, userId, input.id, site);
+}
+
+export async function removeFieldReportItem(db: Db, userId: string, itemId: string, site: string): Promise<Detail> {
+  const item = await db.from("field_report_items").select("id, report_id, status").eq("id", itemId).maybeSingle();
+  if (item.error) throw item.error;
+  if (!item.data) throw apiError(404, "Item not found");
+  await ownDraft(db, userId, item.data.report_id);
+  const removed = await db.from("field_report_items").delete().eq("id", itemId).eq("status", "draft").select("id");
+  if (removed.error) throw refusal(removed.error);
+  if (!removed.data.length) throw apiError(409, "This item was already submitted, so it can't be removed.");
+  return loadFieldReport(db, userId, item.data.report_id, site);
+}
+
+/** Saves what was typed, then has the website's sorter turn it into draft items. */
+export async function sortFieldReport(db: Db, userId: string, reportId: string, text: string, site: string): Promise<z.input<typeof FieldReportSorted>> {
+  const loaded = await ownDraft(db, userId, reportId);
+  const problem = fieldSortProblem(text, !!loaded.report.audio_path);
+  if (problem) throw apiError(400, problem);
+  await saveText(db, loaded, text);
+  let found;
+  try {
+    found = await sortFieldReportWith(db, loaded.report, userId);
+  } catch (error) {
+    console.error("Field Report was not sorted:", error instanceof Error ? error.message : error);
+    throw apiError(502, error instanceof Error && error.message ? error.message : "Could not sort the update");
+  }
+  const message = sortedFieldItemsMessage(found);
+  return { report: await loadFieldReport(db, userId, reportId, site), added: found.length, message: found.length ? message.title : `${message.title}. ${message.description}` };
+}
+
+export async function submitFieldReport(db: Db, userId: string, reportId: string, text: string, site: string): Promise<Detail> {
+  const loaded = await ownDraft(db, userId, reportId);
+  const blocker = fieldSubmitBlocker(loaded.items.length);
+  if (blocker) throw apiError(400, blocker);
+  await saveText(db, loaded, text);
+  const sent = await db.rpc("submit_field_report", { p_report_id: reportId });
+  if (sent.error) throw refusal(sent.error);
+  return loadFieldReport(db, userId, reportId, site);
+}
+
+export async function deleteFieldReportDraft(db: Db, userId: string, reportId: string): Promise<{ deleted: boolean }> {
+  await ownDraft(db, userId, reportId);
+  const url = supabaseUrl();
+  const serviceKey = supabaseServiceKey();
+  if (!url || !serviceKey) throw apiError(503, "Draft deletion is not available right now.");
+  const failure = await deleteFieldReportDraftWith(db, adminClient(url, serviceKey), userId, reportId);
+  if (failure) throw apiError(409, failure);
+  return { deleted: true };
+}
+
+/** Releases an item to the project or holds it back with a reason, through the website's own decision. */
+export async function decideFieldReportItem(db: Db, userId: string, input: z.infer<typeof FieldItemDecisionInput>, site: string): Promise<Detail> {
+  const problem = fieldDecisionProblem(input);
+  if (problem) throw apiError(400, problem);
+  const item = await db.from("field_report_items").select("id, report_id, status").eq("id", input.id).maybeSingle();
+  if (item.error) throw item.error;
+  if (!item.data) throw apiError(404, "Item not found");
+  const loaded = await loadReport(db, userId, item.data.report_id);
+  if (!loaded.reviewer) throw apiError(403, "Only the reviewing company can release or hold this item.");
+  if (item.data.status !== "crew_confirmed") throw apiError(409, "This item was already decided.");
+  const decided = await db.rpc("decide_field_item", { p_item_id: input.id, p_decision: input.decision, ...(input.decision === "hold" ? { p_reason: input.reason!.trim() } : {}) });
+  if (decided.error) throw refusal(decided.error);
+  return loadFieldReport(db, userId, item.data.report_id, site);
+}

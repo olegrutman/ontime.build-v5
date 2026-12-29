@@ -21,16 +21,14 @@ import { FieldMaterialMatch } from './FieldMaterialMatch';
 import { fieldMaterialOrderStatusLabel, isStructuredMaterialItem } from '@/lib/fieldMaterialRequests';
 import { cn } from '@/lib/utils';
 import { decideFieldItem, refreshFieldReportViews } from '@/lib/fieldReportRefresh';
+import { FIELD_ITEM_STATUS_LABEL, FIELD_KIND_LABEL, FIELD_MANUAL_KINDS, type FieldItemKind } from '@/lib/fieldReportView';
+import { addFieldItemWith, sortFieldReportWith, sortedFieldItemsMessage } from '@/lib/fieldReportsData';
 import { deleteFieldReport } from "@/lib/deleteFieldReport.functions";
 
 const db = supabase as any;
-type Kind = 'progress' | 'material' | 'extra_work' | 'blocker' | 'hours';
-export const KIND_LABEL: Record<Kind, string> = {
-  progress: 'Progress', material: 'Material needed', extra_work: 'Extra work', blocker: 'Blocking problem', hours: 'Hours',
-};
-const STATUS_LABEL: Record<string, string> = {
-  draft: 'Draft', crew_confirmed: 'Awaiting review', reviewed: 'Reviewed', released: 'Released', held: 'Held', converted: 'Turned into order',
-};
+type Kind = FieldItemKind;
+export const KIND_LABEL = FIELD_KIND_LABEL;
+const STATUS_LABEL = FIELD_ITEM_STATUS_LABEL;
 
 interface Props { projectId: string; date: string }
 
@@ -360,12 +358,9 @@ export function DraftEditor({ report, items, photos, onChange, onDeleted }: { re
   const addItem = async () => {
     if (!desc.trim()) return;
     const { data: u } = await supabase.auth.getUser();
-    const { error } = await db.from('field_report_items').insert({
-      report_id: report.id, project_id: report.project_id, crew_org_id: report.crew_org_id, reviewer_org_id: report.reviewer_org_id,
-      kind, description: desc.trim(), location: loc.trim() || null, quantity: qty ? Number(qty) : null, unit: unit.trim() || null,
-      created_by: u.user?.id, status: 'draft',
-    });
-    if (error) { toast({ title: 'Could not add item', description: error.message, variant: 'destructive' }); return; }
+    try {
+      await addFieldItemWith(db, report, { kind, description: desc, location: loc, quantity: qty ? Number(qty) : null, unit }, u.user?.id);
+    } catch (error: any) { toast({ title: 'Could not add item', description: error.message, variant: 'destructive' }); return; }
     emitSashaGuideAction('field-report-item-added');
     setDesc(''); setLoc(''); setQty(''); setUnit('');
     onChange();
@@ -376,28 +371,12 @@ export function DraftEditor({ report, items, photos, onChange, onDeleted }: { re
     setSorting(true);
     try {
       await saveText();
-      const { data, error } = await supabase.functions.invoke('field-report-sort', { body: { report_id: report.id } });
-      let serverMsg: string | undefined = data?.error;
-      if (error && !serverMsg) { try { serverMsg = (await (error as any).context?.json?.())?.error; } catch { /* ignore */ } }
-      if (error || serverMsg) throw new Error(serverMsg || 'Could not sort the update');
-      const found = (data?.items || []) as Array<{ kind: Kind; description: string; location: string | null; quantity: number | null; unit: string | null; material_context?: { application: 'exterior' | 'interior' | null; window_count: number | null; dimension: string | null } | null | undefined }>;
-      if (data?.transcript && !report.transcript) await db.from('field_reports').update({ transcript: data.transcript }).eq('id', report.id);
-      if (found.length) {
-        // A new sort replaces earlier automatic drafts; items the crew typed by hand stay.
-        const { error: delErr } = await db.from('field_report_items').delete().eq('report_id', report.id).eq('status', 'draft').eq('ai_generated', true);
-        if (delErr) throw new Error(delErr.message);
-      }
-      if (!found.length) { toast({ title: 'No items found', description: 'Add more detail, or add items by hand.' }); return; }
       const { data: u } = await supabase.auth.getUser();
-      const { error: insErr } = await db.from('field_report_items').insert(found.map(f => ({
-        report_id: report.id, project_id: report.project_id, crew_org_id: report.crew_org_id, reviewer_org_id: report.reviewer_org_id,
-        kind: f.kind, description: f.description, location: f.location, quantity: f.quantity, unit: f.unit,
-        material_context: f.material_context ?? {},
-        created_by: u.user?.id, status: 'draft', ai_generated: true,
-      })));
-      if (insErr) throw new Error(insErr.message);
+      const found = await sortFieldReportWith(db, report, u.user?.id);
+      const message = sortedFieldItemsMessage(found);
+      if (!found.length) { toast(message); return; }
       emitSashaGuideAction('field-report-sorted');
-      toast({ title: `${found.length} item${found.length === 1 ? '' : 's'} added`, description: found.some(f => f.kind === 'material') ? 'Materials found — choose the exact product for each before submitting.' : 'Check each one. Remove anything that is wrong before submitting.' });
+      toast(message);
       onChange();
     } catch (e: any) {
       toast({ title: 'Could not sort the update', description: e.message, variant: 'destructive' });
@@ -508,7 +487,7 @@ export function DraftEditor({ report, items, photos, onChange, onDeleted }: { re
         <p className="text-[0.7rem] uppercase tracking-wide text-muted-foreground">Add another update</p>
         <Select value={kind} onValueChange={v => setKind(v as Kind)}>
           <SelectTrigger><SelectValue /></SelectTrigger>
-          <SelectContent>{(Object.keys(KIND_LABEL) as Kind[]).filter(k => k !== 'material').map(k => <SelectItem key={k} value={k}>{KIND_LABEL[k]}</SelectItem>)}</SelectContent>
+          <SelectContent>{FIELD_MANUAL_KINDS.map(k => <SelectItem key={k} value={k}>{KIND_LABEL[k]}</SelectItem>)}</SelectContent>
         </Select>
         <Input placeholder="Describe it" value={desc} onChange={e => setDesc(e.target.value)} />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">

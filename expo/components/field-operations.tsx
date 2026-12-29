@@ -1,4 +1,4 @@
-import * as WebBrowser from "expo-web-browser";
+import { useRouter } from "expo-router";
 import { View } from "react-native";
 
 import { Button } from "@/components/ui/Button";
@@ -39,6 +39,7 @@ export function FieldCount({ value, label, alert }: { value: string | number; la
 
 /** One project's Field Reports: who reports, today's status, the last five days and the one next step. */
 export function FieldProject({ row, showProject = true }: { row: FieldRow; showProject?: boolean }) {
+  const router = useRouter();
   const label = ACTION_LABEL[row.action];
   return (
     <View className="gap-stack px-inset py-item">
@@ -68,10 +69,12 @@ export function FieldProject({ row, showProject = true }: { row: FieldRow; showP
       {label ? (
         <Button
           variant={row.action === "review" || row.action === "continue_draft" ? "default" : "tinted"}
-          accessibilityRole="link"
           accessibilityLabel={`${label}, ${row.projectName}`}
-          accessibilityHint="Opens on the Ontime website"
-          onPress={() => void WebBrowser.openBrowserAsync(row.url)}
+          onPress={() => {
+            // A named report opens on its own page; starting one, or a report this version wasn't told about, opens the project's list.
+            if (row.reportId) router.push({ pathname: "/field-report/[id]", params: { id: row.reportId } });
+            else router.push({ pathname: "/field-reports/[projectId]", params: { projectId: row.projectId } });
+          }}
         >
           {label}
         </Button>

@@ -143,6 +143,101 @@ export function actOnPurchaseOrder(input: ActOnPurchaseOrderInput): Promise<ActO
   return api.post<ActOnPurchaseOrderOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/action`, rest);
 }
 
+export interface AddFieldReportItemInput {
+  id: string;
+  kind: string;
+  description: string;
+  location?: string;
+  quantity?: number;
+  unit?: string;
+}
+export interface AddFieldReportItemOutput {
+  id: string;
+  projectId: string;
+  projectName: string;
+  date: string;
+  number: string;
+  crew: string;
+  reviewer: string;
+  status: string;
+  stats: {
+    value: string;
+    label: string;
+  }[];
+  draft: {
+    text: string;
+    kinds: {
+      key: string;
+      label: string;
+    }[];
+    hasVoiceNote: boolean;
+    submitBlocker: string | null;
+  } | null;
+  canReview: boolean;
+  items: {
+    id: string;
+    kind: string;
+    kindLabel: string;
+    description: string;
+    status: string;
+    statusLabel: string;
+    meta: string | null;
+    location: string | null;
+    quantity: number | null;
+    unit: string | null;
+    product: string | null;
+    holdReason: string | null;
+    canDecide: boolean;
+    canRemove: boolean;
+    orderId: string | null;
+    purchaseOrderId: string | null;
+  }[];
+  lanes: {
+    key: string;
+    title: string;
+    description: string;
+    items: {
+      id: string;
+      kind: string;
+      kindLabel: string;
+      description: string;
+      status: string;
+      statusLabel: string;
+      meta: string | null;
+      location: string | null;
+      quantity: number | null;
+      unit: string | null;
+      product: string | null;
+      holdReason: string | null;
+      canDecide: boolean;
+      canRemove: boolean;
+      orderId: string | null;
+      purchaseOrderId: string | null;
+    }[];
+  }[];
+  source: {
+    text: string | null;
+    transcript: string | null;
+    hasVoiceNote: boolean;
+  } | null;
+  photos: {
+    id: string;
+    url: string;
+    caption: string | null;
+  }[];
+  summary: {
+    released: number;
+    total: number;
+    note: string;
+  };
+  url: string;
+}
+/** Adds one hand-written update (progress, extra work, blocking problem or hours) to the reporting company's own draft. */
+export function addFieldReportItem(input: AddFieldReportItemInput): Promise<AddFieldReportItemOutput> {
+  const { id, ...rest } = input;
+  return api.post<AddFieldReportItemOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}/items`, rest);
+}
+
 export interface AddOrderEquipmentInput {
   id: string;
   description: string;
@@ -1282,6 +1377,98 @@ export function createPurchaseOrder(input: CreatePurchaseOrderInput): Promise<Cr
   return api.post<CreatePurchaseOrderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-orders`, rest);
 }
 
+export interface DecideFieldReportItemInput {
+  id: string;
+  decision: "release" | "hold";
+  reason?: string;
+}
+export interface DecideFieldReportItemOutput {
+  id: string;
+  projectId: string;
+  projectName: string;
+  date: string;
+  number: string;
+  crew: string;
+  reviewer: string;
+  status: string;
+  stats: {
+    value: string;
+    label: string;
+  }[];
+  draft: {
+    text: string;
+    kinds: {
+      key: string;
+      label: string;
+    }[];
+    hasVoiceNote: boolean;
+    submitBlocker: string | null;
+  } | null;
+  canReview: boolean;
+  items: {
+    id: string;
+    kind: string;
+    kindLabel: string;
+    description: string;
+    status: string;
+    statusLabel: string;
+    meta: string | null;
+    location: string | null;
+    quantity: number | null;
+    unit: string | null;
+    product: string | null;
+    holdReason: string | null;
+    canDecide: boolean;
+    canRemove: boolean;
+    orderId: string | null;
+    purchaseOrderId: string | null;
+  }[];
+  lanes: {
+    key: string;
+    title: string;
+    description: string;
+    items: {
+      id: string;
+      kind: string;
+      kindLabel: string;
+      description: string;
+      status: string;
+      statusLabel: string;
+      meta: string | null;
+      location: string | null;
+      quantity: number | null;
+      unit: string | null;
+      product: string | null;
+      holdReason: string | null;
+      canDecide: boolean;
+      canRemove: boolean;
+      orderId: string | null;
+      purchaseOrderId: string | null;
+    }[];
+  }[];
+  source: {
+    text: string | null;
+    transcript: string | null;
+    hasVoiceNote: boolean;
+  } | null;
+  photos: {
+    id: string;
+    url: string;
+    caption: string | null;
+  }[];
+  summary: {
+    released: number;
+    total: number;
+    note: string;
+  };
+  url: string;
+}
+/** The reviewing company releases one item to the project or holds it back with a reason, through the website's own decision. */
+export function decideFieldReportItem(input: DecideFieldReportItemInput): Promise<DecideFieldReportItemOutput> {
+  const { id, ...rest } = input;
+  return api.post<DecideFieldReportItemOutput>(`/api/public/field-report-items/${encodeURIComponent(String(id))}`, rest);
+}
+
 export interface DeclineInvitationInput {
   projectId: string;
 }
@@ -1301,6 +1488,18 @@ export interface DeclineInvitationOutput {
 export function declineInvitation(input: DeclineInvitationInput): Promise<DeclineInvitationOutput> {
   const { projectId, ...rest } = input;
   return api.post<DeclineInvitationOutput>(`/api/public/invitations/${encodeURIComponent(String(projectId))}/decline`, rest);
+}
+
+export interface DeleteFieldReportDraftInput {
+  id: string;
+}
+export interface DeleteFieldReportDraftOutput {
+  deleted: boolean;
+}
+/** Deletes the reporting company's own unsubmitted draft with its items, photos and voice note. */
+export function deleteFieldReportDraft(input: DeleteFieldReportDraftInput): Promise<DeleteFieldReportDraftOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteFieldReportDraftOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface ForwardOrderInput {
@@ -1500,6 +1699,96 @@ export function forwardOrder(input: ForwardOrderInput): Promise<ForwardOrderOutp
   return api.post<ForwardOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/forward`, rest);
 }
 
+export interface GetFieldReportInput {
+  id: string;
+}
+export interface GetFieldReportOutput {
+  id: string;
+  projectId: string;
+  projectName: string;
+  date: string;
+  number: string;
+  crew: string;
+  reviewer: string;
+  status: string;
+  stats: {
+    value: string;
+    label: string;
+  }[];
+  draft: {
+    text: string;
+    kinds: {
+      key: string;
+      label: string;
+    }[];
+    hasVoiceNote: boolean;
+    submitBlocker: string | null;
+  } | null;
+  canReview: boolean;
+  items: {
+    id: string;
+    kind: string;
+    kindLabel: string;
+    description: string;
+    status: string;
+    statusLabel: string;
+    meta: string | null;
+    location: string | null;
+    quantity: number | null;
+    unit: string | null;
+    product: string | null;
+    holdReason: string | null;
+    canDecide: boolean;
+    canRemove: boolean;
+    orderId: string | null;
+    purchaseOrderId: string | null;
+  }[];
+  lanes: {
+    key: string;
+    title: string;
+    description: string;
+    items: {
+      id: string;
+      kind: string;
+      kindLabel: string;
+      description: string;
+      status: string;
+      statusLabel: string;
+      meta: string | null;
+      location: string | null;
+      quantity: number | null;
+      unit: string | null;
+      product: string | null;
+      holdReason: string | null;
+      canDecide: boolean;
+      canRemove: boolean;
+      orderId: string | null;
+      purchaseOrderId: string | null;
+    }[];
+  }[];
+  source: {
+    text: string | null;
+    transcript: string | null;
+    hasVoiceNote: boolean;
+  } | null;
+  photos: {
+    id: string;
+    url: string;
+    caption: string | null;
+  }[];
+  summary: {
+    released: number;
+    total: number;
+    note: string;
+  };
+  url: string;
+}
+/** One Field Report as the signed-in person's companies may read it: their own in full, another company's by its released items. */
+export function getFieldReport(input: GetFieldReportInput): Promise<GetFieldReportOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetFieldReportOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetHomeInput {
   today: string;
 }
@@ -1555,6 +1844,7 @@ export interface GetHomeOutput {
       }[];
       action: "review" | "continue_draft" | "view_report" | "new_report" | "none" | "__unknown__";
       url: string;
+      reportId?: string | null;
     }[];
   } | null;
 }
@@ -2085,6 +2375,7 @@ export interface GetProjectOverviewOutput {
     opens: "invoices" | "website" | "__unknown__";
     screen?: string | null;
     url: string;
+    reportId?: string | null;
   }[];
   field: {
     needsAttention: boolean;
@@ -2105,6 +2396,7 @@ export interface GetProjectOverviewOutput {
       }[];
       action: "review" | "continue_draft" | "view_report" | "new_report" | "none" | "__unknown__";
       url: string;
+      reportId?: string | null;
     };
   } | null;
   cards: {
@@ -2422,6 +2714,49 @@ export interface ListInvoicesOutput {
 /** The invoices of one project that the signed-in person's companies sent or received. */
 export function listInvoices(input: ListInvoicesInput): Promise<ListInvoicesOutput> {
   return api.get<ListInvoicesOutput>(`/api/public/invoices` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListProjectFieldReportsInput {
+  id: string;
+  today: string;
+}
+export interface ListProjectFieldReportsOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  url: string;
+  tiles: {
+    label: string;
+    value: string;
+    sub: string;
+    alert: boolean;
+  }[];
+  filters: {
+    key: string;
+    label: string;
+    count: number;
+  }[];
+  reports: {
+    id: string;
+    date: string;
+    company: string;
+    status: string;
+    title: string;
+    itemCount: number;
+    hours: number;
+    photoCount: number;
+    action: string;
+    yourMove: boolean;
+    search: string;
+  }[];
+  start?: string;
+  draftId: string | null;
+}
+/** A project's Field Reports as the signed-in person's companies see them on the website's register. */
+export function listProjectFieldReports(input: ListProjectFieldReportsInput): Promise<ListProjectFieldReportsOutput> {
+  const { id, ...rest } = input;
+  return api.get<ListProjectFieldReportsOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/field-reports` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface ListProjectOrdersInput {
@@ -2822,6 +3157,96 @@ export interface RejectInvoiceOutput {
 export function rejectInvoice(input: RejectInvoiceInput): Promise<RejectInvoiceOutput> {
   const { id, ...rest } = input;
   return api.post<RejectInvoiceOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/reject`, rest);
+}
+
+export interface RemoveFieldReportItemInput {
+  id: string;
+}
+export interface RemoveFieldReportItemOutput {
+  id: string;
+  projectId: string;
+  projectName: string;
+  date: string;
+  number: string;
+  crew: string;
+  reviewer: string;
+  status: string;
+  stats: {
+    value: string;
+    label: string;
+  }[];
+  draft: {
+    text: string;
+    kinds: {
+      key: string;
+      label: string;
+    }[];
+    hasVoiceNote: boolean;
+    submitBlocker: string | null;
+  } | null;
+  canReview: boolean;
+  items: {
+    id: string;
+    kind: string;
+    kindLabel: string;
+    description: string;
+    status: string;
+    statusLabel: string;
+    meta: string | null;
+    location: string | null;
+    quantity: number | null;
+    unit: string | null;
+    product: string | null;
+    holdReason: string | null;
+    canDecide: boolean;
+    canRemove: boolean;
+    orderId: string | null;
+    purchaseOrderId: string | null;
+  }[];
+  lanes: {
+    key: string;
+    title: string;
+    description: string;
+    items: {
+      id: string;
+      kind: string;
+      kindLabel: string;
+      description: string;
+      status: string;
+      statusLabel: string;
+      meta: string | null;
+      location: string | null;
+      quantity: number | null;
+      unit: string | null;
+      product: string | null;
+      holdReason: string | null;
+      canDecide: boolean;
+      canRemove: boolean;
+      orderId: string | null;
+      purchaseOrderId: string | null;
+    }[];
+  }[];
+  source: {
+    text: string | null;
+    transcript: string | null;
+    hasVoiceNote: boolean;
+  } | null;
+  photos: {
+    id: string;
+    url: string;
+    caption: string | null;
+  }[];
+  summary: {
+    released: number;
+    total: number;
+    note: string;
+  };
+  url: string;
+}
+/** Removes one item from the reporting company's own draft. */
+export function removeFieldReportItem(input: RemoveFieldReportItemInput): Promise<RemoveFieldReportItemOutput> {
+  const { id, ...rest } = input;
+  return api.delete<RemoveFieldReportItemOutput>(`/api/public/field-report-items/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface RemoveInvoicePaymentInput {
@@ -3778,6 +4203,97 @@ export function reviewInvoiceLines(input: ReviewInvoiceLinesInput): Promise<Revi
   return api.post<ReviewInvoiceLinesOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/review-lines`, rest);
 }
 
+export interface SaveFieldReportTextInput {
+  id: string;
+  text: string;
+}
+export interface SaveFieldReportTextOutput {
+  id: string;
+  projectId: string;
+  projectName: string;
+  date: string;
+  number: string;
+  crew: string;
+  reviewer: string;
+  status: string;
+  stats: {
+    value: string;
+    label: string;
+  }[];
+  draft: {
+    text: string;
+    kinds: {
+      key: string;
+      label: string;
+    }[];
+    hasVoiceNote: boolean;
+    submitBlocker: string | null;
+  } | null;
+  canReview: boolean;
+  items: {
+    id: string;
+    kind: string;
+    kindLabel: string;
+    description: string;
+    status: string;
+    statusLabel: string;
+    meta: string | null;
+    location: string | null;
+    quantity: number | null;
+    unit: string | null;
+    product: string | null;
+    holdReason: string | null;
+    canDecide: boolean;
+    canRemove: boolean;
+    orderId: string | null;
+    purchaseOrderId: string | null;
+  }[];
+  lanes: {
+    key: string;
+    title: string;
+    description: string;
+    items: {
+      id: string;
+      kind: string;
+      kindLabel: string;
+      description: string;
+      status: string;
+      statusLabel: string;
+      meta: string | null;
+      location: string | null;
+      quantity: number | null;
+      unit: string | null;
+      product: string | null;
+      holdReason: string | null;
+      canDecide: boolean;
+      canRemove: boolean;
+      orderId: string | null;
+      purchaseOrderId: string | null;
+    }[];
+  }[];
+  source: {
+    text: string | null;
+    transcript: string | null;
+    hasVoiceNote: boolean;
+  } | null;
+  photos: {
+    id: string;
+    url: string;
+    caption: string | null;
+  }[];
+  summary: {
+    released: number;
+    total: number;
+    note: string;
+  };
+  url: string;
+}
+/** Saves the written update on the reporting company's own draft. */
+export function saveFieldReportText(input: SaveFieldReportTextInput): Promise<SaveFieldReportTextOutput> {
+  const { id, ...rest } = input;
+  return api.put<SaveFieldReportTextOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}`, rest);
+}
+
 export interface SavePurchaseOrderPricingInput {
   id: string;
   /**
@@ -4466,6 +4982,114 @@ export function setOrderWork(input: SetOrderWorkInput): Promise<SetOrderWorkOutp
   return api.post<SetOrderWorkOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/work`, rest);
 }
 
+export interface SortFieldReportInput {
+  id: string;
+  text: string;
+}
+export interface SortFieldReportOutput {
+  report: {
+    id: string;
+    projectId: string;
+    projectName: string;
+    date: string;
+    number: string;
+    crew: string;
+    reviewer: string;
+    status: string;
+    stats: {
+      value: string;
+      label: string;
+    }[];
+    draft: {
+      text: string;
+      kinds: {
+        key: string;
+        label: string;
+      }[];
+      hasVoiceNote: boolean;
+      submitBlocker: string | null;
+    } | null;
+    canReview: boolean;
+    items: {
+      id: string;
+      kind: string;
+      kindLabel: string;
+      description: string;
+      status: string;
+      statusLabel: string;
+      meta: string | null;
+      location: string | null;
+      quantity: number | null;
+      unit: string | null;
+      product: string | null;
+      holdReason: string | null;
+      canDecide: boolean;
+      canRemove: boolean;
+      orderId: string | null;
+      purchaseOrderId: string | null;
+    }[];
+    lanes: {
+      key: string;
+      title: string;
+      description: string;
+      items: {
+        id: string;
+        kind: string;
+        kindLabel: string;
+        description: string;
+        status: string;
+        statusLabel: string;
+        meta: string | null;
+        location: string | null;
+        quantity: number | null;
+        unit: string | null;
+        product: string | null;
+        holdReason: string | null;
+        canDecide: boolean;
+        canRemove: boolean;
+        orderId: string | null;
+        purchaseOrderId: string | null;
+      }[];
+    }[];
+    source: {
+      text: string | null;
+      transcript: string | null;
+      hasVoiceNote: boolean;
+    } | null;
+    photos: {
+      id: string;
+      url: string;
+      caption: string | null;
+    }[];
+    summary: {
+      released: number;
+      total: number;
+      note: string;
+    };
+    url: string;
+  };
+  added: number;
+  message: string;
+}
+/** Saves the written update and has the website's sorter turn it into draft items, replacing earlier automatic ones. */
+export function sortFieldReport(input: SortFieldReportInput): Promise<SortFieldReportOutput> {
+  const { id, ...rest } = input;
+  return api.post<SortFieldReportOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}/sort`, rest);
+}
+
+export interface StartFieldReportInput {
+  id: string;
+  today: string;
+}
+export interface StartFieldReportOutput {
+  id: string;
+}
+/** Opens today's own draft Field Report, starting it when the reporting company has none yet. */
+export function startFieldReport(input: StartFieldReportInput): Promise<StartFieldReportOutput> {
+  const { id, ...rest } = input;
+  return api.post<StartFieldReportOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/field-reports`, rest);
+}
+
 export interface StartOrderDraftInput {
   id: string;
   text: string;
@@ -4477,6 +5101,97 @@ export interface StartOrderDraftOutput {
 export function startOrderDraft(input: StartOrderDraftInput): Promise<StartOrderDraftOutput> {
   const { id, ...rest } = input;
   return api.post<StartOrderDraftOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/order-drafts`, rest);
+}
+
+export interface SubmitFieldReportInput {
+  id: string;
+  text: string;
+}
+export interface SubmitFieldReportOutput {
+  id: string;
+  projectId: string;
+  projectName: string;
+  date: string;
+  number: string;
+  crew: string;
+  reviewer: string;
+  status: string;
+  stats: {
+    value: string;
+    label: string;
+  }[];
+  draft: {
+    text: string;
+    kinds: {
+      key: string;
+      label: string;
+    }[];
+    hasVoiceNote: boolean;
+    submitBlocker: string | null;
+  } | null;
+  canReview: boolean;
+  items: {
+    id: string;
+    kind: string;
+    kindLabel: string;
+    description: string;
+    status: string;
+    statusLabel: string;
+    meta: string | null;
+    location: string | null;
+    quantity: number | null;
+    unit: string | null;
+    product: string | null;
+    holdReason: string | null;
+    canDecide: boolean;
+    canRemove: boolean;
+    orderId: string | null;
+    purchaseOrderId: string | null;
+  }[];
+  lanes: {
+    key: string;
+    title: string;
+    description: string;
+    items: {
+      id: string;
+      kind: string;
+      kindLabel: string;
+      description: string;
+      status: string;
+      statusLabel: string;
+      meta: string | null;
+      location: string | null;
+      quantity: number | null;
+      unit: string | null;
+      product: string | null;
+      holdReason: string | null;
+      canDecide: boolean;
+      canRemove: boolean;
+      orderId: string | null;
+      purchaseOrderId: string | null;
+    }[];
+  }[];
+  source: {
+    text: string | null;
+    transcript: string | null;
+    hasVoiceNote: boolean;
+  } | null;
+  photos: {
+    id: string;
+    url: string;
+    caption: string | null;
+  }[];
+  summary: {
+    released: number;
+    total: number;
+    note: string;
+  };
+  url: string;
+}
+/** Submits the reporting company's draft for review through the website's own submission. */
+export function submitFieldReport(input: SubmitFieldReportInput): Promise<SubmitFieldReportOutput> {
+  const { id, ...rest } = input;
+  return api.post<SubmitFieldReportOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}/submit`, rest);
 }
 
 export interface UpdateOrderEquipmentInput {

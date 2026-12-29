@@ -197,6 +197,7 @@ export function fieldOperationsCard(rows: FieldRow[], role: FieldOperationsRole,
         pulse: model.pulse.map((day) => ({ date: day.date, status: day.status })),
         action,
         url: `${site}/project/${projectId}/${tab}`,
+        reportId: /report=([0-9a-f-]{36})/i.exec(tab)?.[1] ?? null,
       };
     }),
   };

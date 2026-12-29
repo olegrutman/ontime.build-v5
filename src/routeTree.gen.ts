@@ -76,6 +76,8 @@ import { Route as ProjectIdScopeWizardRouteImport } from './routes/project/$id/s
 import { Route as ProjectIdSettingsRouteImport } from './routes/project/$id/settings'
 import { Route as ProjectIdSetupRouteImport } from './routes/project/$id/setup'
 import { Route as ProjectsIdScopeRouteImport } from './routes/projects/$id/scope'
+import { Route as ApiPublicFieldReportItemsIdRouteImport } from './routes/api/public/field-report-items.$id'
+import { Route as ApiPublicFieldReportsIdRouteImport } from './routes/api/public/field-reports.$id'
 import { Route as ApiPublicInvitationsProjectIdRouteImport } from './routes/api/public/invitations.$projectId'
 import { Route as ApiPublicInvoicesIdRouteImport } from './routes/api/public/invoices.$id'
 import { Route as ApiPublicOrderDraftsIdRouteImport } from './routes/api/public/order-drafts.$id'
@@ -91,6 +93,9 @@ import { Route as ProjectIdProposalsNewRouteImport } from './routes/project/$id/
 import { Route as ProjectIdRfisRfiIdRouteImport } from './routes/project/$id/rfis/$rfiId'
 import { Route as ProjectIdRfisNewRouteImport } from './routes/project/$id/rfis/new'
 import { Route as ApiPublicAlertsIdReadRouteImport } from './routes/api/public/alerts.$id.read'
+import { Route as ApiPublicFieldReportsIdItemsRouteImport } from './routes/api/public/field-reports.$id.items'
+import { Route as ApiPublicFieldReportsIdSortRouteImport } from './routes/api/public/field-reports.$id.sort'
+import { Route as ApiPublicFieldReportsIdSubmitRouteImport } from './routes/api/public/field-reports.$id.submit'
 import { Route as ApiPublicInvitationsProjectIdAcceptRouteImport } from './routes/api/public/invitations.$projectId.accept'
 import { Route as ApiPublicInvitationsProjectIdDeclineRouteImport } from './routes/api/public/invitations.$projectId.decline'
 import { Route as ApiPublicInvoicesIdApproveRouteImport } from './routes/api/public/invoices.$id.approve'
@@ -109,6 +114,7 @@ import { Route as ApiPublicOrdersIdLaborRouteImport } from './routes/api/public/
 import { Route as ApiPublicOrdersIdMaterialsRouteImport } from './routes/api/public/orders.$id.materials'
 import { Route as ApiPublicOrdersIdSendBackRouteImport } from './routes/api/public/orders.$id.send-back'
 import { Route as ApiPublicOrdersIdWorkRouteImport } from './routes/api/public/orders.$id.work'
+import { Route as ApiPublicProjectsIdFieldReportsRouteImport } from './routes/api/public/projects.$id.field-reports'
 import { Route as ApiPublicProjectsIdOrderBuilderRouteImport } from './routes/api/public/projects.$id.order-builder'
 import { Route as ApiPublicProjectsIdOrderDraftsRouteImport } from './routes/api/public/projects.$id.order-drafts'
 import { Route as ApiPublicProjectsIdOrdersRouteImport } from './routes/api/public/projects.$id.orders'
@@ -467,6 +473,17 @@ const ProjectsIdScopeRoute = ProjectsIdScopeRouteImport.update({
   path: '/projects/$id/scope',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicFieldReportItemsIdRoute =
+  ApiPublicFieldReportItemsIdRouteImport.update({
+    id: '/api/public/field-report-items/$id',
+    path: '/api/public/field-report-items/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicFieldReportsIdRoute = ApiPublicFieldReportsIdRouteImport.update({
+  id: '/api/public/field-reports/$id',
+  path: '/api/public/field-reports/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicInvitationsProjectIdRoute =
   ApiPublicInvitationsProjectIdRouteImport.update({
     id: '/api/public/invitations/$projectId',
@@ -549,6 +566,24 @@ const ApiPublicAlertsIdReadRoute = ApiPublicAlertsIdReadRouteImport.update({
   path: '/$id/read',
   getParentRoute: () => ApiPublicAlertsRoute,
 } as any)
+const ApiPublicFieldReportsIdItemsRoute =
+  ApiPublicFieldReportsIdItemsRouteImport.update({
+    id: '/items',
+    path: '/items',
+    getParentRoute: () => ApiPublicFieldReportsIdRoute,
+  } as any)
+const ApiPublicFieldReportsIdSortRoute =
+  ApiPublicFieldReportsIdSortRouteImport.update({
+    id: '/sort',
+    path: '/sort',
+    getParentRoute: () => ApiPublicFieldReportsIdRoute,
+  } as any)
+const ApiPublicFieldReportsIdSubmitRoute =
+  ApiPublicFieldReportsIdSubmitRouteImport.update({
+    id: '/submit',
+    path: '/submit',
+    getParentRoute: () => ApiPublicFieldReportsIdRoute,
+  } as any)
 const ApiPublicInvitationsProjectIdAcceptRoute =
   ApiPublicInvitationsProjectIdAcceptRouteImport.update({
     id: '/accept',
@@ -655,6 +690,12 @@ const ApiPublicOrdersIdWorkRoute = ApiPublicOrdersIdWorkRouteImport.update({
   path: '/work',
   getParentRoute: () => ApiPublicOrdersIdRoute,
 } as any)
+const ApiPublicProjectsIdFieldReportsRoute =
+  ApiPublicProjectsIdFieldReportsRouteImport.update({
+    id: '/field-reports',
+    path: '/field-reports',
+    getParentRoute: () => ApiPublicProjectsIdRoute,
+  } as any)
 const ApiPublicProjectsIdOrderBuilderRoute =
   ApiPublicProjectsIdOrderBuilderRouteImport.update({
     id: '/order-builder',
@@ -850,6 +891,8 @@ export interface FileRoutesByFullPath {
   '/platform/projects/': typeof PlatformProjectsIndexRoute
   '/platform/users/': typeof PlatformUsersIndexRoute
   '/project/$id/': typeof ProjectIdIndexRoute
+  '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRoute
+  '/api/public/field-reports/$id': typeof ApiPublicFieldReportsIdRouteWithChildren
   '/api/public/invitations/$projectId': typeof ApiPublicInvitationsProjectIdRouteWithChildren
   '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/order-drafts/$id': typeof ApiPublicOrderDraftsIdRouteWithChildren
@@ -865,6 +908,9 @@ export interface FileRoutesByFullPath {
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
+  '/api/public/field-reports/$id/items': typeof ApiPublicFieldReportsIdItemsRoute
+  '/api/public/field-reports/$id/sort': typeof ApiPublicFieldReportsIdSortRoute
+  '/api/public/field-reports/$id/submit': typeof ApiPublicFieldReportsIdSubmitRoute
   '/api/public/invitations/$projectId/accept': typeof ApiPublicInvitationsProjectIdAcceptRoute
   '/api/public/invitations/$projectId/decline': typeof ApiPublicInvitationsProjectIdDeclineRoute
   '/api/public/invoices/$id/approve': typeof ApiPublicInvoicesIdApproveRoute
@@ -883,6 +929,7 @@ export interface FileRoutesByFullPath {
   '/api/public/orders/$id/materials': typeof ApiPublicOrdersIdMaterialsRouteWithChildren
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/api/public/orders/$id/work': typeof ApiPublicOrdersIdWorkRoute
+  '/api/public/projects/$id/field-reports': typeof ApiPublicProjectsIdFieldReportsRoute
   '/api/public/projects/$id/order-builder': typeof ApiPublicProjectsIdOrderBuilderRoute
   '/api/public/projects/$id/order-drafts': typeof ApiPublicProjectsIdOrderDraftsRoute
   '/api/public/projects/$id/orders': typeof ApiPublicProjectsIdOrdersRoute
@@ -973,6 +1020,8 @@ export interface FileRoutesByTo {
   '/platform/projects': typeof PlatformProjectsIndexRoute
   '/platform/users': typeof PlatformUsersIndexRoute
   '/project/$id': typeof ProjectIdIndexRoute
+  '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRoute
+  '/api/public/field-reports/$id': typeof ApiPublicFieldReportsIdRouteWithChildren
   '/api/public/invitations/$projectId': typeof ApiPublicInvitationsProjectIdRouteWithChildren
   '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/order-drafts/$id': typeof ApiPublicOrderDraftsIdRouteWithChildren
@@ -988,6 +1037,9 @@ export interface FileRoutesByTo {
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
+  '/api/public/field-reports/$id/items': typeof ApiPublicFieldReportsIdItemsRoute
+  '/api/public/field-reports/$id/sort': typeof ApiPublicFieldReportsIdSortRoute
+  '/api/public/field-reports/$id/submit': typeof ApiPublicFieldReportsIdSubmitRoute
   '/api/public/invitations/$projectId/accept': typeof ApiPublicInvitationsProjectIdAcceptRoute
   '/api/public/invitations/$projectId/decline': typeof ApiPublicInvitationsProjectIdDeclineRoute
   '/api/public/invoices/$id/approve': typeof ApiPublicInvoicesIdApproveRoute
@@ -1006,6 +1058,7 @@ export interface FileRoutesByTo {
   '/api/public/orders/$id/materials': typeof ApiPublicOrdersIdMaterialsRouteWithChildren
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/api/public/orders/$id/work': typeof ApiPublicOrdersIdWorkRoute
+  '/api/public/projects/$id/field-reports': typeof ApiPublicProjectsIdFieldReportsRoute
   '/api/public/projects/$id/order-builder': typeof ApiPublicProjectsIdOrderBuilderRoute
   '/api/public/projects/$id/order-drafts': typeof ApiPublicProjectsIdOrderDraftsRoute
   '/api/public/projects/$id/orders': typeof ApiPublicProjectsIdOrdersRoute
@@ -1097,6 +1150,8 @@ export interface FileRoutesById {
   '/platform/projects/': typeof PlatformProjectsIndexRoute
   '/platform/users/': typeof PlatformUsersIndexRoute
   '/project/$id/': typeof ProjectIdIndexRoute
+  '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRoute
+  '/api/public/field-reports/$id': typeof ApiPublicFieldReportsIdRouteWithChildren
   '/api/public/invitations/$projectId': typeof ApiPublicInvitationsProjectIdRouteWithChildren
   '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/order-drafts/$id': typeof ApiPublicOrderDraftsIdRouteWithChildren
@@ -1112,6 +1167,9 @@ export interface FileRoutesById {
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
+  '/api/public/field-reports/$id/items': typeof ApiPublicFieldReportsIdItemsRoute
+  '/api/public/field-reports/$id/sort': typeof ApiPublicFieldReportsIdSortRoute
+  '/api/public/field-reports/$id/submit': typeof ApiPublicFieldReportsIdSubmitRoute
   '/api/public/invitations/$projectId/accept': typeof ApiPublicInvitationsProjectIdAcceptRoute
   '/api/public/invitations/$projectId/decline': typeof ApiPublicInvitationsProjectIdDeclineRoute
   '/api/public/invoices/$id/approve': typeof ApiPublicInvoicesIdApproveRoute
@@ -1130,6 +1188,7 @@ export interface FileRoutesById {
   '/api/public/orders/$id/materials': typeof ApiPublicOrdersIdMaterialsRouteWithChildren
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/api/public/orders/$id/work': typeof ApiPublicOrdersIdWorkRoute
+  '/api/public/projects/$id/field-reports': typeof ApiPublicProjectsIdFieldReportsRoute
   '/api/public/projects/$id/order-builder': typeof ApiPublicProjectsIdOrderBuilderRoute
   '/api/public/projects/$id/order-drafts': typeof ApiPublicProjectsIdOrderDraftsRoute
   '/api/public/projects/$id/orders': typeof ApiPublicProjectsIdOrdersRoute
@@ -1222,6 +1281,8 @@ export interface FileRouteTypes {
     | '/platform/projects/'
     | '/platform/users/'
     | '/project/$id/'
+    | '/api/public/field-report-items/$id'
+    | '/api/public/field-reports/$id'
     | '/api/public/invitations/$projectId'
     | '/api/public/invoices/$id'
     | '/api/public/order-drafts/$id'
@@ -1237,6 +1298,9 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
+    | '/api/public/field-reports/$id/items'
+    | '/api/public/field-reports/$id/sort'
+    | '/api/public/field-reports/$id/submit'
     | '/api/public/invitations/$projectId/accept'
     | '/api/public/invitations/$projectId/decline'
     | '/api/public/invoices/$id/approve'
@@ -1255,6 +1319,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/materials'
     | '/api/public/orders/$id/send-back'
     | '/api/public/orders/$id/work'
+    | '/api/public/projects/$id/field-reports'
     | '/api/public/projects/$id/order-builder'
     | '/api/public/projects/$id/order-drafts'
     | '/api/public/projects/$id/orders'
@@ -1345,6 +1410,8 @@ export interface FileRouteTypes {
     | '/platform/projects'
     | '/platform/users'
     | '/project/$id'
+    | '/api/public/field-report-items/$id'
+    | '/api/public/field-reports/$id'
     | '/api/public/invitations/$projectId'
     | '/api/public/invoices/$id'
     | '/api/public/order-drafts/$id'
@@ -1360,6 +1427,9 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
+    | '/api/public/field-reports/$id/items'
+    | '/api/public/field-reports/$id/sort'
+    | '/api/public/field-reports/$id/submit'
     | '/api/public/invitations/$projectId/accept'
     | '/api/public/invitations/$projectId/decline'
     | '/api/public/invoices/$id/approve'
@@ -1378,6 +1448,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/materials'
     | '/api/public/orders/$id/send-back'
     | '/api/public/orders/$id/work'
+    | '/api/public/projects/$id/field-reports'
     | '/api/public/projects/$id/order-builder'
     | '/api/public/projects/$id/order-drafts'
     | '/api/public/projects/$id/orders'
@@ -1468,6 +1539,8 @@ export interface FileRouteTypes {
     | '/platform/projects/'
     | '/platform/users/'
     | '/project/$id/'
+    | '/api/public/field-report-items/$id'
+    | '/api/public/field-reports/$id'
     | '/api/public/invitations/$projectId'
     | '/api/public/invoices/$id'
     | '/api/public/order-drafts/$id'
@@ -1483,6 +1556,9 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
+    | '/api/public/field-reports/$id/items'
+    | '/api/public/field-reports/$id/sort'
+    | '/api/public/field-reports/$id/submit'
     | '/api/public/invitations/$projectId/accept'
     | '/api/public/invitations/$projectId/decline'
     | '/api/public/invoices/$id/approve'
@@ -1501,6 +1577,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/materials'
     | '/api/public/orders/$id/send-back'
     | '/api/public/orders/$id/work'
+    | '/api/public/projects/$id/field-reports'
     | '/api/public/projects/$id/order-builder'
     | '/api/public/projects/$id/order-drafts'
     | '/api/public/projects/$id/orders'
@@ -1592,6 +1669,8 @@ export interface RootRouteChildren {
   PlatformProjectsIndexRoute: typeof PlatformProjectsIndexRoute
   PlatformUsersIndexRoute: typeof PlatformUsersIndexRoute
   ProjectIdIndexRoute: typeof ProjectIdIndexRoute
+  ApiPublicFieldReportItemsIdRoute: typeof ApiPublicFieldReportItemsIdRoute
+  ApiPublicFieldReportsIdRoute: typeof ApiPublicFieldReportsIdRouteWithChildren
   ApiPublicInvitationsProjectIdRoute: typeof ApiPublicInvitationsProjectIdRouteWithChildren
   ApiPublicOrderDraftsIdRoute: typeof ApiPublicOrderDraftsIdRouteWithChildren
   ApiPublicOrdersIdRoute: typeof ApiPublicOrdersIdRouteWithChildren
@@ -2083,6 +2162,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdScopeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/field-report-items/$id': {
+      id: '/api/public/field-report-items/$id'
+      path: '/api/public/field-report-items/$id'
+      fullPath: '/api/public/field-report-items/$id'
+      preLoaderRoute: typeof ApiPublicFieldReportItemsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/field-reports/$id': {
+      id: '/api/public/field-reports/$id'
+      path: '/api/public/field-reports/$id'
+      fullPath: '/api/public/field-reports/$id'
+      preLoaderRoute: typeof ApiPublicFieldReportsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/invitations/$projectId': {
       id: '/api/public/invitations/$projectId'
       path: '/api/public/invitations/$projectId'
@@ -2187,6 +2280,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/alerts/$id/read'
       preLoaderRoute: typeof ApiPublicAlertsIdReadRouteImport
       parentRoute: typeof ApiPublicAlertsRoute
+    }
+    '/api/public/field-reports/$id/items': {
+      id: '/api/public/field-reports/$id/items'
+      path: '/items'
+      fullPath: '/api/public/field-reports/$id/items'
+      preLoaderRoute: typeof ApiPublicFieldReportsIdItemsRouteImport
+      parentRoute: typeof ApiPublicFieldReportsIdRoute
+    }
+    '/api/public/field-reports/$id/sort': {
+      id: '/api/public/field-reports/$id/sort'
+      path: '/sort'
+      fullPath: '/api/public/field-reports/$id/sort'
+      preLoaderRoute: typeof ApiPublicFieldReportsIdSortRouteImport
+      parentRoute: typeof ApiPublicFieldReportsIdRoute
+    }
+    '/api/public/field-reports/$id/submit': {
+      id: '/api/public/field-reports/$id/submit'
+      path: '/submit'
+      fullPath: '/api/public/field-reports/$id/submit'
+      preLoaderRoute: typeof ApiPublicFieldReportsIdSubmitRouteImport
+      parentRoute: typeof ApiPublicFieldReportsIdRoute
     }
     '/api/public/invitations/$projectId/accept': {
       id: '/api/public/invitations/$projectId/accept'
@@ -2313,6 +2427,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/orders/$id/work'
       preLoaderRoute: typeof ApiPublicOrdersIdWorkRouteImport
       parentRoute: typeof ApiPublicOrdersIdRoute
+    }
+    '/api/public/projects/$id/field-reports': {
+      id: '/api/public/projects/$id/field-reports'
+      path: '/field-reports'
+      fullPath: '/api/public/projects/$id/field-reports'
+      preLoaderRoute: typeof ApiPublicProjectsIdFieldReportsRouteImport
+      parentRoute: typeof ApiPublicProjectsIdRoute
     }
     '/api/public/projects/$id/order-builder': {
       id: '/api/public/projects/$id/order-builder'
@@ -2510,6 +2631,7 @@ const ApiPublicInvoicesRouteWithChildren =
   ApiPublicInvoicesRoute._addFileChildren(ApiPublicInvoicesRouteChildren)
 
 interface ApiPublicProjectsIdRouteChildren {
+  ApiPublicProjectsIdFieldReportsRoute: typeof ApiPublicProjectsIdFieldReportsRoute
   ApiPublicProjectsIdOrderBuilderRoute: typeof ApiPublicProjectsIdOrderBuilderRoute
   ApiPublicProjectsIdOrderDraftsRoute: typeof ApiPublicProjectsIdOrderDraftsRoute
   ApiPublicProjectsIdOrdersRoute: typeof ApiPublicProjectsIdOrdersRoute
@@ -2522,6 +2644,7 @@ interface ApiPublicProjectsIdRouteChildren {
 }
 
 const ApiPublicProjectsIdRouteChildren: ApiPublicProjectsIdRouteChildren = {
+  ApiPublicProjectsIdFieldReportsRoute: ApiPublicProjectsIdFieldReportsRoute,
   ApiPublicProjectsIdOrderBuilderRoute: ApiPublicProjectsIdOrderBuilderRoute,
   ApiPublicProjectsIdOrderDraftsRoute: ApiPublicProjectsIdOrderDraftsRoute,
   ApiPublicProjectsIdOrdersRoute: ApiPublicProjectsIdOrdersRoute,
@@ -2551,6 +2674,24 @@ const ApiPublicProjectsRouteChildren: ApiPublicProjectsRouteChildren = {
 
 const ApiPublicProjectsRouteWithChildren =
   ApiPublicProjectsRoute._addFileChildren(ApiPublicProjectsRouteChildren)
+
+interface ApiPublicFieldReportsIdRouteChildren {
+  ApiPublicFieldReportsIdItemsRoute: typeof ApiPublicFieldReportsIdItemsRoute
+  ApiPublicFieldReportsIdSortRoute: typeof ApiPublicFieldReportsIdSortRoute
+  ApiPublicFieldReportsIdSubmitRoute: typeof ApiPublicFieldReportsIdSubmitRoute
+}
+
+const ApiPublicFieldReportsIdRouteChildren: ApiPublicFieldReportsIdRouteChildren =
+  {
+    ApiPublicFieldReportsIdItemsRoute: ApiPublicFieldReportsIdItemsRoute,
+    ApiPublicFieldReportsIdSortRoute: ApiPublicFieldReportsIdSortRoute,
+    ApiPublicFieldReportsIdSubmitRoute: ApiPublicFieldReportsIdSubmitRoute,
+  }
+
+const ApiPublicFieldReportsIdRouteWithChildren =
+  ApiPublicFieldReportsIdRoute._addFileChildren(
+    ApiPublicFieldReportsIdRouteChildren,
+  )
 
 interface ApiPublicInvitationsProjectIdRouteChildren {
   ApiPublicInvitationsProjectIdAcceptRoute: typeof ApiPublicInvitationsProjectIdAcceptRoute
@@ -2740,6 +2881,8 @@ const rootRouteChildren: RootRouteChildren = {
   PlatformProjectsIndexRoute: PlatformProjectsIndexRoute,
   PlatformUsersIndexRoute: PlatformUsersIndexRoute,
   ProjectIdIndexRoute: ProjectIdIndexRoute,
+  ApiPublicFieldReportItemsIdRoute: ApiPublicFieldReportItemsIdRoute,
+  ApiPublicFieldReportsIdRoute: ApiPublicFieldReportsIdRouteWithChildren,
   ApiPublicInvitationsProjectIdRoute:
     ApiPublicInvitationsProjectIdRouteWithChildren,
   ApiPublicOrderDraftsIdRoute: ApiPublicOrderDraftsIdRouteWithChildren,

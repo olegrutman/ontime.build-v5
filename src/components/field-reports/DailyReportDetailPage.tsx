@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { DraftEditor, ReportBlock } from './FieldReportsCard';
 import { FieldReportPhotoGallery, type FieldReportPhoto } from './FieldReportPhotoGallery';
+import { fieldReportColumns, fieldReportHours } from '@/lib/fieldReportView';
 import { TypedFieldReport } from './TypedFieldReport';
 
 interface Props {
@@ -38,34 +39,13 @@ export function DailyReportDetailPage({ report, items, photos, projectName, proj
   const [view, setView] = useState<'board' | 'typed'>('board');
   const released = items.filter(item => ['released', 'converted'].includes(item.status)).length;
   const pending = items.filter(item => item.status === 'crew_confirmed').length;
-  const hours = items.filter(item => item.kind === 'hours').reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+  const hours = fieldReportHours(items);
   const blockers = items.filter(item => item.kind === 'blocker').length;
   const safeReport = privateParty ? report : { ...report, raw_text: null, audio_path: null, transcript: null };
   const hasSource = privateParty && (report.raw_text || report.audio_path);
   const itemProps = { report: safeReport, photos: [], reviewer, onChange, reviewDesk: true };
-  const columns = [
-    {
-      id: 'pending',
-      title: 'Awaiting review',
-      description: 'Needs a release or hold decision',
-      items: items.filter(item => item.status === 'crew_confirmed'),
-      icon: Inbox,
-    },
-    {
-      id: 'released',
-      title: 'Released',
-      description: 'Visible to the project',
-      items: items.filter(item => item.status === 'released'),
-      icon: CheckCircle2,
-    },
-    {
-      id: 'closed',
-      title: 'Held or ordered',
-      description: 'Held back or turned into an order',
-      items: items.filter(item => ['held', 'converted', 'reviewed'].includes(item.status)),
-      icon: ShieldCheck,
-    },
-  ];
+  const columnIcons = { pending: Inbox, released: CheckCircle2, closed: ShieldCheck } as const;
+  const columns = fieldReportColumns(items).map(column => ({ ...column, icon: columnIcons[column.id as keyof typeof columnIcons] }));
 
   return (
     <section className="min-w-0 space-y-5 pb-36 lg:pb-8" aria-label="Field Report review board">

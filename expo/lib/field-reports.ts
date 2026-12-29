@@ -1,0 +1,87 @@
+import type { GetFieldReportOutput, ListProjectFieldReportsOutput } from "./api.gen";
+import type { Tone } from "./projects-view";
+
+export type FieldReportRow = ListProjectFieldReportsOutput["reports"][number];
+export type FieldReport = GetFieldReportOutput;
+export type FieldItem = FieldReport["items"][number];
+
+/** The website's register filters: a status tab, then the search box over the company and every item's wording. */
+export function filterFieldReports(reports: FieldReportRow[], filter: string, query: string): FieldReportRow[] {
+  const words = query.trim().toLowerCase();
+  return reports.filter((report) => (filter === "All reports" || report.status === filter) && (!words || report.search.includes(words)));
+}
+
+/** Released and reviewed read as done, a draft stays quiet, anything waiting is amber. */
+export function reportTone(status: string): Tone {
+  if (status === "Released" || status === "Reviewed") return "green";
+  if (status === "Draft") return "neutral";
+  return "amber";
+}
+
+/** An item's status mark: released is done, held is stopped, waiting is amber. */
+export function itemTone(status: string): Tone {
+  if (status === "released" || status === "converted") return "green";
+  if (status === "held") return "red";
+  if (status === "crew_confirmed") return "amber";
+  return "neutral";
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/** "Dec 28, 2026" from a yyyy-mm-dd day, read as a calendar day and never shifted by a time zone. */
+export function reportDay(day: string, weekday = false): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!match) return day;
+  const [year, month, date] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const text = `${MONTHS[month - 1] ?? ""} ${date}, ${year}`;
+  return weekday ? `${DAYS[new Date(Date.UTC(year, month - 1, date)).getUTCDay()]}, ${text}` : text;
+}
+
+export function countText(count: number, one: string, many = `${one}s`): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
+export interface ItemDraft {
+  kind: string;
+  description: string;
+  location: string;
+  quantity: string;
+  unit: string;
+}
+
+export const emptyItemDraft = (kind = "progress"): ItemDraft => ({ kind, description: "", location: "", quantity: "", unit: "" });
+
+/** What is still missing before a hand-written item can be added; null when it is ready. The server checks again. */
+export function itemDraftProblem(draft: ItemDraft): string | null {
+  if (!draft.description.trim()) return "Describe the update.";
+  const typed = draft.quantity.trim();
+  const amount = Number(typed);
+  if (typed && !(Number.isFinite(amount) && amount >= 0)) return draft.kind === "hours" ? "Enter the hours as a number." : "Enter the quantity as a number.";
+  if (draft.kind === "hours" && !(amount > 0)) return "Enter the hours worked.";
+  return null;
+}
+
+/** The fields the add-item operation takes; blank optional fields are left out. */
+export function itemDraftInput(draft: ItemDraft) {
+  const typed = draft.quantity.trim();
+  return {
+    kind: draft.kind,
+    description: draft.description.trim(),
+    ...(draft.location.trim() ? { location: draft.location.trim() } : {}),
+    ...(typed ? { quantity: Number(typed) } : {}),
+    ...(draft.unit.trim() ? { unit: draft.unit.trim() } : {}),
+  };
+}
+
+/** A removed hand-written item can be put back as it was; a material request can't, because its product choice is lost. */
+export function restorable(item: FieldItem, kinds: { key: string }[]): ItemDraft | null {
+  if (!kinds.some((kind) => kind.key === item.kind)) return null;
+  return { kind: item.kind, description: item.description, location: item.location ?? "", quantity: item.quantity == null ? "" : String(item.quantity), unit: item.unit ?? "" };
+}
+
+/** Holding an item needs a reason the crew can read. */
+export function holdProblem(reason: string): string | null {
+  return reason.trim() ? null : "Say why you are holding this item.";
+}
+

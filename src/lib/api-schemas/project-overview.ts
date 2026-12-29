@@ -47,6 +47,8 @@ export const OverviewAttention = z.object({
   // A screen added after the first version: "orders", "purchase-orders". A version that has it opens it instead of the website.
   screen: z.string().nullable().optional(),
   url: z.string(),
+  // The Field Report a field flag is about, when it names one.
+  reportId: z.uuid().nullable().optional(),
 });
 
 export const OverviewMenuItem = z.object({
@@ -171,7 +173,7 @@ const WARNING_TONE = { red: "red", yellow: "amber", blue: "neutral" } as const;
 const FIELD_KEY: Record<string, string> = { "Action Needed": "field-blocker", Review: "field-review", Submit: "field-draft", "New report": "field-missing" };
 
 // Screens added after the first version; a version that has one opens it instead of the website.
-const APP_SCREEN: Record<string, string> = { "change-orders": "orders", "purchase-orders": "purchase-orders" };
+const APP_SCREEN: Record<string, string> = { "change-orders": "orders", "purchase-orders": "purchase-orders", "daily-reports": "field-reports" };
 
 /** Field Report flags first, then the company's own, each pointed at the screen that handles it. */
 export function overviewAttention(
@@ -188,6 +190,7 @@ export function overviewAttention(
     opens: warning.tab.split("?")[0] === "invoices" ? ("invoices" as const) : ("website" as const),
     screen: APP_SCREEN[warning.tab.split("?")[0] ?? ""] ?? null,
     url: `${projectUrl}/${warning.tab}`,
+    reportId: /report=([0-9a-f-]{36})/i.exec(warning.tab)?.[1] ?? null,
   }));
 }
 

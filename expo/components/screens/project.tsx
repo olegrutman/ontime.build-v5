@@ -246,7 +246,7 @@ export function ProjectScreen({ id }: { id: string }) {
           if (item.type === "waiting") return <WaitingRow item={item.item} showProject={false} />;
           if (item.type === "flag") {
             const flag = item.flag;
-            const inApp = flag.opens === "invoices" || flag.screen === "orders" || flag.screen === "purchase-orders";
+            const inApp = flag.opens === "invoices" || flag.screen === "orders" || flag.screen === "purchase-orders" || flag.screen === "field-reports";
             return (
               <ListRow
                 title={flag.title}
@@ -256,6 +256,10 @@ export function ProjectScreen({ id }: { id: string }) {
                 onPress={() => {
                   if (flag.screen === "orders") router.push({ pathname: "/orders/[projectId]", params: { projectId: id } });
                   else if (flag.screen === "purchase-orders") router.push({ pathname: "/purchase-orders/[projectId]", params: { projectId: id } });
+                  else if (flag.screen === "field-reports") {
+                    if (flag.reportId) router.push({ pathname: "/field-report/[id]", params: { id: flag.reportId } });
+                    else router.push({ pathname: "/field-reports/[projectId]", params: { projectId: id } });
+                  }
                   else if (inApp) router.push({ pathname: "/invoices/[projectId]", params: { projectId: id } });
                   else void WebBrowser.openBrowserAsync(flag.url);
                 }}
