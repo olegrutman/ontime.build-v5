@@ -77,6 +77,7 @@ import { Route as ProjectIdScopeWizardRouteImport } from './routes/project/$id/s
 import { Route as ProjectIdSettingsRouteImport } from './routes/project/$id/settings'
 import { Route as ProjectIdSetupRouteImport } from './routes/project/$id/setup'
 import { Route as ProjectsIdScopeRouteImport } from './routes/projects/$id/scope'
+import { Route as ApiPublicEquipmentCostsIdRouteImport } from './routes/api/public/equipment-costs.$id'
 import { Route as ApiPublicFieldReportItemsIdRouteImport } from './routes/api/public/field-report-items.$id'
 import { Route as ApiPublicFieldReportPhotosIdRouteImport } from './routes/api/public/field-report-photos.$id'
 import { Route as ApiPublicFieldReportsIdRouteImport } from './routes/api/public/field-reports.$id'
@@ -84,6 +85,7 @@ import { Route as ApiPublicInvitationsProjectIdRouteImport } from './routes/api/
 import { Route as ApiPublicInvoicesIdRouteImport } from './routes/api/public/invoices.$id'
 import { Route as ApiPublicOrderDraftsIdRouteImport } from './routes/api/public/order-drafts.$id'
 import { Route as ApiPublicOrdersIdRouteImport } from './routes/api/public/orders.$id'
+import { Route as ApiPublicOwnerBillingsIdRouteImport } from './routes/api/public/owner-billings.$id'
 import { Route as ApiPublicProjectsIdRouteImport } from './routes/api/public/projects.$id'
 import { Route as ApiPublicProposalsIdRouteImport } from './routes/api/public/proposals.$id'
 import { Route as ApiPublicPurchaseOrdersIdRouteImport } from './routes/api/public/purchase-orders.$id'
@@ -131,6 +133,7 @@ import { Route as ApiPublicOrdersIdSendRouteImport } from './routes/api/public/o
 import { Route as ApiPublicOrdersIdSendBackRouteImport } from './routes/api/public/orders.$id.send-back'
 import { Route as ApiPublicOrdersIdWorkRouteImport } from './routes/api/public/orders.$id.work'
 import { Route as ApiPublicProjectsIdBulkInvoicesRouteImport } from './routes/api/public/projects.$id.bulk-invoices'
+import { Route as ApiPublicProjectsIdEquipmentRouteImport } from './routes/api/public/projects.$id.equipment'
 import { Route as ApiPublicProjectsIdFieldReportsRouteImport } from './routes/api/public/projects.$id.field-reports'
 import { Route as ApiPublicProjectsIdInfoRouteImport } from './routes/api/public/projects.$id.info'
 import { Route as ApiPublicProjectsIdInvoiceBuilderRouteImport } from './routes/api/public/projects.$id.invoice-builder'
@@ -139,6 +142,7 @@ import { Route as ApiPublicProjectsIdOrderBuilderRouteImport } from './routes/ap
 import { Route as ApiPublicProjectsIdOrderDraftsRouteImport } from './routes/api/public/projects.$id.order-drafts'
 import { Route as ApiPublicProjectsIdOrdersRouteImport } from './routes/api/public/projects.$id.orders'
 import { Route as ApiPublicProjectsIdOverviewRouteImport } from './routes/api/public/projects.$id.overview'
+import { Route as ApiPublicProjectsIdOwnerRouteImport } from './routes/api/public/projects.$id.owner'
 import { Route as ApiPublicProjectsIdProposalFormRouteImport } from './routes/api/public/projects.$id.proposal-form'
 import { Route as ApiPublicProjectsIdProposalsRouteImport } from './routes/api/public/projects.$id.proposals'
 import { Route as ApiPublicProjectsIdPurchaseOrderBuilderRouteImport } from './routes/api/public/projects.$id.purchase-order-builder'
@@ -509,6 +513,12 @@ const ProjectsIdScopeRoute = ProjectsIdScopeRouteImport.update({
   path: '/projects/$id/scope',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicEquipmentCostsIdRoute =
+  ApiPublicEquipmentCostsIdRouteImport.update({
+    id: '/api/public/equipment-costs/$id',
+    path: '/api/public/equipment-costs/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicFieldReportItemsIdRoute =
   ApiPublicFieldReportItemsIdRouteImport.update({
     id: '/api/public/field-report-items/$id',
@@ -547,6 +557,12 @@ const ApiPublicOrdersIdRoute = ApiPublicOrdersIdRouteImport.update({
   path: '/api/public/orders/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicOwnerBillingsIdRoute =
+  ApiPublicOwnerBillingsIdRouteImport.update({
+    id: '/api/public/owner-billings/$id',
+    path: '/api/public/owner-billings/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicProjectsIdRoute = ApiPublicProjectsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -816,6 +832,12 @@ const ApiPublicProjectsIdBulkInvoicesRoute =
     path: '/bulk-invoices',
     getParentRoute: () => ApiPublicProjectsIdRoute,
   } as any)
+const ApiPublicProjectsIdEquipmentRoute =
+  ApiPublicProjectsIdEquipmentRouteImport.update({
+    id: '/equipment',
+    path: '/equipment',
+    getParentRoute: () => ApiPublicProjectsIdRoute,
+  } as any)
 const ApiPublicProjectsIdFieldReportsRoute =
   ApiPublicProjectsIdFieldReportsRouteImport.update({
     id: '/field-reports',
@@ -861,6 +883,12 @@ const ApiPublicProjectsIdOverviewRoute =
   ApiPublicProjectsIdOverviewRouteImport.update({
     id: '/overview',
     path: '/overview',
+    getParentRoute: () => ApiPublicProjectsIdRoute,
+  } as any)
+const ApiPublicProjectsIdOwnerRoute =
+  ApiPublicProjectsIdOwnerRouteImport.update({
+    id: '/owner',
+    path: '/owner',
     getParentRoute: () => ApiPublicProjectsIdRoute,
   } as any)
 const ApiPublicProjectsIdProposalFormRoute =
@@ -1094,6 +1122,7 @@ export interface FileRoutesByFullPath {
   '/platform/projects/': typeof PlatformProjectsIndexRoute
   '/platform/users/': typeof PlatformUsersIndexRoute
   '/project/$id/': typeof ProjectIdIndexRoute
+  '/api/public/equipment-costs/$id': typeof ApiPublicEquipmentCostsIdRoute
   '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRoute
   '/api/public/field-report-photos/$id': typeof ApiPublicFieldReportPhotosIdRoute
   '/api/public/field-reports/$id': typeof ApiPublicFieldReportsIdRouteWithChildren
@@ -1101,6 +1130,7 @@ export interface FileRoutesByFullPath {
   '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/order-drafts/$id': typeof ApiPublicOrderDraftsIdRouteWithChildren
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
+  '/api/public/owner-billings/$id': typeof ApiPublicOwnerBillingsIdRoute
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/api/public/proposals/$id': typeof ApiPublicProposalsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
@@ -1148,6 +1178,7 @@ export interface FileRoutesByFullPath {
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/api/public/orders/$id/work': typeof ApiPublicOrdersIdWorkRoute
   '/api/public/projects/$id/bulk-invoices': typeof ApiPublicProjectsIdBulkInvoicesRoute
+  '/api/public/projects/$id/equipment': typeof ApiPublicProjectsIdEquipmentRoute
   '/api/public/projects/$id/field-reports': typeof ApiPublicProjectsIdFieldReportsRoute
   '/api/public/projects/$id/info': typeof ApiPublicProjectsIdInfoRoute
   '/api/public/projects/$id/invoice-builder': typeof ApiPublicProjectsIdInvoiceBuilderRoute
@@ -1156,6 +1187,7 @@ export interface FileRoutesByFullPath {
   '/api/public/projects/$id/order-drafts': typeof ApiPublicProjectsIdOrderDraftsRoute
   '/api/public/projects/$id/orders': typeof ApiPublicProjectsIdOrdersRoute
   '/api/public/projects/$id/overview': typeof ApiPublicProjectsIdOverviewRoute
+  '/api/public/projects/$id/owner': typeof ApiPublicProjectsIdOwnerRoute
   '/api/public/projects/$id/proposal-form': typeof ApiPublicProjectsIdProposalFormRoute
   '/api/public/projects/$id/proposals': typeof ApiPublicProjectsIdProposalsRoute
   '/api/public/projects/$id/purchase-order-builder': typeof ApiPublicProjectsIdPurchaseOrderBuilderRoute
@@ -1254,6 +1286,7 @@ export interface FileRoutesByTo {
   '/platform/projects': typeof PlatformProjectsIndexRoute
   '/platform/users': typeof PlatformUsersIndexRoute
   '/project/$id': typeof ProjectIdIndexRoute
+  '/api/public/equipment-costs/$id': typeof ApiPublicEquipmentCostsIdRoute
   '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRoute
   '/api/public/field-report-photos/$id': typeof ApiPublicFieldReportPhotosIdRoute
   '/api/public/field-reports/$id': typeof ApiPublicFieldReportsIdRouteWithChildren
@@ -1261,6 +1294,7 @@ export interface FileRoutesByTo {
   '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/order-drafts/$id': typeof ApiPublicOrderDraftsIdRouteWithChildren
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
+  '/api/public/owner-billings/$id': typeof ApiPublicOwnerBillingsIdRoute
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/api/public/proposals/$id': typeof ApiPublicProposalsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
@@ -1308,6 +1342,7 @@ export interface FileRoutesByTo {
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/api/public/orders/$id/work': typeof ApiPublicOrdersIdWorkRoute
   '/api/public/projects/$id/bulk-invoices': typeof ApiPublicProjectsIdBulkInvoicesRoute
+  '/api/public/projects/$id/equipment': typeof ApiPublicProjectsIdEquipmentRoute
   '/api/public/projects/$id/field-reports': typeof ApiPublicProjectsIdFieldReportsRoute
   '/api/public/projects/$id/info': typeof ApiPublicProjectsIdInfoRoute
   '/api/public/projects/$id/invoice-builder': typeof ApiPublicProjectsIdInvoiceBuilderRoute
@@ -1316,6 +1351,7 @@ export interface FileRoutesByTo {
   '/api/public/projects/$id/order-drafts': typeof ApiPublicProjectsIdOrderDraftsRoute
   '/api/public/projects/$id/orders': typeof ApiPublicProjectsIdOrdersRoute
   '/api/public/projects/$id/overview': typeof ApiPublicProjectsIdOverviewRoute
+  '/api/public/projects/$id/owner': typeof ApiPublicProjectsIdOwnerRoute
   '/api/public/projects/$id/proposal-form': typeof ApiPublicProjectsIdProposalFormRoute
   '/api/public/projects/$id/proposals': typeof ApiPublicProjectsIdProposalsRoute
   '/api/public/projects/$id/purchase-order-builder': typeof ApiPublicProjectsIdPurchaseOrderBuilderRoute
@@ -1415,6 +1451,7 @@ export interface FileRoutesById {
   '/platform/projects/': typeof PlatformProjectsIndexRoute
   '/platform/users/': typeof PlatformUsersIndexRoute
   '/project/$id/': typeof ProjectIdIndexRoute
+  '/api/public/equipment-costs/$id': typeof ApiPublicEquipmentCostsIdRoute
   '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRoute
   '/api/public/field-report-photos/$id': typeof ApiPublicFieldReportPhotosIdRoute
   '/api/public/field-reports/$id': typeof ApiPublicFieldReportsIdRouteWithChildren
@@ -1422,6 +1459,7 @@ export interface FileRoutesById {
   '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/order-drafts/$id': typeof ApiPublicOrderDraftsIdRouteWithChildren
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
+  '/api/public/owner-billings/$id': typeof ApiPublicOwnerBillingsIdRoute
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/api/public/proposals/$id': typeof ApiPublicProposalsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
@@ -1469,6 +1507,7 @@ export interface FileRoutesById {
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/api/public/orders/$id/work': typeof ApiPublicOrdersIdWorkRoute
   '/api/public/projects/$id/bulk-invoices': typeof ApiPublicProjectsIdBulkInvoicesRoute
+  '/api/public/projects/$id/equipment': typeof ApiPublicProjectsIdEquipmentRoute
   '/api/public/projects/$id/field-reports': typeof ApiPublicProjectsIdFieldReportsRoute
   '/api/public/projects/$id/info': typeof ApiPublicProjectsIdInfoRoute
   '/api/public/projects/$id/invoice-builder': typeof ApiPublicProjectsIdInvoiceBuilderRoute
@@ -1477,6 +1516,7 @@ export interface FileRoutesById {
   '/api/public/projects/$id/order-drafts': typeof ApiPublicProjectsIdOrderDraftsRoute
   '/api/public/projects/$id/orders': typeof ApiPublicProjectsIdOrdersRoute
   '/api/public/projects/$id/overview': typeof ApiPublicProjectsIdOverviewRoute
+  '/api/public/projects/$id/owner': typeof ApiPublicProjectsIdOwnerRoute
   '/api/public/projects/$id/proposal-form': typeof ApiPublicProjectsIdProposalFormRoute
   '/api/public/projects/$id/proposals': typeof ApiPublicProjectsIdProposalsRoute
   '/api/public/projects/$id/purchase-order-builder': typeof ApiPublicProjectsIdPurchaseOrderBuilderRoute
@@ -1577,6 +1617,7 @@ export interface FileRouteTypes {
     | '/platform/projects/'
     | '/platform/users/'
     | '/project/$id/'
+    | '/api/public/equipment-costs/$id'
     | '/api/public/field-report-items/$id'
     | '/api/public/field-report-photos/$id'
     | '/api/public/field-reports/$id'
@@ -1584,6 +1625,7 @@ export interface FileRouteTypes {
     | '/api/public/invoices/$id'
     | '/api/public/order-drafts/$id'
     | '/api/public/orders/$id'
+    | '/api/public/owner-billings/$id'
     | '/api/public/projects/$id'
     | '/api/public/proposals/$id'
     | '/api/public/purchase-orders/$id'
@@ -1631,6 +1673,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/send-back'
     | '/api/public/orders/$id/work'
     | '/api/public/projects/$id/bulk-invoices'
+    | '/api/public/projects/$id/equipment'
     | '/api/public/projects/$id/field-reports'
     | '/api/public/projects/$id/info'
     | '/api/public/projects/$id/invoice-builder'
@@ -1639,6 +1682,7 @@ export interface FileRouteTypes {
     | '/api/public/projects/$id/order-drafts'
     | '/api/public/projects/$id/orders'
     | '/api/public/projects/$id/overview'
+    | '/api/public/projects/$id/owner'
     | '/api/public/projects/$id/proposal-form'
     | '/api/public/projects/$id/proposals'
     | '/api/public/projects/$id/purchase-order-builder'
@@ -1737,6 +1781,7 @@ export interface FileRouteTypes {
     | '/platform/projects'
     | '/platform/users'
     | '/project/$id'
+    | '/api/public/equipment-costs/$id'
     | '/api/public/field-report-items/$id'
     | '/api/public/field-report-photos/$id'
     | '/api/public/field-reports/$id'
@@ -1744,6 +1789,7 @@ export interface FileRouteTypes {
     | '/api/public/invoices/$id'
     | '/api/public/order-drafts/$id'
     | '/api/public/orders/$id'
+    | '/api/public/owner-billings/$id'
     | '/api/public/projects/$id'
     | '/api/public/proposals/$id'
     | '/api/public/purchase-orders/$id'
@@ -1791,6 +1837,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/send-back'
     | '/api/public/orders/$id/work'
     | '/api/public/projects/$id/bulk-invoices'
+    | '/api/public/projects/$id/equipment'
     | '/api/public/projects/$id/field-reports'
     | '/api/public/projects/$id/info'
     | '/api/public/projects/$id/invoice-builder'
@@ -1799,6 +1846,7 @@ export interface FileRouteTypes {
     | '/api/public/projects/$id/order-drafts'
     | '/api/public/projects/$id/orders'
     | '/api/public/projects/$id/overview'
+    | '/api/public/projects/$id/owner'
     | '/api/public/projects/$id/proposal-form'
     | '/api/public/projects/$id/proposals'
     | '/api/public/projects/$id/purchase-order-builder'
@@ -1897,6 +1945,7 @@ export interface FileRouteTypes {
     | '/platform/projects/'
     | '/platform/users/'
     | '/project/$id/'
+    | '/api/public/equipment-costs/$id'
     | '/api/public/field-report-items/$id'
     | '/api/public/field-report-photos/$id'
     | '/api/public/field-reports/$id'
@@ -1904,6 +1953,7 @@ export interface FileRouteTypes {
     | '/api/public/invoices/$id'
     | '/api/public/order-drafts/$id'
     | '/api/public/orders/$id'
+    | '/api/public/owner-billings/$id'
     | '/api/public/projects/$id'
     | '/api/public/proposals/$id'
     | '/api/public/purchase-orders/$id'
@@ -1951,6 +2001,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/send-back'
     | '/api/public/orders/$id/work'
     | '/api/public/projects/$id/bulk-invoices'
+    | '/api/public/projects/$id/equipment'
     | '/api/public/projects/$id/field-reports'
     | '/api/public/projects/$id/info'
     | '/api/public/projects/$id/invoice-builder'
@@ -1959,6 +2010,7 @@ export interface FileRouteTypes {
     | '/api/public/projects/$id/order-drafts'
     | '/api/public/projects/$id/orders'
     | '/api/public/projects/$id/overview'
+    | '/api/public/projects/$id/owner'
     | '/api/public/projects/$id/proposal-form'
     | '/api/public/projects/$id/proposals'
     | '/api/public/projects/$id/purchase-order-builder'
@@ -2058,12 +2110,14 @@ export interface RootRouteChildren {
   PlatformProjectsIndexRoute: typeof PlatformProjectsIndexRoute
   PlatformUsersIndexRoute: typeof PlatformUsersIndexRoute
   ProjectIdIndexRoute: typeof ProjectIdIndexRoute
+  ApiPublicEquipmentCostsIdRoute: typeof ApiPublicEquipmentCostsIdRoute
   ApiPublicFieldReportItemsIdRoute: typeof ApiPublicFieldReportItemsIdRoute
   ApiPublicFieldReportPhotosIdRoute: typeof ApiPublicFieldReportPhotosIdRoute
   ApiPublicFieldReportsIdRoute: typeof ApiPublicFieldReportsIdRouteWithChildren
   ApiPublicInvitationsProjectIdRoute: typeof ApiPublicInvitationsProjectIdRouteWithChildren
   ApiPublicOrderDraftsIdRoute: typeof ApiPublicOrderDraftsIdRouteWithChildren
   ApiPublicOrdersIdRoute: typeof ApiPublicOrdersIdRouteWithChildren
+  ApiPublicOwnerBillingsIdRoute: typeof ApiPublicOwnerBillingsIdRoute
   ApiPublicProposalsIdRoute: typeof ApiPublicProposalsIdRouteWithChildren
   ApiPublicPurchaseOrdersIdRoute: typeof ApiPublicPurchaseOrdersIdRouteWithChildren
   ApiPublicRfisIdRoute: typeof ApiPublicRfisIdRouteWithChildren
@@ -2561,6 +2615,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdScopeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/equipment-costs/$id': {
+      id: '/api/public/equipment-costs/$id'
+      path: '/api/public/equipment-costs/$id'
+      fullPath: '/api/public/equipment-costs/$id'
+      preLoaderRoute: typeof ApiPublicEquipmentCostsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/field-report-items/$id': {
       id: '/api/public/field-report-items/$id'
       path: '/api/public/field-report-items/$id'
@@ -2608,6 +2669,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/orders/$id'
       fullPath: '/api/public/orders/$id'
       preLoaderRoute: typeof ApiPublicOrdersIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/owner-billings/$id': {
+      id: '/api/public/owner-billings/$id'
+      path: '/api/public/owner-billings/$id'
+      fullPath: '/api/public/owner-billings/$id'
+      preLoaderRoute: typeof ApiPublicOwnerBillingsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/projects/$id': {
@@ -2939,6 +3007,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicProjectsIdBulkInvoicesRouteImport
       parentRoute: typeof ApiPublicProjectsIdRoute
     }
+    '/api/public/projects/$id/equipment': {
+      id: '/api/public/projects/$id/equipment'
+      path: '/equipment'
+      fullPath: '/api/public/projects/$id/equipment'
+      preLoaderRoute: typeof ApiPublicProjectsIdEquipmentRouteImport
+      parentRoute: typeof ApiPublicProjectsIdRoute
+    }
     '/api/public/projects/$id/field-reports': {
       id: '/api/public/projects/$id/field-reports'
       path: '/field-reports'
@@ -2993,6 +3068,13 @@ declare module '@tanstack/react-router' {
       path: '/overview'
       fullPath: '/api/public/projects/$id/overview'
       preLoaderRoute: typeof ApiPublicProjectsIdOverviewRouteImport
+      parentRoute: typeof ApiPublicProjectsIdRoute
+    }
+    '/api/public/projects/$id/owner': {
+      id: '/api/public/projects/$id/owner'
+      path: '/owner'
+      fullPath: '/api/public/projects/$id/owner'
+      preLoaderRoute: typeof ApiPublicProjectsIdOwnerRouteImport
       parentRoute: typeof ApiPublicProjectsIdRoute
     }
     '/api/public/projects/$id/proposal-form': {
@@ -3247,6 +3329,7 @@ const ApiPublicInvoicesRouteWithChildren =
 
 interface ApiPublicProjectsIdRouteChildren {
   ApiPublicProjectsIdBulkInvoicesRoute: typeof ApiPublicProjectsIdBulkInvoicesRoute
+  ApiPublicProjectsIdEquipmentRoute: typeof ApiPublicProjectsIdEquipmentRoute
   ApiPublicProjectsIdFieldReportsRoute: typeof ApiPublicProjectsIdFieldReportsRoute
   ApiPublicProjectsIdInfoRoute: typeof ApiPublicProjectsIdInfoRoute
   ApiPublicProjectsIdInvoiceBuilderRoute: typeof ApiPublicProjectsIdInvoiceBuilderRoute
@@ -3255,6 +3338,7 @@ interface ApiPublicProjectsIdRouteChildren {
   ApiPublicProjectsIdOrderDraftsRoute: typeof ApiPublicProjectsIdOrderDraftsRoute
   ApiPublicProjectsIdOrdersRoute: typeof ApiPublicProjectsIdOrdersRoute
   ApiPublicProjectsIdOverviewRoute: typeof ApiPublicProjectsIdOverviewRoute
+  ApiPublicProjectsIdOwnerRoute: typeof ApiPublicProjectsIdOwnerRoute
   ApiPublicProjectsIdProposalFormRoute: typeof ApiPublicProjectsIdProposalFormRoute
   ApiPublicProjectsIdProposalsRoute: typeof ApiPublicProjectsIdProposalsRoute
   ApiPublicProjectsIdPurchaseOrderBuilderRoute: typeof ApiPublicProjectsIdPurchaseOrderBuilderRoute
@@ -3270,6 +3354,7 @@ interface ApiPublicProjectsIdRouteChildren {
 
 const ApiPublicProjectsIdRouteChildren: ApiPublicProjectsIdRouteChildren = {
   ApiPublicProjectsIdBulkInvoicesRoute: ApiPublicProjectsIdBulkInvoicesRoute,
+  ApiPublicProjectsIdEquipmentRoute: ApiPublicProjectsIdEquipmentRoute,
   ApiPublicProjectsIdFieldReportsRoute: ApiPublicProjectsIdFieldReportsRoute,
   ApiPublicProjectsIdInfoRoute: ApiPublicProjectsIdInfoRoute,
   ApiPublicProjectsIdInvoiceBuilderRoute:
@@ -3279,6 +3364,7 @@ const ApiPublicProjectsIdRouteChildren: ApiPublicProjectsIdRouteChildren = {
   ApiPublicProjectsIdOrderDraftsRoute: ApiPublicProjectsIdOrderDraftsRoute,
   ApiPublicProjectsIdOrdersRoute: ApiPublicProjectsIdOrdersRoute,
   ApiPublicProjectsIdOverviewRoute: ApiPublicProjectsIdOverviewRoute,
+  ApiPublicProjectsIdOwnerRoute: ApiPublicProjectsIdOwnerRoute,
   ApiPublicProjectsIdProposalFormRoute: ApiPublicProjectsIdProposalFormRoute,
   ApiPublicProjectsIdProposalsRoute: ApiPublicProjectsIdProposalsRoute,
   ApiPublicProjectsIdPurchaseOrderBuilderRoute:
@@ -3577,6 +3663,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlatformProjectsIndexRoute: PlatformProjectsIndexRoute,
   PlatformUsersIndexRoute: PlatformUsersIndexRoute,
   ProjectIdIndexRoute: ProjectIdIndexRoute,
+  ApiPublicEquipmentCostsIdRoute: ApiPublicEquipmentCostsIdRoute,
   ApiPublicFieldReportItemsIdRoute: ApiPublicFieldReportItemsIdRoute,
   ApiPublicFieldReportPhotosIdRoute: ApiPublicFieldReportPhotosIdRoute,
   ApiPublicFieldReportsIdRoute: ApiPublicFieldReportsIdRouteWithChildren,
@@ -3584,6 +3671,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicInvitationsProjectIdRouteWithChildren,
   ApiPublicOrderDraftsIdRoute: ApiPublicOrderDraftsIdRouteWithChildren,
   ApiPublicOrdersIdRoute: ApiPublicOrdersIdRouteWithChildren,
+  ApiPublicOwnerBillingsIdRoute: ApiPublicOwnerBillingsIdRoute,
   ApiPublicProposalsIdRoute: ApiPublicProposalsIdRouteWithChildren,
   ApiPublicPurchaseOrdersIdRoute: ApiPublicPurchaseOrdersIdRouteWithChildren,
   ApiPublicRfisIdRoute: ApiPublicRfisIdRouteWithChildren,

@@ -143,6 +143,46 @@ export function actOnPurchaseOrder(input: ActOnPurchaseOrderInput): Promise<ActO
   return api.post<ActOnPurchaseOrderOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/action`, rest);
 }
 
+export interface AddEquipmentCostInput {
+  id: string;
+  vendor: string;
+  description: string;
+  invoiceNumber?: string;
+  entryDate: string;
+  rentalStart?: string;
+  rentalEnd?: string;
+  amount: number;
+  photo?: string;
+  today: string;
+}
+export interface AddEquipmentCostOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  canAdd: boolean;
+  total: number;
+  summary: string;
+  onRent: number;
+  note: string;
+  avoid: string;
+  entries: {
+    id: string;
+    description: string;
+    details: string;
+    rental: string;
+    onRent: boolean;
+    amount: number;
+    hasDocument: boolean;
+  }[];
+  url: string;
+}
+/** Logs one equipment rental cost for the caller's company, with an optional photo of the invoice. */
+export function addEquipmentCost(input: AddEquipmentCostInput): Promise<AddEquipmentCostOutput> {
+  const { id, ...rest } = input;
+  return api.post<AddEquipmentCostOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/equipment`, rest);
+}
+
 export interface AddFieldReportItemInput {
   id: string;
   kind: string;
@@ -1444,6 +1484,42 @@ export function addOrderMaterial(input: AddOrderMaterialInput): Promise<AddOrder
   return api.post<AddOrderMaterialOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/materials`, rest);
 }
 
+export interface AddProjectOwnerBillingInput {
+  id: string;
+  number?: string;
+  billed: number;
+  collected?: number;
+  billedAt: string;
+  collectedAt?: string;
+  notes?: string;
+}
+export interface AddProjectOwnerBillingOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  price: number | null;
+  priceNote: string;
+  billed: number;
+  collected: number;
+  billings: {
+    id: string;
+    number: string | null;
+    billed: number;
+    collected: number;
+    billedAt: string;
+    collectedAt: string | null;
+    notes: string | null;
+    fullyCollected: boolean;
+  }[];
+  url: string;
+}
+/** Records one amount the General Contractor billed the owner, and what was collected on it. */
+export function addProjectOwnerBilling(input: AddProjectOwnerBillingInput): Promise<AddProjectOwnerBillingOutput> {
+  const { id, ...rest } = input;
+  return api.post<AddProjectOwnerBillingOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/owner`, rest);
+}
+
 export interface AnswerRfiInput {
   id: string;
   answer: string;
@@ -2674,6 +2750,18 @@ export function forwardOrder(input: ForwardOrderInput): Promise<ForwardOrderOutp
   return api.post<ForwardOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/forward`, rest);
 }
 
+export interface GetEquipmentCostDocumentInput {
+  id: string;
+}
+export interface GetEquipmentCostDocumentOutput {
+  url: string;
+}
+/** A one-minute link to the invoice attached to one of the caller's company's equipment costs. */
+export function getEquipmentCostDocument(input: GetEquipmentCostDocumentInput): Promise<GetEquipmentCostDocumentOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetEquipmentCostDocumentOutput>(`/api/public/equipment-costs/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetFieldReportInput {
   id: string;
 }
@@ -3458,6 +3546,38 @@ export function getProject(input: GetProjectInput): Promise<GetProjectOutput> {
   return api.get<GetProjectOutput>(`/api/public/projects/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"money":{"anyOf":{"object":{"props":{"health":{"enum":["green","amber","red","neutral"]}}}}},"nextAction":{"anyOf":{"object":{"props":{"tone":{"enum":["urgent","normal","neutral"]},"opens":{"enum":["order","invoice","project"]}}}}}}}) as GetProjectOutput);
 }
 
+export interface GetProjectEquipmentInput {
+  id: string;
+  today: string;
+}
+export interface GetProjectEquipmentOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  canAdd: boolean;
+  total: number;
+  summary: string;
+  onRent: number;
+  note: string;
+  avoid: string;
+  entries: {
+    id: string;
+    description: string;
+    details: string;
+    rental: string;
+    onRent: boolean;
+    amount: number;
+    hasDocument: boolean;
+  }[];
+  url: string;
+}
+/** The equipment costs the caller's company logged on a project; no other company sees them. */
+export function getProjectEquipment(input: GetProjectEquipmentInput): Promise<GetProjectEquipmentOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetProjectEquipmentOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/equipment` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetProjectInfoInput {
   id: string;
 }
@@ -3603,11 +3723,47 @@ export interface GetProjectOverviewOutput {
     role: string | null;
     isMine: boolean;
   }[];
+  more: {
+    key: string;
+    title: string;
+    value: string;
+    detail: string;
+  }[];
 }
 /** One project's Overview for the signed-in person's company: health, what needs attention, Field Operations, the money cards and the project menu. */
 export function getProjectOverview(input: GetProjectOverviewInput): Promise<GetProjectOverviewOutput> {
   const { id, ...rest } = input;
   return api.get<GetProjectOverviewOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/overview` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"project":{"props":{"headerHealth":{"anyOf":{"string":{"enum":["healthy","watch","at_risk"]}}}}},"hero":{"anyOf":{"object":{"props":{"health":{"enum":["green","amber","red","neutral"]},"stats":{"items":{"props":{"tone":{"enum":["pos","neg","neutral"]}}}}}}}},"attention":{"items":{"props":{"tone":{"enum":["green","amber","red","neutral"]},"opens":{"enum":["invoices","website"]}}}},"field":{"anyOf":{"object":{"props":{"row":{"props":{"tone":{"enum":["attention","done","quiet"]},"pulse":{"items":{"props":{"status":{"enum":["blocker","pending","released","draft","none"]}}}},"action":{"enum":["review","continue_draft","view_report","new_report","none"]}}}}}}},"cards":{"items":{"props":{"pills":{"items":{"props":{"tone":{"enum":["green","amber","red","neutral"]}}}}}}},"menu":{"items":{"props":{"items":{"items":{"props":{"opens":{"enum":["overview","invoices","website"]}}}}}}}}}) as GetProjectOverviewOutput);
+}
+
+export interface GetProjectOwnerMoneyInput {
+  id: string;
+}
+export interface GetProjectOwnerMoneyOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  price: number | null;
+  priceNote: string;
+  billed: number;
+  collected: number;
+  billings: {
+    id: string;
+    number: string | null;
+    billed: number;
+    collected: number;
+    billedAt: string;
+    collectedAt: string | null;
+    notes: string | null;
+    fullyCollected: boolean;
+  }[];
+  url: string;
+}
+/** A General Contractor's owner price and what it billed and collected from the owner; refused for any other company. */
+export function getProjectOwnerMoney(input: GetProjectOwnerMoneyInput): Promise<GetProjectOwnerMoneyOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetProjectOwnerMoneyOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/owner` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetProjectScheduleInput {
@@ -5419,6 +5575,38 @@ export function rejectInvoice(input: RejectInvoiceInput): Promise<RejectInvoiceO
   return api.post<RejectInvoiceOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/reject`, rest);
 }
 
+export interface RemoveEquipmentCostInput {
+  id: string;
+  today: string;
+}
+export interface RemoveEquipmentCostOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  canAdd: boolean;
+  total: number;
+  summary: string;
+  onRent: number;
+  note: string;
+  avoid: string;
+  entries: {
+    id: string;
+    description: string;
+    details: string;
+    rental: string;
+    onRent: boolean;
+    amount: number;
+    hasDocument: boolean;
+  }[];
+  url: string;
+}
+/** Removes one of the caller's company's equipment costs and its attached invoice. */
+export function removeEquipmentCost(input: RemoveEquipmentCostInput): Promise<RemoveEquipmentCostOutput> {
+  const { id, ...rest } = input;
+  return api.delete<RemoveEquipmentCostOutput>(`/api/public/equipment-costs/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface RemoveFieldReportItemInput {
   id: string;
 }
@@ -6417,6 +6605,36 @@ export interface RemoveOrderMaterialOutput {
 export function removeOrderMaterial(input: RemoveOrderMaterialInput): Promise<RemoveOrderMaterialOutput> {
   const { id, rowId, ...rest } = input;
   return api.delete<RemoveOrderMaterialOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/materials/${encodeURIComponent(String(rowId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface RemoveProjectOwnerBillingInput {
+  id: string;
+}
+export interface RemoveProjectOwnerBillingOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  price: number | null;
+  priceNote: string;
+  billed: number;
+  collected: number;
+  billings: {
+    id: string;
+    number: string | null;
+    billed: number;
+    collected: number;
+    billedAt: string;
+    collectedAt: string | null;
+    notes: string | null;
+    fullyCollected: boolean;
+  }[];
+  url: string;
+}
+/** Deletes one owner billing record. */
+export function removeProjectOwnerBilling(input: RemoveProjectOwnerBillingInput): Promise<RemoveProjectOwnerBillingOutput> {
+  const { id, ...rest } = input;
+  return api.delete<RemoveProjectOwnerBillingOutput>(`/api/public/owner-billings/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface RequestOrderOutsideApprovalInput {
@@ -8417,6 +8635,37 @@ export function setOrderWork(input: SetOrderWorkInput): Promise<SetOrderWorkOutp
   return api.post<SetOrderWorkOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/work`, rest);
 }
 
+export interface SetProjectOwnerPriceInput {
+  id: string;
+  amount: number;
+}
+export interface SetProjectOwnerPriceOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  price: number | null;
+  priceNote: string;
+  billed: number;
+  collected: number;
+  billings: {
+    id: string;
+    number: string | null;
+    billed: number;
+    collected: number;
+    billedAt: string;
+    collectedAt: string | null;
+    notes: string | null;
+    fullyCollected: boolean;
+  }[];
+  url: string;
+}
+/** Sets what the property owner pays the General Contractor on this project. */
+export function setProjectOwnerPrice(input: SetProjectOwnerPriceInput): Promise<SetProjectOwnerPriceOutput> {
+  const { id, ...rest } = input;
+  return api.put<SetProjectOwnerPriceOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/owner`, rest);
+}
+
 export interface SetProposalStatusInput {
   id: string;
   status: "sent" | "accepted" | "declined";
@@ -9597,6 +9846,38 @@ export interface UpdateOrderMaterialOutput {
 export function updateOrderMaterial(input: UpdateOrderMaterialInput): Promise<UpdateOrderMaterialOutput> {
   const { id, rowId, ...rest } = input;
   return api.patch<UpdateOrderMaterialOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/materials/${encodeURIComponent(String(rowId))}`, rest);
+}
+
+export interface UpdateProjectOwnerBillingInput {
+  id: string;
+  collected?: number;
+  today: string;
+}
+export interface UpdateProjectOwnerBillingOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  price: number | null;
+  priceNote: string;
+  billed: number;
+  collected: number;
+  billings: {
+    id: string;
+    number: string | null;
+    billed: number;
+    collected: number;
+    billedAt: string;
+    collectedAt: string | null;
+    notes: string | null;
+    fullyCollected: boolean;
+  }[];
+  url: string;
+}
+/** Changes what was collected on an owner billing, or marks all of it collected today. */
+export function updateProjectOwnerBilling(input: UpdateProjectOwnerBillingInput): Promise<UpdateProjectOwnerBillingOutput> {
+  const { id, ...rest } = input;
+  return api.patch<UpdateProjectOwnerBillingOutput>(`/api/public/owner-billings/${encodeURIComponent(String(id))}`, rest);
 }
 
 export interface UpdateProposalInput {

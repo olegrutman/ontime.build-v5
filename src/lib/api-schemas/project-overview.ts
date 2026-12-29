@@ -109,6 +109,9 @@ export const ProjectOverview = z.object({
   cards: z.array(OverviewCard),
   menu: z.array(z.object({ title: z.string().nullable(), items: z.array(OverviewMenuItem) })),
   companies: z.array(z.object({ id: z.uuid(), name: z.string(), role: z.string().nullable(), isMine: z.boolean() })),
+  // Rows under the money cards that open a screen of their own: "equipment" (the company's private equipment
+  // costs) and "owner" (a General Contractor's owner price and owner billings). value is ready to print.
+  more: z.array(z.object({ key: z.string(), title: z.string(), value: z.string(), detail: z.string() })),
 });
 
 const cents = (value: number) => Math.round(value * 100) / 100;

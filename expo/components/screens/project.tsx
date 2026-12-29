@@ -43,6 +43,7 @@ type Row =
   | { type: "quiet"; key: string }
   | { type: "field"; key: string; field: Field }
   | { type: "card"; key: string; card: OverviewCard }
+  | { type: "more"; key: string; row: NonNullable<Overview["more"]>[number] }
   | { type: "company"; key: string; company: Company };
 type Section = { key: string; title: string | null; data: Row[] };
 
@@ -191,6 +192,8 @@ export function ProjectScreen({ id }: { id: string }) {
     if (overview.cards.length) {
       sections.push({ key: "money", title: "Financials", data: overview.cards.map((card): Row => ({ type: "card", key: `card:${card.key}`, card })) });
     }
+    const more = (overview.more ?? []).filter((row) => row.key === "equipment" || row.key === "owner");
+    if (more.length) sections.push({ key: "more", title: "Costs and owner", data: more.map((row): Row => ({ type: "more", key: `more:${row.key}`, row })) });
     if (overview.companies.length) {
       sections.push({
         key: "companies",
@@ -275,6 +278,23 @@ export function ProjectScreen({ id }: { id: string }) {
           if (item.type === "quiet") return <Text className="px-margin text-muted-foreground">Nothing on this project needs your company right now.</Text>;
           if (item.type === "field") return <FieldCard field={item.field} />;
           if (item.type === "card") return <KpiCard card={item.card} />;
+          if (item.type === "more") {
+            const row = item.row;
+            return (
+              <ListRow
+                title={row.title}
+                detail={row.detail}
+                opens="screen"
+                label={[row.title, row.value, row.detail].join(", ")}
+                onPress={() => router.push({ pathname: row.key === "owner" ? "/owner/[projectId]" : "/equipment/[projectId]", params: { projectId: id } })}
+                trailing={
+                  <Text className="font-mono text-[15px] leading-[20px]" style={mono}>
+                    {row.value}
+                  </Text>
+                }
+              />
+            );
+          }
           const company = item.company;
           return (
             <View className="min-h-[56px] justify-center px-margin py-item">

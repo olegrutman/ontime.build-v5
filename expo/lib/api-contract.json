@@ -666,6 +666,164 @@
       }
     },
     {
+      "name": "addEquipmentCost",
+      "method": "POST",
+      "path": "/api/public/projects/$id/equipment",
+      "file": "src/routes/api/public/projects.$id.equipment.ts",
+      "summary": "Logs one equipment rental cost for the caller's company, with an optional photo of the invoice.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "vendor": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "invoiceNumber": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "entryDate": {
+            "type": "string"
+          },
+          "rentalStart": {
+            "type": "string"
+          },
+          "rentalEnd": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "photo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 900000
+          },
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "id",
+          "vendor",
+          "description",
+          "entryDate",
+          "amount",
+          "today"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "canAdd": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "number"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "onRent": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          },
+          "avoid": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "details": {
+                  "type": "string"
+                },
+                "rental": {
+                  "type": "string"
+                },
+                "onRent": {
+                  "type": "boolean"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "hasDocument": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "description",
+                "details",
+                "rental",
+                "onRent",
+                "amount",
+                "hasDocument"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "canAdd",
+          "total",
+          "summary",
+          "onRent",
+          "note",
+          "avoid",
+          "entries",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "addFieldReportItem",
       "method": "POST",
       "path": "/api/public/field-reports/$id/items",
@@ -8963,6 +9121,174 @@
       }
     },
     {
+      "name": "addProjectOwnerBilling",
+      "method": "POST",
+      "path": "/api/public/projects/$id/owner",
+      "file": "src/routes/api/public/projects.$id.owner.ts",
+      "summary": "Records one amount the General Contractor billed the owner, and what was collected on it.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "billed": {
+            "type": "number"
+          },
+          "collected": {
+            "type": "number"
+          },
+          "billedAt": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "collectedAt": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "id",
+          "billed",
+          "billedAt"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceNote": {
+            "type": "string"
+          },
+          "billed": {
+            "type": "number"
+          },
+          "collected": {
+            "type": "number"
+          },
+          "billings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "number": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "billed": {
+                  "type": "number"
+                },
+                "collected": {
+                  "type": "number"
+                },
+                "billedAt": {
+                  "type": "string"
+                },
+                "collectedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fullyCollected": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "billed",
+                "collected",
+                "billedAt",
+                "collectedAt",
+                "notes",
+                "fullyCollected"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "price",
+          "priceNote",
+          "billed",
+          "collected",
+          "billings",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "answerRfi",
       "method": "POST",
       "path": "/api/public/rfis/$id/answer",
@@ -16059,6 +16385,41 @@
       }
     },
     {
+      "name": "getEquipmentCostDocument",
+      "method": "GET",
+      "path": "/api/public/equipment-costs/$id",
+      "file": "src/routes/api/public/equipment-costs.$id.ts",
+      "summary": "A one-minute link to the invoice attached to one of the caller's company's equipment costs.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getFieldReport",
       "method": "GET",
       "path": "/api/public/field-reports/$id",
@@ -20635,6 +20996,131 @@
       }
     },
     {
+      "name": "getProjectEquipment",
+      "method": "GET",
+      "path": "/api/public/projects/$id/equipment",
+      "file": "src/routes/api/public/projects.$id.equipment.ts",
+      "summary": "The equipment costs the caller's company logged on a project; no other company sees them.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "id",
+          "today"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "canAdd": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "number"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "onRent": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          },
+          "avoid": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "details": {
+                  "type": "string"
+                },
+                "rental": {
+                  "type": "string"
+                },
+                "onRent": {
+                  "type": "boolean"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "hasDocument": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "description",
+                "details",
+                "rental",
+                "onRent",
+                "amount",
+                "hasDocument"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "canAdd",
+          "total",
+          "summary",
+          "onRent",
+          "note",
+          "avoid",
+          "entries",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getProjectInfo",
       "method": "GET",
       "path": "/api/public/projects/$id/info",
@@ -21475,6 +21961,33 @@
               ],
               "additionalProperties": false
             }
+          },
+          "more": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "value",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -21486,7 +21999,152 @@
           "field",
           "cards",
           "menu",
-          "companies"
+          "companies",
+          "more"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getProjectOwnerMoney",
+      "method": "GET",
+      "path": "/api/public/projects/$id/owner",
+      "file": "src/routes/api/public/projects.$id.owner.ts",
+      "summary": "A General Contractor's owner price and what it billed and collected from the owner; refused for any other company.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceNote": {
+            "type": "string"
+          },
+          "billed": {
+            "type": "number"
+          },
+          "collected": {
+            "type": "number"
+          },
+          "billings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "number": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "billed": {
+                  "type": "number"
+                },
+                "collected": {
+                  "type": "number"
+                },
+                "billedAt": {
+                  "type": "string"
+                },
+                "collectedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fullyCollected": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "billed",
+                "collected",
+                "billedAt",
+                "collectedAt",
+                "notes",
+                "fullyCollected"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "price",
+          "priceNote",
+          "billed",
+          "collected",
+          "billings",
+          "url"
         ],
         "additionalProperties": false
       }
@@ -31554,6 +32212,131 @@
       }
     },
     {
+      "name": "removeEquipmentCost",
+      "method": "DELETE",
+      "path": "/api/public/equipment-costs/$id",
+      "file": "src/routes/api/public/equipment-costs.$id.ts",
+      "summary": "Removes one of the caller's company's equipment costs and its attached invoice.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "id",
+          "today"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "canAdd": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "number"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "onRent": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          },
+          "avoid": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "details": {
+                  "type": "string"
+                },
+                "rental": {
+                  "type": "string"
+                },
+                "onRent": {
+                  "type": "boolean"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "hasDocument": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "description",
+                "details",
+                "rental",
+                "onRent",
+                "amount",
+                "hasDocument"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "canAdd",
+          "total",
+          "summary",
+          "onRent",
+          "note",
+          "avoid",
+          "entries",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "removeFieldReportItem",
       "method": "DELETE",
       "path": "/api/public/field-report-items/$id",
@@ -37997,6 +38780,150 @@
           "sentBackNote",
           "items",
           "review",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removeProjectOwnerBilling",
+      "method": "DELETE",
+      "path": "/api/public/owner-billings/$id",
+      "file": "src/routes/api/public/owner-billings.$id.ts",
+      "summary": "Deletes one owner billing record.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceNote": {
+            "type": "string"
+          },
+          "billed": {
+            "type": "number"
+          },
+          "collected": {
+            "type": "number"
+          },
+          "billings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "number": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "billed": {
+                  "type": "number"
+                },
+                "collected": {
+                  "type": "number"
+                },
+                "billedAt": {
+                  "type": "string"
+                },
+                "collectedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fullyCollected": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "billed",
+                "collected",
+                "billedAt",
+                "collectedAt",
+                "notes",
+                "fullyCollected"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "price",
+          "priceNote",
+          "billed",
+          "collected",
+          "billings",
           "url"
         ],
         "additionalProperties": false
@@ -50551,6 +51478,156 @@
       }
     },
     {
+      "name": "setProjectOwnerPrice",
+      "method": "PUT",
+      "path": "/api/public/projects/$id/owner",
+      "file": "src/routes/api/public/projects.$id.owner.ts",
+      "summary": "Sets what the property owner pays the General Contractor on this project.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "required": [
+          "id",
+          "amount"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceNote": {
+            "type": "string"
+          },
+          "billed": {
+            "type": "number"
+          },
+          "collected": {
+            "type": "number"
+          },
+          "billings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "number": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "billed": {
+                  "type": "number"
+                },
+                "collected": {
+                  "type": "number"
+                },
+                "billedAt": {
+                  "type": "string"
+                },
+                "collectedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fullyCollected": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "billed",
+                "collected",
+                "billedAt",
+                "collectedAt",
+                "notes",
+                "fullyCollected"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "price",
+          "priceNote",
+          "billed",
+          "collected",
+          "billings",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "setProposalStatus",
       "method": "POST",
       "path": "/api/public/proposals/$id/status",
@@ -57999,6 +59076,158 @@
       }
     },
     {
+      "name": "updateProjectOwnerBilling",
+      "method": "PATCH",
+      "path": "/api/public/owner-billings/$id",
+      "file": "src/routes/api/public/owner-billings.$id.ts",
+      "summary": "Changes what was collected on an owner billing, or marks all of it collected today.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "collected": {
+            "type": "number"
+          },
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "id",
+          "today"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceNote": {
+            "type": "string"
+          },
+          "billed": {
+            "type": "number"
+          },
+          "collected": {
+            "type": "number"
+          },
+          "billings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "number": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "billed": {
+                  "type": "number"
+                },
+                "collected": {
+                  "type": "number"
+                },
+                "billedAt": {
+                  "type": "string"
+                },
+                "collectedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fullyCollected": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "billed",
+                "collected",
+                "billedAt",
+                "collectedAt",
+                "notes",
+                "fullyCollected"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "price",
+          "priceNote",
+          "billed",
+          "collected",
+          "billings",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "updateProposal",
       "method": "PUT",
       "path": "/api/public/proposals/$id",
@@ -59222,7 +60451,8 @@
     "src/lib/api-schemas/order-pricing.ts": "sha256:f5476341af95257ef44f1fb2ad7265eef983d9445158b746e1953092a2dbfe32",
     "src/lib/api-schemas/orders.ts": "sha256:e66a4f78e4d8d9f6340b20fb8e12447391079703415e73f8274e092f7bab673e",
     "src/lib/api-schemas/project-info.ts": "sha256:2ddd2f7441670cddc70b33c8bb8d276738284f1f0027c532cf67b10ee5ea869e",
-    "src/lib/api-schemas/project-overview.ts": "sha256:79ea5c62103073af00122a498b44856210f6b8a5a0fe920f96815b9121600152",
+    "src/lib/api-schemas/project-money.ts": "sha256:be8cf6d5a507b6ce0fe44442e1da79420c3458309bccbe6e65f39988592f2034",
+    "src/lib/api-schemas/project-overview.ts": "sha256:0975ad3858aff19404c203270e76f934958ce81e23e6e7bd6831c27e953f374a",
     "src/lib/api-schemas/projects.ts": "sha256:a96371b565c1f9eb2d3dc6e5d19fb278474df191c80acba9c2709f836f88ce4e",
     "src/lib/api-schemas/proposals.ts": "sha256:dc3e9d91d587834cf4c9bc2e27ae8dc895dbfadfb63ab5bf4ce16cf005180d59",
     "src/lib/api-schemas/purchase-order-create.ts": "sha256:61a8649fb1d5f5e40a802d4e0efd78735e3525cd6aae6aa626e7198ab7bed91c",
@@ -59276,6 +60506,7 @@
     "src/lib/dashboardData.ts": "sha256:d349c966f98cf8c23f38021e29ce1dfa4611b814e5591cbdf75ee2d2c4bc16dd",
     "src/lib/dashboardPendingInvoices.ts": "sha256:685443b543189746e09dec7be00bbc9dcdd956dd2953db51bed9a4d44e16b335",
     "src/lib/equipmentCost.ts": "sha256:f4e473c3d13dc71bbbd68fbe9b67728ec00699130d4ae139c2fd0ea8cbc10402",
+    "src/lib/equipmentCostData.ts": "sha256:551902e17e3124975bb8300a09699f08b2113fbb0dcf06ce2ff4ffabdaeddb9f",
     "src/lib/equipmentSOV.ts": "sha256:b949c55fdb4bff405a37930e4c6f8c15819dd9058f6566e850784a5912dcd020",
     "src/lib/fcPricingBase.ts": "sha256:403202a55fcfc4cd880588b946693d2656eb6c2871d7735a5e2a9e9e08eff9fc",
     "src/lib/fieldItemConversion.ts": "sha256:ef20ffd6302c71ea1484906819907ff01ad3a236fd22fedf08f6513a92d593fe",
@@ -59301,7 +60532,9 @@
     "src/lib/moneyShort.ts": "sha256:447d3a4b1c265dde599046241e98f205445d9c4a9d9cd6499e3ae03cc0ee75f4",
     "src/lib/omitUndefined.ts": "sha256:2c9122adfbdb1678ac9430e55340cec5539fafad5cf321cab3498dc8e6ef1358",
     "src/lib/overviewWarnings.ts": "sha256:abc7ca820b375e3c221f09c1dd0422794a3b96d856346b99fddc6d13fa2ab582",
+    "src/lib/ownerBillings.ts": "sha256:e1ee5ee1654fa92598500d8054d018571cfe3dd5ce86269f3040840c1c001096",
     "src/lib/ownerContract.ts": "sha256:e50ae4060638eed1a9db8feb27124678d73849bf955f88cfaff3a480520b5902",
+    "src/lib/ownerPriceData.ts": "sha256:981157a1b2ffe095859cfaf561c5208b65975facb4343c8dded8a25eb2341f46",
     "src/lib/phone-field-reports.server.ts": "sha256:2e84379d78b5ca9194b5f6e5fbb5b8cdd8be8aa39898b898a9785066c2ade3a8",
     "src/lib/phone-home.server.ts": "sha256:563ddf78152f5f7c94380457e1866758fde46ed29e2b1ba811ac105a2ac78418",
     "src/lib/phone-invitations.server.ts": "sha256:a7e3f1c0298861c78b3c0a88855935f74d6659643c7c26b6fb13bad3a8a8162f",
@@ -59315,7 +60548,8 @@
     "src/lib/phone-orders.server.ts": "sha256:8326acf9f702e048bf8f4bed03bb21423cc549be62c42b8d4fc0ff33bd7bb85e",
     "src/lib/phone-po-create.server.ts": "sha256:1e021dc4579ed0f6858d3459880d393d1fdf3cbe070784e48d0648f566777d44",
     "src/lib/phone-project-info.server.ts": "sha256:2795545a0629119f909a09f8827cce0ba3cb859eee57be60f7abf2e9f878780e",
-    "src/lib/phone-project.server.ts": "sha256:deb4bee6ca93cb3c7493f47cb1acfac76d1b618b95835314484fb6971207addc",
+    "src/lib/phone-project-money.server.ts": "sha256:2ccc5908453710736c77c0d0d377096dc5ce7af2029e8824a6af6c77ec200735",
+    "src/lib/phone-project.server.ts": "sha256:1cd090eadbcef989081240ab5a8bec8138486a28dadbd809c8e9e7791ee81d45",
     "src/lib/phone-proposals.server.ts": "sha256:fb9af67a73a292aa759aa2f73b25e66703833743f04cf58ee9bad7c4b703d321",
     "src/lib/phone-purchase-orders.server.ts": "sha256:c36920f06325765c0e41ea47fb769cb1646baea07df3aea954c7dc02e2cdeb00",
     "src/lib/phone-reports.server.ts": "sha256:d8521ce363b426fafc53cc14622687415e939cd8a2d6bc3c7fd60ba4a5e1eaa2",
@@ -59356,6 +60590,7 @@
     "src/router.tsx": "sha256:db483dc06829d291030bb68c53ab65a9d596e8161c2cc93b6898914a2265af8c",
     "src/routes/api/public/alerts.$id.read.ts": "sha256:a52d7f7a5e918162ca83efb1c1f7aacf3d1a158dca0d0de4e0620def39a86bde",
     "src/routes/api/public/alerts.ts": "sha256:531085d5b7da0ff9873aa18cb1273ebe16ec55b409a5d8d4f08217adc9af5ef9",
+    "src/routes/api/public/equipment-costs.$id.ts": "sha256:91b649e1d30a42e83352a0cf5740a5ad362f7456fafaedaca44726571de307c7",
     "src/routes/api/public/field-report-items.$id.ts": "sha256:2bba923ffb193cf8b74f912018ddc3d83d4a9b5dcc1f07504539205c5852b616",
     "src/routes/api/public/field-report-photos.$id.ts": "sha256:80cc78ba4273af8966791df00e6d655b83852325c0cfe68654fcca9ab1c32ef9",
     "src/routes/api/public/field-reports.$id.catalog.ts": "sha256:96098e1a0d9ed7bca10a8e9a4708d96cbc321d067140137131d803e3461f0d6a",
@@ -59401,7 +60636,9 @@
     "src/routes/api/public/orders.$id.send.ts": "sha256:75d7a2bfdba679e9d27ac803eb21421136edbc88cf1488af0f7c7e82ca975dd9",
     "src/routes/api/public/orders.$id.ts": "sha256:4ea32c8d2d3a797b7f42707c505b8bf9b9793c692a10811de23a36d7411d0dbc",
     "src/routes/api/public/orders.$id.work.ts": "sha256:e4f90c1948a5828dc0a06b8f6767a9c90f6a8e8a4db117e1187c28b593aa1cbf",
+    "src/routes/api/public/owner-billings.$id.ts": "sha256:2c14e9bc6055a0bb9d16d2de4bcc92df2b193dc0fe082edad37184beae4d7871",
     "src/routes/api/public/projects.$id.bulk-invoices.ts": "sha256:ae4b720417f40ef0658c319c79e9c502af27da09dbfc97f8156fab42812b5cad",
+    "src/routes/api/public/projects.$id.equipment.ts": "sha256:c5701027b5cfcb2187704c3ce16cc539c08c263d2e455eb998a93b000db74806",
     "src/routes/api/public/projects.$id.field-reports.ts": "sha256:e7de94992aeff8a2a4a9b1df980810b8183641c51efc2ebfc0f2708770f30c3c",
     "src/routes/api/public/projects.$id.info.ts": "sha256:f76076a9cfb22b3026c889e627f5553417ada3cae1dc263df93b97f3b311cf5c",
     "src/routes/api/public/projects.$id.invoice-builder.ts": "sha256:9cf3bac03c1ebdcd85f2f13b9dbc0ceedf38ce74fc4bebd0c5f5a0642191a1aa",
@@ -59410,6 +60647,7 @@
     "src/routes/api/public/projects.$id.order-drafts.ts": "sha256:a2902740bedc2c1de689d46bfc0e19c8c568af9a5f3c9f5de77ee7b0bb7dbd08",
     "src/routes/api/public/projects.$id.orders.ts": "sha256:de13efa65a13473f7b6d0a19e25004373d4fef08df4d9040fbfb47294aeae368",
     "src/routes/api/public/projects.$id.overview.ts": "sha256:cd35bc39ae543caf6117d56eb2b8d375789b163312144bf86021da2f82561a86",
+    "src/routes/api/public/projects.$id.owner.ts": "sha256:8e7d315fdd4dffe5f7745811cb6d4024b8e8e63f01a0c087ce93162ef052a522",
     "src/routes/api/public/projects.$id.proposal-form.ts": "sha256:312e2b09e94fa083aa01796b43d4eb426a8cdabae28e0eb468090985b28eb581",
     "src/routes/api/public/projects.$id.proposals.ts": "sha256:043386004de21af509bac6275bd6c9457522b283b86dd10ffe7ffaa6c80cd2ff",
     "src/routes/api/public/projects.$id.purchase-order-builder.ts": "sha256:70ed9036f0f358f8c637db7588db562b79833110ddcc791335ed5dac15e67301",

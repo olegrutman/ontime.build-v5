@@ -12,7 +12,10 @@ import {
 import { kindLabel, roleLabel } from "@/lib/api-schemas/projects";
 import type { CanonicalKpiExtras } from "@/lib/canonicalKpi";
 import { crewBudgetComparison, EMPTY_CREW_BUDGET, withCrewSpending, type CrewBudget } from "@/lib/crewTracker";
-import { CREW_EQUIPMENT_CATEGORY, equipmentSummary, withEquipmentSpending } from "@/lib/equipmentCost";
+import { CREW_EQUIPMENT_CATEGORY, equipmentCardSub, equipmentSummary, withEquipmentSpending } from "@/lib/equipmentCost";
+import { equipmentCompanyOn } from "@/lib/equipmentCostData";
+import { money as ledgerMoney } from "@/lib/kpiLedger";
+import { ownerPriceCopy, ownerPriceMissing } from "@/lib/ownerPriceData";
 import { fieldOperationsAttention, fieldOperationsNeedsAttention, type FieldOperationsRole } from "@/lib/fieldOperations";
 import { apiError } from "@/lib/api-route";
 import { fcOverviewWarnings, gcOverviewWarnings, overviewOrderCounts, projectHeaderHealth, tcOverviewWarnings } from "@/lib/overviewWarnings";
@@ -96,18 +99,10 @@ async function projectOrderStatuses(db: Db, projectId: string): Promise<string[]
   }
 }
 
-/** Equipment this company logged on the project; a Crew's is already inside its Crew Tracker spending. */
-async function equipmentSpend(db: Db, projectId: string, orgs: Org[], today: string): Promise<number> {
-  if (orgs.length === 0) return 0;
-  const access = await db
-    .from("project_participants")
-    .select("organization_id")
-    .eq("project_id", projectId)
-    .eq("invite_status", "ACCEPTED")
-    .in("organization_id", orgs.map((org) => org.id));
-  if (access.error) throw access.error;
-  const orgId = access.data[0]?.organization_id;
-  if (!orgId || orgs.find((org) => org.id === orgId)?.type === "FC") return 0;
+/** Equipment this company logged on the project: the amount for the ledger (a Crew's is already inside its Crew Tracker spending) and the Overview row. */
+async function equipmentSpend(db: Db, projectId: string, orgs: Org[], today: string) {
+  const orgId = await equipmentCompanyOn(db, projectId, orgs.map((org) => org.id));
+  if (!orgId) return { spend: 0, row: null };
   const entries = await db
     .from("actual_cost_entries")
     .select("total_amount, cost_category, tracker_category, entry_date, rental_start, rental_end")
@@ -115,7 +110,9 @@ async function equipmentSpend(db: Db, projectId: string, orgs: Org[], today: str
     .eq("project_id", projectId)
     .or(`cost_category.eq.equipment,tracker_category.eq."${CREW_EQUIPMENT_CATEGORY}"`);
   if (entries.error) throw entries.error;
-  return equipmentSummary(entries.data, today).total;
+  const summary = equipmentSummary(entries.data, today);
+  const isCrew = orgs.find((org) => org.id === orgId)?.type === "FC";
+  return { spend: isCrew ? 0 : summary.total, row: { key: "equipment", title: "Equipment cost", value: ledgerMoney(summary.total), detail: equipmentCardSub(summary) } };
 }
 
 /** A Crew's private spending against its own budget: the forecast and what was actually spent. */
@@ -247,7 +244,7 @@ export async function loadProjectOverview(db: Db, userId: string, projectId: str
 
   // A Supplier's Overview is built on materials, which the app does not have yet.
   if (isSupplier || !current) {
-    return { ...base, project: { ...projectFacts, headerHealth: null }, notice: null, hero: null, attention: [], field: null, cards: [] };
+    return { ...base, project: { ...projectFacts, headerHealth: null }, notice: null, hero: null, attention: [], field: null, cards: [], more: [] };
   }
 
   const state = emptyProjectFinancialsState(false);
@@ -276,7 +273,13 @@ export async function loadProjectOverview(db: Db, userId: string, projectId: str
       : null;
   const fieldLine = model ? `Field: ${model.healthLabel}` : null;
   const headerHealth = projectFacts.status === "active" ? projectHeaderHealth(money) : null;
-  const shared = { ...base, project: { ...projectFacts, headerHealth }, field };
+  const equipmentRow = await equipmentSpend(db, row.id, orgs, today);
+  const ownerMissing = ownerPriceMissing(money.ownerContractValue);
+  // Only the General Contractor on this project keeps an owner price and owner billings.
+  const ownerRow = orgs.some((org) => org.id === money.gcOrgId && org.type === "GC")
+    ? [{ key: "owner", title: "Owner price", value: ownerMissing ? "Not set" : `$${Number(money.ownerContractValue).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`, detail: ownerPriceCopy(ownerMissing) }]
+    : [];
+  const shared = { ...base, project: { ...projectFacts, headerHealth }, field, more: [...ownerRow, ...(equipmentRow.row ? [equipmentRow.row] : [])] };
 
   if (isCrew) {
     const [spending, own] = await Promise.all([crewSpending(db, row.id, orgs), crewOwn(db, row.id, first!.id)]);
@@ -324,7 +327,7 @@ export async function loadProjectOverview(db: Db, userId: string, projectId: str
     };
   }
 
-  const equipment = await equipmentSpend(db, row.id, orgs, today);
+  const equipment = equipmentRow.spend;
   const ledger = withEquipmentSpending(money.ledger, equipment);
   const counts = overviewOrderCounts(orderStatuses);
 
