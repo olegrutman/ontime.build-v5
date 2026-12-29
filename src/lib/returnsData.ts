@@ -64,13 +64,15 @@ export interface DeliveredLineItem {
   supplier_sku: string | null;
   category: string;
   unit_price: number;
+  created_by_org_id: string | null;
+  pricing_owner_org_id: string | null;
 }
 
 /** The delivered purchase order lines of one supplier that still have something left to return. */
 export async function loadDeliveredItems(db: Db, projectId: string, supplierOrgId: string): Promise<DeliveredLineItem[]> {
   const { data: pos, error: poErr } = await db
     .from('purchase_orders')
-    .select('id, po_number, supplier_id, suppliers!inner(organization_id)')
+    .select('id, po_number, supplier_id, created_by_org_id, pricing_owner_org_id, suppliers!inner(organization_id)')
     .eq('project_id', projectId)
     .eq('status', 'DELIVERED');
   if (poErr) throw poErr;
@@ -103,14 +105,16 @@ export async function loadDeliveredItems(db: Db, projectId: string, supplierOrgI
     }
   });
 
-  const poMap = new Map(supplierPOs.map((po: any) => [po.id, po.po_number]));
+  const poMap = new Map(supplierPOs.map((po) => [po.id, po]));
   return (lineItems || [])
     .map((li: any) => {
       const alreadyReturned = returnedMap.get(li.id) || 0;
       return {
         id: li.id,
         po_id: li.po_id,
-        po_number: poMap.get(li.po_id) || '',
+        po_number: poMap.get(li.po_id)?.po_number || '',
+        created_by_org_id: poMap.get(li.po_id)?.created_by_org_id ?? null,
+        pricing_owner_org_id: poMap.get(li.po_id)?.pricing_owner_org_id ?? null,
         description: li.description,
         quantity: li.quantity,
         uom: li.uom,

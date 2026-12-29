@@ -35,6 +35,7 @@ import {
   type ReviewReturnInput,
 } from "./api-schemas/returns";
 import { purchaseOrderViewer } from "./phone-purchase-orders.server";
+import { poPricingVisibility } from "./poView";
 import { loadPurchaseOrderRouting } from "./purchaseOrdersData";
 import {
   approveReturnReview,
@@ -62,7 +63,8 @@ import {
   returnHeaderLine,
   returnItemComplete,
   returnMoney,
-  returnPricingVisibility,
+  returnSourceCreditVisible,
+  returnSourceUnitPrice,
   returnQtyParts,
   returnReasonLine,
   returnStatusLabel,
@@ -103,10 +105,16 @@ async function mayCreate(db: Db, projectId: string, me: { orgId: string; isSuppl
   return team.data.length > 0;
 }
 
-/** The supplier always sees its own credit; a buyer sees it unless another company carries the project's materials. */
-function seesCredit(ret: Return, me: { orgId: string; hidePricing: boolean }): boolean {
-  const vis = returnPricingVisibility(ret, me.orgId);
-  return vis.canViewPricing && (vis.isSupplier || !me.hidePricing);
+/** Resolve source-order price access once for the list or detail, failing closed for missing orders. */
+async function visibleSourceOrders(db: Db, returns: Return[], orgId: string): Promise<Set<string>> {
+  const ids = [...new Set(returns.flatMap((ret) => (ret.return_items ?? []).map((item) => item.po_id)))];
+  const visible = new Set<string>();
+  for (let offset = 0; offset < ids.length; offset += 100) {
+    const result = await db.from("purchase_orders").select("id, status, created_by_org_id, pricing_owner_org_id").in("id", ids.slice(offset, offset + 100));
+    if (result.error) throw result.error;
+    for (const po of result.data) if (poPricingVisibility(po, orgId).canViewPricing) visible.add(po.id);
+  }
+  return visible;
 }
 
 function row(ret: Return, canView: boolean): Row {
@@ -130,9 +138,10 @@ export async function loadProjectReturns(db: Db, userId: string, projectId: stri
   const name = await projectName(db, projectId);
   const me = await viewer(db, userId, projectId);
   const [returns, canCreate] = await Promise.all([loadReturns(db, projectId), mayCreate(db, projectId, me)]);
+  const visibleOrders = me.isSupplier ? new Set<string>() : await visibleSourceOrders(db, returns, me.orgId);
   return {
     project: { id: projectId, name },
-    returns: returns.map((ret) => row(ret, seesCredit(ret, me))),
+    returns: returns.map((ret) => row(ret, returnSourceCreditVisible(ret, me, visibleOrders))),
     filters: RETURN_FILTERS.map((filter) => ({
       key: filter.value,
       label: filter.label,
@@ -155,7 +164,8 @@ export async function loadReturnDetail(db: Db, userId: string, id: string, site:
   if (!ret) throw apiError(404, "Return not found");
   const [name, me] = await Promise.all([projectName(db, ret.project_id), viewer(db, userId, ret.project_id)]);
   const items = (ret.return_items ?? []) as ReturnItem[];
-  const canView = seesCredit(ret, me);
+  const visibleOrders = me.isSupplier ? new Set<string>() : await visibleSourceOrders(db, [ret], me.orgId);
+  const canView = returnSourceCreditVisible(ret, me, visibleOrders);
   const can = returnActions(ret, me.orgId);
   const money = (value: number | null | undefined) => (canView && Number(value) ? returnMoney(Number(value)) : null);
   const logistics = [
@@ -263,7 +273,7 @@ export async function loadReturnBuilder(db: Db, userId: string, projectId: strin
       uom: item.uom,
       category: item.category,
       categoryLabel: CATEGORY_LABEL[item.category] ?? item.category.toUpperCase(),
-      unitPrice: showPrices ? item.unit_price : null,
+      unitPrice: returnSourceUnitPrice(item, me),
     })),
     reasons: RETURN_REASONS.map((reason) => ({ value: reason, label: RETURN_REASON_DETAILS[reason].label, description: RETURN_REASON_DETAILS[reason].description })),
     wrongTypes: WRONG_TYPES.map((type) => ({ value: type, label: WRONG_TYPE_LABELS[type] })),

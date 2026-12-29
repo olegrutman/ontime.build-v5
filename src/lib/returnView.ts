@@ -8,6 +8,15 @@ import {
   type ReturnableFlag,
   type WrongType,
 } from '@/types/return';
+import { poPricingVisibility } from './poView';
+
+/** Only the source order's price parties receive a unit price in the phone return picker. */
+export function returnSourceUnitPrice(
+  item: { unit_price: number; created_by_org_id: string | null; pricing_owner_org_id: string | null },
+  me: { orgId: string; hidePricing: boolean },
+): number | null {
+  return !me.hidePricing && poPricingVisibility({ ...item, status: 'DELIVERED' }, me.orgId).canViewPricing ? item.unit_price : null;
+}
 
 /** The list's status filter, in the website's order. */
 export const RETURN_FILTERS: { value: string; label: string }[] = [
@@ -61,6 +70,18 @@ export function returnPricingVisibility(ret: PartyReturn | null, userOrgId: stri
     isSupplier,
     isPricingOwner,
   };
+}
+
+/** Phone credit must not reveal a source order's private price, including through a total. */
+export function returnSourceCreditVisible(
+  ret: PartyReturn & { return_items?: { po_id: string }[] | undefined },
+  me: { orgId: string; hidePricing: boolean },
+  visibleOrderIds: ReadonlySet<string>,
+): boolean {
+  const visibility = returnPricingVisibility(ret, me.orgId);
+  if (visibility.isSupplier) return true;
+  return visibility.canViewPricing && !me.hidePricing && !!ret.return_items?.length
+    && ret.return_items.every((item) => visibleOrderIds.has(item.po_id));
 }
 
 /** The buttons a return's page offers this company. */

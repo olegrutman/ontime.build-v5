@@ -9,6 +9,8 @@ import {
   returnCardCredit,
   returnItemComplete,
   returnPricingVisibility,
+  returnSourceCreditVisible,
+  returnSourceUnitPrice,
   returnQtyParts,
   returnTotals,
   reviewItemSave,
@@ -22,6 +24,25 @@ const ret = (status: string) => ({ status, created_by_org_id: BUYER, supplier_or
 const on = (flags: Record<string, boolean>) => Object.keys(flags).filter((key) => flags[key]);
 
 describe("return rules shared by the website and the phone", () => {
+  it("sends picker unit prices only to the source order's creator or payer, respecting project material privacy", () => {
+    const item = { unit_price: 37, created_by_org_id: BUYER, pricing_owner_org_id: "payer" };
+    expect(returnSourceUnitPrice(item, { orgId: BUYER, hidePricing: false })).toBe(37);
+    expect(returnSourceUnitPrice(item, { orgId: "payer", hidePricing: false })).toBe(37);
+    expect(returnSourceUnitPrice(item, { orgId: "another-company", hidePricing: false })).toBeNull();
+    expect(returnSourceUnitPrice(item, { orgId: BUYER, hidePricing: true })).toBeNull();
+    expect(returnSourceUnitPrice({ ...item, created_by_org_id: null, pricing_owner_org_id: null }, { orgId: BUYER, hidePricing: false })).toBeNull();
+  });
+  it("keeps another company's source-order prices out of return credit, even when the viewer created the return", () => {
+    const own = { ...ret("PRICED"), return_items: [{ po_id: "own" }] };
+    const mixed = { ...own, return_items: [{ po_id: "own" }, { po_id: "other" }] };
+    const visible = new Set(["own"]);
+    expect(returnSourceCreditVisible(own, { orgId: BUYER, hidePricing: false }, visible)).toBe(true);
+    expect(returnSourceCreditVisible(mixed, { orgId: BUYER, hidePricing: false }, visible)).toBe(false);
+    expect(returnSourceCreditVisible(own, { orgId: BUYER, hidePricing: true }, visible)).toBe(false);
+    expect(returnSourceCreditVisible(mixed, { orgId: SUPPLIER, hidePricing: true }, new Set())).toBe(true);
+    expect(returnSourceCreditVisible(own, { orgId: BUYER, hidePricing: false }, new Set())).toBe(false);
+    expect(returnSourceCreditVisible(mixed, { orgId: "another-company", hidePricing: false }, visible)).toBe(false);
+  });
   it("each status offers each side only its own next step", () => {
     expect(on(returnActions(ret("DRAFT"), BUYER))).toEqual(["canSubmit", "canDelete"]);
     expect(on(returnActions(ret("DRAFT"), SUPPLIER))).toEqual([]);
