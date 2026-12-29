@@ -98,6 +98,33 @@ export const OrderSend = z.object({
 /** Taking a sent order back to a draft. */
 export const OrderRecall = z.object({ label: z.string(), confirm: z.string() });
 
+/** Sign-off by someone outside Ontime (the owner or architect, or a General Contractor who is not on Ontime). */
+export const OrderOutsideApproval = z.object({
+  // "Outside approval: waiting".
+  summary: z.string(),
+  rows: z.array(
+    z.object({
+      // "owner" or "architect".
+      type: z.string(),
+      // "Owner approval", "General contractor approval".
+      label: z.string(),
+      // "Not sent", "Waiting", "Approved" or "Rejected".
+      status: z.string(),
+      // "Signed by Dana Lee", the address on file, or "No email on file".
+      detail: z.string(),
+      rejectionNote: z.string().nullable(),
+      // The address to pre-fill; null when none is on file.
+      email: z.string().nullable(),
+      // The signing link to share once a request exists; null before.
+      link: z.string().nullable(),
+      // "Send" or "Resend".
+      sendLabel: z.string(),
+      sendTitle: z.string(),
+      sendNote: z.string(),
+    }),
+  ),
+});
+
 /** One crew billing entry waiting for the hiring company's decision. */
 export const CrewHourEntry = z.object({
   id: z.uuid(),
@@ -147,6 +174,8 @@ export const OrderDetail = z.object({
   // Sending, resubmitting or recalling the order; null when this company has nothing to send or take back.
   send: OrderSend.nullable().optional(),
   recall: OrderRecall.nullable().optional(),
+  // Outside sign-off for this order; null for a company that takes no part in it.
+  outside: OrderOutsideApproval.nullable().optional(),
   // The label of the button that adds scope items, when this company may still add them.
   addItems: z.string().nullable().optional(),
   trail: OrderTrail.nullable().optional(),
@@ -204,6 +233,8 @@ export const ProjectOrders = z.object({
   url: z.string(),
   // "New Change Order" when this person may start one in the app; absent otherwise.
   create: z.string().optional(),
+  // On a remodel project, the company's quotes / proposals and how many it has saved; absent elsewhere.
+  quotes: z.object({ label: z.string(), count: z.number() }).optional(),
 });
 
 export const ApproveOrderInput = z.object({

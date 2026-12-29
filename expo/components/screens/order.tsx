@@ -1,7 +1,7 @@
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, Share, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Choice } from "@/components/choice";
@@ -476,13 +476,62 @@ export function OrderScreen({ id }: { id: string }) {
           </View>
         ) : null}
 
+        {order?.outside ? (
+          <View>
+            <SectionTitle>{order.outside.summary}</SectionTitle>
+            {order.outside.rows.map((row, index) => (
+              <View key={row.type}>
+                {index > 0 ? <RowSeparator /> : null}
+                <View className="gap-stack px-margin py-item">
+                  <View className="flex-row items-start gap-item">
+                    <View className="flex-1">
+                      <Text className="font-body-semibold">{row.label}</Text>
+                      <Text variant="caption">{row.detail}</Text>
+                      {row.rejectionNote ? <Text className="text-[15px] leading-[20px] text-destructive">{row.rejectionNote}</Text> : null}
+                    </View>
+                    <Text variant="caption" className="font-body-semibold uppercase text-foreground">
+                      {row.status}
+                    </Text>
+                  </View>
+                  <View className="flex-row gap-stack">
+                    {row.link ? (
+                      <Button
+                        variant="ghost"
+                        className="flex-1"
+                        accessibilityLabel={`Share the signing link for ${row.label.toLowerCase()}`}
+                        onPress={() => {
+                          const link = row.link;
+                          if (link) void Share.share({ message: link }).catch(() => toast.show({ message: "The link couldn't be shared from here.", symbol: "exclamationmark.triangle" }));
+                        }}
+                      >
+                        Share link
+                      </Button>
+                    ) : null}
+                    <Button
+                      variant="tinted"
+                      className="flex-1"
+                      accessibilityLabel={`${row.sendLabel} for ${row.label.toLowerCase()}`}
+                      onPress={() => router.push({ pathname: "/order-approval/[id]", params: { id: order.id, type: row.type } })}
+                    >
+                      {row.sendLabel}
+                    </Button>
+                  </View>
+                </View>
+              </View>
+            ))}
+            <Text variant="caption" className="px-margin">
+              For someone who isn't on Ontime. They sign from a secure link; no account needed.
+            </Text>
+          </View>
+        ) : null}
+
         {order ? (
           <View className="px-margin pt-pause">
             <Button variant="ghost" onPress={() => void WebBrowser.openBrowserAsync(order.url)}>
               Open this order on the website
             </Button>
             <Text variant="caption" className="mt-stack text-center">
-              Private costs, pricing from crew hours, supplier pricing requests, not-to-exceed increases, withdrawing an order and photos are on the website for now.
+              Private costs, pricing from crew hours, supplier pricing requests, not-to-exceed increases, withdrawing an order, inviting an outside company to price and photos are on the website for now.
             </Text>
           </View>
         ) : null}

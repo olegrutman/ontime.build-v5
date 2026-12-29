@@ -74,6 +74,7 @@ import { COExternalApprovalBanner } from './COExternalApprovalBanner';
 import { COAttentionChips } from './COAttentionChips';
 import { correctionLabel, correctionSummaryLabel } from '@/lib/coCorrection';
 import { COOwnerApprovalCard } from './COOwnerApprovalCard';
+import { outsideApprovalSummary } from '@/lib/coOutsideApproval';
 import { useCOAuditLog } from '@/hooks/useCOAuditLog';
 import { useCOPhotos } from '@/hooks/useCOPhotos';
 import { CORFIBlockBanner } from './CORFIBlockBanner';
@@ -1233,10 +1234,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
             const ownerStatus = (co as any).owner_approval_status as string | null;
             const archStatus = (co as any).architect_approval_status as string | null;
             const statuses = [ownerStatus, archStatus].filter(Boolean) as string[];
-            const approvalLabel = statuses.includes('rejected') ? 'Outside approval: declined'
-              : statuses.includes('pending') ? 'Outside approval: waiting'
-              : statuses.includes('approved') ? 'Outside approval: signed'
-              : 'Outside approval: not sent';
+            const approvalLabel = outsideApprovalSummary(ownerStatus, archStatus);
             const items = [
               ...(activeCorrections.length ? [{
                 key: 'corrections', tone: 'alert' as const, icon: <Flag className="h-3.5 w-3.5" />,

@@ -4,11 +4,12 @@ import type { z } from "zod/v4";
 import type { Database } from "@/integrations/supabase/types";
 import { agreementViewFor } from "@/lib/agreementStatus";
 import { apiError } from "@/lib/api-route";
-import type { OrderRecall, OrderSend } from "@/lib/api-schemas/orders";
+import type { OrderOutsideApproval, OrderRecall, OrderSend } from "@/lib/api-schemas/orders";
 import type { COEditRights } from "@/lib/coEditRights";
 import { coLabel } from "@/lib/coLabel";
 import { buildCONotification } from "@/lib/coNotificationText";
 import { nteCeilingError } from "@/lib/coNteCeiling";
+import { type OutsideApprovalType, outsideApprovalActivity, outsideApprovalSummary, outsideApproverLabel, outsideSendNote, outsideStatusWord } from "@/lib/coOutsideApproval";
 import { getNteUsedAmount } from "@/lib/coPricingPresentation";
 import { loadCORoutingTargets } from "@/lib/coRouting";
 import { coEffectiveAssignee, coSendRules, coSubmitLabel } from "@/lib/coSendRules";
@@ -18,12 +19,14 @@ import { assertCrewUpstreamPricingReady, snapshotCOSubmission } from "@/lib/coSu
 import { canSendCrewPricing } from "@/lib/crewPricingSend";
 import type { OrderViewer } from "@/lib/phone-order-list.server";
 import type { readOrderRows } from "@/lib/phone-orders.server";
+import { PUBLIC_APP_ORIGIN, isPrivatePreviewHost } from "@/lib/publicLinks";
 import { isRFIBlocking } from "@/lib/rfiView";
 
 type Db = SupabaseClient<Database>;
 type Saved = Awaited<ReturnType<typeof readOrderRows>>;
 type Send = z.input<typeof OrderSend>;
 type Recall = z.input<typeof OrderRecall>;
+type Outside = z.input<typeof OrderOutsideApproval>;
 type Role = "GC" | "TC" | "FC";
 
 /** What the send and recall steps need, read once with the order so the save acts on what was shown. */
@@ -37,6 +40,18 @@ export interface SendContext {
   canRecall: boolean;
   assigneeId: string | null;
   amount: number | null;
+  /** The price printed on an outside signing request, and the saved tokens and project name it needs. */
+  outside: { amount: number; projectName: string | null; tokens: Record<OutsideApprovalType, string | null> };
+}
+
+/** Signing links go to people outside Ontime, so a preview host (which asks for workspace access) maps to the public site, as on the website. */
+function outsideOrigin(site: string): string {
+  try {
+    const host = new URL(site).hostname;
+    return isPrivatePreviewHost(host) || host.startsWith("project--") ? PUBLIC_APP_ORIGIN : site;
+  } catch {
+    return PUBLIC_APP_ORIGIN;
+  }
 }
 
 const money = (value: number) => `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -57,13 +72,14 @@ export async function orderSendInfo(input: {
   rights: COEditRights | null;
   names: Record<Role, string>;
   companyName: (orgId: string | null) => string | null;
-}): Promise<{ send: Send | null; recall: Recall | null; addItems: string | null; context: SendContext | null }> {
+  site: string;
+}): Promise<{ send: Send | null; recall: Recall | null; addItems: string | null; outside: Outside | null; context: SendContext | null }> {
   const { db, viewer, saved } = input;
   const header = saved.header;
   const isGC = viewer.orgType === "GC";
   const isTC = viewer.orgType === "TC";
   const isFC = viewer.orgType === "FC";
-  if (!isGC && !isTC && !isFC) return { send: null, recall: null, addItems: null, context: null };
+  if (!isGC && !isTC && !isFC) return { send: null, recall: null, addItems: null, outside: null, context: null };
   const role: Role = isGC ? "GC" : isFC ? "FC" : "TC";
   const collaborators = input.collaborators.filter((entry) => entry.status !== "removed");
   const kindWord = coLabel(header.document_type === "WO" ? "WO" : "CO", false).toLowerCase();
@@ -79,7 +95,66 @@ export async function orderSendInfo(input: {
   const crewView = agreementViewFor({ isGC, isTC, isFC, coOrgId: header.org_id, myOrgId: viewer.orgId, collaborators }) === "crew";
   const canSendCrew = crewView && canSendCrewPricing(isFC, ownCollaborator?.status, header.status);
 
-  const base = { role, orgId: viewer.orgId, saved, assigneeId };
+  // What this company sends upstream on the order: its own labor with what it provides.
+  const viewerTotals = coViewerTotals({
+    co: header,
+    orgId: viewer.orgId,
+    lineItems: saved.lineItems,
+    billableLaborEntries: saved.totals.billableLaborEntries,
+    materials: saved.materials,
+    equipment: saved.equipment,
+    hasPartialLineApproval: saved.totals.hasPartialLineApproval,
+    approvedTcBillableToGC: saved.totals.approvedTcBillableToGC,
+    materialsTotal: saved.totals.materialsTotal,
+    equipmentTotal: saved.totals.equipmentTotal,
+    materialsCost: saved.totals.materialsCost,
+    equipmentCost: saved.totals.equipmentCost,
+    matResp: saved.billable.matResp,
+    eqResp: saved.billable.eqResp,
+  });
+
+  // Outside sign-off. Read from the order's own row: the masked views don't carry these fields.
+  const [signoff, projectRow] = await Promise.all([
+    db
+      .from("change_orders")
+      .select("owner_approval_status, owner_approval_token, owner_approver_name, owner_rejection_note, architect_approval_status, architect_approval_token, architect_approver_name, architect_rejection_note")
+      .eq("id", header.id)
+      .maybeSingle(),
+    // The generated types predate the approval-email and photo columns; the website reads them the same way.
+    db.from("projects").select("*").eq("id", header.project_id).maybeSingle(),
+  ]);
+  const project = (projectRow.data ?? null) as { name?: string | null; owner_approval_email?: string | null; architect_approval_email?: string | null; require_photos_on_submit?: boolean | null } | null;
+  const sign = signoff.data;
+  const tokens: Record<OutsideApprovalType, string | null> = { owner: sign?.owner_approval_token ?? null, architect: sign?.architect_approval_token ?? null };
+  const outsideRow = (type: OutsideApprovalType): Outside["rows"][number] => {
+    const status = (type === "owner" ? sign?.owner_approval_status : sign?.architect_approval_status) ?? "not_required";
+    const approver = type === "owner" ? sign?.owner_approver_name : sign?.architect_approver_name;
+    const note = type === "owner" ? sign?.owner_rejection_note : sign?.architect_rejection_note;
+    const email = (type === "owner" ? project?.owner_approval_email : project?.architect_approval_email) ?? null;
+    const label = outsideApproverLabel(role, type);
+    return {
+      type,
+      label: `${label} approval`,
+      status: outsideStatusWord(status),
+      detail: approver ? `Signed by ${approver}` : (email ?? "No email on file"),
+      rejectionNote: status === "rejected" && note ? note : null,
+      email,
+      link: tokens[type] && status !== "not_required" ? `${outsideOrigin(input.site)}/external/co-approve/${tokens[type]}` : null,
+      sendLabel: status === "not_required" ? "Send" : "Resend",
+      sendTitle: `Send for ${label.toLowerCase()} approval`,
+      sendNote: outsideSendNote(role, type),
+    };
+  };
+  const outside: Outside | null = signoff.error
+    ? null
+    : { summary: outsideApprovalSummary(sign?.owner_approval_status, sign?.architect_approval_status), rows: [outsideRow("owner"), outsideRow("architect")] };
+  const outsideContext = {
+    amount: cents(isGC ? saved.billable.billableGrandTotal : viewerTotals.viewerTotalToUpstream),
+    projectName: project?.name ?? null,
+    tokens,
+  };
+
+  const base = { role, orgId: viewer.orgId, saved, assigneeId, outside: outsideContext };
   // The website offers Recall to the company that sent the order; the app keeps it to that company's own orders.
   const canRecall = rules.canRecall && header.org_id === viewer.orgId;
   const recall: Recall | null = canRecall
@@ -94,22 +169,6 @@ export async function orderSendInfo(input: {
   let context: SendContext = { ...base, kind: null, canSend: false, note: null, canRecall, amount: null };
 
   if (rules.canSubmit) {
-    const viewerTotals = coViewerTotals({
-      co: header,
-      orgId: viewer.orgId,
-      lineItems: saved.lineItems,
-      billableLaborEntries: saved.totals.billableLaborEntries,
-      materials: saved.materials,
-      equipment: saved.equipment,
-      hasPartialLineApproval: saved.totals.hasPartialLineApproval,
-      approvedTcBillableToGC: saved.totals.approvedTcBillableToGC,
-      materialsTotal: saved.totals.materialsTotal,
-      equipmentTotal: saved.totals.equipmentTotal,
-      materialsCost: saved.totals.materialsCost,
-      equipmentCost: saved.totals.equipmentCost,
-      matResp: saved.billable.matResp,
-      eqResp: saved.billable.eqResp,
-    });
     const amount = cents(viewerTotals.viewerTotalToUpstream || saved.totals.grandTotal || 0);
     const used = getNteUsedAmount(saved.totals.mixedLabor.billableLaborActuals, saved.billable.billableMaterialsTotal, saved.billable.billableEquipmentTotal);
     const ceiling = nteCeilingError(header.pricing_type, header.nte_cap, saved.billable.billableGrandTotal) ?? nteCeilingError(header.pricing_type, header.nte_cap, used);
@@ -132,9 +191,7 @@ export async function orderSendInfo(input: {
       }
     }
     if (!note) {
-      // The generated types predate this column; the website reads it the same way.
-      const project = await db.from("projects").select("*").eq("id", header.project_id).maybeSingle();
-      if ((project.data as { require_photos_on_submit?: boolean | null } | null)?.require_photos_on_submit) {
+      if (project?.require_photos_on_submit) {
         const photos = await db.from("co_photos").select("id", { count: "exact", head: true }).eq("co_id", header.id);
         if (!photos.error && (photos.count ?? 0) === 0) note = "At least 1 photo is required before submitting. This project requires photos; add one on the website.";
       }
@@ -185,7 +242,66 @@ export async function orderSendInfo(input: {
     context = { ...context, kind: "crew", canSend: true, amount: amount > 0 ? amount : null };
   }
 
-  return { send, recall, addItems, context };
+  return { send, recall, addItems, outside, context };
+}
+
+/**
+ * Asks someone outside Ontime to sign the order off, exactly as the website's External Approvals card does:
+ * saves the signing token and waiting status, remembers the address on the project, emails the link, and
+ * writes the history line. Returns whether the email went out; the link works either way.
+ */
+export async function requestOutsideApproval(
+  db: Db,
+  userId: string,
+  context: SendContext | null,
+  input: { type: OutsideApprovalType; email: string; site: string },
+): Promise<boolean> {
+  if (!context) throw apiError(409, "Outside approval can't be requested for this order from here.");
+  const header = context.saved.header;
+  const email = input.email.trim().toLowerCase();
+  const token = context.outside.tokens[input.type] ?? crypto.randomUUID();
+  const fields =
+    input.type === "owner"
+      ? { owner_approval_token: token, owner_approval_status: "pending", owner_rejection_note: null }
+      : { architect_approval_token: token, architect_approval_status: "pending", architect_rejection_note: null };
+  const saved = await db.from("change_orders").update(fields).eq("id", header.id).select("id").maybeSingle();
+  if (saved.error) throw saved.error;
+  if (!saved.data) throw apiError(403, "Your account isn't allowed to request approval on this order.");
+
+  // Persist the address on the project so future orders prefill it; a refusal here must not stop the request.
+  const remembered = await db
+    .from("projects")
+    .update({ [`${input.type}_approval_email`]: email } as never)
+    .eq("id", header.project_id);
+  if (remembered.error) console.warn("Approval address was not saved on the project:", remembered.error.message);
+
+  const delivery = await db.functions.invoke("send-co-approval-email", {
+    body: {
+      co_id: header.id,
+      approval_type: input.type,
+      recipient_email: email,
+      token,
+      co_title: header.title,
+      co_number: header.co_number,
+      co_total: context.outside.amount,
+      role_label: outsideApproverLabel(context.role, input.type),
+      project_name: context.outside.projectName,
+      approve_url: `${outsideOrigin(input.site)}/external/co-approve/${token}`,
+    },
+  });
+  if (delivery.error) console.warn("Approval email was not sent:", delivery.error.message);
+  const delivered = !delivery.error && (delivery.data as { sent?: boolean } | null)?.sent !== false;
+
+  const line = await db.from("co_activity").insert({
+    co_id: header.id,
+    project_id: header.project_id,
+    actor_user_id: userId,
+    actor_role: context.role,
+    ...outsideApprovalActivity(input.type, email, delivered),
+    amount: context.outside.amount,
+  });
+  if (line.error) console.warn("Order history line was not saved:", line.error.message);
+  return delivered;
 }
 
 async function history(db: Db, userId: string, context: SendContext, action: string, amount?: number | null): Promise<void> {

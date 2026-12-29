@@ -172,6 +172,17 @@ export function ProjectOrdersScreen({ projectId }: { projectId: string }) {
               ) : null}
             </View>
             {data ? <MoneySummary data={data} /> : null}
+            {data?.quotes ? (
+              <View className="px-margin pt-item">
+                <Button
+                  variant="tinted"
+                  accessibilityLabel={`${data.quotes.label}, ${data.quotes.count} saved`}
+                  onPress={() => router.push({ pathname: "/proposals/[projectId]", params: { projectId } })}
+                >
+                  {data.quotes.count > 0 ? `${data.quotes.label} (${data.quotes.count})` : data.quotes.label}
+                </Button>
+              </View>
+            ) : null}
             {data && orders.length > 0 ? (
               <View className="px-margin pt-item">
                 <Input

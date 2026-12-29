@@ -262,6 +262,7 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
         rights: entry.status === "fulfilled" ? (entry.value?.rights ?? null) : null,
         names: await roleNames(supabase, row.project_id),
         companyName: (orgId) => (orgId ? (company.get(orgId)?.name ?? null) : null),
+        site: siteUrl(request),
       });
     } catch (error) {
       console.warn("Order send options were not loaded:", error instanceof Error ? error.message : error);
@@ -311,6 +312,7 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
     send: sending?.send ?? null,
     recall: sending?.recall ?? null,
     addItems: sending?.addItems ?? null,
+    outside: sending?.outside ?? null,
     trail: page?.trail ?? null,
     toCompany: row.assigned_to_org_id ? (company.get(row.assigned_to_org_id)?.name ?? null) : null,
     createdAt: toIso(row.created_at),

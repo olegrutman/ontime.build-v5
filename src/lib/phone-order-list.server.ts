@@ -148,6 +148,8 @@ export async function loadProjectOrders(db: Db, userId: string, projectId: strin
     filters,
     orders: rows,
     url: `${site}/project/${projectId}/change-orders`,
+    // The website shows saved quotes on a remodel project's list only.
+    ...(docType === "WO" && ["GC", "TC", "FC"].includes(viewer.orgType) ? { quotes: { label: "Quotes / proposals", count: (await db.from("co_proposals").select("id", { count: "exact", head: true }).eq("project_id", projectId).eq("org_id", viewer.orgId)).count ?? 0 } } : {}),
   };
 }
 

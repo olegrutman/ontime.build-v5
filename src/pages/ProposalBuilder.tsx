@@ -22,20 +22,14 @@ import { PaymentScheduleEditor } from '@/components/change-orders/PaymentSchedul
 import { useProposalParties, formatProposalAddress } from '@/hooks/useProposalParties';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useQuery } from '@tanstack/react-query';
+import { DEFAULT_PROPOSAL_TERMS, PROPOSAL_SCOPE_OPTIONS, defaultProposalScope, proposalRecipientId, proposalSaveProblem, proposalScopeWarning } from '@/lib/coProposals';
 import { supabase } from '@/integrations/supabase/client';
 
 const money = (v: number) =>
   `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-const SCOPE_OPTIONS: { value: ProposalScopeType; label: string }[] = [
-  { value: 'labor_only', label: 'Labor only' },
-  { value: 'labor_materials', label: 'Labor + materials' },
-  { value: 'labor_materials_equipment', label: 'Labor + materials + equipment' },
-];
-
-const DEFAULT_TERMS = `Work is performed per the scope described above. Concealed conditions, code-required upgrades, or owner-directed changes are handled by written change order before work proceeds.
-Schedule commences upon written acceptance and access to the work area.
-Permits, engineering, and testing fees are billed at cost unless stated otherwise.`;
+const SCOPE_OPTIONS = PROPOSAL_SCOPE_OPTIONS;
+const DEFAULT_TERMS = DEFAULT_PROPOSAL_TERMS;
 
 export default function ProposalBuilder() {
   const { id: projectId, proposalId } = useParams<{ id: string; proposalId?: string | undefined }>();
@@ -94,14 +88,9 @@ export default function ProposalBuilder() {
   });
   useEffect(() => {
     if (scopeType || !costKinds || isEdit) return;
-    setScopeType(costKinds.equipment ? 'labor_materials_equipment' : costKinds.materials ? 'labor_materials' : 'labor_only');
+    setScopeType(defaultProposalScope(costKinds));
   }, [costKinds, scopeType, isEdit]);
-  const scopeWarning = !scopeType || !costKinds ? null
-    : scopeType === 'labor_only' && (costKinds.materials || costKinds.equipment)
-      ? 'Some work orders include material or equipment lines, but this proposal says labor only. Those lines will be left off the PDF.'
-      : scopeType === 'labor_materials' && costKinds.equipment
-        ? 'Some work orders include equipment, but this proposal does not include equipment.'
-        : null;
+  const scopeWarning = proposalScopeWarning(scopeType, costKinds);
 
   async function writeSummary() {
     if (!orderedIds.length) return;
@@ -227,7 +216,7 @@ export default function ProposalBuilder() {
       payment_terms: paymentTerms.trim() || null,
       markup_percent: markupPct,
       tax_percent: taxPct,
-      recipient_org_id: parties?.issuer.type === 'GC' ? null : recipientId || parties?.recipients.find(p => p.name === clientCompany)?.id || (parties?.recipients.length === 1 ? parties.recipients[0]!.id : null),
+      recipient_org_id: proposalRecipientId(parties, recipientId, clientCompany),
       client_name: clientName,
       client_company: clientCompany,
       client_email: clientEmail,
@@ -246,30 +235,18 @@ export default function ProposalBuilder() {
   }
 
   async function handleSave() {
-    if (rows.length === 0) {
-      toast.error('Add at least one work order to the proposal.');
-      return;
-    }
-    if (!scopeType) {
-      toast.error('Choose what this proposal includes: labor only, or materials and equipment too.');
-      return;
-    }
-    if (!clientName.trim() && !clientCompany.trim()) {
-      toast.error('Add the client name or company this quote is addressed to.');
-      return;
-    }
-    if (!parties || partiesError || (parties.issuer.type !== 'GC' && !parties.recipients.length)) {
-      toast.error('A project contract must identify the company that pays for this work.');
-      return;
-    }
-    const selectedRecipient = recipientId || parties.recipients.find(p => p.name === clientCompany)?.id || (parties.recipients.length === 1 ? parties.recipients[0]!.id : undefined);
-    if (parties.issuer.type !== 'GC' && !selectedRecipient) {
-      toast.error('Choose the paying company before creating the proposal.');
-      return;
-    }
-    const mixed = changeOrders.some(co => orderedIds.includes(co.id) && co.org_id === parties.issuer.id && parties.issuer.type !== 'GC' && co.assigned_to_org_id && co.assigned_to_org_id !== selectedRecipient);
-    if (mixed) {
-      toast.error('These work orders have different paying companies. Create a separate proposal for each recipient.');
+    const problem = proposalSaveProblem({
+      orderCount: rows.length,
+      scopeType,
+      clientName,
+      clientCompany,
+      parties,
+      partiesFailed: !!partiesError,
+      recipientId,
+      orders: changeOrders.filter(co => orderedIds.includes(co.id)),
+    });
+    if (problem) {
+      toast.error(problem);
       return;
     }
     setSaving(true);

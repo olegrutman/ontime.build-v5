@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { ChangeOrder } from '@/types/changeOrder';
+import { outsideApprovalActivity, outsideApproverLabel, outsideStatusWord, outsideTypeLabel } from '@/lib/coOutsideApproval';
 
 interface Props {
   co: ChangeOrder;
@@ -23,18 +24,11 @@ interface Props {
 
 type ApprovalType = 'owner' | 'architect';
 
-// A GC sends up to the Owner (and optionally the Architect).
-// A TC/FC whose upstream party isn't on the platform sends up to that
-// off-platform general contractor — same token machinery, different words.
-const TYPE_LABEL: Record<ApprovalType, string> = { owner: 'Owner', architect: 'Architect' };
-const UPSTREAM_LABEL: Record<ApprovalType, string> = {
-  owner: 'General contractor',
-  architect: 'Owner or architect',
-};
+const TYPE_LABEL: Record<ApprovalType, string> = { owner: outsideTypeLabel('owner'), architect: outsideTypeLabel('architect') };
 
 export function COOwnerApprovalCard({ co, role = 'GC', projectId, projectName, coTotal, onRefresh }: Props) {
   const isUpstreamExternal = role !== 'GC';
-  const labelFor = (t: ApprovalType) => (isUpstreamExternal ? UPSTREAM_LABEL[t] : TYPE_LABEL[t]);
+  const labelFor = (t: ApprovalType) => outsideApproverLabel(role, t);
   const { user } = useAuth();
   const [dialogType, setDialogType] = useState<ApprovalType | null>(null);
   const [email, setEmail] = useState('');
@@ -113,10 +107,7 @@ export function COOwnerApprovalCard({ co, role = 'GC', projectId, projectName, c
         project_id: projectId,
         actor_user_id: user.id,
         actor_role: role,
-        action: delivered ? 'external_approval_sent' : 'external_approval_link_created',
-        detail: delivered
-          ? `Sent for ${TYPE_LABEL[type].toLowerCase()} approval to ${email.trim()}`
-          : `Signing link created for ${TYPE_LABEL[type].toLowerCase()} approval; email to ${email.trim()} was not delivered`,
+        ...outsideApprovalActivity(type, email.trim(), delivered),
         amount: coTotal,
       });
 
@@ -163,10 +154,7 @@ export function COOwnerApprovalCard({ co, role = 'GC', projectId, projectName, c
             {labelFor(type)} approval
           </p>
           <p className="mt-0.5 text-[0.68rem] uppercase tracking-wider text-muted-foreground">
-            {status === 'not_required' ? 'Not sent'
-              : status === 'pending' ? 'Waiting'
-              : status === 'approved' ? 'Approved'
-              : 'Rejected'}
+            {outsideStatusWord(status)}
           </p>
           <p className="text-xs text-muted-foreground truncate">
             {approver ? `Signed by ${approver}` : emailOnFile ?? 'No email on file'}

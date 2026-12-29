@@ -576,6 +576,21 @@ export interface AddOrderEquipmentOutput {
     label: string;
     confirm: string;
   } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
+  } | null;
   addItems?: string | null;
   trail?: {
     reached: number;
@@ -808,6 +823,21 @@ export interface AddOrderItemsOutput {
     label: string;
     confirm: string;
   } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
+  } | null;
   addItems?: string | null;
   trail?: {
     reached: number;
@@ -1029,6 +1059,21 @@ export interface AddOrderLaborOutput {
     label: string;
     confirm: string;
   } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
+  } | null;
   addItems?: string | null;
   trail?: {
     reached: number;
@@ -1244,6 +1289,21 @@ export interface AddOrderMaterialOutput {
   recall?: {
     label: string;
     confirm: string;
+  } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
   } | null;
   addItems?: string | null;
   trail?: {
@@ -1571,6 +1631,21 @@ export interface ApproveOrderOutput {
   recall?: {
     label: string;
     confirm: string;
+  } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
   } | null;
   addItems?: string | null;
   trail?: {
@@ -2045,6 +2120,64 @@ export function createOrder(input: CreateOrderInput): Promise<CreateOrderOutput>
   return api.post<CreateOrderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/orders`, rest);
 }
 
+export interface CreateProposalInput {
+  /**
+   * @minItems 1
+   * @maxItems 60
+   */
+  orderIds: string[];
+  title: string;
+  intro: string;
+  validityDays: number;
+  paymentTerms: string;
+  markupPercent: number;
+  taxPercent: number;
+  recipientId?: string;
+  clientName: string;
+  clientCompany: string;
+  clientEmail: string;
+  clientPhone: string;
+  clientAddress: string;
+  siteAddress: string;
+  scopeNotes: string;
+  exclusions: string;
+  termsText: string;
+  depositNote: string;
+  scopeType: "labor_only" | "labor_materials" | "labor_materials_equipment";
+  showNumbers: boolean;
+  /**
+   * @maxItems 20
+   */
+  milestones: {
+    label: string;
+    due?: string;
+    basis: "percent" | "amount";
+    percent: number;
+    amount: number;
+  }[];
+  id: string;
+}
+export interface CreateProposalOutput {
+  id: string;
+  number: string;
+  status: string;
+  statusLabel: string;
+  title: string;
+  items: number;
+  client: string;
+  schedule: string | null;
+  total: number;
+  next: {
+    status: string;
+    label: string;
+  } | null;
+}
+/** Saves a new quote bundling work orders, through the website builder's own checks and save; every amount is priced on the server. */
+export function createProposal(input: CreateProposalInput): Promise<CreateProposalOutput> {
+  const { id, ...rest } = input;
+  return api.post<CreateProposalOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/proposals`, rest);
+}
+
 export interface CreatePurchaseOrderInput {
   id: string;
   send?: boolean;
@@ -2277,6 +2410,18 @@ export function deleteFieldReportDraft(input: DeleteFieldReportDraftInput): Prom
   return api.delete<DeleteFieldReportDraftOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface DeleteProposalInput {
+  id: string;
+}
+export interface DeleteProposalOutput {
+  id: string;
+}
+/** Deletes one of the caller's company's quotes. The work orders inside it are untouched. */
+export function deleteProposal(input: DeleteProposalInput): Promise<DeleteProposalOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteProposalOutput>(`/api/public/proposals/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface ForwardOrderInput {
   id: string;
 }
@@ -2348,6 +2493,21 @@ export interface ForwardOrderOutput {
   recall?: {
     label: string;
     confirm: string;
+  } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
   } | null;
   addItems?: string | null;
   trail?: {
@@ -2863,6 +3023,21 @@ export interface GetOrderOutput {
     label: string;
     confirm: string;
   } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
+  } | null;
   addItems?: string | null;
   trail?: {
     reached: number;
@@ -3348,6 +3523,98 @@ export interface GetProjectTeamOutput {
 export function getProjectTeam(input: GetProjectTeamInput): Promise<GetProjectTeamOutput> {
   const { id, ...rest } = input;
   return api.get<GetProjectTeamOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/team` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetProposalFormInput {
+  id: string;
+  proposalId?: string;
+}
+export interface GetProposalFormOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  number: string | null;
+  issuer: {
+    name: string;
+    address: string;
+    phone: string | null;
+  };
+  recipients: {
+    id: string;
+    name: string;
+    address: string;
+    phone: string | null;
+  }[];
+  ownerNote: string | null;
+  orders: {
+    id: string;
+    number: string;
+    title: string;
+    location: string | null;
+    description: string | null;
+    scope: string[];
+    amount: number;
+    materials: boolean;
+    equipment: boolean;
+    inQuote: string | null;
+  }[];
+  scopeOptions: {
+    value: string;
+    label: string;
+  }[];
+  standardTerms: string;
+  values: {
+    orderIds: string[];
+    title: string;
+    intro: string;
+    validityDays: number;
+    paymentTerms: string;
+    markupPercent: number;
+    taxPercent: number;
+    recipientId?: string;
+    clientName: string;
+    clientCompany: string;
+    clientEmail: string;
+    clientPhone: string;
+    clientAddress: string;
+    siteAddress: string;
+    scopeNotes: string;
+    exclusions: string;
+    termsText: string;
+    depositNote: string;
+    scopeType: "labor_only" | "labor_materials" | "labor_materials_equipment" | "__unknown__";
+    showNumbers: boolean;
+    /**
+     * @maxItems 20
+     */
+    milestones: {
+      label: string;
+      due?: string;
+      basis: "percent" | "amount" | "__unknown__";
+      percent: number;
+      amount: number;
+    }[];
+  };
+  blocked: string | null;
+}
+/** Everything the quote builder shows: who the quote is from and to, the work orders it can bundle with the company's price for each, and the saved quote when one is being edited. */
+export function getProposalForm(input: GetProposalFormInput): Promise<GetProposalFormOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetProposalFormOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/proposal-form` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"values":{"props":{"scopeType":{"enum":["labor_only","labor_materials","labor_materials_equipment"]},"milestones":{"items":{"props":{"basis":{"enum":["percent","amount"]}}}}}}}}) as GetProposalFormOutput);
+}
+
+export interface GetProposalPdfInput {
+  id: string;
+}
+export interface GetProposalPdfOutput {
+  fileName: string;
+  base64: string;
+}
+/** The quote's PDF from the website's own generator, as base64 for the phone to open or share. */
+export function getProposalPdf(input: GetProposalPdfInput): Promise<GetProposalPdfOutput> {
+  const { id, ...rest } = input;
+  return api.post<GetProposalPdfOutput>(`/api/public/proposals/${encodeURIComponent(String(id))}/pdf`, rest);
 }
 
 export interface GetPurchaseOrderInput {
@@ -4187,11 +4454,46 @@ export interface ListProjectOrdersOutput {
   }[];
   url: string;
   create?: string;
+  quotes?: {
+    label: string;
+    count: number;
+  };
 }
 /** A project's change orders or work orders as the signed-in person's company sees them on the website's list. */
 export function listProjectOrders(input: ListProjectOrdersInput): Promise<ListProjectOrdersOutput> {
   const { id, ...rest } = input;
   return api.get<ListProjectOrdersOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/orders` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ListProjectProposalsInput {
+  id: string;
+}
+export interface ListProjectProposalsOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  proposals: {
+    id: string;
+    number: string;
+    status: string;
+    statusLabel: string;
+    title: string;
+    items: number;
+    client: string;
+    schedule: string | null;
+    total: number;
+    next: {
+      status: string;
+      label: string;
+    } | null;
+  }[];
+  blocked: string | null;
+}
+/** The quotes / proposals the caller's company has written on a project, as the website's card lists them. */
+export function listProjectProposals(input: ListProjectProposalsInput): Promise<ListProjectProposalsOutput> {
+  const { id, ...rest } = input;
+  return api.get<ListProjectProposalsOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/proposals` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface ListProjectPurchaseOrdersInput {
@@ -4497,6 +4799,21 @@ export interface RecallOrderOutput {
   recall?: {
     label: string;
     confirm: string;
+  } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
   } | null;
   addItems?: string | null;
   trail?: {
@@ -5171,6 +5488,21 @@ export interface RemoveOrderEquipmentOutput {
     label: string;
     confirm: string;
   } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
+  } | null;
   addItems?: string | null;
   trail?: {
     reached: number;
@@ -5382,6 +5714,21 @@ export interface RemoveOrderLaborOutput {
   recall?: {
     label: string;
     confirm: string;
+  } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
   } | null;
   addItems?: string | null;
   trail?: {
@@ -5595,6 +5942,21 @@ export interface RemoveOrderMaterialOutput {
     label: string;
     confirm: string;
   } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
+  } | null;
   addItems?: string | null;
   trail?: {
     reached: number;
@@ -5734,6 +6096,237 @@ export function removeOrderMaterial(input: RemoveOrderMaterialInput): Promise<Re
   return api.delete<RemoveOrderMaterialOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/materials/${encodeURIComponent(String(rowId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface RequestOrderOutsideApprovalInput {
+  id: string;
+  type: "owner" | "architect";
+  email: string;
+}
+export interface RequestOrderOutsideApprovalOutput {
+  order: {
+    id: string;
+    number: string | null;
+    title: string;
+    kind: string;
+    status: string;
+    projectId: string;
+    projectName: string;
+    fromCompany: string | null;
+    submittedAt: string | null;
+    pricing: string | null;
+    reason: string | null;
+    reasonNote: string | null;
+    location: string | null;
+    amount: number | null;
+    amountLabel: string | null;
+    sentBackNote: string | null;
+    items: {
+      id: string;
+      name: string;
+      description: string | null;
+      location: string | null;
+      decision: string | null;
+      rejectionReason: string | null;
+      review?: string | null;
+      amount?: number | null;
+      hours?: number | null;
+      completedOn?: string | null;
+    }[];
+    review: {
+      canApprove: boolean;
+      approveLabel: string;
+      asksOwnerBilling: boolean;
+      canSendBack: boolean;
+      sendBackLabel: string;
+      note: string | null;
+    };
+    crewReview?: {
+      submissionId: string;
+      crewName: string;
+      versionLabel: string;
+      total: number;
+      entries: {
+        id: string;
+        itemName: string;
+        date: string | null;
+        detail: string;
+        amount: number;
+      }[];
+    } | null;
+    forward?: {
+      canSend: boolean;
+      label: string;
+      toCompany: string | null;
+      note: string | null;
+    } | null;
+    send?: {
+      kind: string;
+      canSend: boolean;
+      label: string;
+      toCompany: string | null;
+      amount: number | null;
+      confirm: string;
+      note: string | null;
+    } | null;
+    recall?: {
+      label: string;
+      confirm: string;
+    } | null;
+    outside?: {
+      summary: string;
+      rows: {
+        type: string;
+        label: string;
+        status: string;
+        detail: string;
+        rejectionNote: string | null;
+        email: string | null;
+        link: string | null;
+        sendLabel: string;
+        sendTitle: string;
+        sendNote: string;
+      }[];
+    } | null;
+    addItems?: string | null;
+    trail?: {
+      reached: number;
+      pending: boolean;
+      closed: boolean;
+      label: string;
+      tone: string;
+    } | null;
+    toCompany?: string | null;
+    createdAt?: string | null;
+    sheet?: {
+      totalLabel: string;
+      total: number | null;
+      cost: number | null;
+      billing: string | null;
+      maximum: number | null;
+      work: {
+        label: string;
+        startedOn: string | null;
+        finishBy: string | null;
+        completedOn: string | null;
+      };
+      itemsCompleted: number;
+      materialsBy: string;
+      materials: {
+        id: string;
+        description: string;
+        quantity: string;
+      }[];
+      equipmentBy: string;
+      equipment: {
+        id: string;
+        description: string;
+        note: string | null;
+      }[];
+      team: {
+        id: string;
+        name: string;
+        role: string;
+        status: string;
+      }[];
+      history: {
+        id: string;
+        at: string;
+        by: string;
+        text: string;
+        detail: string | null;
+        amount: number | null;
+      }[];
+    } | null;
+    priceEntry?: {
+      items: {
+        id: string;
+        total: number;
+        entries: {
+          id: string;
+          date: string | null;
+          mode: string;
+          detail: string;
+          amount: number;
+          hours: number | null;
+          workers: number | null;
+          days: number | null;
+          hoursPerDay: number | null;
+          rate: number | null;
+          flat: number | null;
+          markupPercent: number;
+          review: string | null;
+          canEdit: boolean;
+          lockNote: string | null;
+        }[];
+        canAdd: boolean;
+        addLabel: string;
+        note: string | null;
+        canComplete: boolean;
+        canReopen: boolean;
+        completeNote: string | null;
+      }[];
+      labor: {
+        rate: number | null;
+        markupPercent: number | null;
+        startsFlat: boolean;
+        asksMarkup: boolean;
+      };
+      maximum: {
+        amount: number;
+        used: number;
+        remaining: number;
+      } | null;
+      materials: {
+        canAdd: boolean;
+        asksMarkup: boolean;
+        note: string | null;
+        units: string[];
+        rows: {
+          id: string;
+          description: string;
+          quantity: number;
+          unit: string;
+          unitCost: number | null;
+          markupPercent: number | null;
+          amount: number | null;
+          canEdit: boolean;
+        }[];
+      };
+      equipment: {
+        canAdd: boolean;
+        asksMarkup: boolean;
+        note: string | null;
+        suggestions: string[];
+        rows: {
+          id: string;
+          description: string;
+          duration: string | null;
+          cost: number | null;
+          markupPercent: number | null;
+          amount: number | null;
+          canEdit: boolean;
+          canRemove?: boolean;
+        }[];
+      };
+      work: {
+        canStart: boolean;
+        canComplete: boolean;
+        canReopen: boolean;
+        completeLabel: string;
+        confirm: string;
+        asksDate: boolean;
+        note: string | null;
+      };
+    } | null;
+    url: string;
+  };
+  delivered: boolean;
+}
+/** Asks someone outside Ontime (owner, architect, or a General Contractor who is not on Ontime) to sign the order off: saves the signing link, emails it, and records it in the order's history, as the website's External Approvals card does. */
+export function requestOrderOutsideApproval(input: RequestOrderOutsideApprovalInput): Promise<RequestOrderOutsideApprovalOutput> {
+  const { id, ...rest } = input;
+  return api.post<RequestOrderOutsideApprovalOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/outside-approval`, rest);
+}
+
 export interface ResendProjectInvitationInput {
   id: string;
   memberId: string;
@@ -5843,6 +6436,21 @@ export interface ReviewCrewHoursOutput {
   recall?: {
     label: string;
     confirm: string;
+  } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
   } | null;
   addItems?: string | null;
   trail?: {
@@ -6472,6 +7080,21 @@ export interface SendBackOrderOutput {
     label: string;
     confirm: string;
   } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
+  } | null;
   addItems?: string | null;
   trail?: {
     reached: number;
@@ -6682,6 +7305,21 @@ export interface SendOrderOutput {
   recall?: {
     label: string;
     confirm: string;
+  } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
   } | null;
   addItems?: string | null;
   trail?: {
@@ -6897,6 +7535,21 @@ export interface SetOrderItemCompletionOutput {
     label: string;
     confirm: string;
   } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
+  } | null;
   addItems?: string | null;
   trail?: {
     reached: number;
@@ -7110,6 +7763,21 @@ export interface SetOrderWorkOutput {
     label: string;
     confirm: string;
   } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
+  } | null;
   addItems?: string | null;
   trail?: {
     reached: number;
@@ -7247,6 +7915,31 @@ export interface SetOrderWorkOutput {
 export function setOrderWork(input: SetOrderWorkInput): Promise<SetOrderWorkOutput> {
   const { id, ...rest } = input;
   return api.post<SetOrderWorkOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/work`, rest);
+}
+
+export interface SetProposalStatusInput {
+  id: string;
+  status: "sent" | "accepted" | "declined";
+}
+export interface SetProposalStatusOutput {
+  id: string;
+  number: string;
+  status: string;
+  statusLabel: string;
+  title: string;
+  items: number;
+  client: string;
+  schedule: string | null;
+  total: number;
+  next: {
+    status: string;
+    label: string;
+  } | null;
+}
+/** Moves one of the caller's company's quotes on: a draft to sent, a sent quote to accepted or declined. */
+export function setProposalStatus(input: SetProposalStatusInput): Promise<SetProposalStatusOutput> {
+  const { id, ...rest } = input;
+  return api.post<SetProposalStatusOutput>(`/api/public/proposals/${encodeURIComponent(String(id))}/status`, rest);
 }
 
 export interface SortFieldReportInput {
@@ -7704,6 +8397,21 @@ export interface UpdateOrderEquipmentOutput {
     label: string;
     confirm: string;
   } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
+  } | null;
   addItems?: string | null;
   trail?: {
     reached: number;
@@ -7925,6 +8633,21 @@ export interface UpdateOrderLaborOutput {
     label: string;
     confirm: string;
   } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
+  } | null;
   addItems?: string | null;
   trail?: {
     reached: number;
@@ -8141,6 +8864,21 @@ export interface UpdateOrderMaterialOutput {
     label: string;
     confirm: string;
   } | null;
+  outside?: {
+    summary: string;
+    rows: {
+      type: string;
+      label: string;
+      status: string;
+      detail: string;
+      rejectionNote: string | null;
+      email: string | null;
+      link: string | null;
+      sendLabel: string;
+      sendTitle: string;
+      sendNote: string;
+    }[];
+  } | null;
   addItems?: string | null;
   trail?: {
     reached: number;
@@ -8280,6 +9018,64 @@ export function updateOrderMaterial(input: UpdateOrderMaterialInput): Promise<Up
   return api.patch<UpdateOrderMaterialOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/materials/${encodeURIComponent(String(rowId))}`, rest);
 }
 
+export interface UpdateProposalInput {
+  /**
+   * @minItems 1
+   * @maxItems 60
+   */
+  orderIds: string[];
+  title: string;
+  intro: string;
+  validityDays: number;
+  paymentTerms: string;
+  markupPercent: number;
+  taxPercent: number;
+  recipientId?: string;
+  clientName: string;
+  clientCompany: string;
+  clientEmail: string;
+  clientPhone: string;
+  clientAddress: string;
+  siteAddress: string;
+  scopeNotes: string;
+  exclusions: string;
+  termsText: string;
+  depositNote: string;
+  scopeType: "labor_only" | "labor_materials" | "labor_materials_equipment";
+  showNumbers: boolean;
+  /**
+   * @maxItems 20
+   */
+  milestones: {
+    label: string;
+    due?: string;
+    basis: "percent" | "amount";
+    percent: number;
+    amount: number;
+  }[];
+  id: string;
+}
+export interface UpdateProposalOutput {
+  id: string;
+  number: string;
+  status: string;
+  statusLabel: string;
+  title: string;
+  items: number;
+  client: string;
+  schedule: string | null;
+  total: number;
+  next: {
+    status: string;
+    label: string;
+  } | null;
+}
+/** Saves changes to one of the caller's company's quotes: cover, client, terms, bundled work orders and payment schedule. */
+export function updateProposal(input: UpdateProposalInput): Promise<UpdateProposalOutput> {
+  const { id, ...rest } = input;
+  return api.put<UpdateProposalOutput>(`/api/public/proposals/${encodeURIComponent(String(id))}`, rest);
+}
+
 export interface UpdatePurchaseOrderInput {
   id: string;
   supplierId: string;
@@ -8355,4 +9151,22 @@ export interface VoidRfiOutput {
 export function voidRfi(input: VoidRfiInput): Promise<VoidRfiOutput> {
   const { id, ...rest } = input;
   return api.post<VoidRfiOutput>(`/api/public/rfis/${encodeURIComponent(String(id))}/void`, rest).then((data) => _knownEnums(data, {"props":{"tone":{"enum":["green","amber","red","neutral"]}}}) as VoidRfiOutput);
+}
+
+export interface WriteProposalSummaryInput {
+  id: string;
+  /**
+   * @minItems 1
+   * @maxItems 60
+   */
+  orderIds: string[];
+  scopeType: "labor_only" | "labor_materials" | "labor_materials_equipment";
+}
+export interface WriteProposalSummaryOutput {
+  summary: string;
+}
+/** Writes the quote's intro paragraph for the chosen work orders with the website's AI summary writer. */
+export function writeProposalSummary(input: WriteProposalSummaryInput): Promise<WriteProposalSummaryOutput> {
+  const { id, ...rest } = input;
+  return api.post<WriteProposalSummaryOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/proposal-form`, rest);
 }
