@@ -409,6 +409,18 @@ Deno.serve(async (req) => {
     const failed: string[] = [];
     for (const to of recipients) {
       try {
+        if (!includePrices) {
+          // A pricing token grants both read and write access to prices. Never
+          // attach one to a price-free copy, even when the recipient is a supplier.
+          await queueEmail(svc, {
+            to,
+            subject: `Purchase order ${po.po_number} — ${po.po_name}`,
+            html,
+            text,
+            label: 'po_documents',
+          });
+          continue;
+        }
         const { data: link, error: linkErr } = await svc
           .from('po_supplier_links')
           .insert({ po_id: poId, email: to, created_by: user.id })
