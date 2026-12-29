@@ -61,7 +61,6 @@ export interface BillableOrder {
   pricing_type: string;
   tc_submitted_price?: number | null | undefined;
   approved_amount?: number | null | undefined;
-  approved_at?: string | null | undefined;
   nte_cap?: number | null | undefined;
   completion_acknowledged_at?: string | null | undefined;
 }
@@ -145,7 +144,7 @@ export async function loadBillableOrders(
 
   let orderQuery = db
     .from(t.co)
-    .select('id, status, title, co_number, location_tag, reason, reason_note, problem_summary, pricing_type, tc_submitted_price, approved_amount, approved_at, nte_cap, org_id, originating_org_id, assigned_to_org_id, completion_acknowledged_at')
+    .select('id, status, title, co_number, location_tag, reason, reason_note, problem_summary, pricing_type, tc_submitted_price, approved_amount, nte_cap, org_id, originating_org_id, assigned_to_org_id, completion_acknowledged_at')
     .eq('project_id', projectId);
   if (role !== 'FC') orderQuery = orderQuery.in('status', ['approved', 'contracted']);
   const { data: cos, error: cosErr } = await orderQuery.order('created_at', { ascending: false });
@@ -519,7 +518,8 @@ export async function generateInvoiceLines(
     if (fixedIds.has(mat.co_id) || alreadyBilled(mat.co_id, mat.id)) continue;
     if (!selectedItems.has(EXTRAS_KEY(mat.co_id))) continue;
     const order = coById.get(mat.co_id);
-    if (role === 'FC' && order?.pricing_type === 'tm' && !(['approved', 'contracted'].includes(order.status) && order.approved_at)) continue;
+    // The crew's T&M billing balance covers labor only, even after upstream approval.
+    if (role === 'FC' && order?.pricing_type === 'tm') continue;
     if (Number(mat.billed_amount ?? 0) <= 0) continue;
     if (matRespByCo.get(mat.co_id) === 'GC') continue;
     let desc = mat.description;
@@ -535,7 +535,7 @@ export async function generateInvoiceLines(
     if (fixedIds.has(eq.co_id) || alreadyBilled(eq.co_id, eq.id)) continue;
     if (!selectedItems.has(EXTRAS_KEY(eq.co_id))) continue;
     const order = coById.get(eq.co_id);
-    if (role === 'FC' && order?.pricing_type === 'tm' && !(['approved', 'contracted'].includes(order.status) && order.approved_at)) continue;
+    if (role === 'FC' && order?.pricing_type === 'tm') continue;
     if (Number(eq.billed_amount ?? 0) <= 0) continue;
     if (eqRespByCo.get(eq.co_id) === 'GC') continue;
     let desc = eq.description;

@@ -7,6 +7,8 @@ import {
   type BillableOrder,
   type BillableOrders,
   availableBillableOrders,
+  generateInvoiceLines,
+  invoiceTables,
   chosenInvoiceContract,
   invoiceTotals,
   invoicingRoleFor,
@@ -36,6 +38,30 @@ const state = (patch: Partial<BillableOrders> = {}): BillableOrders => ({
 });
 
 describe("invoices from orders: who bills what", () => {
+  it.each([true, false])("crew T&M extras never expand its labor-only balance (balance present: %s)", async (hasBalance) => {
+    const rows: Record<string, unknown[]> = {
+      co_labor_entries: [{ id: "labor", co_id: "a", co_line_item_id: "a1", entered_by_role: "FC", is_actual_cost: false, line_total: 100, crew_review_status: "approved" }],
+      co_line_items: [{ id: "a1", co_id: "a", item_name: "Reviewed work", approval_status: "approved" }],
+      co_material_items: [{ id: "material", co_id: "a", description: "Material", billed_amount: 50 }],
+      co_equipment_items: [{ id: "equipment", co_id: "a", description: "Equipment", billed_amount: 25 }],
+      change_orders: [{ id: "a", materials_responsible: "TC", equipment_responsible: "TC" }],
+    };
+    const db = {
+      from(table: string) {
+        const query = {
+          select() { return query; }, in() { return query; }, eq() { return query; }, order() { return query; },
+          then(resolve: (value: { data: unknown[]; error: null }) => unknown) { return Promise.resolve(resolve({ data: rows[table] ?? [], error: null })); },
+        };
+        return query;
+      },
+    } as unknown as Parameters<typeof generateInvoiceLines>[0];
+    const s = state({ role: "FC", orders: [order("a", { pricing_type: "tm" })], balances: hasBalance ? new Map([["a", { grand_total: 100, already_billed: 0, remaining: 100 }]]) : new Map() });
+    const result = await generateInvoiceLines(db, {
+      state: s, orgId: "crew", tables: invoiceTables(false),
+      selection: { ...s.start, orderIds: ["a"], selectedItems: ["a1", "a::extras"] },
+    });
+    expect(result.lines.map(line => ({ type: line.type, amount: line.amount }))).toEqual([{ type: "labor", amount: 100 }]);
+  });
   it("only a Subcontractor or a Crew makes them", () => {
     expect(invoicingRoleFor("TC")).toBe("TC");
     expect(invoicingRoleFor("FC")).toBe("FC");

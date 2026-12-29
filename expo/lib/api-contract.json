@@ -58217,7 +58217,7 @@
     "src/lib/coEditRights.ts": "sha256:be82fd2f936041cf657e30fa4331f1254a8a8f2990b4bb4d9a865d3d09362f6f",
     "src/lib/coIntake.ts": "sha256:1aba75c360c101a10f95a2c8a745a2c07c7a25b9b0d039a6aa6d020ec8d59bf1",
     "src/lib/coInternalApproval.ts": "sha256:6fecfbcb12963ad391ff011ced67c14cecf2126039940b87272bd5217c326a47",
-    "src/lib/coInvoiceBuild.ts": "sha256:2ef796ea56db6fb45d4adf2cdad19e41e9a816271aab4473b8e494832b8e3cf1",
+    "src/lib/coInvoiceBuild.ts": "sha256:ee52b37b20b002ff7b2ec48f6e7c944591444048c017e3c449e81dcd3546919e",
     "src/lib/coInvoiceRows.ts": "sha256:6a54799df90f2f9eac4428db1932900b0284a5e0d22d44ff5fc6797bdbaf835d",
     "src/lib/coItemCompletion.ts": "sha256:a3b9efb53d7f7a33e41d71bf5ba88314abad4f5e047218d1791d80319c78c077",
     "src/lib/coItemLaborPricing.ts": "sha256:7c02c79c3aae35d00ab30844c783534e058d63457da559c94f6a720e609350d1",
