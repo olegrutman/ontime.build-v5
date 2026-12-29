@@ -21,7 +21,7 @@ async function company(db: Db, userId: string) {
 export async function loadReport(db: Db, userId: string, input: z.infer<typeof ReportInput>): Promise<z.input<typeof Report>> {
   if (!validReportRange(input.start, input.end)) throw apiError(400, REPORT_PERIOD_PROBLEM);
   const org = await company(db, userId);
-  const opts = { company: org.name, start: input.start, end: input.end, cash: input.basis === "cash", pending: input.pending, projectId: input.projectId };
+  const opts = { company: org.name, start: input.start, end: input.end, projectId: input.projectId };
   try {
     return reportView(await loadYearlyReport(db, org.id, input.start, input.end, input.projectId), opts);
   } catch (error) {

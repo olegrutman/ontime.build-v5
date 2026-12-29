@@ -6,7 +6,7 @@ import { ListSkeleton, LoadFailed, RowSeparator, ScreenTitle } from "@/component
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { readable } from "@/lib/layout";
-import { parseReportKey, reportKey } from "@/lib/reports";
+import { parseReportKey, reportFigures, reportKey } from "@/lib/reports";
 import { space, useThemeColors } from "@/lib/theme";
 import { useReport } from "@/lib/use-report";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,7 @@ export function ReportKpiScreen({ metric, q }: { metric: string; q: string | und
   const router = useRouter();
   const query = parseReportKey(q);
   const { report, failure, refreshing, reload } = useReport(query);
-  const kpi = report?.kpis.find((item) => item.key === metric) ?? null;
+  const kpi = reportFigures(report, query)?.kpis.find((item) => item.key === metric) ?? null;
   const missing = !query || (report && !kpi);
 
   return (

@@ -1,16 +1,29 @@
 import type { GetReportOutput } from "./api.gen";
 
 export type Report = GetReportOutput;
-export type ReportKpi = Report["kpis"][number];
-export type ReportProjectCard = Report["projects"][number];
+export type ReportFigures = NonNullable<Report["views"]>["billed"];
+export type ReportKpi = ReportFigures["kpis"][number];
+export type ReportProjectCard = ReportFigures["projects"][number];
 
-/** What one report was asked for; two screens showing the same query share one copy of it. */
+/** How one report is being read: its period and scope, and the two switches that only change how it is worded. */
 export interface ReportQuery {
   start: string;
   end: string;
   basis: "billed" | "cash";
   pending: boolean;
   projectId?: string;
+}
+
+/** The figures for the chosen basis and pending setting; the report carries all four, so switching reads nothing new. */
+export function reportFigures(report: Report | null, query: Pick<ReportQuery, "basis" | "pending"> | null): ReportFigures | null {
+  if (!report?.views || !query) return null;
+  if (query.basis === "cash") return query.pending ? report.views.cashPending : report.views.cash;
+  return query.pending ? report.views.billedPending : report.views.billed;
+}
+
+/** What is fetched and kept: one report per company or project and period, whatever the switches say. */
+export function fetchKey(query: Pick<ReportQuery, "start" | "end" | "projectId">): string {
+  return [query.projectId ?? "company", query.start, query.end].join("|");
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -81,6 +94,12 @@ export function recallReport(key: string | null): Report | null {
 export function reportIsFresh(key: string, now: number = Date.now()): boolean {
   const hit = kept.get(key);
   return !!hit && now - hit.at < REPORT_FRESH_MS;
+}
+/** The pause before the one second try. */
+export const REPORT_RETRY_MS = 1_500;
+/** A report is asked for a second time only when the server itself failed; a refusal or a missing connection is final. */
+export function shouldRetryReport(status: number | null, unavailable: boolean): boolean {
+  return !unavailable && status !== null && status >= 500;
 }
 /** After a save every kept report may be out of date. */
 export function forgetReports(): void {

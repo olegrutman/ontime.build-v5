@@ -11,7 +11,7 @@ import { useToast } from "@/components/ui/Toast";
 import { ApiError, removeFinishingCosts, saveFinishingCosts } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { costProblem, forgetReports, parseReportKey } from "@/lib/reports";
+import { costProblem, forgetReports, parseReportKey, reportFigures } from "@/lib/reports";
 import { space, useThemeColors } from "@/lib/theme";
 import { useReport } from "@/lib/use-report";
 
@@ -27,7 +27,7 @@ export function ReportFinishingScreen({ projectId, q }: { projectId: string; q: 
   const toast = useToast();
   const query = parseReportKey(q);
   const { report, failure, reload } = useReport(query);
-  const project = report?.projects.find((item) => item.id === projectId) ?? null;
+  const project = reportFigures(report, query)?.projects.find((item) => item.id === projectId) ?? null;
   const finishing = project?.finishing ?? null;
 
   const [open, setOpen] = useState(false);

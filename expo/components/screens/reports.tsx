@@ -13,7 +13,7 @@ import { Text } from "@/components/ui/Text";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import {
-  FIRST_YEAR, LAST_YEAR, barSize, dayDate, isoDay, periodProblem, type Report, type ReportProjectCard, type ReportQuery, reportKey, scaleLabel, wholeYear, yearRange,
+  FIRST_YEAR, LAST_YEAR, barSize, dayDate, isoDay, periodProblem, type ReportFigures, type ReportProjectCard, type ReportQuery, reportFigures, reportKey, scaleLabel, wholeYear, yearRange,
 } from "@/lib/reports";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
@@ -60,7 +60,7 @@ function Lines({ rows }: { rows: { label: string; value: string }[] }) {
 }
 
 /** Income beside costs, month by month, with the figures themselves one tap away. */
-function MonthlyChart({ chart }: { chart: NonNullable<Report["chart"]> }) {
+function MonthlyChart({ chart }: { chart: NonNullable<ReportFigures["chart"]> }) {
   const [open, setOpen] = useState(false);
   const wide = chart.months.length > 12;
   const columns = chart.months.map((month) => (
@@ -214,6 +214,7 @@ export function ReportsScreen({ projectId, opening }: { projectId?: string; open
   const query: ReportQuery | null = problem ? null : { ...period, basis, pending, ...(projectId ? { projectId } : {}) };
   const { report, earlier, failure, busy, refreshing, reload } = useReport(query);
   const shown = report ?? earlier;
+  const figures = reportFigures(shown, { basis, pending });
   const q = query ? reportKey(query) : "";
   const year = Number(period.start.slice(0, 4));
 
@@ -317,9 +318,9 @@ export function ReportsScreen({ projectId, opening }: { projectId?: string; open
         </View>
       ) : null}
 
-      {shown && !shown.access ? (
+      {shown && figures ? (
         <View className={cn("gap-item", !report && "opacity-60")}>
-          {shown.kpis.map((kpi) => (
+          {figures.kpis.map((kpi) => (
             <Pressable
               key={kpi.key}
               accessibilityRole="button"
@@ -347,13 +348,13 @@ export function ReportsScreen({ projectId, opening }: { projectId?: string; open
             </Pressable>
           ))}
           <View className="mx-margin gap-item rounded-card bg-card p-inset">
-            {shown.strip.map((item) => (
+            {figures.strip.map((item) => (
               <Figure key={item.label} label={item.label} value={item.value} />
             ))}
           </View>
           {shown.emptyText ? <Text className="px-margin text-muted-foreground">{shown.emptyText}</Text> : null}
-          {shown.chart ? <MonthlyChart chart={shown.chart} /> : null}
-          {shown.projects.length ? (
+          {figures.chart ? <MonthlyChart chart={figures.chart} /> : null}
+          {figures.projects.length ? (
             <View>
               <SectionTitle>Project breakdown</SectionTitle>
               <Text variant="caption" className="px-margin">
@@ -367,7 +368,7 @@ export function ReportsScreen({ projectId, opening }: { projectId?: string; open
   );
 
   const footer =
-    shown && !shown.access ? (
+    shown && figures ? (
       <View className="mx-margin mt-item gap-item rounded-card bg-card p-inset">
         <Button variant="ghost" accessibilityState={{ expanded: help }} onPress={() => setHelp((value) => !value)}>
           {help ? "Hide how to read this report" : "How to read this report"}
@@ -396,7 +397,7 @@ export function ReportsScreen({ projectId, opening }: { projectId?: string; open
       />
       <FlatList
         className="flex-1 bg-background"
-        data={shown && !shown.access ? shown.projects : []}
+        data={figures?.projects ?? []}
         keyExtractor={(project) => project.id}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void reload("pull")} tintColor={colors.mutedForeground} />}
         contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: insets.bottom + space.group }]}

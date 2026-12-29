@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { AMOUNT_PROBLEM, PERIOD_PROBLEM, REPORT_FRESH_MS, type Report, barSize, forgetReports, keepReport, recallReport, reportIsFresh, costProblem, dayDate, isoDay, parseReportKey, periodProblem, reportKey, scaleLabel, wholeYear, yearRange } from "./reports";
+import { AMOUNT_PROBLEM, PERIOD_PROBLEM, REPORT_FRESH_MS, type Report, barSize, fetchKey, forgetReports, keepReport, recallReport, reportFigures, reportIsFresh, shouldRetryReport, costProblem, dayDate, isoDay, parseReportKey, periodProblem, reportKey, scaleLabel, wholeYear, yearRange } from "./reports";
 
 describe("Reports on the phone", () => {
   it("a year is January 1 through December 31, and only that range reads as a whole year", () => {
@@ -67,5 +67,28 @@ describe("Reports on the phone", () => {
     forgetReports();
     expect(recallReport("a")).toBeNull();
     expect(reportIsFresh("a", 1_000)).toBe(false);
+  });
+
+  it("Billed / Cash and the pending switch read the same fetched report", () => {
+    const base = { start: "2026-01-01", end: "2026-12-31" };
+    expect(fetchKey({ ...base })).toBe(fetchKey({ ...base }));
+    expect(fetchKey({ ...base, projectId: "p" })).not.toBe(fetchKey(base));
+    const views = { billed: { n: 1 }, billedPending: { n: 2 }, cash: { n: 3 }, cashPending: { n: 4 } };
+    const report = { views } as unknown as Report;
+    expect(reportFigures(report, { basis: "billed", pending: false })).toBe(report.views!.billed);
+    expect(reportFigures(report, { basis: "billed", pending: true })).toBe(report.views!.billedPending);
+    expect(reportFigures(report, { basis: "cash", pending: false })).toBe(report.views!.cash);
+    expect(reportFigures(report, { basis: "cash", pending: true })).toBe(report.views!.cashPending);
+    expect(reportFigures({ views: null } as unknown as Report, { basis: "cash", pending: true })).toBeNull();
+  });
+
+  it("only a server failure is tried a second time", () => {
+    expect(shouldRetryReport(500, false)).toBe(true);
+    expect(shouldRetryReport(503, false)).toBe(true);
+    expect(shouldRetryReport(400, false)).toBe(false);
+    expect(shouldRetryReport(403, false)).toBe(false);
+    expect(shouldRetryReport(404, false)).toBe(false);
+    expect(shouldRetryReport(null, false)).toBe(false);
+    expect(shouldRetryReport(500, true)).toBe(false);
   });
 });

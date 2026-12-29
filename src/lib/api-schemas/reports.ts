@@ -18,9 +18,6 @@ const Line = z.object({ label: z.string(), value: z.string() });
 export const ReportInput = z.object({
   start: Day,
   end: Day,
-  basis: z.enum(["billed", "cash"]),
-  // Adds work still waiting for approval to the forecast figures only.
-  pending: z.boolean(),
   // One project's report; absent for the whole company.
   projectId: z.uuid().optional(),
 });
@@ -81,14 +78,8 @@ const Kpi = z.object({
   unknownNote: z.string().nullable(),
 });
 
-export const Report = z.object({
-  company: z.string(),
-  // "<Company> · Company report" or "· Project report".
-  eyebrow: z.string(),
-  projectName: z.string().nullable(),
-  // Set when the person's account may not see financial reports; everything below is then empty.
-  access: z.object({ title: z.string(), text: z.string() }).nullable(),
-  pendingSwitch: z.object({ label: z.string(), detail: z.string() }),
+/** The report on one basis, with or without pending orders in the forecast. */
+const ReportFigures = z.object({
   kpis: z.array(Kpi),
   strip: z.array(Line),
   chart: z
@@ -101,10 +92,23 @@ export const Report = z.object({
       months: z.array(z.object({ month: z.string(), tick: z.string(), name: z.string(), income: z.number(), costs: z.number(), incomeText: z.string(), costsText: z.string() })),
     })
     .nullable(),
-  breakdownNote: z.string(),
   projects: z.array(ReportProjectCard),
+});
+
+export const Report = z.object({
+  company: z.string(),
+  // "<Company> · Company report" or "· Project report".
+  eyebrow: z.string(),
+  projectName: z.string().nullable(),
+  // Set when the person's account may not see financial reports; there are then no figures.
+  access: z.object({ title: z.string(), text: z.string() }).nullable(),
+  pendingSwitch: z.object({ label: z.string(), detail: z.string() }),
+  breakdownNote: z.string(),
   emptyText: z.string().nullable(),
   howToRead: z.array(z.string()),
+  // One calculation, worded every way the screen can show it, so Billed / Cash and the pending switch need no second
+  // read: "Pending" adds work still waiting for approval to the forecast figures only.
+  views: z.object({ billed: ReportFigures, billedPending: ReportFigures, cash: ReportFigures, cashPending: ReportFigures }).nullable(),
 });
 
 export const FinishingCostsInput = z.object({
@@ -182,28 +186,10 @@ function projectCard(row: ReportProject, cash: boolean, pending: boolean, end: s
   };
 }
 
-const EMPTY = { kpis: [], strip: [], chart: null, projects: [], emptyText: null };
-
-/** The report in the website's words for one company, period, basis and pending setting. */
-export function reportView(
-  report: YearlyReport | null,
-  opts: { company: string; start: string; end: string; cash: boolean; pending: boolean; projectId?: string | undefined },
-): z.input<typeof Report> {
-  const head = {
-    company: opts.company,
-    eyebrow: `${opts.company} · ${opts.projectId ? "Project report" : "Company report"}`,
-    pendingSwitch: REPORT_PENDING_SWITCH,
-    breakdownNote: REPORT_BREAKDOWN_NOTE,
-    howToRead: REPORT_HOW_TO_READ,
-  };
-  if (!report) return { ...head, ...EMPTY, projectName: null, access: REPORT_ACCESS };
-  const { cash, pending } = opts;
+function figures(report: YearlyReport, start: string, end: string, cash: boolean, pending: boolean): z.input<typeof ReportFigures> {
   const projects = report.projects;
-  const months = reportMonths(opts.start, opts.end, report.monthly, cash);
+  const months = reportMonths(start, end, report.monthly, cash);
   return {
-    ...head,
-    projectName: opts.projectId ? (projects[0]?.name ?? null) : null,
-    access: null,
     kpis: reportKpiCards(projects, cash, pending).map((card) => {
       const metric: ReportKpiMetric = card.metric;
       const values = projects.map((project) => ({ project, value: reportKpiProjectValue(project, metric, cash, pending) }));
@@ -249,7 +235,29 @@ export function reportView(
           })),
         }
       : null,
-    projects: projects.map((row) => projectCard(row, cash, pending, opts.end)),
-    emptyText: projects.length ? null : REPORT_EMPTY,
+    projects: projects.map((row) => projectCard(row, cash, pending, end)),
+  };
+}
+
+/** The report in the website's words for one company and period, on both bases, with and without pending orders. */
+export function reportView(
+  report: YearlyReport | null,
+  opts: { company: string; start: string; end: string; projectId?: string | undefined },
+): z.input<typeof Report> {
+  const head = {
+    company: opts.company,
+    eyebrow: `${opts.company} · ${opts.projectId ? "Project report" : "Company report"}`,
+    pendingSwitch: REPORT_PENDING_SWITCH,
+    breakdownNote: REPORT_BREAKDOWN_NOTE,
+    howToRead: REPORT_HOW_TO_READ,
+  };
+  if (!report) return { ...head, projectName: null, access: REPORT_ACCESS, emptyText: null, views: null };
+  const view = (cash: boolean, pending: boolean) => figures(report, opts.start, opts.end, cash, pending);
+  return {
+    ...head,
+    projectName: opts.projectId ? (report.projects[0]?.name ?? null) : null,
+    access: null,
+    emptyText: report.projects.length ? null : REPORT_EMPTY,
+    views: { billed: view(false, false), billedPending: view(false, true), cash: view(true, false), cashPending: view(true, true) },
   };
 }

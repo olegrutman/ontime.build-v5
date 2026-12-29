@@ -3,24 +3,33 @@ import { useCallback, useRef, useState } from "react";
 
 import { ApiError, getReport } from "./api.gen";
 import { BackendUnavailableError } from "./lovable-api";
-import { keepReport, recallReport, type Report, reportIsFresh, type ReportQuery, reportKey } from "./reports";
+import { fetchKey, keepReport, recallReport, type Report, REPORT_RETRY_MS, reportIsFresh, type ReportQuery, shouldRetryReport } from "./reports";
 
 // The report is a heavy calculation: one request per query at a time, shared by every screen that asks for it.
 const underway = new Map<string, Promise<Report>>();
 function fetchReport(key: string, query: ReportQuery): Promise<Report> {
   const running = underway.get(key);
   if (running) return running;
-  const request = getReport(query).finally(() => underway.delete(key));
+  const ask = () => getReport({ start: query.start, end: query.end, ...(query.projectId ? { projectId: query.projectId } : {}) });
+  // The calculation can run out of time while the backend is busy; a second try a moment later usually lands.
+  const request = ask()
+    .catch(async (error: unknown) => {
+      if (!shouldRetryReport(error instanceof ApiError ? error.status : null, error instanceof BackendUnavailableError)) throw error;
+      await new Promise<void>((resolve) => setTimeout(() => resolve(), REPORT_RETRY_MS));
+      return ask();
+    })
+    .finally(() => underway.delete(key));
   underway.set(key, request);
   return request;
 }
 
 /**
- * One report, kept fresh: it loads when the screen shows and whenever the query changes. A report already seen in
+ * One report, kept fresh: it loads when the screen shows and whenever its period or project changes; Billed / Cash
+ * and the pending switch read the copy already here. A report already seen in
  * this session shows at once while the fresh copy is on its way, and an answer for an earlier query is dropped.
  */
 export function useReport(query: ReportQuery | null) {
-  const key = query ? reportKey(query) : null;
+  const key = query ? fetchKey(query) : null;
   const [shown, setShown] = useState<{ key: string; data: Report } | null>(() => {
     const hit = recallReport(key);
     return key && hit ? { key, data: hit } : null;

@@ -9,7 +9,7 @@ export const Route = createFileRoute("/api/public/reports")({
     handlers: apiHandlers(
       apiGet({
         name: "getReport",
-        summary: "The yearly report for the signed-in person's company, or for one of its projects: billed or cash, with pending orders optionally in the forecast.",
+        summary: "The yearly report for the signed-in person's company, or for one of its projects, on both the billed and the cash basis, with and without pending orders in the forecast.",
         input: ReportInput,
         output: Report,
         handler: ({ input, supabase, userId }) => loadReport(supabase, userId, input),

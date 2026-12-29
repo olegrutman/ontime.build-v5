@@ -18291,7 +18291,7 @@
       "method": "GET",
       "path": "/api/public/reports",
       "file": "src/routes/api/public/reports.ts",
-      "summary": "The yearly report for the signed-in person's company, or for one of its projects: billed or cash, with pending orders optionally in the forecast.",
+      "summary": "The yearly report for the signed-in person's company, or for one of its projects, on both the billed and the cash basis, with and without pending orders in the forecast.",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -18305,16 +18305,6 @@
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
-          "basis": {
-            "type": "string",
-            "enum": [
-              "billed",
-              "cash"
-            ]
-          },
-          "pending": {
-            "type": "boolean"
-          },
           "projectId": {
             "type": "string",
             "format": "uuid",
@@ -18323,9 +18313,7 @@
         },
         "required": [
           "start",
-          "end",
-          "basis",
-          "pending"
+          "end"
         ]
       },
       "output": {
@@ -18387,565 +18375,8 @@
             ],
             "additionalProperties": false
           },
-          "kpis": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "key": {
-                  "type": "string"
-                },
-                "label": {
-                  "type": "string"
-                },
-                "value": {
-                  "type": "string"
-                },
-                "subtitle": {
-                  "type": "string"
-                },
-                "note": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "intro": {
-                  "type": "string"
-                },
-                "explainer": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "column": {
-                  "type": "string"
-                },
-                "rows": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "projectId": {
-                        "type": "string",
-                        "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
-                      },
-                      "name": {
-                        "type": "string"
-                      },
-                      "value": {
-                        "type": "string"
-                      },
-                      "negative": {
-                        "type": "boolean"
-                      },
-                      "detail": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "note": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "action": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      }
-                    },
-                    "required": [
-                      "projectId",
-                      "name",
-                      "value",
-                      "negative",
-                      "detail",
-                      "note",
-                      "action"
-                    ],
-                    "additionalProperties": false
-                  }
-                },
-                "total": {
-                  "type": "string"
-                },
-                "unknownNote": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "key",
-                "label",
-                "value",
-                "subtitle",
-                "note",
-                "intro",
-                "explainer",
-                "column",
-                "rows",
-                "total",
-                "unknownNote"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "strip": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "label": {
-                  "type": "string"
-                },
-                "value": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "label",
-                "value"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "chart": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "title": {
-                    "type": "string"
-                  },
-                  "incomeLabel": {
-                    "type": "string"
-                  },
-                  "costsLabel": {
-                    "type": "string"
-                  },
-                  "max": {
-                    "type": "number"
-                  },
-                  "months": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "month": {
-                          "type": "string"
-                        },
-                        "tick": {
-                          "type": "string"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "income": {
-                          "type": "number"
-                        },
-                        "costs": {
-                          "type": "number"
-                        },
-                        "incomeText": {
-                          "type": "string"
-                        },
-                        "costsText": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "month",
-                        "tick",
-                        "name",
-                        "income",
-                        "costs",
-                        "incomeText",
-                        "costsText"
-                      ],
-                      "additionalProperties": false
-                    }
-                  }
-                },
-                "required": [
-                  "title",
-                  "incomeLabel",
-                  "costsLabel",
-                  "max",
-                  "months"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "breakdownNote": {
             "type": "string"
-          },
-          "projects": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "summary": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "key": {
-                        "type": "string"
-                      },
-                      "label": {
-                        "type": "string"
-                      },
-                      "value": {
-                        "type": "string"
-                      },
-                      "emphasis": {
-                        "type": "boolean"
-                      },
-                      "note": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      }
-                    },
-                    "required": [
-                      "key",
-                      "label",
-                      "value",
-                      "emphasis",
-                      "note"
-                    ],
-                    "additionalProperties": false
-                  }
-                },
-                "gapAction": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "mismatch": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "title": {
-                          "type": "string"
-                        },
-                        "text": {
-                          "type": "string"
-                        },
-                        "rows": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "label": {
-                                "type": "string"
-                              },
-                              "value": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "label",
-                              "value"
-                            ],
-                            "additionalProperties": false
-                          }
-                        },
-                        "footnote": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "title",
-                        "text",
-                        "rows",
-                        "footnote"
-                      ],
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "details": {
-                  "type": "object",
-                  "properties": {
-                    "baselineNote": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "comparisons": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "key": {
-                            "type": "string"
-                          },
-                          "title": {
-                            "type": "string"
-                          },
-                          "note": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "rows": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "label": {
-                                  "type": "string"
-                                },
-                                "value": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "label",
-                                "value"
-                              ],
-                              "additionalProperties": false
-                            }
-                          }
-                        },
-                        "required": [
-                          "key",
-                          "title",
-                          "note",
-                          "rows"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "agreement": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "label": {
-                            "type": "string"
-                          },
-                          "value": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "label",
-                          "value"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "footnote": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "baselineNote",
-                    "comparisons",
-                    "agreement",
-                    "footnote"
-                  ],
-                  "additionalProperties": false
-                },
-                "finishing": {
-                  "type": "object",
-                  "properties": {
-                    "calculated": {
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "status": {
-                              "type": "string"
-                            },
-                            "lines": {
-                              "type": "array",
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "label": {
-                                    "type": "string"
-                                  },
-                                  "value": {
-                                    "type": "string"
-                                  }
-                                },
-                                "required": [
-                                  "label",
-                                  "value"
-                                ],
-                                "additionalProperties": false
-                              }
-                            },
-                            "total": {
-                              "type": "string"
-                            },
-                            "note": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "status",
-                            "lines",
-                            "total",
-                            "note"
-                          ],
-                          "additionalProperties": false
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "missingNote": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "savedNote": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "entryNote": {
-                      "type": "string"
-                    },
-                    "saved": {
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "cost": {
-                              "type": "string"
-                            },
-                            "pendingCost": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "cost",
-                            "pendingCost"
-                          ],
-                          "additionalProperties": false
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "removeLabel": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "calculated",
-                    "missingNote",
-                    "savedNote",
-                    "entryNote",
-                    "saved",
-                    "removeLabel"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "required": [
-                "id",
-                "name",
-                "summary",
-                "gapAction",
-                "mismatch",
-                "details",
-                "finishing"
-              ],
-              "additionalProperties": false
-            }
           },
           "emptyText": {
             "anyOf": [
@@ -18962,6 +18393,2301 @@
             "items": {
               "type": "string"
             }
+          },
+          "views": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "billed": {
+                    "type": "object",
+                    "properties": {
+                      "kpis": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            },
+                            "subtitle": {
+                              "type": "string"
+                            },
+                            "note": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "intro": {
+                              "type": "string"
+                            },
+                            "explainer": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "column": {
+                              "type": "string"
+                            },
+                            "rows": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "projectId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  },
+                                  "negative": {
+                                    "type": "boolean"
+                                  },
+                                  "detail": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "note": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "action": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "projectId",
+                                  "name",
+                                  "value",
+                                  "negative",
+                                  "detail",
+                                  "note",
+                                  "action"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "total": {
+                              "type": "string"
+                            },
+                            "unknownNote": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "label",
+                            "value",
+                            "subtitle",
+                            "note",
+                            "intro",
+                            "explainer",
+                            "column",
+                            "rows",
+                            "total",
+                            "unknownNote"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "strip": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "value"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "chart": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "incomeLabel": {
+                                "type": "string"
+                              },
+                              "costsLabel": {
+                                "type": "string"
+                              },
+                              "max": {
+                                "type": "number"
+                              },
+                              "months": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "month": {
+                                      "type": "string"
+                                    },
+                                    "tick": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "income": {
+                                      "type": "number"
+                                    },
+                                    "costs": {
+                                      "type": "number"
+                                    },
+                                    "incomeText": {
+                                      "type": "string"
+                                    },
+                                    "costsText": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "month",
+                                    "tick",
+                                    "name",
+                                    "income",
+                                    "costs",
+                                    "incomeText",
+                                    "costsText"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "incomeLabel",
+                              "costsLabel",
+                              "max",
+                              "months"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "projects": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "summary": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string"
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  },
+                                  "emphasis": {
+                                    "type": "boolean"
+                                  },
+                                  "note": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "label",
+                                  "value",
+                                  "emphasis",
+                                  "note"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "gapAction": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "mismatch": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "text": {
+                                      "type": "string"
+                                    },
+                                    "rows": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "label": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "label",
+                                          "value"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "footnote": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "title",
+                                    "text",
+                                    "rows",
+                                    "footnote"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "details": {
+                              "type": "object",
+                              "properties": {
+                                "baselineNote": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "comparisons": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "title": {
+                                        "type": "string"
+                                      },
+                                      "note": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "rows": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "label": {
+                                              "type": "string"
+                                            },
+                                            "value": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "label",
+                                            "value"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "title",
+                                      "note",
+                                      "rows"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "agreement": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "label": {
+                                        "type": "string"
+                                      },
+                                      "value": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "label",
+                                      "value"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "footnote": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "baselineNote",
+                                "comparisons",
+                                "agreement",
+                                "footnote"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "finishing": {
+                              "type": "object",
+                              "properties": {
+                                "calculated": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "status": {
+                                          "type": "string"
+                                        },
+                                        "lines": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "label": {
+                                                "type": "string"
+                                              },
+                                              "value": {
+                                                "type": "string"
+                                              }
+                                            },
+                                            "required": [
+                                              "label",
+                                              "value"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        },
+                                        "total": {
+                                          "type": "string"
+                                        },
+                                        "note": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "status",
+                                        "lines",
+                                        "total",
+                                        "note"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "missingNote": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "savedNote": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "entryNote": {
+                                  "type": "string"
+                                },
+                                "saved": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "cost": {
+                                          "type": "string"
+                                        },
+                                        "pendingCost": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "cost",
+                                        "pendingCost"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "removeLabel": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "calculated",
+                                "missingNote",
+                                "savedNote",
+                                "entryNote",
+                                "saved",
+                                "removeLabel"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "summary",
+                            "gapAction",
+                            "mismatch",
+                            "details",
+                            "finishing"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "kpis",
+                      "strip",
+                      "chart",
+                      "projects"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "billedPending": {
+                    "type": "object",
+                    "properties": {
+                      "kpis": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            },
+                            "subtitle": {
+                              "type": "string"
+                            },
+                            "note": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "intro": {
+                              "type": "string"
+                            },
+                            "explainer": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "column": {
+                              "type": "string"
+                            },
+                            "rows": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "projectId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  },
+                                  "negative": {
+                                    "type": "boolean"
+                                  },
+                                  "detail": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "note": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "action": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "projectId",
+                                  "name",
+                                  "value",
+                                  "negative",
+                                  "detail",
+                                  "note",
+                                  "action"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "total": {
+                              "type": "string"
+                            },
+                            "unknownNote": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "label",
+                            "value",
+                            "subtitle",
+                            "note",
+                            "intro",
+                            "explainer",
+                            "column",
+                            "rows",
+                            "total",
+                            "unknownNote"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "strip": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "value"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "chart": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "incomeLabel": {
+                                "type": "string"
+                              },
+                              "costsLabel": {
+                                "type": "string"
+                              },
+                              "max": {
+                                "type": "number"
+                              },
+                              "months": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "month": {
+                                      "type": "string"
+                                    },
+                                    "tick": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "income": {
+                                      "type": "number"
+                                    },
+                                    "costs": {
+                                      "type": "number"
+                                    },
+                                    "incomeText": {
+                                      "type": "string"
+                                    },
+                                    "costsText": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "month",
+                                    "tick",
+                                    "name",
+                                    "income",
+                                    "costs",
+                                    "incomeText",
+                                    "costsText"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "incomeLabel",
+                              "costsLabel",
+                              "max",
+                              "months"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "projects": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "summary": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string"
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  },
+                                  "emphasis": {
+                                    "type": "boolean"
+                                  },
+                                  "note": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "label",
+                                  "value",
+                                  "emphasis",
+                                  "note"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "gapAction": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "mismatch": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "text": {
+                                      "type": "string"
+                                    },
+                                    "rows": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "label": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "label",
+                                          "value"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "footnote": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "title",
+                                    "text",
+                                    "rows",
+                                    "footnote"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "details": {
+                              "type": "object",
+                              "properties": {
+                                "baselineNote": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "comparisons": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "title": {
+                                        "type": "string"
+                                      },
+                                      "note": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "rows": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "label": {
+                                              "type": "string"
+                                            },
+                                            "value": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "label",
+                                            "value"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "title",
+                                      "note",
+                                      "rows"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "agreement": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "label": {
+                                        "type": "string"
+                                      },
+                                      "value": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "label",
+                                      "value"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "footnote": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "baselineNote",
+                                "comparisons",
+                                "agreement",
+                                "footnote"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "finishing": {
+                              "type": "object",
+                              "properties": {
+                                "calculated": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "status": {
+                                          "type": "string"
+                                        },
+                                        "lines": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "label": {
+                                                "type": "string"
+                                              },
+                                              "value": {
+                                                "type": "string"
+                                              }
+                                            },
+                                            "required": [
+                                              "label",
+                                              "value"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        },
+                                        "total": {
+                                          "type": "string"
+                                        },
+                                        "note": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "status",
+                                        "lines",
+                                        "total",
+                                        "note"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "missingNote": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "savedNote": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "entryNote": {
+                                  "type": "string"
+                                },
+                                "saved": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "cost": {
+                                          "type": "string"
+                                        },
+                                        "pendingCost": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "cost",
+                                        "pendingCost"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "removeLabel": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "calculated",
+                                "missingNote",
+                                "savedNote",
+                                "entryNote",
+                                "saved",
+                                "removeLabel"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "summary",
+                            "gapAction",
+                            "mismatch",
+                            "details",
+                            "finishing"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "kpis",
+                      "strip",
+                      "chart",
+                      "projects"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "cash": {
+                    "type": "object",
+                    "properties": {
+                      "kpis": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            },
+                            "subtitle": {
+                              "type": "string"
+                            },
+                            "note": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "intro": {
+                              "type": "string"
+                            },
+                            "explainer": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "column": {
+                              "type": "string"
+                            },
+                            "rows": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "projectId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  },
+                                  "negative": {
+                                    "type": "boolean"
+                                  },
+                                  "detail": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "note": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "action": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "projectId",
+                                  "name",
+                                  "value",
+                                  "negative",
+                                  "detail",
+                                  "note",
+                                  "action"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "total": {
+                              "type": "string"
+                            },
+                            "unknownNote": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "label",
+                            "value",
+                            "subtitle",
+                            "note",
+                            "intro",
+                            "explainer",
+                            "column",
+                            "rows",
+                            "total",
+                            "unknownNote"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "strip": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "value"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "chart": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "incomeLabel": {
+                                "type": "string"
+                              },
+                              "costsLabel": {
+                                "type": "string"
+                              },
+                              "max": {
+                                "type": "number"
+                              },
+                              "months": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "month": {
+                                      "type": "string"
+                                    },
+                                    "tick": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "income": {
+                                      "type": "number"
+                                    },
+                                    "costs": {
+                                      "type": "number"
+                                    },
+                                    "incomeText": {
+                                      "type": "string"
+                                    },
+                                    "costsText": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "month",
+                                    "tick",
+                                    "name",
+                                    "income",
+                                    "costs",
+                                    "incomeText",
+                                    "costsText"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "incomeLabel",
+                              "costsLabel",
+                              "max",
+                              "months"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "projects": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "summary": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string"
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  },
+                                  "emphasis": {
+                                    "type": "boolean"
+                                  },
+                                  "note": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "label",
+                                  "value",
+                                  "emphasis",
+                                  "note"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "gapAction": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "mismatch": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "text": {
+                                      "type": "string"
+                                    },
+                                    "rows": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "label": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "label",
+                                          "value"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "footnote": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "title",
+                                    "text",
+                                    "rows",
+                                    "footnote"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "details": {
+                              "type": "object",
+                              "properties": {
+                                "baselineNote": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "comparisons": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "title": {
+                                        "type": "string"
+                                      },
+                                      "note": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "rows": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "label": {
+                                              "type": "string"
+                                            },
+                                            "value": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "label",
+                                            "value"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "title",
+                                      "note",
+                                      "rows"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "agreement": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "label": {
+                                        "type": "string"
+                                      },
+                                      "value": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "label",
+                                      "value"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "footnote": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "baselineNote",
+                                "comparisons",
+                                "agreement",
+                                "footnote"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "finishing": {
+                              "type": "object",
+                              "properties": {
+                                "calculated": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "status": {
+                                          "type": "string"
+                                        },
+                                        "lines": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "label": {
+                                                "type": "string"
+                                              },
+                                              "value": {
+                                                "type": "string"
+                                              }
+                                            },
+                                            "required": [
+                                              "label",
+                                              "value"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        },
+                                        "total": {
+                                          "type": "string"
+                                        },
+                                        "note": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "status",
+                                        "lines",
+                                        "total",
+                                        "note"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "missingNote": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "savedNote": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "entryNote": {
+                                  "type": "string"
+                                },
+                                "saved": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "cost": {
+                                          "type": "string"
+                                        },
+                                        "pendingCost": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "cost",
+                                        "pendingCost"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "removeLabel": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "calculated",
+                                "missingNote",
+                                "savedNote",
+                                "entryNote",
+                                "saved",
+                                "removeLabel"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "summary",
+                            "gapAction",
+                            "mismatch",
+                            "details",
+                            "finishing"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "kpis",
+                      "strip",
+                      "chart",
+                      "projects"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "cashPending": {
+                    "type": "object",
+                    "properties": {
+                      "kpis": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            },
+                            "subtitle": {
+                              "type": "string"
+                            },
+                            "note": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "intro": {
+                              "type": "string"
+                            },
+                            "explainer": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "column": {
+                              "type": "string"
+                            },
+                            "rows": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "projectId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  },
+                                  "negative": {
+                                    "type": "boolean"
+                                  },
+                                  "detail": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "note": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "action": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "projectId",
+                                  "name",
+                                  "value",
+                                  "negative",
+                                  "detail",
+                                  "note",
+                                  "action"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "total": {
+                              "type": "string"
+                            },
+                            "unknownNote": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "label",
+                            "value",
+                            "subtitle",
+                            "note",
+                            "intro",
+                            "explainer",
+                            "column",
+                            "rows",
+                            "total",
+                            "unknownNote"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "strip": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "value"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "chart": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "incomeLabel": {
+                                "type": "string"
+                              },
+                              "costsLabel": {
+                                "type": "string"
+                              },
+                              "max": {
+                                "type": "number"
+                              },
+                              "months": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "month": {
+                                      "type": "string"
+                                    },
+                                    "tick": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "income": {
+                                      "type": "number"
+                                    },
+                                    "costs": {
+                                      "type": "number"
+                                    },
+                                    "incomeText": {
+                                      "type": "string"
+                                    },
+                                    "costsText": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "month",
+                                    "tick",
+                                    "name",
+                                    "income",
+                                    "costs",
+                                    "incomeText",
+                                    "costsText"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "incomeLabel",
+                              "costsLabel",
+                              "max",
+                              "months"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "projects": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "summary": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string"
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  },
+                                  "emphasis": {
+                                    "type": "boolean"
+                                  },
+                                  "note": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "label",
+                                  "value",
+                                  "emphasis",
+                                  "note"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "gapAction": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "mismatch": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "text": {
+                                      "type": "string"
+                                    },
+                                    "rows": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "label": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "label",
+                                          "value"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "footnote": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "title",
+                                    "text",
+                                    "rows",
+                                    "footnote"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "details": {
+                              "type": "object",
+                              "properties": {
+                                "baselineNote": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "comparisons": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "title": {
+                                        "type": "string"
+                                      },
+                                      "note": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "rows": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "label": {
+                                              "type": "string"
+                                            },
+                                            "value": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "label",
+                                            "value"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "title",
+                                      "note",
+                                      "rows"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "agreement": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "label": {
+                                        "type": "string"
+                                      },
+                                      "value": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "label",
+                                      "value"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "footnote": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "baselineNote",
+                                "comparisons",
+                                "agreement",
+                                "footnote"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "finishing": {
+                              "type": "object",
+                              "properties": {
+                                "calculated": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "status": {
+                                          "type": "string"
+                                        },
+                                        "lines": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "label": {
+                                                "type": "string"
+                                              },
+                                              "value": {
+                                                "type": "string"
+                                              }
+                                            },
+                                            "required": [
+                                              "label",
+                                              "value"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        },
+                                        "total": {
+                                          "type": "string"
+                                        },
+                                        "note": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "status",
+                                        "lines",
+                                        "total",
+                                        "note"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "missingNote": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "savedNote": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "entryNote": {
+                                  "type": "string"
+                                },
+                                "saved": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "cost": {
+                                          "type": "string"
+                                        },
+                                        "pendingCost": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "cost",
+                                        "pendingCost"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "removeLabel": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "calculated",
+                                "missingNote",
+                                "savedNote",
+                                "entryNote",
+                                "saved",
+                                "removeLabel"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "summary",
+                            "gapAction",
+                            "mismatch",
+                            "details",
+                            "finishing"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "kpis",
+                      "strip",
+                      "chart",
+                      "projects"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "billed",
+                  "billedPending",
+                  "cash",
+                  "cashPending"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -18970,13 +20696,10 @@
           "projectName",
           "access",
           "pendingSwitch",
-          "kpis",
-          "strip",
-          "chart",
           "breakdownNote",
-          "projects",
           "emptyText",
-          "howToRead"
+          "howToRead",
+          "views"
         ],
         "additionalProperties": false
       }
@@ -41892,7 +43615,7 @@
     "src/lib/api-schemas/projects.ts": "sha256:a96371b565c1f9eb2d3dc6e5d19fb278474df191c80acba9c2709f836f88ce4e",
     "src/lib/api-schemas/purchase-order-create.ts": "sha256:61a8649fb1d5f5e40a802d4e0efd78735e3525cd6aae6aa626e7198ab7bed91c",
     "src/lib/api-schemas/purchase-orders.ts": "sha256:70f3eecd01826ecdcce1af2a7d77d5323e067523cd129fc2810ba965143a2c74",
-    "src/lib/api-schemas/reports.ts": "sha256:e69fd070410932da7f36941e2b4ce0915333c4ccbfc2005bfe9388614ef7ef61",
+    "src/lib/api-schemas/reports.ts": "sha256:17dcbc8fdbca093dd79c02730d6d9e5af593f1043ab778eb56c3a2117680dfe5",
     "src/lib/api-schemas/today.ts": "sha256:cf3854850e8726907f76ca6ba9672fc8c0874aa86fba23ef5903d5a40b181250",
     "src/lib/api-site.ts": "sha256:7e1dbf2883b7688ebcc92e52472fb91399c5e6de8d3b8d3c3628ae19d3e1cd8e",
     "src/lib/canonicalKpi.ts": "sha256:3ec80b7608d48e8aa45c7f200f8e5b98f2f2049aa15f7829dee410b2d47279c4",
@@ -41966,7 +43689,7 @@
     "src/lib/phone-po-create.server.ts": "sha256:1e021dc4579ed0f6858d3459880d393d1fdf3cbe070784e48d0648f566777d44",
     "src/lib/phone-project.server.ts": "sha256:deb4bee6ca93cb3c7493f47cb1acfac76d1b618b95835314484fb6971207addc",
     "src/lib/phone-purchase-orders.server.ts": "sha256:c36920f06325765c0e41ea47fb769cb1646baea07df3aea954c7dc02e2cdeb00",
-    "src/lib/phone-reports.server.ts": "sha256:e269dd36a65408041268befa50197cb7fb8e2b2b4ceaea67288a616f714cc8b9",
+    "src/lib/phone-reports.server.ts": "sha256:d8521ce363b426fafc53cc14622687415e939cd8a2d6bc3c7fd60ba4a5e1eaa2",
     "src/lib/poQuantity.ts": "sha256:4b4121b8c41494ee522a4904ab9bbb7dc6d271bf39767a117b02a62328b3bd52",
     "src/lib/poView.ts": "sha256:bb0995585e43a313889140b0797151d6754c20d6eca8e23face3730683070b16",
     "src/lib/poWizardData.ts": "sha256:5a3d6b0c5a7fdcbc3015a9888eb7371c4d8f2765c6d2277b5df18f520a7d636b",
@@ -42046,7 +43769,7 @@
     "src/routes/api/public/purchase-orders.$id.pricing.ts": "sha256:00a40daf61ab24b111461fef60a7cff152db8befbf5ae6b239ea5be4926f928a",
     "src/routes/api/public/purchase-orders.$id.ts": "sha256:a7ab7fcec03a0cd1009b980177d5974af08c397341e63e0b7f23574229f74373",
     "src/routes/api/public/reports.finishing-costs.ts": "sha256:94cf4a42ee03c8b11b6ded56242783758f82fb6faa862de83303f784e8882fd6",
-    "src/routes/api/public/reports.ts": "sha256:5bbe0a22b2da5b2469aaa3818e0782bb19e068c08f48e13e182259b19169de02",
+    "src/routes/api/public/reports.ts": "sha256:5dceac4dc748219bd141e0c5d3ab72c9195b84e33df864e2b3c6bc6f2a563eb0",
     "src/routes/api/public/today.ts": "sha256:d86bcc514c5cafc6e8f8b6b1f20b2c48c19711c5a47d858c3870017d84b41020",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/start.ts": "sha256:84d2c640d11d27f496c05efcd5d33a8dfe23173b9283ca98f4f6c3475424a330",
