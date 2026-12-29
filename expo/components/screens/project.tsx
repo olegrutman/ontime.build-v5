@@ -3,13 +3,11 @@ import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useState } from "react";
 import { Pressable, RefreshControl, SectionList, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FieldCount, FieldProject } from "@/components/field-operations";
 import { KpiCard } from "@/components/kpi-card";
 import { Pill } from "@/components/pill";
 import { ListRow, LoadFailed, RowSeparator, SectionTitle, WaitingRow } from "@/components/screen-parts";
-import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { getProjectOverview, getToday } from "@/lib/api.gen";
 import { localDay } from "@/lib/invoice-review";
@@ -18,16 +16,16 @@ import { shortMoneySigned, signedPercent } from "@/lib/money";
 import {
   attentionToShow,
   headerHealth,
-  menuBadgeTotal,
   rememberMenu,
   statusWords,
   type Overview,
   type OverviewAttention,
   type OverviewCard,
 } from "@/lib/project-overview";
+import { openSection, sectionGroups, sectionIcon, sectionInApp, sectionNote, type SectionItem } from "@/lib/project-sections";
 import { healthTone } from "@/lib/projects-view";
 import { symbolProps } from "@/lib/symbols";
-import { space, useThemeColors } from "@/lib/theme";
+import { space, useAppColorScheme, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 import { cn } from "@/lib/utils";
 import { waitingSections, type WaitingItem } from "@/lib/waiting";
@@ -41,70 +39,129 @@ type Row =
   | { type: "waiting"; key: string; item: WaitingItem }
   | { type: "flag"; key: string; flag: OverviewAttention }
   | { type: "quiet"; key: string }
+  | { type: "sections"; key: string; menu: Overview["menu"] }
   | { type: "field"; key: string; field: Field }
   | { type: "card"; key: string; card: OverviewCard }
   | { type: "more"; key: string; row: NonNullable<Overview["more"]>[number] }
   | { type: "company"; key: string; company: Company };
 type Section = { key: string; title: string | null; data: Row[] };
 
-/** The website's navy project header: name, address, the company's part, and the status marks. */
-function Identity({ overview }: { overview: Overview }) {
-  const { project, viewer } = overview;
+const STAT_INK = { pos: "text-emerald-300", neg: "text-red-300", neutral: "text-brand-foreground" };
+
+/** The navy band a project opens on: its name and place, then the projected margin with the figures behind it. */
+function Band({ overview }: { overview: Overview }) {
+  const { project, viewer, hero } = overview;
   const health = headerHealth(project.headerHealth);
   const party = [viewer.kind, viewer.company].filter(Boolean).join(" · ");
   return (
-    <View className="rounded-card bg-brand p-inset">
-      <Text className="font-mono text-[13px] uppercase leading-[18px] tracking-widest text-brand-foreground/60">Project Hub</Text>
-      <Text accessibilityRole="header" className="mt-inline font-heading-heavy text-[34px] uppercase leading-[40px] text-brand-foreground">
+    <View className="rounded-b-hero bg-brand px-margin pb-margin dark:bg-card">
+      <Text accessibilityRole="header" className="font-heading-heavy text-[34px] uppercase leading-[40px] text-brand-foreground">
         {project.name}
       </Text>
-      {project.address ? <Text className="text-[15px] leading-[20px] text-brand-foreground/60">{project.address}</Text> : null}
-      {party ? <Text className="mt-inline text-[15px] leading-[20px] text-brand-foreground/60">{party}</Text> : null}
+      {project.address ? <Text className="text-[15px] leading-[20px] text-brand-foreground/70">{project.address}</Text> : null}
+      {party ? <Text className="text-[15px] leading-[20px] text-brand-foreground/70">{party}</Text> : null}
       <View className="mt-item flex-row flex-wrap gap-stack">
         <Pill tone={project.status === "active" ? "green" : "neutral"}>{statusWords(project.status)}</Pill>
         {health ? <Pill tone={health.tone}>{health.label}</Pill> : null}
         {project.kind ? <Pill>{project.kind}</Pill> : null}
       </View>
+      {hero ? (
+        <View className="mt-margin">
+          <View className="flex-row items-center justify-between gap-item">
+            <Text className="flex-1 font-body-semibold text-[13px] uppercase leading-[18px] tracking-wide text-brand-foreground/70">Projected margin</Text>
+            {health?.label.toLowerCase() === hero.healthLabel.toLowerCase() ? null : <Pill tone={healthTone(hero.health)}>{hero.healthLabel}</Pill>}
+          </View>
+          <View className="flex-row items-baseline gap-stack">
+            <Text className="font-mono text-[34px] leading-[42px] text-brand-foreground" style={mono}>
+              {hero.margin == null ? "—" : shortMoneySigned(hero.margin)}
+            </Text>
+            {hero.marginPct != null ? (
+              <Text className="font-heading text-[22px] leading-[28px] text-accent" style={mono}>
+                {signedPercent(hero.marginPct)}
+              </Text>
+            ) : null}
+          </View>
+          <Text className="mt-inline text-[15px] leading-[20px] text-brand-foreground/70">{hero.summary}</Text>
+          {hero.field ? <Text className="mt-inline font-body-semibold text-[13px] leading-[18px] text-brand-foreground/70">{hero.field}</Text> : null}
+          <View className="mt-inset flex-row gap-item">
+            {hero.stats.map((stat) => (
+              <View key={stat.label} className="flex-1" accessible accessibilityLabel={`${stat.label}: ${stat.value}`}>
+                <Text className="font-body-semibold text-[13px] uppercase leading-[18px] tracking-wide text-brand-foreground/70">{stat.label}</Text>
+                <Text className={cn("font-mono text-[15px] leading-[20px]", STAT_INK[stat.tone as keyof typeof STAT_INK] ?? "text-brand-foreground")} style={mono}>
+                  {stat.value}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
 
-const STAT_INK = { pos: "text-emerald-700 dark:text-emerald-300", neg: "text-destructive", neutral: "text-foreground" };
-
-/** Projected margin and health for this project, with cash and order figures beneath, as on the website's Overview. */
-function HealthCard({ hero }: { hero: Hero }) {
+/** One project section as a tile: its picture, its name, and how many things wait in it. */
+function SectionTile({ item, projectId, wide }: { item: SectionItem; projectId: string; wide: boolean }) {
+  const colors = useThemeColors();
+  const router = useRouter();
+  const inApp = sectionInApp(item);
+  const note = sectionNote(item);
+  const picture = sectionIcon(item.key);
   return (
-    <View className="rounded-card bg-card p-inset">
+    <Pressable
+      accessibilityRole={inApp ? "button" : "link"}
+      accessibilityLabel={item.badge > 0 ? `${item.label}, ${item.badge} waiting` : item.label}
+      accessibilityHint={inApp ? undefined : "Opens on the Ontime website"}
+      onPress={() => {
+        if (!openSection(router, projectId, item)) void WebBrowser.openBrowserAsync(item.url);
+      }}
+      className={cn("rounded-card bg-card p-inset active:bg-secondary", wide ? "min-h-[64px]" : "min-h-[108px]")}
+      style={{ width: wide ? "100%" : "48%" }}
+    >
       <View className="flex-row items-center justify-between">
-        <Text variant="caption" className="font-body-semibold uppercase tracking-wide">
-          Projected Margin
-        </Text>
-        <Pill tone={healthTone(hero.health)}>{hero.healthLabel}</Pill>
-      </View>
-      <View className="flex-row items-baseline gap-stack">
-        <Text className="font-heading-heavy text-[40px] leading-[48px]" style={mono}>
-          {hero.margin == null ? "—" : shortMoneySigned(hero.margin)}
-        </Text>
-        {hero.marginPct != null ? (
-          <Text className="font-mono text-[15px] leading-[20px] text-muted-foreground" style={mono}>
-            {signedPercent(hero.marginPct)}
-          </Text>
-        ) : null}
-      </View>
-      <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">{hero.summary}</Text>
-      {hero.field ? <Text className="mt-inline font-body-semibold text-[13px] leading-[18px] text-muted-foreground">{hero.field}</Text> : null}
-      <View className="mt-item flex-row gap-item border-t-hairline border-border pt-item">
-        {hero.stats.map((stat) => (
-          <View key={stat.label} className="flex-1" accessible accessibilityLabel={`${stat.label}: ${stat.value}`}>
-            <Text variant="caption" className="font-body-semibold uppercase tracking-wide">
-              {stat.label}
-            </Text>
-            <Text className={cn("font-mono text-[15px] leading-[20px]", STAT_INK[stat.tone as keyof typeof STAT_INK] ?? "text-foreground")} style={mono}>
-              {stat.value}
+        <View className="h-[40px] w-[40px] items-center justify-center rounded-control bg-secondary">
+          <SymbolView {...symbolProps(picture.sf, { android: picture.android })} size={22} tintColor={colors.foreground} style={{ width: 22, height: 22 }} />
+        </View>
+        {item.badge > 0 ? (
+          <View className="min-w-[24px] items-center rounded-full bg-accent px-2 py-[2px]">
+            <Text className="font-mono text-[13px] leading-[18px] text-accent-foreground" style={mono}>
+              {item.badge}
             </Text>
           </View>
-        ))}
+        ) : !inApp ? (
+          <SymbolView {...symbolProps("arrow.up.right", { android: "open_in_new" })} size={16} tintColor={colors.mutedForeground} style={{ width: 16, height: 16 }} />
+        ) : null}
       </View>
+      <Text className="mt-item font-body-semibold text-[15px] leading-[20px]" numberOfLines={2}>
+        {item.label}
+      </Text>
+      {note ? (
+        <Text className={cn("text-[13px] leading-[18px]", item.badge > 0 ? "font-body-semibold text-amber-900 dark:text-amber-300" : "text-muted-foreground")}>
+          {note}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/** Every section of the project at a glance, grouped as on the website. */
+function Sections({ menu, projectId }: { menu: Overview["menu"]; projectId: string }) {
+  return (
+    <View className="gap-item px-margin">
+      {menu.map((group, index) => (
+        <View key={group.title ?? `group-${index}`} className="gap-stack">
+          {group.title ? (
+            <Text variant="caption" className="pt-stack font-body-semibold">
+              {group.title}
+            </Text>
+          ) : null}
+          <View className="flex-row flex-wrap justify-between gap-y-item">
+            {group.items.map((item, at) => (
+              // An odd last tile takes the whole row, so no group ends on a hole.
+              <SectionTile key={item.key} item={item} projectId={projectId} wide={group.items.length % 2 === 1 && at === group.items.length - 1} />
+            ))}
+          </View>
+        </View>
+      ))}
     </View>
   );
 }
@@ -148,18 +205,24 @@ function FieldCard({ field }: { field: Field }) {
 function Skeleton() {
   return (
     <View accessibilityLabel="Loading this project" className="gap-item">
-      <View className="h-[148px] rounded-card bg-muted" />
-      <View className="h-[168px] rounded-card bg-muted" />
-      <View className="h-[64px] rounded-card bg-muted" />
-      <View className="h-[64px] rounded-card bg-muted" />
+      <View className="h-[220px] rounded-card bg-muted" />
+      <View className="flex-row justify-between">
+        <View className="h-[108px] rounded-card bg-muted" style={{ width: "48%" }} />
+        <View className="h-[108px] rounded-card bg-muted" style={{ width: "48%" }} />
+      </View>
+      <View className="flex-row justify-between">
+        <View className="h-[108px] rounded-card bg-muted" style={{ width: "48%" }} />
+        <View className="h-[108px] rounded-card bg-muted" style={{ width: "48%" }} />
+      </View>
     </View>
   );
 }
 
 /** The project Overview in the website's order: header, health, what needs attention, Field Operations, the money cards, the team. */
 export function ProjectScreen({ id }: { id: string }) {
-  const insets = useSafeAreaInsets();
   const colors = useThemeColors();
+  // The band is navy in light and the card tone in dark, where navy is already the ground.
+  const bandColor = useAppColorScheme() === "dark" ? colors.card : colors.brand;
   const router = useRouter();
   const fetcher = useCallback(async () => {
     const [overview, today] = await Promise.all([
@@ -188,6 +251,8 @@ export function ProjectScreen({ id }: { id: string }) {
       ...flags.map((flag, index): Row => ({ type: "flag", key: `flag:${flag.key}:${index}`, flag })),
     ];
     sections.push({ key: "attention", title: "Needs attention", data: attention.length ? attention : [{ type: "quiet", key: "quiet" }] });
+    const groups = sectionGroups(overview.menu);
+    if (groups.length) sections.push({ key: "sections", title: "Project", data: [{ type: "sections", key: "sections", menu: groups }] });
     if (overview.field) sections.push({ key: "field", title: null, data: [{ type: "field", key: "field", field: overview.field }] });
     if (overview.cards.length) {
       sections.push({ key: "money", title: "Financials", data: overview.cards.map((card): Row => ({ type: "card", key: `card:${card.key}`, card })) });
@@ -202,7 +267,6 @@ export function ProjectScreen({ id }: { id: string }) {
       });
     }
   }
-  const waitingCount = overview ? menuBadgeTotal(overview.menu) : 0;
 
   return (
     <View className="flex-1 bg-background">
@@ -212,8 +276,9 @@ export function ProjectScreen({ id }: { id: string }) {
           title: "",
           headerBackTitle: "Projects",
           headerShadowVisible: false,
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.primary,
+          headerStyle: { backgroundColor: overview ? bandColor : colors.background },
+          headerTintColor: overview ? colors.brandForeground : colors.primary,
+          statusBarStyle: overview ? "light" : "auto",
         }}
       />
       <SectionList
@@ -222,25 +287,26 @@ export function ProjectScreen({ id }: { id: string }) {
         keyExtractor={(row) => row.key}
         stickySectionHeadersEnabled={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh("pull")} tintColor={colors.mutedForeground} />}
-        contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: space.group }]}
+        contentContainerStyle={[readable, { paddingBottom: space.group }]}
         ListHeaderComponent={
-          <View className="gap-item px-margin">
-            {load.state === "loading" ? <Skeleton /> : null}
-            {load.state === "failed" ? (
-              <LoadFailed message={load.message} onRetry={load.canRetry ? () => void refresh("first") : undefined} />
-            ) : null}
-            {overview ? <Identity overview={overview} /> : null}
-            {overview?.notice ? (
-              <View className="rounded-card bg-amber-100 p-inset dark:bg-amber-950">
-                <Text className="text-[15px] leading-[20px] text-amber-900 dark:text-amber-300">{overview.notice}</Text>
-              </View>
-            ) : null}
-            {overview?.hero ? <HealthCard hero={overview.hero} /> : null}
-            {overview && overview.viewer.kind === "Supplier" ? (
-              <Text className="text-muted-foreground">
-                Your estimates, orders and deliveries for this project are on the website for now. The project menu below opens each page.
-              </Text>
-            ) : null}
+          <View className="gap-item">
+            {overview ? <Band overview={overview} /> : null}
+            <View className="gap-item px-margin">
+              {load.state === "loading" ? <Skeleton /> : null}
+              {load.state === "failed" ? (
+                <LoadFailed message={load.message} onRetry={load.canRetry ? () => void refresh("first") : undefined} />
+              ) : null}
+              {overview?.notice ? (
+                <View className="rounded-card bg-amber-100 p-inset dark:bg-amber-950">
+                  <Text className="text-[15px] leading-[20px] text-amber-900 dark:text-amber-300">{overview.notice}</Text>
+                </View>
+              ) : null}
+              {overview && overview.viewer.kind === "Supplier" ? (
+                <Text className="text-muted-foreground">
+                  Your estimates, orders and deliveries for this project are on the website for now. The tiles below open each page.
+                </Text>
+              ) : null}
+            </View>
           </View>
         }
         renderSectionHeader={({ section }) => (section.title ? <SectionTitle>{section.title}</SectionTitle> : <View className="h-[32px]" />)}
@@ -276,6 +342,7 @@ export function ProjectScreen({ id }: { id: string }) {
             );
           }
           if (item.type === "quiet") return <Text className="px-margin text-muted-foreground">Nothing on this project needs your company right now.</Text>;
+          if (item.type === "sections") return <Sections menu={item.menu} projectId={id} />;
           if (item.type === "field") return <FieldCard field={item.field} />;
           if (item.type === "card") return <KpiCard card={item.card} />;
           if (item.type === "more") {
@@ -306,20 +373,6 @@ export function ProjectScreen({ id }: { id: string }) {
           );
         }}
       />
-      {overview ? (
-        <View className="bg-background px-margin pt-stack" style={{ paddingBottom: insets.bottom + space.stack }}>
-          <View style={readable}>
-            <Button
-              variant="accent"
-              accessibilityLabel={waitingCount > 0 ? `Project menu, ${waitingCount} waiting` : "Project menu"}
-              accessibilityHint="Shows every section of this project"
-              onPress={() => router.push({ pathname: "/project-menu/[id]", params: { id } })}
-            >
-              {waitingCount > 0 ? `Project menu · ${waitingCount}` : "Project menu"}
-            </Button>
-          </View>
-        </View>
-      ) : null}
     </View>
   );
 }

@@ -10,6 +10,7 @@ import { getProjectOverview } from "@/lib/api.gen";
 import { localDay } from "@/lib/invoice-review";
 import { readable } from "@/lib/layout";
 import { recallMenu, rememberMenu } from "@/lib/project-overview";
+import { openSection, sectionInApp } from "@/lib/project-sections";
 import { space } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 
@@ -43,7 +44,7 @@ export function ProjectMenuScreen({ id }: { id: string }) {
         <View key={group.title ?? `group-${groupIndex}`}>
           {group.title ? <SectionTitle>{group.title}</SectionTitle> : <View className="h-[12px]" />}
           {group.items.map((item, index) => {
-            const inApp = item.opens === "overview" || item.opens === "invoices" || item.screen === "orders" || item.screen === "purchase-orders" || item.screen === "field-reports" || item.screen === "reports" || item.screen === "rfis" || item.screen === "team" || item.screen === "project-info" || item.screen === "sov" || item.screen === "returns";
+            const inApp = sectionInApp(item);
             return (
               <View key={item.key}>
                 {index > 0 ? <RowSeparator /> : null}
@@ -52,38 +53,10 @@ export function ProjectMenuScreen({ id }: { id: string }) {
                   opens={inApp ? "screen" : "website"}
                   label={item.badge > 0 ? `${item.label}, ${item.badge} waiting` : item.label}
                   onPress={() => {
-                    if (item.opens === "overview") router.back();
-                    else if (item.opens === "invoices") {
-                      router.back();
-                      router.push({ pathname: "/invoices/[projectId]", params: { projectId: id } });
-                    } else if (item.screen === "orders") {
-                      router.back();
-                      router.push({ pathname: "/orders/[projectId]", params: { projectId: id } });
-                    } else if (item.screen === "purchase-orders") {
-                      router.back();
-                      router.push({ pathname: "/purchase-orders/[projectId]", params: { projectId: id } });
-                    } else if (item.screen === "field-reports") {
-                      router.back();
-                      router.push({ pathname: "/field-reports/[projectId]", params: { projectId: id } });
-                    } else if (item.screen === "reports") {
-                      router.back();
-                      router.push({ pathname: "/reports/[projectId]", params: { projectId: id } });
-                    } else if (item.screen === "rfis") {
-                      router.back();
-                      router.push({ pathname: "/rfis/[projectId]", params: { projectId: id } });
-                    } else if (item.screen === "team") {
-                      router.back();
-                      router.push({ pathname: "/team/[projectId]", params: { projectId: id } });
-                    } else if (item.screen === "project-info") {
-                      router.back();
-                      router.push({ pathname: "/project-info/[projectId]", params: { projectId: id } });
-                    } else if (item.screen === "returns") {
-                      router.back();
-                      router.push({ pathname: "/returns/[projectId]", params: { projectId: id } });
-                    } else if (item.screen === "sov") {
-                      router.back();
-                      router.push({ pathname: "/sov/[projectId]", params: { projectId: id } });
-                    } else void WebBrowser.openBrowserAsync(item.url);
+                    if (!inApp) return void WebBrowser.openBrowserAsync(item.url);
+                    // The sheet closes first, so the section opens over the project, not over the menu.
+                    router.back();
+                    if (item.opens !== "overview") openSection(router, id, item);
                   }}
                   trailing={
                     item.badge > 0 ? (
