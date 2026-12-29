@@ -115,8 +115,8 @@ export const FieldReportItemInput = z.object({
   unit: z.string().trim().max(20).optional(),
 });
 
-// One photo as base64 image data (no "data:" prefix); the phone shrinks it first.
-export const FieldReportPhotoInput = z.object({ id: z.string(), image: z.string().min(1).max(14_000_000), type: z.string().max(40) });
+// One photo as base64 image data (no "data:" prefix). A request stops at 1 MB, so the phone shrinks it to fit first.
+export const FieldReportPhotoInput = z.object({ id: z.string(), image: z.string().min(1).max(1_000_000), type: z.string().max(40) });
 
 export const FieldItemDecisionInput = z.object({
   id: z.string(),
@@ -151,7 +151,7 @@ export function fieldSortProblem(text: string, hasVoiceNote: boolean): string | 
 
 export const FIELD_PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
-/** Why a photo can't be attached; null when it can. The size limit is the website's. */
+/** Why a photo can't be attached; null when it can. The website's own limit also applies; the request size keeps phone photos far below it. */
 export function fieldPhotoProblem(type: string, bytes: number): string | null {
   if (!FIELD_PHOTO_TYPES[type]) return "Choose a JPEG, PNG or WebP photo.";
   if (bytes <= 0) return "This photo is empty. Try another one.";

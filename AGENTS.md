@@ -65,5 +65,4 @@
 - Alert texts require an sms_consents row matching the recipient's normalized profile phone plus notify_sms/category opt-ins; send-notification-email enforces this before notification_sms_log claims and Twilio sending, so saved numbers alone never subscribe anyone and SMS failures never block email.
 - SMS consent surfaces share SmsConsentForm; pop-up visibility: sms_opt_in_prompt_state + shouldShowSmsPrompt, so consent capture cannot drift.
 - Stack: TanStack Start; see src/AGENTS.md.
-- Phone photos go through a typed operation as shrunk base64 JPEG and the server writes storage with the caller's own access, never a direct phone upload; camera modules load optionally and the picker plugin keeps the microphone off until a feature records sound.
 

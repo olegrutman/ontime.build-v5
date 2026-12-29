@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { emptyItemDraft, filterFieldReports, type FieldItem, type FieldReportRow, holdProblem, itemDraftInput, itemDraftProblem, itemTone, photoBatchResult, photoProgress, photoResize, reportDay, reportTone, restorable } from "./field-reports";
+import { emptyItemDraft, filterFieldReports, type FieldItem, type FieldReportRow, holdProblem, itemDraftInput, itemDraftProblem, itemTone, PHOTO_ATTEMPTS, PHOTO_MAX_CHARS, photoBatchResult, photoProgress, photoResize, reportDay, reportTone, restorable } from "./field-reports";
 
 const row = (over: Partial<FieldReportRow>): FieldReportRow => ({
   id: "1", date: "2026-12-28", company: "Pacifico Builders", status: "Reviewed", title: "Siding", itemCount: 1, hours: 0, photoCount: 0, action: "Open report", yourMove: false, search: "pacifico builders 1 siding on the front wall", ...over,
@@ -61,7 +61,13 @@ describe("field report photos", () => {
     expect(photoResize(4032, 3024)).toEqual({ width: 1600 });
     expect(photoResize(3024, 4032)).toEqual({ height: 1600 });
     expect(photoResize(1600, 1200)).toBeNull();
-    expect(photoResize(0, 0)).toBeNull();
+    expect(photoResize(0, 0)).toEqual({ width: 1600 });
+    expect(photoResize(1600, 1200, 1280)).toEqual({ width: 1280 });
+  });
+
+  test("each retry is smaller, and the ceiling stays under the 1 MB request limit", () => {
+    expect(PHOTO_ATTEMPTS.map((attempt) => attempt.edge)).toEqual([1600, 1280, 1024, 800]);
+    expect(PHOTO_MAX_CHARS).toBeLessThan(1_000_000);
   });
 
   test("progress counts the photo being sent", () => {

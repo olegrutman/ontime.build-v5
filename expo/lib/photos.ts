@@ -3,7 +3,7 @@ import type * as ManipulatorModule from "expo-image-manipulator";
 import type * as PickerModule from "expo-image-picker";
 import { Platform } from "react-native";
 
-import { photoResize, PHOTO_BATCH_LIMIT } from "./field-reports";
+import { PHOTO_ATTEMPTS, PHOTO_BATCH_LIMIT, PHOTO_MAX_CHARS, photoResize } from "./field-reports";
 
 // Both ship in the app's native shell; a shell built before they were added has neither, and loading them there would crash at launch.
 const Picker: typeof PickerModule | null = Platform.OS === "web" || requireOptionalNativeModule("ExponentImagePicker") ? require("expo-image-picker") : null;
@@ -33,15 +33,18 @@ export async function pickPhotos(from: "camera" | "library"): Promise<Picked> {
   return { photos: result.assets.slice(0, PHOTO_BATCH_LIMIT).map((asset) => ({ uri: asset.uri, width: asset.width, height: asset.height })), problem: null };
 }
 
-/** Shrinks a photo to a size that sends quickly from a jobsite and returns it as base64 JPEG data. */
+/** Shrinks a photo until it sends quickly from a jobsite and fits in one request, and returns it as base64 JPEG data. */
 export async function preparePhoto(photo: PickedPhoto): Promise<string> {
   if (!Manipulator) throw new Error("Photos need the latest version of the app.");
-  const context = Manipulator.ImageManipulator.manipulate(photo.uri);
-  const size = photoResize(photo.width, photo.height);
-  if (size) context.resize(size);
-  const image = await context.renderAsync();
-  const saved = await image.saveAsync({ compress: 0.7, format: Manipulator.SaveFormat.JPEG, base64: true });
-  const data = saved.base64 ?? "";
-  if (!data) throw new Error("The photo couldn't be read.");
-  return data.replace(/^data:[^,]*,/, "");
+  for (const attempt of PHOTO_ATTEMPTS) {
+    const context = Manipulator.ImageManipulator.manipulate(photo.uri);
+    const size = photoResize(photo.width, photo.height, attempt.edge);
+    if (size) context.resize(size);
+    const image = await context.renderAsync();
+    const saved = await image.saveAsync({ compress: attempt.compress, format: Manipulator.SaveFormat.JPEG, base64: true });
+    const data = (saved.base64 ?? "").replace(/^data:[^,]*,/, "");
+    if (!data) throw new Error("The photo couldn't be read.");
+    if (data.length <= PHOTO_MAX_CHARS) return data;
+  }
+  throw new Error("The photo is too large to send.");
 }

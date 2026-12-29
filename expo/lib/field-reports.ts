@@ -90,13 +90,21 @@ export type FieldPhoto = FieldReport["photos"][number];
 
 /** How many photos one visit to the library can bring back. */
 export const PHOTO_BATCH_LIMIT = 10;
-const PHOTO_LONG_EDGE = 1600;
+/** The most base64 characters one photo may carry: the app's requests stop at 1 MB. */
+export const PHOTO_MAX_CHARS = 900_000;
+/** Each try is smaller than the last, until the photo fits. */
+export const PHOTO_ATTEMPTS = [
+  { edge: 1600, compress: 0.7 },
+  { edge: 1280, compress: 0.6 },
+  { edge: 1024, compress: 0.5 },
+  { edge: 800, compress: 0.4 },
+];
 
-/** The size to shrink a photo to so its long edge is 1600px; null when it is already that small or its size is unknown. */
-export function photoResize(width: number, height: number): { width: number } | { height: number } | null {
-  if (!(width > 0) || !(height > 0)) return null;
-  if (Math.max(width, height) <= PHOTO_LONG_EDGE) return null;
-  return width >= height ? { width: PHOTO_LONG_EDGE } : { height: PHOTO_LONG_EDGE };
+/** The size to shrink a photo to so its long edge is at most `edge`; null when it is already that small. An unknown size is shrunk by width. */
+export function photoResize(width: number, height: number, edge = 1600): { width: number } | { height: number } | null {
+  if (!(width > 0) || !(height > 0)) return { width: edge };
+  if (Math.max(width, height) <= edge) return null;
+  return width >= height ? { width: edge } : { height: edge };
 }
 
 /** "Adding photo 2 of 5…" while a batch uploads. */

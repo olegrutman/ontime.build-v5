@@ -1252,7 +1252,7 @@
           "image": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 14000000
+            "maxLength": 1000000
           },
           "type": {
             "type": "string",
@@ -37074,7 +37074,7 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/alerts.ts": "sha256:2a1d819e3ee80970faa92579062b13f5974766c5c48d3ddf58cad685080cf179",
-    "src/lib/api-schemas/field-reports.ts": "sha256:59b750789bd06ded3927bab1ed51a6c7c2a900fd7bd584a372b154563ce6e418",
+    "src/lib/api-schemas/field-reports.ts": "sha256:14340d559fc9e11631faaa940c5843938c920fa541ba57da6832c7dca7920363",
     "src/lib/api-schemas/home.ts": "sha256:0258f79b0e8d02c6a23bef540b709bae8b3c6d742aac250f9ffe6a43814fd2e6",
     "src/lib/api-schemas/invitations.ts": "sha256:b87705042c27e7eec6843185450806b4a261e31bed3f5780f5d2aa6e2d35afb5",
     "src/lib/api-schemas/invoices.ts": "sha256:dc6e87f303d2c235a32ea631ab358fbc5075dc2a44d39442a584112b2d20cd9b",
