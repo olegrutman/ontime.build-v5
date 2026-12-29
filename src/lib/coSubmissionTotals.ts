@@ -1,6 +1,7 @@
 import { approvedLaborForReview, finalizedCOApprovalAmount } from '@/lib/coLineReview';
 import { summarizeMixedItemLabor } from '@/lib/coItemLaborPricing';
 import { crewPricingEntries } from '@/lib/crewHourReview';
+import { resolveUpstreamBillerOrgId } from '@/lib/fcPricingBase';
 import type { ChangeOrder, COEquipmentItem, COLaborEntry, COLineItem, COMaterialItem } from '@/types/changeOrder';
 
 /**
@@ -134,4 +135,66 @@ export function contractMaterialResponsibility(
 ): 'GC' | 'TC' {
   const trade = rows.find(r => (r.from_role ?? '') !== 'Owner');
   return ((trade ?? rows[0])?.material_responsibility as 'GC' | 'TC') ?? 'TC';
+}
+
+/**
+ * One company's own share of an order: what it sends upstream and what it costs it. The owning
+ * company sees everything it procured; a collaborator only its own rows; and materials or
+ * equipment the General Contractor procures never count for a Subcontractor.
+ */
+export function coViewerTotals({
+  co, orgId, lineItems, billableLaborEntries, materials, equipment,
+  hasPartialLineApproval, approvedTcBillableToGC,
+  materialsTotal, equipmentTotal, materialsCost, equipmentCost, matResp, eqResp,
+}: {
+  co: ChangeOrder | null | undefined;
+  orgId: string | null | undefined;
+  lineItems: COLineItem[];
+  billableLaborEntries: COLaborEntry[];
+  materials: COMaterialItem[];
+  equipment: COEquipmentItem[];
+  hasPartialLineApproval: boolean;
+  approvedTcBillableToGC: number;
+  materialsTotal: number;
+  equipmentTotal: number;
+  materialsCost: number;
+  equipmentCost: number;
+  matResp: 'GC' | 'TC';
+  eqResp: 'GC' | 'TC';
+}) {
+  const ownerIsViewer = !!orgId && co?.org_id === orgId;
+  // The upstream biller is normally the owning org, but when a crew creates the
+  // work order and routes it to their subcontractor, that subcontractor is the
+  // one billing upstream — so they get the toggle-derived billable price, while
+  // the creating crew bills only its own labor down-line.
+  const upstreamBillerOrgId = resolveUpstreamBillerOrgId(co as any);
+  const isUpstreamBiller = !!orgId && orgId === upstreamBillerOrgId;
+  const viewerLaborTotal = orgId
+    ? billableLaborEntries.filter(e => e.org_id === orgId).reduce((s, e) => s + (e.line_total ?? 0), 0)
+    : 0;
+  const approvedViewerLaborTotal = hasPartialLineApproval
+    ? billableLaborEntries
+      .filter(entry => entry.org_id === orgId && lineItems.some(item => item.id === entry.co_line_item_id && item.approval_status === 'approved'))
+      .reduce((sum, entry) => sum + (entry.line_total ?? 0), 0)
+    : viewerLaborTotal;
+  const viewerOwnLaborToUpstream = isUpstreamBiller ? approvedTcBillableToGC : approvedViewerLaborTotal;
+  const viewerMaterialsTotal = orgId ? materials.filter(m => m.org_id === orgId).reduce((s, m) => s + (m.billed_amount ?? 0), 0) : 0;
+  const viewerMaterialsCost  = orgId ? materials.filter(m => m.org_id === orgId).reduce((s, m) => s + (m.line_cost ?? 0), 0) : 0;
+  const viewerEquipmentTotal = orgId ? equipment.filter(e => e.org_id === orgId).reduce((s, e) => s + (e.billed_amount ?? 0), 0) : 0;
+  const viewerEquipmentCost  = orgId ? equipment.filter(e => e.org_id === orgId).reduce((s, e) => s + (e.cost ?? 0), 0) : 0;
+  // Responsibility gate: when the GC procures materials/equipment, the supplier bills
+  // the GC directly. A TC viewer must NOT see those dollars (not their cost, not their
+  // revenue) even when they own the CO — fall back to rows their own org entered.
+  const canRollUpMaterials = (ownerIsViewer || isUpstreamBiller) && matResp === 'TC';
+  const canRollUpEquipment = (ownerIsViewer || isUpstreamBiller) && eqResp === 'TC';
+
+  const scopedMaterialsTotal = canRollUpMaterials ? materialsTotal : viewerMaterialsTotal;
+  const scopedEquipmentTotal = canRollUpEquipment ? equipmentTotal : viewerEquipmentTotal;
+  const scopedMaterialsCost  = canRollUpMaterials ? materialsCost  : viewerMaterialsCost;
+  const scopedEquipmentCost  = canRollUpEquipment ? equipmentCost  : viewerEquipmentCost;
+  const viewerTotalToUpstream = viewerOwnLaborToUpstream + scopedMaterialsTotal + scopedEquipmentTotal;
+  return {
+    upstreamBillerOrgId, isUpstreamBiller, viewerOwnLaborToUpstream,
+    scopedMaterialsTotal, scopedEquipmentTotal, scopedMaterialsCost, scopedEquipmentCost, viewerTotalToUpstream,
+  };
 }

@@ -26,6 +26,7 @@ import { useRoleLabelsContext } from '@/contexts/RoleLabelsContext';
 import { sendCONotification, buildCONotification } from '@/lib/coNotifications';
 import { useCORoutingTargets } from '@/hooks/useCORoutingTargets';
 import { resolveCOAssignee, snapshotCOSubmission } from '@/lib/coSubmitPrep';
+import { coEffectiveAssignee, coSendRules, coSubmitLabel } from '@/lib/coSendRules';
 import { approvedLaborForReview, summarizeLineReview } from '@/lib/coLineReview';
 import { CO_SUBMIT_REVIEW_EVENT } from '@/components/change-orders/COLineReview';
 import { crewUpstreamPricingError } from '@/lib/crewHourReview';
@@ -85,11 +86,8 @@ export function COStatusActions({
   const canApproveInternal = usePermission('canApprove');
   /* A CO routed to nobody (or to its own creating org) still needs a Submit path:
      fall back to the default upstream target for this org. */
-  const routedAssignee = co.assigned_to_org_id && co.assigned_to_org_id !== co.org_id
-    ? co.assigned_to_org_id
-    : null;
   const fallbackAssignee = routing?.defaultId && routing.defaultId !== co.org_id ? routing.defaultId : null;
-  const effectiveAssignee = routedAssignee ?? fallbackAssignee;
+  const effectiveAssignee = coEffectiveAssignee(co, routing?.defaultId);
   const actorRole = isGC ? 'GC' : isTC ? 'TC' : 'FC';
 
   const [acting, setActing] = useState(false);
@@ -709,25 +707,14 @@ export function COStatusActions({
     }
   }
 
-  const isCreator = co.created_by_user_id === user?.id;
   const isActiveCollaborator = collaborators.some(c => c.organization_id === currentOrgId && c.status === 'active');
-  const isAnyCollaborator = collaborators.some(c => c.organization_id === currentOrgId);
-
-  /* Draft actions — suppress Share when Send-to-WIP is available (M5) */
-  const canSendToWIP = isGC && isCreator && status === 'draft' && !!effectiveAssignee;
+  /* Sending, resubmitting and recalling: one rule shared with the phone app. */
+  const { isCreator, isAnyCollaborator, canSendToWIP, canSubmit, canRecall } = coSendRules({
+    co, isGC, isTC, isFC, myOrgId: currentOrgId, userId: user?.id, collaborators, effectiveAssignee,
+  });
   const canShare = false && isCreator && status === 'draft' && !co.draft_shared_with_next && !canSendToWIP && !!effectiveAssignee;
   /* GC can close for pricing (Flow 1) */
   const canCloseForPricing = isGC && (status === 'work_in_progress') && (co.org_id === currentOrgId || co.created_by_user_id === user?.id);
-  /* TC/FC submit for approval — include 'rejected' (C3). FC collaborators (any status) should NOT see primary submit.
-     Bug fix: assigned org (not owner) cannot submit from 'draft' — GC must first send to WIP. */
-  const isOwnerOrg = co.org_id === currentOrgId;
-  const submitStatuses = isOwnerOrg
-    ? ['draft', 'shared', 'work_in_progress', 'closed_for_pricing', 'rejected']
-    : ['shared', 'work_in_progress', 'closed_for_pricing', 'rejected'];
-  const canSubmit = (isTC || isFC) && !isAnyCollaborator && submitStatuses.includes(status) && !!effectiveAssignee
-    && !(crewDraft && (!co.crew_approved_at || co.kept_internal));
-  /* FC collaborator can submit pricing independently (M4) */
-  const canRecall = (isTC || isFC) && !isAnyCollaborator && status === 'submitted';
   /* GC approves using org_id (creating org) not assigned_to_org_id (C2) */
   /* The GC may be either the creating org (GC-initiated CO) or the assigned org
      (TC submitted upstream to them) — both must be able to decide. */
@@ -880,7 +867,7 @@ export function COStatusActions({
           {canSubmit && (
             <Button size="sm" className="w-full min-h-8 h-auto py-1 whitespace-normal leading-snug text-xs gap-1" onClick={doSubmit} disabled={acting || isPricingLoading} data-sasha-target="order-submit">
               {acting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
-              {ownInternalApproved ? `Submit to ${rl.GC}` : co.pricing_type === 'fixed' ? 'Submit scope & price' : co.pricing_type === 'tm' ? 'Submit hours & materials' : 'Submit rates & ceiling'}
+              {coSubmitLabel(co, ownInternalApproved, rl.GC)}
             </Button>
           )}
           {ownInternalEligible && (

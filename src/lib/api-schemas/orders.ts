@@ -76,6 +76,28 @@ export const OrderForward = z.object({
   note: z.string().nullable(),
 });
 
+/**
+ * Sending the order on from this company: to the company that approves it, to the Subcontractor that prices it,
+ * or a Crew's pricing to the company that hired it.
+ */
+export const OrderSend = z.object({
+  // "submit", "pricing" or "crew".
+  kind: z.string(),
+  canSend: z.boolean(),
+  // "Submit scope & price", "Resubmit", "Send to Haley Custom Homes for pricing".
+  label: z.string(),
+  toCompany: z.string().nullable(),
+  // The price that travels with it; null when none is sent.
+  amount: z.number().nullable(),
+  // The question asked before it is sent.
+  confirm: z.string(),
+  // Why it can't be sent from here; null when it can.
+  note: z.string().nullable(),
+});
+
+/** Taking a sent order back to a draft. */
+export const OrderRecall = z.object({ label: z.string(), confirm: z.string() });
+
 /** One crew billing entry waiting for the hiring company's decision. */
 export const CrewHourEntry = z.object({
   id: z.uuid(),
@@ -122,6 +144,11 @@ export const OrderDetail = z.object({
   crewReview: CrewReview.nullable().optional(),
   // Approved crew work the person's company can send on; null when there is nothing to send.
   forward: OrderForward.nullable().optional(),
+  // Sending, resubmitting or recalling the order; null when this company has nothing to send or take back.
+  send: OrderSend.nullable().optional(),
+  recall: OrderRecall.nullable().optional(),
+  // The label of the button that adds scope items, when this company may still add them.
+  addItems: z.string().nullable().optional(),
   trail: OrderTrail.nullable().optional(),
   toCompany: z.string().nullable().optional(),
   createdAt: z.iso.datetime({ offset: true }).nullable().optional(),

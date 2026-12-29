@@ -1,4 +1,4 @@
-import type { CreateDescribedOrderInput, CreateOrderInput, GetOrderBuilderOutput, GetOrderDraftOutput } from "./api.gen";
+import type { AddOrderItemsInput, CreateDescribedOrderInput, CreateOrderInput, GetOrderBuilderOutput, GetOrderDraftOutput } from "./api.gen";
 
 export type Builder = GetOrderBuilderOutput;
 export type BuilderSystem = Builder["groups"][number]["systems"][number];
@@ -128,12 +128,14 @@ export function setRequestCrew(builder: Builder, choices: BuilderChoices, on: bo
 }
 
 /** Why the builder can't move past a step, in the website's own words; null when it can. */
-export function stepError(builder: Builder, choices: BuilderChoices, step: number): string | null {
+export function stepError(builder: Builder, choices: BuilderChoices, step: number, adding = false): string | null {
   if (step === 1) return choices.locationIds.length === 0 ? "Choose at least one location." : null;
   if (step === 2) return !choices.systemId ? "Choose a system." : null;
   if (step === 3) return choices.work.length === 0 ? "Choose at least one scope item." : null;
   if (step === 4) return !choices.causeId ? "Choose what caused the change." : null;
   if (step === 5) {
+    // Items added to an order take its pricing model and recipient.
+    if (adding) return null;
     if (!choices.pricing) return "Choose a pricing model for every item, even when keeping Fixed Price.";
     if (builder.chooseRecipient && !choices.recipientId) return "Choose the Subcontractor who will receive this order.";
     if (!builder.chooseRecipient && !choices.recipientId) {
@@ -143,7 +145,7 @@ export function stepError(builder: Builder, choices: BuilderChoices, step: numbe
     return null;
   }
   for (let earlier = 1; earlier < LAST_STEP; earlier += 1) {
-    const problem = stepError(builder, choices, earlier);
+    const problem = stepError(builder, choices, earlier, adding);
     if (problem) return problem;
   }
   return null;
@@ -216,6 +218,24 @@ export function orderInput(projectId: string, builder: Builder, choices: Builder
     ...(builder.chooseRecipient && choices.recipientId ? { recipientId: choices.recipientId } : {}),
     ...(choices.requestCrew && choices.crewId ? { crewId: choices.crewId } : {}),
     ...(choices.rfiId ? { rfiId: choices.rfiId } : {}),
+  };
+}
+
+/** What the builder sends to add items to an order that already exists. */
+export function addItemsInput(orderId: string, builder: Builder, choices: BuilderChoices): AddOrderItemsInput | null {
+  if (stepError(builder, choices, LAST_STEP, true) || !choices.systemId || !choices.causeId) return null;
+  const notes = choices.notes.trim();
+  return {
+    id: orderId,
+    locationIds: choices.locationIds,
+    systemId: choices.systemId,
+    work: choices.work.map((item) => (item.scopeId ? { scopeId: item.scopeId } : item.fixId ? { fixId: item.fixId } : { text: item.text ?? item.label })),
+    ...(notes ? { notes } : {}),
+    causeId: choices.causeId,
+    materialsNeeded: choices.materialsNeeded,
+    equipmentNeeded: choices.equipmentNeeded,
+    materialsBy: choices.materialsBy,
+    equipmentBy: choices.equipmentBy,
   };
 }
 

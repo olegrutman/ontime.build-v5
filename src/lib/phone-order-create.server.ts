@@ -7,6 +7,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { apiError } from "@/lib/api-route";
 import {
   CREATOR_ROLE,
+  type AddOrderItemsInput,
   type BuilderLibrary,
   type BuiltOrderInput,
   type CreatedOrder,
@@ -321,6 +322,45 @@ export async function createDescribedOrder(db: Db, userId: string, draftId: stri
       lines: kept.lines,
     });
     return await created(db, orderId);
+  } catch (error) {
+    throw refusal(error as { code?: string; message?: string });
+  }
+}
+
+/**
+ * Adds scope items to an existing order from the builder's choices, through the website's own add-items save
+ * (one transaction with its history line). The order keeps its pricing model, recipient and number.
+ */
+export async function addBuiltItems(
+  db: Db,
+  userId: string,
+  order: { id: string; projectId: string; pricingType: string | null },
+  input: z.infer<typeof AddOrderItemsInput>,
+): Promise<void> {
+  const who = await creator(db, userId, order.projectId);
+  if (!who.orgId) throw apiError(403, "Your company does not have access to this project's orders.");
+  const lib = await library(db, who);
+  const pricing = order.pricingType === "tm" || order.pricingType === "nte" ? order.pricingType : "fixed";
+  const built = pickerItemFromChoices({ ...input, pricing }, lib);
+  if ("error" in built) throw apiError(400, built.error);
+
+  const state: PickerState = {
+    step: REVIEW_STEP,
+    currentItemIndex: 0,
+    items: [built.item],
+    collaboration: { assignedTcOrgId: null, requestFcInput: false, assignedFcOrgId: null },
+    role: who.role,
+    submitted: false,
+    linkedRfiId: null,
+  };
+  // The order already has its recipient, so only the item's own steps are checked.
+  for (const step of [1, 2, 3, 4]) {
+    const problem = pickerStepError(state, step, true);
+    if (problem) throw apiError(400, problem);
+  }
+
+  try {
+    await savePickerOrderWith(db, { projectId: order.projectId, addToCoId: order.id, state, detectedRole: who.role, orgId: who.orgId, assignedToOrgId: null, isTM: who.project.isTM });
   } catch (error) {
     throw refusal(error as { code?: string; message?: string });
   }

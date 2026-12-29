@@ -25,8 +25,9 @@ import { buildCONotification } from "./coNotificationText";
 import { coBillableTotals, coOrderTotals, contractMaterialResponsibility } from "./coSubmissionTotals";
 import { snapshotCOSubmission } from "./coSubmitSnapshot";
 import { siteUrl } from "./api-site";
-import { orderSheet, orderViewer } from "./phone-order-list.server";
+import { orderSheet, orderViewer, roleNames } from "./phone-order-list.server";
 import { buildPricing } from "./phone-order-pricing.server";
+import { orderSendInfo, type SendContext } from "./phone-order-send.server";
 
 type Db = SupabaseClient<Database>;
 type Detail = z.input<typeof OrderDetail>;
@@ -44,6 +45,8 @@ export interface LoadedOrder {
   itemCount: number;
   pricingType: string | null;
   useCrewPricing: boolean;
+  /** What the send and recall steps act on; null when the order's page could not be read. */
+  sendContext: SendContext | null;
 }
 
 const notEmpty = (value: string | null) => (value && value.trim() ? value.trim() : null);
@@ -224,6 +227,7 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
   // The rest of the order's page. A failure here must not take the review buttons away.
   let page: Awaited<ReturnType<typeof orderSheet>> | null = null;
   let priceEntry: Detail["priceEntry"] = null;
+  let sending: Awaited<ReturnType<typeof orderSendInfo>> | null = null;
   try {
     const viewer = await orderViewer(supabase, userId, row.project_id, [row.assigned_to_org_id, row.org_id]);
     const saved = await readOrderRows(supabase, row.id, row.project_id, viewer.coV4);
@@ -248,6 +252,20 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
     else console.warn("Order page details were not loaded:", sheet.reason instanceof Error ? sheet.reason.message : sheet.reason);
     if (entry.status === "fulfilled") priceEntry = entry.value?.view ?? null;
     else console.warn("Order price entry was not loaded:", entry.reason instanceof Error ? entry.reason.message : entry.reason);
+    try {
+      sending = await orderSendInfo({
+        db: supabase,
+        userId,
+        viewer,
+        saved,
+        collaborators: allCollaborators.data,
+        rights: entry.status === "fulfilled" ? (entry.value?.rights ?? null) : null,
+        names: await roleNames(supabase, row.project_id),
+        companyName: (orgId) => (orgId ? (company.get(orgId)?.name ?? null) : null),
+      });
+    } catch (error) {
+      console.warn("Order send options were not loaded:", error instanceof Error ? error.message : error);
+    }
   } catch (error) {
     console.warn("Order page details were not loaded:", error instanceof Error ? error.message : error);
   }
@@ -290,6 +308,9 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
     },
     crewReview,
     forward,
+    send: sending?.send ?? null,
+    recall: sending?.recall ?? null,
+    addItems: sending?.addItems ?? null,
     trail: page?.trail ?? null,
     toCompany: row.assigned_to_org_id ? (company.get(row.assigned_to_org_id)?.name ?? null) : null,
     createdAt: toIso(row.created_at),
@@ -310,6 +331,7 @@ export async function loadOrder(supabase: Db, userId: string, request: Request, 
     itemCount: items.data.length,
     pricingType: row.pricing_type,
     useCrewPricing: row.use_fc_pricing_base === true,
+    sendContext: sending?.context ?? null,
   };
 }
 

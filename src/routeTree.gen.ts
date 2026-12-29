@@ -118,8 +118,11 @@ import { Route as ApiPublicOrdersIdCrewHoursRouteImport } from './routes/api/pub
 import { Route as ApiPublicOrdersIdEquipmentRouteImport } from './routes/api/public/orders.$id.equipment'
 import { Route as ApiPublicOrdersIdForwardRouteImport } from './routes/api/public/orders.$id.forward'
 import { Route as ApiPublicOrdersIdItemCompletionRouteImport } from './routes/api/public/orders.$id.item-completion'
+import { Route as ApiPublicOrdersIdItemsRouteImport } from './routes/api/public/orders.$id.items'
 import { Route as ApiPublicOrdersIdLaborRouteImport } from './routes/api/public/orders.$id.labor'
 import { Route as ApiPublicOrdersIdMaterialsRouteImport } from './routes/api/public/orders.$id.materials'
+import { Route as ApiPublicOrdersIdRecallRouteImport } from './routes/api/public/orders.$id.recall'
+import { Route as ApiPublicOrdersIdSendRouteImport } from './routes/api/public/orders.$id.send'
 import { Route as ApiPublicOrdersIdSendBackRouteImport } from './routes/api/public/orders.$id.send-back'
 import { Route as ApiPublicOrdersIdWorkRouteImport } from './routes/api/public/orders.$id.work'
 import { Route as ApiPublicProjectsIdFieldReportsRouteImport } from './routes/api/public/projects.$id.field-reports'
@@ -728,6 +731,11 @@ const ApiPublicOrdersIdItemCompletionRoute =
     path: '/item-completion',
     getParentRoute: () => ApiPublicOrdersIdRoute,
   } as any)
+const ApiPublicOrdersIdItemsRoute = ApiPublicOrdersIdItemsRouteImport.update({
+  id: '/items',
+  path: '/items',
+  getParentRoute: () => ApiPublicOrdersIdRoute,
+} as any)
 const ApiPublicOrdersIdLaborRoute = ApiPublicOrdersIdLaborRouteImport.update({
   id: '/labor',
   path: '/labor',
@@ -739,6 +747,16 @@ const ApiPublicOrdersIdMaterialsRoute =
     path: '/materials',
     getParentRoute: () => ApiPublicOrdersIdRoute,
   } as any)
+const ApiPublicOrdersIdRecallRoute = ApiPublicOrdersIdRecallRouteImport.update({
+  id: '/recall',
+  path: '/recall',
+  getParentRoute: () => ApiPublicOrdersIdRoute,
+} as any)
+const ApiPublicOrdersIdSendRoute = ApiPublicOrdersIdSendRouteImport.update({
+  id: '/send',
+  path: '/send',
+  getParentRoute: () => ApiPublicOrdersIdRoute,
+} as any)
 const ApiPublicOrdersIdSendBackRoute =
   ApiPublicOrdersIdSendBackRouteImport.update({
     id: '/send-back',
@@ -1023,8 +1041,11 @@ export interface FileRoutesByFullPath {
   '/api/public/orders/$id/equipment': typeof ApiPublicOrdersIdEquipmentRouteWithChildren
   '/api/public/orders/$id/forward': typeof ApiPublicOrdersIdForwardRoute
   '/api/public/orders/$id/item-completion': typeof ApiPublicOrdersIdItemCompletionRoute
+  '/api/public/orders/$id/items': typeof ApiPublicOrdersIdItemsRoute
   '/api/public/orders/$id/labor': typeof ApiPublicOrdersIdLaborRouteWithChildren
   '/api/public/orders/$id/materials': typeof ApiPublicOrdersIdMaterialsRouteWithChildren
+  '/api/public/orders/$id/recall': typeof ApiPublicOrdersIdRecallRoute
+  '/api/public/orders/$id/send': typeof ApiPublicOrdersIdSendRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/api/public/orders/$id/work': typeof ApiPublicOrdersIdWorkRoute
   '/api/public/projects/$id/field-reports': typeof ApiPublicProjectsIdFieldReportsRoute
@@ -1166,8 +1187,11 @@ export interface FileRoutesByTo {
   '/api/public/orders/$id/equipment': typeof ApiPublicOrdersIdEquipmentRouteWithChildren
   '/api/public/orders/$id/forward': typeof ApiPublicOrdersIdForwardRoute
   '/api/public/orders/$id/item-completion': typeof ApiPublicOrdersIdItemCompletionRoute
+  '/api/public/orders/$id/items': typeof ApiPublicOrdersIdItemsRoute
   '/api/public/orders/$id/labor': typeof ApiPublicOrdersIdLaborRouteWithChildren
   '/api/public/orders/$id/materials': typeof ApiPublicOrdersIdMaterialsRouteWithChildren
+  '/api/public/orders/$id/recall': typeof ApiPublicOrdersIdRecallRoute
+  '/api/public/orders/$id/send': typeof ApiPublicOrdersIdSendRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/api/public/orders/$id/work': typeof ApiPublicOrdersIdWorkRoute
   '/api/public/projects/$id/field-reports': typeof ApiPublicProjectsIdFieldReportsRoute
@@ -1310,8 +1334,11 @@ export interface FileRoutesById {
   '/api/public/orders/$id/equipment': typeof ApiPublicOrdersIdEquipmentRouteWithChildren
   '/api/public/orders/$id/forward': typeof ApiPublicOrdersIdForwardRoute
   '/api/public/orders/$id/item-completion': typeof ApiPublicOrdersIdItemCompletionRoute
+  '/api/public/orders/$id/items': typeof ApiPublicOrdersIdItemsRoute
   '/api/public/orders/$id/labor': typeof ApiPublicOrdersIdLaborRouteWithChildren
   '/api/public/orders/$id/materials': typeof ApiPublicOrdersIdMaterialsRouteWithChildren
+  '/api/public/orders/$id/recall': typeof ApiPublicOrdersIdRecallRoute
+  '/api/public/orders/$id/send': typeof ApiPublicOrdersIdSendRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/api/public/orders/$id/work': typeof ApiPublicOrdersIdWorkRoute
   '/api/public/projects/$id/field-reports': typeof ApiPublicProjectsIdFieldReportsRoute
@@ -1455,8 +1482,11 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/equipment'
     | '/api/public/orders/$id/forward'
     | '/api/public/orders/$id/item-completion'
+    | '/api/public/orders/$id/items'
     | '/api/public/orders/$id/labor'
     | '/api/public/orders/$id/materials'
+    | '/api/public/orders/$id/recall'
+    | '/api/public/orders/$id/send'
     | '/api/public/orders/$id/send-back'
     | '/api/public/orders/$id/work'
     | '/api/public/projects/$id/field-reports'
@@ -1598,8 +1628,11 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/equipment'
     | '/api/public/orders/$id/forward'
     | '/api/public/orders/$id/item-completion'
+    | '/api/public/orders/$id/items'
     | '/api/public/orders/$id/labor'
     | '/api/public/orders/$id/materials'
+    | '/api/public/orders/$id/recall'
+    | '/api/public/orders/$id/send'
     | '/api/public/orders/$id/send-back'
     | '/api/public/orders/$id/work'
     | '/api/public/projects/$id/field-reports'
@@ -1741,8 +1774,11 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/equipment'
     | '/api/public/orders/$id/forward'
     | '/api/public/orders/$id/item-completion'
+    | '/api/public/orders/$id/items'
     | '/api/public/orders/$id/labor'
     | '/api/public/orders/$id/materials'
+    | '/api/public/orders/$id/recall'
+    | '/api/public/orders/$id/send'
     | '/api/public/orders/$id/send-back'
     | '/api/public/orders/$id/work'
     | '/api/public/projects/$id/field-reports'
@@ -2633,6 +2669,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOrdersIdItemCompletionRouteImport
       parentRoute: typeof ApiPublicOrdersIdRoute
     }
+    '/api/public/orders/$id/items': {
+      id: '/api/public/orders/$id/items'
+      path: '/items'
+      fullPath: '/api/public/orders/$id/items'
+      preLoaderRoute: typeof ApiPublicOrdersIdItemsRouteImport
+      parentRoute: typeof ApiPublicOrdersIdRoute
+    }
     '/api/public/orders/$id/labor': {
       id: '/api/public/orders/$id/labor'
       path: '/labor'
@@ -2645,6 +2688,20 @@ declare module '@tanstack/react-router' {
       path: '/materials'
       fullPath: '/api/public/orders/$id/materials'
       preLoaderRoute: typeof ApiPublicOrdersIdMaterialsRouteImport
+      parentRoute: typeof ApiPublicOrdersIdRoute
+    }
+    '/api/public/orders/$id/recall': {
+      id: '/api/public/orders/$id/recall'
+      path: '/recall'
+      fullPath: '/api/public/orders/$id/recall'
+      preLoaderRoute: typeof ApiPublicOrdersIdRecallRouteImport
+      parentRoute: typeof ApiPublicOrdersIdRoute
+    }
+    '/api/public/orders/$id/send': {
+      id: '/api/public/orders/$id/send'
+      path: '/send'
+      fullPath: '/api/public/orders/$id/send'
+      preLoaderRoute: typeof ApiPublicOrdersIdSendRouteImport
       parentRoute: typeof ApiPublicOrdersIdRoute
     }
     '/api/public/orders/$id/send-back': {
@@ -3075,8 +3132,11 @@ interface ApiPublicOrdersIdRouteChildren {
   ApiPublicOrdersIdEquipmentRoute: typeof ApiPublicOrdersIdEquipmentRouteWithChildren
   ApiPublicOrdersIdForwardRoute: typeof ApiPublicOrdersIdForwardRoute
   ApiPublicOrdersIdItemCompletionRoute: typeof ApiPublicOrdersIdItemCompletionRoute
+  ApiPublicOrdersIdItemsRoute: typeof ApiPublicOrdersIdItemsRoute
   ApiPublicOrdersIdLaborRoute: typeof ApiPublicOrdersIdLaborRouteWithChildren
   ApiPublicOrdersIdMaterialsRoute: typeof ApiPublicOrdersIdMaterialsRouteWithChildren
+  ApiPublicOrdersIdRecallRoute: typeof ApiPublicOrdersIdRecallRoute
+  ApiPublicOrdersIdSendRoute: typeof ApiPublicOrdersIdSendRoute
   ApiPublicOrdersIdSendBackRoute: typeof ApiPublicOrdersIdSendBackRoute
   ApiPublicOrdersIdWorkRoute: typeof ApiPublicOrdersIdWorkRoute
 }
@@ -3087,8 +3147,11 @@ const ApiPublicOrdersIdRouteChildren: ApiPublicOrdersIdRouteChildren = {
   ApiPublicOrdersIdEquipmentRoute: ApiPublicOrdersIdEquipmentRouteWithChildren,
   ApiPublicOrdersIdForwardRoute: ApiPublicOrdersIdForwardRoute,
   ApiPublicOrdersIdItemCompletionRoute: ApiPublicOrdersIdItemCompletionRoute,
+  ApiPublicOrdersIdItemsRoute: ApiPublicOrdersIdItemsRoute,
   ApiPublicOrdersIdLaborRoute: ApiPublicOrdersIdLaborRouteWithChildren,
   ApiPublicOrdersIdMaterialsRoute: ApiPublicOrdersIdMaterialsRouteWithChildren,
+  ApiPublicOrdersIdRecallRoute: ApiPublicOrdersIdRecallRoute,
+  ApiPublicOrdersIdSendRoute: ApiPublicOrdersIdSendRoute,
   ApiPublicOrdersIdSendBackRoute: ApiPublicOrdersIdSendBackRoute,
   ApiPublicOrdersIdWorkRoute: ApiPublicOrdersIdWorkRoute,
 }

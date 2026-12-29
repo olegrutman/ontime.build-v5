@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { approveOrder, forwardOrder, getOrder, sendBackOrder, type GetOrderOutput } from "@/lib/api.gen";
+import { approveOrder, forwardOrder, getOrder, recallOrder, sendBackOrder, sendOrder, type GetOrderOutput } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { dayLabel } from "@/lib/invoice-review";
@@ -25,7 +25,7 @@ import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 
 type Order = GetOrderOutput;
-type Step = "idle" | "approving" | "sendingBack" | "forwarding";
+type Step = "idle" | "approving" | "sendingBack" | "forwarding" | "sending" | "recalling";
 
 const STATUS: Record<string, string> = {
   draft: "Draft",
@@ -162,6 +162,40 @@ export function OrderScreen({ id }: { id: string }) {
     }
   };
 
+  const send = async () => {
+    if (!order || !order.send || saving) return;
+    const to = order.send.toCompany;
+    setSaving(true);
+    setProblem(null);
+    try {
+      const saved = await sendOrder({ id: order.id });
+      setData(() => saved);
+      setStep("idle");
+      success();
+      toast.show({ message: to ? `Sent to ${to}` : "Sent", symbol: "paperplane.fill" });
+    } catch (error) {
+      setProblem(decisionFailure(error, "The order wasn't sent. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const recall = async () => {
+    if (!order || saving) return;
+    setSaving(true);
+    setProblem(null);
+    try {
+      const saved = await recallOrder({ id: order.id });
+      setData(() => saved);
+      setStep("idle");
+      toast.show({ message: "Recalled. It's a draft again.", symbol: "arrow.uturn.backward" });
+    } catch (error) {
+      setProblem(decisionFailure(error, "The order wasn't recalled. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const facts = order
     ? [
         { label: "Status", value: STATUS[order.status] ?? "Other" },
@@ -194,7 +228,9 @@ export function OrderScreen({ id }: { id: string }) {
         ? { label: sheet.totalLabel, amount: sheet.total }
         : null;
   const canForward = order?.forward?.canSend === true;
-  const hasActions = !!order && (order.review.canApprove || order.review.canSendBack || canForward);
+  const canSend = order?.send?.canSend === true;
+  const canRecall = !!order?.recall;
+  const hasActions = !!order && (order.review.canApprove || order.review.canSendBack || canForward || canSend || canRecall);
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
@@ -259,6 +295,7 @@ export function OrderScreen({ id }: { id: string }) {
               ) : null}
               {order.review.note ? <Text className="mt-inset">{order.review.note}</Text> : null}
               {order.forward?.note ? <Text className="mt-inset">{order.forward.note}</Text> : null}
+              {order.send?.note ? <Text className="mt-inset">{order.send.note}</Text> : null}
             </View>
           ) : null}
         </View>
@@ -335,6 +372,30 @@ export function OrderScreen({ id }: { id: string }) {
               </View>
               );
             })}
+            {order.addItems ? (
+              <View className="px-margin pt-item">
+                <Button
+                  variant="tinted"
+                  onPress={() => router.push({ pathname: "/order-builder/[projectId]", params: { projectId: order.projectId, orderId: order.id } })}
+                >
+                  {order.addItems}
+                </Button>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+        {order && order.items.length === 0 && order.addItems ? (
+          <View>
+            <SectionTitle>Work</SectionTitle>
+            <View className="gap-item px-margin">
+              <Text className="text-muted-foreground">No scope items yet. Add the first one to price and send this order.</Text>
+              <Button
+                variant="tinted"
+                onPress={() => router.push({ pathname: "/order-builder/[projectId]", params: { projectId: order.projectId, orderId: order.id } })}
+              >
+                {order.addItems}
+              </Button>
+            </View>
           </View>
         ) : null}
 
@@ -421,7 +482,7 @@ export function OrderScreen({ id }: { id: string }) {
               Open this order on the website
             </Button>
             <Text variant="caption" className="mt-stack text-center">
-              Private costs, pricing from crew hours, supplier pricing requests, not-to-exceed increases, proposals and photos are on the website for now.
+              Private costs, pricing from crew hours, supplier pricing requests, not-to-exceed increases, withdrawing an order and photos are on the website for now.
             </Text>
           </View>
         ) : null}
@@ -480,6 +541,8 @@ export function OrderScreen({ id }: { id: string }) {
                 Send this approved {order.kind.toLowerCase()} to {forwardTo} for their approval? It goes at your company's price for it.
               </Text>
             ) : null}
+            {step === "sending" && order.send ? <Text className="font-body-semibold">{order.send.confirm}</Text> : null}
+            {step === "recalling" && order.recall ? <Text className="font-body-semibold">{order.recall.confirm}</Text> : null}
             {step === "sendingBack" ? (
               <View className="gap-stack">
                 <Text className="font-body-semibold">What does {sender} need to fix?</Text>
@@ -521,6 +584,16 @@ export function OrderScreen({ id }: { id: string }) {
                     {order.forward.label}
                   </Button>
                 ) : null}
+                {canRecall && order.recall ? (
+                  <Button variant="tinted" className="flex-1" onPress={() => show("recalling")}>
+                    {order.recall.label}
+                  </Button>
+                ) : null}
+                {canSend && order.send ? (
+                  <Button variant="accent" className="flex-1" onPress={() => show("sending")}>
+                    {order.send.label}
+                  </Button>
+                ) : null}
               </View>
             ) : (
               <View className="flex-row items-center gap-stack">
@@ -538,6 +611,14 @@ export function OrderScreen({ id }: { id: string }) {
                 ) : step === "forwarding" ? (
                   <Button variant="accent" className="flex-1" onPress={() => void forward()}>
                     Send for approval
+                  </Button>
+                ) : step === "sending" ? (
+                  <Button variant="accent" className="flex-1" onPress={() => void send()}>
+                    {order.send?.kind === "submit" ? "Send for approval" : "Send"}
+                  </Button>
+                ) : step === "recalling" ? (
+                  <Button variant="default" className="flex-1" onPress={() => void recall()}>
+                    Recall
                   </Button>
                 ) : (
                   <Button variant="default" className="flex-1" onPress={() => void sendBack()}>

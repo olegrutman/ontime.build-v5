@@ -563,6 +563,20 @@ export interface AddOrderEquipmentOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -701,6 +715,238 @@ export function addOrderEquipment(input: AddOrderEquipmentInput): Promise<AddOrd
   return api.post<AddOrderEquipmentOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/equipment`, rest);
 }
 
+export interface AddOrderItemsInput {
+  id: string;
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  locationIds: string[];
+  systemId: string;
+  /**
+   * @minItems 1
+   * @maxItems 40
+   */
+  work: {
+    scopeId?: string;
+    fixId?: string;
+    text?: string;
+  }[];
+  notes?: string;
+  causeId: string;
+  materialsNeeded: boolean;
+  equipmentNeeded: boolean;
+  materialsBy?: "general_contractor" | "subcontractor";
+  equipmentBy?: "general_contractor" | "subcontractor";
+}
+export interface AddOrderItemsOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
+  url: string;
+}
+/** Adds scope items to an existing order from the step-by-step builder's choices, through the website's own add-items save; the order keeps its pricing model and recipient. */
+export function addOrderItems(input: AddOrderItemsInput): Promise<AddOrderItemsOutput> {
+  const { id, ...rest } = input;
+  return api.post<AddOrderItemsOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/items`, rest);
+}
+
 export interface AddOrderLaborInput {
   id: string;
   itemId: string;
@@ -770,6 +1016,20 @@ export interface AddOrderLaborOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -972,6 +1232,20 @@ export interface AddOrderMaterialOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -1285,6 +1559,20 @@ export interface ApproveOrderOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -2048,6 +2336,20 @@ export interface ForwardOrderOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -2548,6 +2850,20 @@ export interface GetOrderOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -4110,6 +4426,217 @@ export function previewPurchaseOrder(input: PreviewPurchaseOrderInput): Promise<
   return api.post<PreviewPurchaseOrderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-order-preview`, rest);
 }
 
+export interface RecallOrderInput {
+  id: string;
+}
+export interface RecallOrderOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
+  url: string;
+}
+/** Takes an order the caller's company sent for approval back to a draft, with the website's history line and alert to the reviewing company. */
+export function recallOrder(input: RecallOrderInput): Promise<RecallOrderOutput> {
+  const { id, ...rest } = input;
+  return api.post<RecallOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/recall`, rest);
+}
+
 export interface RecordInvoicePaymentSentInput {
   id: string;
   date: string;
@@ -4631,6 +5158,20 @@ export interface RemoveOrderEquipmentOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -4829,6 +5370,20 @@ export interface RemoveOrderLaborOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -5027,6 +5582,20 @@ export interface RemoveOrderMaterialOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -5262,6 +5831,20 @@ export interface ReviewCrewHoursOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -5876,6 +6459,20 @@ export interface SendBackOrderOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -6014,6 +6611,217 @@ export function sendBackOrder(input: SendBackOrderInput): Promise<SendBackOrderO
   return api.post<SendBackOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/send-back`, rest);
 }
 
+export interface SendOrderInput {
+  id: string;
+}
+export interface SendOrderOutput {
+  id: string;
+  number: string | null;
+  title: string;
+  kind: string;
+  status: string;
+  projectId: string;
+  projectName: string;
+  fromCompany: string | null;
+  submittedAt: string | null;
+  pricing: string | null;
+  reason: string | null;
+  reasonNote: string | null;
+  location: string | null;
+  amount: number | null;
+  amountLabel: string | null;
+  sentBackNote: string | null;
+  items: {
+    id: string;
+    name: string;
+    description: string | null;
+    location: string | null;
+    decision: string | null;
+    rejectionReason: string | null;
+    review?: string | null;
+    amount?: number | null;
+    hours?: number | null;
+    completedOn?: string | null;
+  }[];
+  review: {
+    canApprove: boolean;
+    approveLabel: string;
+    asksOwnerBilling: boolean;
+    canSendBack: boolean;
+    sendBackLabel: string;
+    note: string | null;
+  };
+  crewReview?: {
+    submissionId: string;
+    crewName: string;
+    versionLabel: string;
+    total: number;
+    entries: {
+      id: string;
+      itemName: string;
+      date: string | null;
+      detail: string;
+      amount: number;
+    }[];
+  } | null;
+  forward?: {
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    note: string | null;
+  } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
+  trail?: {
+    reached: number;
+    pending: boolean;
+    closed: boolean;
+    label: string;
+    tone: string;
+  } | null;
+  toCompany?: string | null;
+  createdAt?: string | null;
+  sheet?: {
+    totalLabel: string;
+    total: number | null;
+    cost: number | null;
+    billing: string | null;
+    maximum: number | null;
+    work: {
+      label: string;
+      startedOn: string | null;
+      finishBy: string | null;
+      completedOn: string | null;
+    };
+    itemsCompleted: number;
+    materialsBy: string;
+    materials: {
+      id: string;
+      description: string;
+      quantity: string;
+    }[];
+    equipmentBy: string;
+    equipment: {
+      id: string;
+      description: string;
+      note: string | null;
+    }[];
+    team: {
+      id: string;
+      name: string;
+      role: string;
+      status: string;
+    }[];
+    history: {
+      id: string;
+      at: string;
+      by: string;
+      text: string;
+      detail: string | null;
+      amount: number | null;
+    }[];
+  } | null;
+  priceEntry?: {
+    items: {
+      id: string;
+      total: number;
+      entries: {
+        id: string;
+        date: string | null;
+        mode: string;
+        detail: string;
+        amount: number;
+        hours: number | null;
+        workers: number | null;
+        days: number | null;
+        hoursPerDay: number | null;
+        rate: number | null;
+        flat: number | null;
+        markupPercent: number;
+        review: string | null;
+        canEdit: boolean;
+        lockNote: string | null;
+      }[];
+      canAdd: boolean;
+      addLabel: string;
+      note: string | null;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeNote: string | null;
+    }[];
+    labor: {
+      rate: number | null;
+      markupPercent: number | null;
+      startsFlat: boolean;
+      asksMarkup: boolean;
+    };
+    maximum: {
+      amount: number;
+      used: number;
+      remaining: number;
+    } | null;
+    materials: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      units: string[];
+      rows: {
+        id: string;
+        description: string;
+        quantity: number;
+        unit: string;
+        unitCost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+      }[];
+    };
+    equipment: {
+      canAdd: boolean;
+      asksMarkup: boolean;
+      note: string | null;
+      suggestions: string[];
+      rows: {
+        id: string;
+        description: string;
+        duration: string | null;
+        cost: number | null;
+        markupPercent: number | null;
+        amount: number | null;
+        canEdit: boolean;
+        canRemove?: boolean;
+      }[];
+    };
+    work: {
+      canStart: boolean;
+      canComplete: boolean;
+      canReopen: boolean;
+      completeLabel: string;
+      confirm: string;
+      asksDate: boolean;
+      note: string | null;
+    };
+  } | null;
+  url: string;
+}
+/** Sends the order on from the caller's company by the website's own steps: submits or resubmits it for approval at the frozen price, hands a General Contractor's draft to the Subcontractor to price, or sends a Crew's pricing to the company that hired it. */
+export function sendOrder(input: SendOrderInput): Promise<SendOrderOutput> {
+  const { id, ...rest } = input;
+  return api.post<SendOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/send`, rest);
+}
+
 export interface SetOrderItemCompletionInput {
   id: string;
   itemId: string;
@@ -6076,6 +6884,20 @@ export interface SetOrderItemCompletionOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -6275,6 +7097,20 @@ export interface SetOrderWorkOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -6855,6 +7691,20 @@ export interface UpdateOrderEquipmentOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -7062,6 +7912,20 @@ export interface UpdateOrderLaborOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;
@@ -7264,6 +8128,20 @@ export interface UpdateOrderMaterialOutput {
     toCompany: string | null;
     note: string | null;
   } | null;
+  send?: {
+    kind: string;
+    canSend: boolean;
+    label: string;
+    toCompany: string | null;
+    amount: number | null;
+    confirm: string;
+    note: string | null;
+  } | null;
+  recall?: {
+    label: string;
+    confirm: string;
+  } | null;
+  addItems?: string | null;
   trail?: {
     reached: number;
     pending: boolean;

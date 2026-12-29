@@ -89,6 +89,9 @@ export const BuiltOrderInput = z.object({
   rfiId: z.uuid().optional(),
 });
 
+/** More scope items for an order that already exists: the builder's choices without pricing, recipient, crew or RFI, which the order already has. */
+export const AddOrderItemsInput = BuiltOrderInput.omit({ pricing: true, recipientId: true, crewId: true, rfiId: true });
+
 export const CreatedOrder = z.object({ id: z.uuid(), number: z.string().nullable(), document: z.string() });
 
 export const StartOrderDraftInput = z.object({ id: z.string(), text: z.string().trim().min(5).max(8000) });

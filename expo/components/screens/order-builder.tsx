@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { createOrder, getOrderBuilder } from "@/lib/api.gen";
+import { addOrderItems, createOrder, getOrderBuilder } from "@/lib/api.gen";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import {
@@ -19,6 +19,7 @@ import {
   type BuilderChoices,
   LAST_STEP,
   STEPS,
+  addItemsInput,
   addOwnWork,
   approvalChain,
   chooseLocation,
@@ -42,11 +43,12 @@ import {
   toggleWork,
 } from "@/lib/order-create";
 import { decisionFailure } from "@/lib/order-failure";
+import { keepOrder } from "@/lib/order-pricing";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 
 type Set = (update: (choices: BuilderChoices) => BuilderChoices) => void;
-type StepProps = { builder: Builder; choices: BuilderChoices; set: Set };
+type StepProps = { builder: Builder; choices: BuilderChoices; set: Set; adding?: boolean };
 
 function WhereStep({ builder, choices, set }: StepProps) {
   return (
@@ -267,7 +269,24 @@ function Chain({ builder, choices }: { builder: Builder; choices: BuilderChoices
   );
 }
 
-function PricingStep({ builder, choices, set }: StepProps) {
+function PricingStep({ builder, choices, set, adding }: StepProps) {
+  if (adding) {
+    return (
+      <View>
+        <StepIntro title="What's needed?" detail="The order keeps its pricing model and who it goes to. Flag material and equipment needs for these items." />
+        <Group title="Materials & equipment needs">
+          <Toggle label="Materials needed?" detail="Itemized on the order" value={choices.materialsNeeded} onChange={(on) => set((current) => ({ ...current, materialsNeeded: on }))} />
+          {choices.materialsNeeded ? (
+            <ProviderChoice builder={builder} label="Materials procured by" value={choices.materialsBy} onChange={(by) => set((current) => ({ ...current, materialsBy: by }))} />
+          ) : null}
+          <Toggle label="Equipment needed?" detail="Itemized on the order" value={choices.equipmentNeeded} onChange={(on) => set((current) => ({ ...current, equipmentNeeded: on }))} />
+          {choices.equipmentNeeded ? (
+            <ProviderChoice builder={builder} label="Equipment procured by" value={choices.equipmentBy} onChange={(by) => set((current) => ({ ...current, equipmentBy: by }))} />
+          ) : null}
+        </Group>
+      </View>
+    );
+  }
   return (
     <View>
       <StepIntro title="Who's involved and what's needed?" detail="Set the pricing model, assign teams, and flag material and equipment needs." />
@@ -340,7 +359,7 @@ function PricingStep({ builder, choices, set }: StepProps) {
   );
 }
 
-function ReviewStep({ builder, choices, set }: StepProps) {
+function ReviewStep({ builder, choices, set, adding }: StepProps) {
   const places = builder.locations.filter((place) => choices.locationIds.includes(place.id)).map((place) => place.label);
   const system = findSystem(builder, choices.systemId);
   const cause = findCause(builder, choices.causeId);
@@ -350,13 +369,17 @@ function ReviewStep({ builder, choices, set }: StepProps) {
     { label: "Where", value: places.join(", ") || "—" },
     { label: "Building part", value: system?.label ?? "—" },
     { label: "Cause", value: cause?.label ?? "—" },
-    { label: "Pricing", value: pricing?.name ?? "—" },
+    ...(adding ? [] : [{ label: "Pricing", value: pricing?.name ?? "—" }]),
     ...(choices.materialsNeeded ? [{ label: "Materials", value: `${providerName(builder, choices.materialsBy)} procures` }] : []),
     ...(choices.equipmentNeeded ? [{ label: "Equipment", value: `${providerName(builder, choices.equipmentBy)} procures` }] : []),
   ];
   return (
     <View>
-      <StepIntro title="Review and create." detail={`Here's the full ${document} before it is created as a draft.`} />
+      {adding ? (
+        <StepIntro title="Review and add." detail="These items are added to the order. Prices and hours are entered on the order afterwards." />
+      ) : (
+        <StepIntro title="Review and create." detail={`Here's the full ${document} before it is created as a draft.`} />
+      )}
       <View className="mt-group rounded-card bg-card px-inset">
         {facts.map((fact, index) => (
           <View key={fact.label} className={index > 0 ? "border-t-hairline border-border" : ""}>
@@ -379,11 +402,13 @@ function ReviewStep({ builder, choices, set }: StepProps) {
           {choices.notes.trim() ? <Text variant="caption">Notes: {choices.notes.trim()}</Text> : null}
         </View>
       </Group>
-      <Chain builder={builder} choices={choices} />
-      <Text variant="caption" className="pt-stack">
-        Draft route only. Add pricing on the order, then submit through the approval chain shown above.
-      </Text>
-      {builder.rfis.length > 0 ? (
+      {adding ? null : <Chain builder={builder} choices={choices} />}
+      {adding ? null : (
+        <Text variant="caption" className="pt-stack">
+          Draft route only. Add pricing on the order, then submit through the approval chain shown above.
+        </Text>
+      )}
+      {!adding && builder.rfis.length > 0 ? (
         <Group title="Link to RFI (optional)" note={`Linking blocks this ${builder.abbrev} until the RFI is answered.`}>
           <OptionCard title="No linked RFI" selected={!choices.rfiId} onPress={() => set((current) => ({ ...current, rfiId: null }))} />
           {builder.rfis.map((rfi) => (
@@ -396,7 +421,8 @@ function ReviewStep({ builder, choices, set }: StepProps) {
 }
 
 /** The website's step-by-step builder: where, building part, problem and work, cause, pricing, review, then one draft. */
-export function OrderBuilderScreen({ projectId }: { projectId: string }) {
+export function OrderBuilderScreen({ projectId, orderId }: { projectId: string; orderId?: string }) {
+  const adding = !!orderId;
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const router = useRouter();
@@ -425,9 +451,30 @@ export function OrderBuilderScreen({ projectId }: { projectId: string }) {
   };
   const next = () => {
     if (!builder || !choices) return;
-    const wrong = stepError(builder, choices, step);
+    const wrong = stepError(builder, choices, step, adding);
     if (wrong) setProblem(wrong);
     else go(step + 1);
+  };
+  const add = async () => {
+    if (!builder || !choices || !orderId || saving) return;
+    const wrong = stepError(builder, choices, LAST_STEP, true);
+    const input = addItemsInput(orderId, builder, choices);
+    if (wrong || !input) {
+      setProblem(wrong ?? "Something is missing. Go back through the steps.");
+      return;
+    }
+    setSaving(true);
+    setProblem(null);
+    try {
+      const saved = await addOrderItems(input);
+      keepOrder(saved);
+      success();
+      toast.show({ message: choices.work.length === 1 ? "Item added" : "Items added", symbol: "checkmark" });
+      router.back();
+    } catch (error) {
+      setProblem(decisionFailure(error, "Nothing was added. Check your connection and try again."));
+      setSaving(false);
+    }
   };
   const create = async () => {
     if (!builder || !choices || saving) return;
@@ -452,8 +499,9 @@ export function OrderBuilderScreen({ projectId }: { projectId: string }) {
     }
   };
 
-  const props = builder && choices ? { builder, choices, set } : null;
-  const usable = !!builder && builder.canCreate;
+  const props = builder && choices ? { builder, choices, set, adding } : null;
+  // Adding to an order is decided by the order itself, not by the permission to start new ones.
+  const usable = !!builder && (adding || builder.canCreate);
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
@@ -476,14 +524,14 @@ export function OrderBuilderScreen({ projectId }: { projectId: string }) {
         <View className="px-margin">
           {load.state === "loading" ? <ListSkeleton label="Loading the builder" /> : null}
           {load.state === "failed" ? <LoadFailed message={load.message} onRetry={load.canRetry ? () => void refresh("first") : undefined} /> : null}
-          {builder && !builder.canCreate ? <Text>{builder.blocked ?? "Your account can't create orders on this project."}</Text> : null}
+          {builder && !usable ? <Text>{builder.blocked ?? "Your account can't create orders on this project."}</Text> : null}
           {usable && props ? (
             <View>
               <View className="flex-row flex-wrap items-center gap-stack pb-stack">
                 <Text variant="caption" className="font-body-semibold uppercase tracking-wide">
-                  {`Step ${step} of ${LAST_STEP} · ${STEPS[step - 1] ?? ""}`}
+                  {`Step ${step} of ${LAST_STEP} · ${adding && step === 5 ? "Needs" : (STEPS[step - 1] ?? "")}`}
                 </Text>
-                <Pill>{`New ${documentName(props.builder, props.choices)}`}</Pill>
+                <Pill>{adding ? "Add items" : `New ${documentName(props.builder, props.choices)}`}</Pill>
               </View>
               <StepBar step={step} total={LAST_STEP} />
               <View className="pt-inset">
@@ -508,6 +556,10 @@ export function OrderBuilderScreen({ projectId }: { projectId: string }) {
           {step < LAST_STEP ? (
             <Button variant="accent" className="flex-1" onPress={next}>
               Next
+            </Button>
+          ) : adding ? (
+            <Button variant="accent" className="flex-1" onPress={() => void add()}>
+              Add to order
             </Button>
           ) : (
             <Button variant="accent" className="flex-1" onPress={() => void create()}>

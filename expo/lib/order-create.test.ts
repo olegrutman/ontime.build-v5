@@ -176,3 +176,42 @@ test("a described order needs a kept item, a title on each, and a company to go 
   expect(describeError([line], null)).toContain("Choose the company this goes to.");
   expect(describeError([line], "gc")).toBeNull();
 });
+
+test("adding items to an order skips the pricing questions and sends no pricing, recipient, crew or RFI", async () => {
+  const { addItemsInput, stepError, LAST_STEP } = await import("./order-create");
+  const builder = { chooseRecipient: true, role: "general_contractor", recipients: [], crews: [], groups: [], locations: [], causeGroups: [] } as never;
+  const choices = {
+    locationIds: ["l1"],
+    many: false,
+    systemId: "s1",
+    work: [{ key: "scope:a", label: "Joists", scopeId: "a" }, { key: "own:1", label: "Shim", text: "Shim" }],
+    notes: " note ",
+    causeId: "c1",
+    pricing: null,
+    recipientId: null,
+    requestCrew: false,
+    crewId: null,
+    materialsNeeded: true,
+    equipmentNeeded: false,
+    materialsBy: "subcontractor" as const,
+    equipmentBy: "subcontractor" as const,
+    rfiId: "r1",
+  };
+  expect(stepError(builder, choices, 5)).not.toBeNull();
+  expect(stepError(builder, choices, 5, true)).toBeNull();
+  expect(stepError(builder, choices, LAST_STEP, true)).toBeNull();
+  expect(stepError(builder, { ...choices, work: [] }, LAST_STEP, true)).toBe("Choose at least one scope item.");
+  expect(addItemsInput("order-1", builder, choices)).toEqual({
+    id: "order-1",
+    locationIds: ["l1"],
+    systemId: "s1",
+    work: [{ scopeId: "a" }, { text: "Shim" }],
+    notes: "note",
+    causeId: "c1",
+    materialsNeeded: true,
+    equipmentNeeded: false,
+    materialsBy: "subcontractor",
+    equipmentBy: "subcontractor",
+  });
+  expect(addItemsInput("order-1", builder, { ...choices, causeId: null })).toBeNull();
+});

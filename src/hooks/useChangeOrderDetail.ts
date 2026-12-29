@@ -3,9 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useCoV4Flag } from '@/hooks/useCoV4Flag';
-import { resolveUpstreamBillerOrgId } from '@/lib/fcPricingBase';
 import { coLaborCost } from '@/lib/coLaborCost';
-import { coBillableTotals, coOrderTotals, contractMaterialResponsibility } from '@/lib/coSubmissionTotals';
+import { coBillableTotals, coOrderTotals, coViewerTotals, contractMaterialResponsibility } from '@/lib/coSubmissionTotals';
 import { getNteUsedAmount } from '@/lib/coPricingPresentation';
 import { nteCeilingError } from '@/lib/coNteCeiling';
 
@@ -290,39 +289,16 @@ export function useChangeOrderDetail(coId: string | null) {
 
 
   // ---- Viewer-scoped totals (prevents cross-org leakage) ----
-  const ownerIsViewer = !!orgId && co?.org_id === orgId;
-  // The upstream biller is normally the owning org, but when a crew creates the
-  // work order and routes it to their subcontractor, that subcontractor is the
-  // one billing upstream — so they get the toggle-derived billable price, while
-  // the creating crew bills only its own labor down-line.
-  const upstreamBillerOrgId = resolveUpstreamBillerOrgId(co as any);
+  // One calculation shared with the phone's server.
+  const {
+    upstreamBillerOrgId, viewerOwnLaborToUpstream,
+    scopedMaterialsTotal, scopedEquipmentTotal, scopedMaterialsCost, scopedEquipmentCost, viewerTotalToUpstream,
+  } = coViewerTotals({
+    co, orgId, lineItems, billableLaborEntries, materials, equipment,
+    hasPartialLineApproval, approvedTcBillableToGC,
+    materialsTotal, equipmentTotal, materialsCost, equipmentCost, matResp, eqResp,
+  });
   const tcLaborCostTotal = coLaborCost(laborEntries, upstreamBillerOrgId).total;
-  const isUpstreamBiller = !!orgId && orgId === upstreamBillerOrgId;
-  const viewerLaborTotal = orgId
-    ? billableLaborEntries.filter(e => e.org_id === orgId).reduce((s, e) => s + (e.line_total ?? 0), 0)
-    : 0;
-  const approvedViewerLaborTotal = hasPartialLineApproval
-    ? billableLaborEntries
-      .filter(entry => entry.org_id === orgId && lineItems.some(item => item.id === entry.co_line_item_id && item.approval_status === 'approved'))
-      .reduce((sum, entry) => sum + (entry.line_total ?? 0), 0)
-    : viewerLaborTotal;
-  const viewerOwnLaborToUpstream = isUpstreamBiller ? approvedTcBillableToGC : approvedViewerLaborTotal;
-  const viewerMaterialsTotal = orgId ? materials.filter(m => m.org_id === orgId).reduce((s, m) => s + (m.billed_amount ?? 0), 0) : 0;
-  const viewerMaterialsCost  = orgId ? materials.filter(m => m.org_id === orgId).reduce((s, m) => s + (m.line_cost ?? 0), 0) : 0;
-  const viewerEquipmentTotal = orgId ? equipment.filter(e => e.org_id === orgId).reduce((s, e) => s + (e.billed_amount ?? 0), 0) : 0;
-  const viewerEquipmentCost  = orgId ? equipment.filter(e => e.org_id === orgId).reduce((s, e) => s + (e.cost ?? 0), 0) : 0;
-  // CO owner sees the full picture (mats/eq from anyone they procured); collaborators only see their own scope
-  // Responsibility gate: when the GC procures materials/equipment, the supplier bills
-  // the GC directly. A TC viewer must NOT see those dollars (not their cost, not their
-  // revenue) even when they own the CO — fall back to rows their own org entered.
-  const canRollUpMaterials = (ownerIsViewer || isUpstreamBiller) && matResp === 'TC';
-  const canRollUpEquipment = (ownerIsViewer || isUpstreamBiller) && eqResp === 'TC';
-
-  const scopedMaterialsTotal = canRollUpMaterials ? materialsTotal : viewerMaterialsTotal;
-  const scopedEquipmentTotal = canRollUpEquipment ? equipmentTotal : viewerEquipmentTotal;
-  const scopedMaterialsCost  = canRollUpMaterials ? materialsCost  : viewerMaterialsCost;
-  const scopedEquipmentCost  = canRollUpEquipment ? equipmentCost  : viewerEquipmentCost;
-  const viewerTotalToUpstream = viewerOwnLaborToUpstream + scopedMaterialsTotal + scopedEquipmentTotal;
   // Tax on viewer-scoped totals
   const viewerLaborTax = laborTaxable ? viewerOwnLaborToUpstream * taxPct : 0;
   const viewerMatTax = scopedMaterialsTotal * taxPct;
