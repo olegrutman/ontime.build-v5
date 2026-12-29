@@ -27,6 +27,8 @@ export function ProjectInvoicesScreen({ projectId }: { projectId: string }) {
   );
   const sections = load.state === "ready" ? invoiceSections(load.data.invoices) : [];
   const newInvoice = load.state === "ready" ? (load.data.newInvoice ?? null) : null;
+  // On a fixed-price project invoices start from the Schedule of Values.
+  const scheduleInvoice = load.state === "ready" && !newInvoice ? (load.data.newScheduleInvoice ?? null) : null;
   // An invoice made, sent or removed on another screen shows when the person comes back.
   const seen = useRef(invoicesVersion());
   useFocusEffect(
@@ -56,7 +58,7 @@ export function ProjectInvoicesScreen({ projectId }: { projectId: string }) {
         keyExtractor={(invoice) => invoice.id}
         stickySectionHeadersEnabled={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh("pull")} tintColor={colors.mutedForeground} />}
-        contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: (newInvoice ? 0 : insets.bottom) + space.group }]}
+        contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: (newInvoice || scheduleInvoice ? 0 : insets.bottom) + space.group }]}
         ListHeaderComponent={
           <View className="px-margin">
             <ScreenTitle>Invoices</ScreenTitle>
@@ -100,6 +102,19 @@ export function ProjectInvoicesScreen({ projectId }: { projectId: string }) {
             <Button variant="accent" onPress={() => router.push({ pathname: "/invoice-new/[projectId]", params: { projectId } })}>
               {newInvoice.label}
             </Button>
+          </View>
+        </View>
+      ) : null}
+      {scheduleInvoice ? (
+        <View className="bg-background" style={{ paddingBottom: insets.bottom + space.item }}>
+          <View style={readable} className="gap-stack px-margin pt-item">
+            {scheduleInvoice.blocker ? (
+              <Text variant="caption">{scheduleInvoice.blocker}</Text>
+            ) : (
+              <Button variant="accent" onPress={() => router.push({ pathname: "/schedule-invoice/[projectId]", params: { projectId } })}>
+                {scheduleInvoice.label}
+              </Button>
+            )}
           </View>
         </View>
       ) : null}

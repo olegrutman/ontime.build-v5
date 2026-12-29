@@ -32,61 +32,15 @@ export async function createScheduleItemsFromSOVItems(
 }
 
 import { baseContractSum } from '@/lib/contractSums';
+import { type SovContractRow, type SovItemRow, type SovRow, loadContractSovs } from '@/lib/sovData';
+import { contractDisplayName, contractsMissingSovs, sovTotals } from '@/lib/sovView';
 import { contractCarriesEquipment, newEquipmentSOVItem } from '@/lib/equipmentSOV';
 export { baseContractSum };
 
-// Contract types
-export interface ProjectContract {
-  id: string;
-  project_id: string;
-  from_role: string;
-  to_role: string;
-  trade: string | null;
-  contract_sum: number;
-  /** Portion of contract_sum contributed by approved change orders (billed on their own CO SOVs). */
-  co_approved_sum?: number | null | undefined;
-  original_contract_sum?: number | null | undefined;
-  retainage_percent: number;
-  allow_mobilization_line_item: boolean;
-  status: string;
-  to_project_team_id: string | null;
-  from_org_id?: string | null | undefined;
-  to_org_id?: string | null | undefined;
-  from_org_name?: string | null | undefined;
-  to_org_name?: string | null | undefined;
-  equipment_responsibility?: 'GC' | 'TC' | 'FC' | null | undefined;
-}
-
-// SOV types
-export interface ContractSOV {
-  id: string;
-  project_id: string;
-  contract_id: string | null;
-  sov_name: string | null;
-  created_from_template_key: string | null;
-  created_at: string;
-  is_locked: boolean;
-  locked_at: string | null;
-  locked_by: string | null;
-}
-
-export interface ContractSOVItem {
-  id: string;
-  sov_id: string;
-  project_id: string;
-  sort_order: number;
-  item_name: string;
-  item_group: string | null;
-  floor_label: string | null;
-  percent_of_contract: number;
-  value_amount: number;
-  billed_to_date: number;
-  total_billed_amount: number;
-  total_completion_percent: number;
-  source: 'template' | 'user';
-  line_category: 'work' | 'equipment';
-  created_at: string;
-}
+// Contract and SOV types live with the shared read (lib/sovData).
+export type ProjectContract = SovContractRow;
+export type ContractSOV = SovRow;
+export type ContractSOVItem = SovItemRow;
 
 interface SOVTemplate {
   id: string;
@@ -142,17 +96,7 @@ interface ProjectScopeDetails {
   has_roof_deck: boolean | null;
 }
 
-// Get contract display name - uses org names if available, falls back to roles
-export function getContractDisplayName(
-  fromRole: string, 
-  toRole: string,
-  fromOrgName?: string | null,
-  toOrgName?: string | null
-): string {
-  const from = fromOrgName || fromRole;
-  const to = toOrgName || toRole;
-  return `${from} → ${to}`;
-}
+export const getContractDisplayName = contractDisplayName;
 
 // Map project type to template key
 export function getTemplateKeyForProject(
@@ -400,105 +344,17 @@ export function useContractSOV(projectId: string | undefined) {
     setLoading(true);
     
     try {
-      // Fetch contracts, SOVs, project creator info, and items in parallel
-      const [contractsResult, sovsResult, templatesResult, projectResult] = await Promise.all([
-        supabase
-          .from('project_contracts')
-          .select(`
-            *,
-            from_org:organizations!project_contracts_from_org_id_fkey(name),
-            to_org:organizations!project_contracts_to_org_id_fkey(name)
-          `)
-          .eq('project_id', projectId),
-        supabase
-          .from('project_sov')
-          .select('*')
-          .eq('project_id', projectId)
-          .eq('sov_kind', 'base'),
-        supabase
-          .from('sov_templates')
-          .select('*')
-          .order('display_name'),
-        supabase
-          .from('projects')
-          .select('created_by')
-          .eq('id', projectId)
-          .single()
+      // Contracts, schedules, lines and billing come from the shared read; templates are only needed here.
+      const [data, templatesResult] = await Promise.all([
+        loadContractSovs(supabase, projectId, { orgId: currentOrgId, userId: user?.id }),
+        supabase.from('sov_templates').select('*').order('display_name'),
       ]);
-      
-      const creatorMatch = !!(user && projectResult.data?.created_by === user.id);
-      setIsProjectCreator(creatorMatch);
-      
-      // Map contracts with org names and filter to only contracts where current org is a party
-      const fetchedContracts: ProjectContract[] = (contractsResult.data || [])
-        .map((c: any) => ({
-          id: c.id,
-          project_id: c.project_id,
-          from_role: c.from_role,
-          to_role: c.to_role,
-          trade: c.trade,
-          contract_sum: c.contract_sum,
-          co_approved_sum: c.co_approved_sum ?? 0,
-          original_contract_sum: c.original_contract_sum ?? null,
-
-          retainage_percent: c.retainage_percent,
-          allow_mobilization_line_item: c.allow_mobilization_line_item,
-          status: c.status,
-          to_project_team_id: c.to_project_team_id,
-          from_org_id: c.from_org_id,
-          to_org_id: c.to_org_id,
-          from_org_name: c.from_org?.name || null,
-          to_org_name: c.to_org?.name || null,
-          equipment_responsibility: c.equipment_responsibility ?? null,
-        }))
-        // Filter to only contracts where current user's org is a party
-        // Project creators see ALL project contracts
-        .filter((c: ProjectContract) => 
-          creatorMatch || c.from_org_id === currentOrgId || c.to_org_id === currentOrgId
-        );
-      const fetchedSovs = (sovsResult.data || []) as ContractSOV[];
-      
-      setContracts(fetchedContracts);
-      setSovs(fetchedSovs);
+      setIsProjectCreator(data.isProjectCreator);
+      setContracts(data.contracts);
+      setSovs(data.sovs);
       setTemplates((templatesResult.data || []) as unknown as SOVTemplate[]);
-      
-      // Fetch items for each SOV
-      if (fetchedSovs.length > 0) {
-        const itemsResult = await supabase
-          .from('project_sov_items')
-          .select('*')
-          .in('sov_id', fetchedSovs.map(s => s.id))
-          .order('sort_order');
-        
-        const itemsBySov: Record<string, ContractSOVItem[]> = {};
-        for (const raw of (itemsResult.data || []) as any[]) {
-          const item: ContractSOVItem = {
-            ...raw,
-            scheduled_value: (raw.scheduled_value || 0) > 0 ? raw.scheduled_value : (raw.value_amount || 0),
-          };
-          if (!itemsBySov[item.sov_id]) {
-            itemsBySov[item.sov_id] = [];
-          }
-          itemsBySov[item.sov_id]!.push(item);
-        }
-        setSovItems(itemsBySov);
-        
-        // Check billing status for each SOV (has submitted/approved/paid invoices)
-        const billingResult = await supabase
-          .from('invoices')
-          .select('sov_id, status')
-          .in('sov_id', fetchedSovs.map(s => s.id))
-          .in('status', ['SUBMITTED', 'APPROVED', 'PAID']);
-        
-        const billingStatus: Record<string, boolean> = {};
-        for (const sov of fetchedSovs) {
-          billingStatus[sov.id] = (billingResult.data || []).some(inv => inv.sov_id === sov.id);
-        }
-        setSovBillingStatus(billingStatus);
-      } else {
-        setSovItems({});
-        setSovBillingStatus({});
-      }
+      setSovItems(data.items);
+      setSovBillingStatus(data.billing);
     } catch (error) {
       console.error('Error fetching SOV data:', error);
     } finally {
@@ -552,16 +408,7 @@ export function useContractSOV(projectId: string | undefined) {
     c.trade === 'Work Order' || c.trade === 'Work Order Labor', []);
 
   // Calculate contracts that need SOVs (current org is payer, has value, no SOV yet)
-  const contractsMissingSOVs = (() => {
-    const contractsWithSOVs = new Set(sovs.map(s => s.contract_id).filter(Boolean));
-    
-    return contracts.filter(c => 
-      (c.contract_sum || 0) > 0 &&
-      !isWorkOrderContract(c) &&
-      (isProjectCreator ? (c.from_org_id === currentOrgId || c.to_org_id === currentOrgId) : c.to_org_id === currentOrgId) &&
-      !contractsWithSOVs.has(c.id)     // No SOV exists
-    );
-  })();
+  const contractsMissingSOVs = contractsMissingSovs(contracts, sovs, currentOrgId, isProjectCreator);
 
   // Create SOVs for all contracts (only for contracts where current org is PAYER)
   const createAllSOVs = useCallback(async () => {
@@ -1305,16 +1152,7 @@ export function useContractSOV(projectId: string | undefined) {
   }, [sovs, contracts, sovItems]);
 
   // Calculate totals for a SOV
-  const getSOVTotals = useCallback((sovId: string) => {
-    const items = sovItems[sovId] || [];
-    const totalPercent = items.reduce((sum, item) => sum + (item.percent_of_contract || 0), 0);
-    const totalValue = items.reduce((sum, item) => sum + (item.value_amount || 0), 0);
-    const totalBilled = items.reduce((sum, item) => sum + (item.total_billed_amount || 0), 0);
-    const isValid = Math.abs(totalPercent - 100) <= 0.01;
-    const remaining = 100 - totalPercent;
-    
-    return { totalPercent, totalValue, totalBilled, isValid, remaining };
-  }, [sovItems]);
+  const getSOVTotals = useCallback((sovId: string) => sovTotals(sovItems[sovId] || []), [sovItems]);
 
   // Delete an entire SOV (only if no items have been billed)
   const deleteSOV = useCallback(async (sovId: string) => {

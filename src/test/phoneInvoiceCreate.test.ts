@@ -130,17 +130,19 @@ describe("invoices from orders: totals, agreement and period", () => {
 describe("the sender's own invoice steps", () => {
   const base = { isIssuer: true, createdByMe: true, hasSovLines: false, hasOrderLines: true };
   it("a draft can be sent, rebuilt or deleted by the company that wrote it", () => {
-    expect(invoiceSenderActions({ ...base, status: "DRAFT" })).toEqual({ canSubmit: true, canDelete: true, canEdit: true, canRevise: false, canVoid: false });
-    expect(invoiceSenderActions({ ...base, status: "DRAFT", isIssuer: false })).toEqual({ canSubmit: false, canDelete: false, canEdit: false, canRevise: false, canVoid: false });
+    expect(invoiceSenderActions({ ...base, status: "DRAFT" })).toEqual({ canSubmit: true, canDelete: true, canEdit: true, canRevise: false, canVoid: false, canEditSchedule: false, canReviseSchedule: false });
+    expect(invoiceSenderActions({ ...base, status: "DRAFT", isIssuer: false })).toEqual({ canSubmit: false, canDelete: false, canEdit: false, canRevise: false, canVoid: false, canEditSchedule: false, canReviseSchedule: false });
   });
-  it("a Schedule of Values draft is not rebuilt in the app", () => {
-    expect(invoiceSenderActions({ ...base, status: "DRAFT", hasSovLines: true, hasOrderLines: false }).canEdit).toBe(false);
+  it("a Schedule of Values invoice is rewritten on the schedule billing screen, never through the order builder or a plain revise", () => {
+    expect(invoiceSenderActions({ ...base, status: "DRAFT", hasSovLines: true, hasOrderLines: false })).toMatchObject({ canEdit: false, canEditSchedule: true, canReviseSchedule: false });
+    expect(invoiceSenderActions({ ...base, status: "REJECTED", hasSovLines: true, hasOrderLines: false })).toMatchObject({ canRevise: false, canReviseSchedule: true, canEditSchedule: false });
+    expect(invoiceSenderActions({ ...base, status: "SUBMITTED", hasSovLines: true })).toMatchObject({ canEditSchedule: false, canReviseSchedule: false });
   });
   it("only a returned invoice can be revised or voided; a sent, approved or paid one cannot", () => {
     expect(invoiceSenderActions({ ...base, status: "REJECTED" })).toMatchObject({ canRevise: true, canVoid: true, canSubmit: false, canDelete: false });
     expect(invoiceSenderActions({ ...base, status: "REJECTED", hasSovLines: true })).toMatchObject({ canRevise: false, canVoid: true });
     for (const status of ["SUBMITTED", "APPROVED", "PAID", "VOIDED"]) {
-      expect(invoiceSenderActions({ ...base, status })).toEqual({ canSubmit: false, canDelete: false, canEdit: false, canRevise: false, canVoid: false });
+      expect(invoiceSenderActions({ ...base, status })).toEqual({ canSubmit: false, canDelete: false, canEdit: false, canRevise: false, canVoid: false, canEditSchedule: false, canReviseSchedule: false });
     }
   });
   it("a void needs a reason, a revise counts, and only a draft is deleted", () => {

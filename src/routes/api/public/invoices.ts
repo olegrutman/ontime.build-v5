@@ -7,6 +7,7 @@ import { toIso } from "@/lib/api-schemas/today";
 import { invoicingRoleFor } from "@/lib/coInvoiceBuild";
 import { invoiceParties, myOrgIds } from "@/lib/phone-invoices.server";
 import { orderViewer } from "@/lib/phone-order-list.server";
+import { scheduleInvoiceStart } from "@/lib/phone-sov.server";
 
 // A project's invoices, newest first; more than this is a history to read on the website.
 const LIMIT = 300;
@@ -33,11 +34,12 @@ export const Route = createFileRoute("/api/public/invoices")({
           ]);
           if (invoices.error) throw invoices.error;
           const [project, viewer] = await Promise.all([
-            supabase.from("projects").select("contract_mode").eq("id", input.projectId).maybeSingle(),
+            supabase.from("projects").select("id, status, contract_mode").eq("id", input.projectId).maybeSingle(),
             orderViewer(supabase, userId, input.projectId).catch(() => null),
           ]);
           // A Subcontractor or Crew bills its work orders on a remodel / T&M project; other invoices start on the website.
           const canStart = project.data?.contract_mode === "tm" && !!viewer && invoicingRoleFor(viewer.orgType) !== null;
+          const scheduleStart = project.data && viewer ? await scheduleInvoiceStart(supabase, viewer, project.data) : null;
           const parties = await invoiceParties(supabase, invoices.data);
           const companyIds = [...new Set([...parties.values()].flatMap((entry) => [entry.issuer, ...entry.payers]).filter((id): id is string => !!id))];
           const companies = companyIds.length
@@ -48,6 +50,7 @@ export const Route = createFileRoute("/api/public/invoices")({
 
           return {
             newInvoice: canStart ? { label: "New invoice" } : null,
+            newScheduleInvoice: scheduleStart,
             invoices: invoices.data.flatMap((row) => {
               const entry = parties.get(row.id) ?? { issuer: null, payers: [] };
               const sides = invoiceSides(entry, orgIds);

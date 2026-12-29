@@ -3,7 +3,6 @@ import { format } from 'date-fns';
 import { BillingPeriodPicker, validateBillingPeriod } from './BillingPeriodPicker';
 import { CalendarIcon, AlertCircle, FileText, DollarSign, CheckCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { baseContractSum } from '@/lib/contractSums';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import {
@@ -31,67 +30,13 @@ import { cn } from '@/lib/utils';
 import { getContractDisplayName } from '@/hooks/useContractSOV';
 import { buildInvoiceNumber, invoiceOrderReference } from '@/lib/invoiceNumber';
 import { BulkCOInvoicePanel } from './BulkCOInvoicePanel';
-import { coLumpInvoiceSource } from '@/lib/coInvoiceRows';
-import { clampEquipmentBillingAmount, equipmentBillingPercent, remainingEquipmentBillingAmount } from '@/lib/equipmentSOV';
+import { remainingEquipmentBillingAmount } from '@/lib/equipmentSOV';
+import {
+  type SovBillContract as Contract, type SovBillSov as SOV, type SovBillItem as SOVItem, type SovBillingItem as BillingItem, type SovBillableCO as BillableCO,
+  billedSovItems, coLumpAmountForPct, coLumpFigures, contractForBilling, createSovInvoice, extractScopeOfWork, loadSovBilling, reviseSovInvoice,
+  sovBillingItems, sovBillTotals, sovEquipmentBill, sovForBilling, sovItemOverbilled, sovItemsGross, sovPercentBill, upstreamSovContracts,
+} from '@/lib/sovInvoiceBuild';
 
-
-interface Contract {
-  id: string;
-  from_role: string;
-  to_role: string;
-  contract_sum: number;
-  retainage_percent: number;
-  from_org_id: string | null;
-  to_org_id: string | null;
-  from_org_name?: string | undefined;
-  to_org_name?: string | undefined;
-  trade?: string | null | undefined;
-}
-
-interface SOV {
-  id: string;
-  contract_id: string | null;
-  sov_name: string | null;
-  version: number;
-  is_locked: boolean;
-  sov_kind?: string | null | undefined;
-  source_co_id?: string | null | undefined;
-}
-
-interface SOVItem {
-  id: string;
-  sov_id: string;
-  item_name: string;
-  percent_of_contract: number;
-  value_amount: number;
-  total_completion_percent: number;
-  total_billed_amount: number;
-  sort_order: number;
-  line_category?: 'work' | 'equipment' | undefined;
-}
-
-interface BillingItem extends SOVItem {
-  enabled: boolean;
-  thisBillPercent: number;
-  thisBillAmount: number;
-  maxAllowedPercent: number;
-}
-
-interface BillableCO {
-  co_id: string;
-  co_number: string | null;
-  title: string | null;
-  description: string | null;
-  contract_id: string;
-  contract_sum: number;
-  from_org_name: string | null;
-  to_org_id: string | null;
-  to_org_name: string | null;
-  to_role: string | null;
-  grand_total: number;
-  already_billed: number;
-  remaining: number;
-}
 
 export interface RevisionData {
   contractId: string;
@@ -118,24 +63,6 @@ interface CreateInvoiceFromSOVProps {
   // Revision mode
   revisionInvoiceId?: string | undefined;
   revisionData?: RevisionData | undefined;
-}
-
-function extractScopeOfWork(desc: string | null | undefined): string | null {
-  if (!desc) return null;
-  // Find "Scope of Work" heading (markdown ** optional, case-insensitive)
-  const re = /\*{0,2}\s*scope of work\s*:?\s*\*{0,2}/i;
-  const m = desc.match(re);
-  if (!m || m.index === undefined) {
-    const trimmed = desc.trim();
-    return trimmed || null;
-  }
-  const start = m.index + m[0].length;
-  const rest = desc.slice(start);
-  // Stop at next bold heading like **Something:** or **Something**
-  const stop = rest.match(/\n?\s*\*\*[^*\n]+\*\*/);
-  const body = stop && stop.index !== undefined ? rest.slice(0, stop.index) : rest;
-  const cleaned = body.trim();
-  return cleaned || null;
 }
 
 function formatCurrency(amount: number): string {
@@ -192,20 +119,7 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
   const currentOrgType = userOrgRoles[0]?.organization?.type;
 
   // Filter contracts to only UPSTREAM contracts where user can invoice
-  const contracts = useMemo(() => {
-    if (!currentOrgId) return [];
-    const userContracts = allContracts.filter(c => c.from_org_id === currentOrgId);
-    return userContracts.filter(c => {
-      if (!c.contract_sum || c.contract_sum <= 0) return false;
-      if (currentOrgType === 'TC') {
-        return c.to_role === 'General Contractor';
-      }
-      if (currentOrgType === 'FC') {
-        return c.to_role === 'Subcontractor';
-      }
-      return false;
-    });
-  }, [allContracts, currentOrgId, currentOrgType]);
+  const contracts = useMemo(() => upstreamSovContracts(allContracts, currentOrgId, currentOrgType), [allContracts, currentOrgId, currentOrgType]);
 
   // Fetch contracts and SOVs
   useEffect(() => {
@@ -220,61 +134,14 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
     setLoadError(null);
     
     try {
-      const { data: contractsData } = await supabase
-        .from('project_contracts')
-        .select(`
-          id, from_role, to_role, contract_sum, co_approved_sum, original_contract_sum, retainage_percent, from_org_id, to_org_id, trade,
-          from_org:organizations!project_contracts_from_org_id_fkey(name),
-          to_org:organizations!project_contracts_to_org_id_fkey(name)
-        `)
-        .eq('project_id', projectId);
-      
-      const mappedContracts: Contract[] = (contractsData || []).map((c: any) => ({
-        id: c.id,
-        from_role: c.from_role,
-        to_role: c.to_role,
-        contract_sum: baseContractSum(c),
-        retainage_percent: c.retainage_percent,
-        from_org_id: c.from_org_id,
-        to_org_id: c.to_org_id,
-        from_org_name: c.from_org?.name || undefined,
-        to_org_name: c.to_org?.name || undefined,
-        trade: c.trade || null,
-      }));
-      
-      setAllContracts(mappedContracts);
-      
-      const { data: sovsData } = await supabase
-        .from('project_sov')
-        .select('id, contract_id, sov_name, version, is_locked, sov_kind, source_co_id')
-        .eq('project_id', projectId)
-        .order('version', { ascending: false });
-      
-      setSovs((sovsData || []) as SOV[]);
-      
-      if (sovsData && sovsData.length > 0) {
-        const { data: itemsData } = await supabase
-          .from('project_sov_items')
-          .select('*')
-          .in('sov_id', sovsData.map(s => s.id))
-          .order('sort_order');
-        
-        setSovItems((itemsData || []) as SOVItem[]);
-      }
-
-      // Fetch approved Change Orders billable by this org
-      if (currentOrgId) {
-        const { data: coData, error: coErr } = await supabase.rpc('list_billable_change_orders', {
-          p_project_id: projectId,
-          p_from_org_id: currentOrgId,
-        });
-        if (coErr) {
-          console.error('Error fetching billable COs:', coErr);
-          setApprovedCOs([]);
-          setLoadError(coErr.message || 'Approved orders could not be loaded');
-        } else {
-          setApprovedCOs((coData || []) as BillableCO[]);
-        }
+      const data = await loadSovBilling(supabase, projectId, currentOrgId);
+      setAllContracts(data.contracts);
+      setSovs(data.sovs);
+      if (data.sovs.length > 0) setSovItems(data.items);
+      setApprovedCOs(data.cos);
+      if (data.coError) {
+        console.error('Error fetching billable COs:', data.coError);
+        setLoadError(data.coError);
       }
     } catch (error: any) {
       console.error('Error fetching data:', error);
@@ -340,19 +207,6 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
   );
 
 
-  // Helper to get initials from company name
-  const getOrgInitials = (name: string | undefined): string => {
-    if (!name) return 'XX';
-    const cleaned = name.replace(/^(the\s+)/i, '').replace(/[^a-z0-9]/gi, '');
-    return cleaned.substring(0, 2).toUpperCase();
-  };
-
-  const getProjectCode = (name: string | undefined): string => {
-    if (!name) return 'XXX';
-    const cleaned = name.replace(/^(the\s+)/i, '').replace(/[^a-z0-9]/gi, '');
-    return cleaned.substring(0, 3).toUpperCase();
-  };
-
   const generateInvoiceNumber = async (contract: Contract, co?: BillableCO | null) => {
     const { data: project } = await supabase
       .from('projects')
@@ -372,28 +226,18 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
 
   // Get the selected contract and its SOV. In CO mode, fall back to allContracts
   // because the CO's parent contract may be filtered out (e.g., contract_sum=0).
-  const selectedContract = useMemo(() =>
-    contracts.find(c => c.id === selectedContractId)
-      || (selectedCOId ? allContracts.find(c => c.id === selectedContractId) : undefined),
+  const selectedContract = useMemo(
+    () => contractForBilling(contracts, allContracts, selectedContractId, !!selectedCOId),
     [contracts, allContracts, selectedContractId, selectedCOId]
   );
   
   // Fixed-price COs get their own SOV (sov_kind='change_order'), so they are billed
   // line-by-line exactly like the base contract SOV. T&M/NTE COs have no SOV and
   // fall back to the direct lump-sum path.
-  const selectedSOV = useMemo(() => {
-    if (selectedCOId) {
-      // Only bill line-by-line when the CO's SOV lives on the same contract the
-      // viewer bills under. A crew billing its own upstream contract must fall
-      // back to lump-sum — the CO SOV belongs to the subcontractor's contract
-      // and carries the subcontractor's (higher) prices.
-      return sovs.find(s => s.source_co_id === selectedCOId && s.contract_id === selectedCO?.contract_id) || null;
-    }
-    const contractSovs = sovs.filter(
-      s => s.contract_id === selectedContractId && (s.sov_kind ?? 'base') === 'base'
-    );
-    return contractSovs.find(s => s.is_locked) || contractSovs[0] || null;
-  }, [sovs, selectedContractId, selectedCOId]);
+  const selectedSOV = useMemo(
+    () => sovForBilling(sovs, selectedContractId, selectedCOId && selectedCO ? selectedCO : null),
+    [sovs, selectedContractId, selectedCOId, selectedCO]
+  );
 
   // Lump-sum CO billing only applies when the CO has no SOV of its own.
   const coLumpMode = !!selectedCOId && !selectedSOV;
@@ -413,61 +257,27 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
 
   // Update billing items when contract changes
   useEffect(() => {
-    if (selectedSOV) {
-      const items = sovItems
-        .filter(item => item.sov_id === selectedSOV.id)
-        .map(item => {
-          // In revision mode, check if this SOV item was in the original invoice
-          const revisionLine = isRevisionMode
-            ? revisionData.lineItems.find(li => li.sov_item_id === item.id)
-            : null;
-
-          // Max percent is simply what's remaining — the rejection trigger already
-          // subtracted the old billing from total_completion_percent
-          const adjustedMaxPercent = item.line_category === 'equipment'
-            ? equipmentBillingPercent(remainingEquipmentBillingAmount(item.value_amount, item.total_billed_amount || 0), item.value_amount)
-            : Math.max(0, 100 - (item.total_completion_percent || 0));
-
-          return {
-            ...item,
-            enabled: revisionLine ? true : false,
-            thisBillPercent: revisionLine ? revisionLine.billed_percent : 0,
-            thisBillAmount: revisionLine
-              ? Math.round((item.value_amount * revisionLine.billed_percent / 100) * 100) / 100
-              : 0,
-            maxAllowedPercent: adjustedMaxPercent,
-          };
-        });
-      setBillingItems(items);
-    } else {
-      setBillingItems([]);
-    }
+    setBillingItems(sovBillingItems(sovItems, selectedSOV, isRevisionMode ? revisionData.lineItems : undefined));
   }, [selectedSOV, sovItems, isRevisionMode]);
 
   // Calculate gross amount (CO mode uses coBillAmount; SOV mode sums enabled items)
   const grossAmount = useMemo(() => {
     if (coLumpMode) return Math.max(0, coBillAmount);
-    return billingItems
-      .filter(item => item.enabled)
-      .reduce((sum, item) => sum + item.thisBillAmount, 0);
+    return sovItemsGross(billingItems);
   }, [billingItems, coLumpMode, coBillAmount]);
 
   const retainagePercent = selectedContract?.retainage_percent || 0;
-  const retainageAmount = grossAmount * (retainagePercent / 100);
-  const netAmount = grossAmount - retainageAmount;
+  const { netAmount } = sovBillTotals(grossAmount, retainagePercent);
 
-  const coOverbilling = selectedCO ? coBillAmount > selectedCO.remaining + 0.005 : false;
+  const coOverbilling = selectedCO ? coLumpFigures(selectedCO, coBillAmount).overbilling : false;
 
   const hasErrors = coLumpMode
     ? coOverbilling || coBillAmount <= 0
-    : billingItems.some(item => item.enabled && (
-      item.thisBillPercent > item.maxAllowedPercent + 0.000001
-      || (item.line_category === 'equipment' && item.thisBillAmount > remainingEquipmentBillingAmount(item.value_amount, item.total_billed_amount || 0) + 0.005)
-    ));
+    : billingItems.some(sovItemOverbilled);
 
   const hasSelectedItems = coLumpMode
     ? coBillAmount > 0
-    : billingItems.some(item => item.enabled && item.thisBillPercent > 0);
+    : billedSovItems(billingItems).length > 0;
 
   // Billing period date validation (uses shared validator)
   const dateError = useMemo(
@@ -492,29 +302,11 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
   };
 
   const handlePercentChange = (itemId: string, percent: number) => {
-    setBillingItems(prev => prev.map(item => {
-      if (item.id !== itemId) return item;
-      const clampedPercent = Math.min(Math.max(0, percent), item.maxAllowedPercent);
-      const billAmount = Math.round((item.value_amount * clampedPercent / 100) * 100) / 100;
-      return {
-        ...item,
-        thisBillPercent: clampedPercent,
-        thisBillAmount: billAmount,
-      };
-    }));
+    setBillingItems(prev => prev.map(item => (item.id === itemId ? { ...item, ...sovPercentBill(item, percent) } : item)));
   };
 
   const handleEquipmentAmountChange = (itemId: string, amount: number) => {
-    setBillingItems(prev => prev.map(item => {
-      if (item.id !== itemId) return item;
-      const remaining = remainingEquipmentBillingAmount(item.value_amount, item.total_billed_amount || 0);
-      const billAmount = clampEquipmentBillingAmount(amount, remaining);
-      return {
-        ...item,
-        thisBillAmount: billAmount,
-        thisBillPercent: equipmentBillingPercent(billAmount, item.value_amount),
-      };
-    }));
+    setBillingItems(prev => prev.map(item => (item.id === itemId ? { ...item, ...sovEquipmentBill(item, amount) } : item)));
   };
 
   const handleSubmit = async () => {
@@ -553,182 +345,33 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
 
     try {
 
-      const enabledItems = billingItems.filter(item => item.enabled && item.thisBillPercent > 0);
-
+      const period = { periodStart: format(periodStart!, 'yyyy-MM-dd'), periodEnd: format(periodEnd!, 'yyyy-MM-dd'), notes: notes || null };
       if (isRevisionMode) {
-        // --- REVISION MODE: Update existing invoice ---
-        // IMPORTANT: Order matters! The status-change trigger reads line items,
-        // so we must delete old → insert new → then update status.
-
-        // 1. Set status to DRAFT so RLS allows line item operations
-        const { error: draftError } = await supabase
-          .from('invoices')
-          .update({ status: 'DRAFT' })
-          .eq('id', revisionInvoiceId);
-
-        if (draftError) throw draftError;
-
-        // 2. Delete old line items
-        const { error: deleteError } = await supabase
-          .from('invoice_line_items')
-          .delete()
-          .eq('invoice_id', revisionInvoiceId);
-
-        if (deleteError) throw deleteError;
-
-        // 3. Insert new line items (RLS passes because status is now DRAFT)
-        const lineItemsToInsert = enabledItems.map((item, index) => {
-          // The rejection trigger already removed the old billing from total_billed_amount,
-          // so use it directly — no subtraction needed.
-          const previousBilled = item.total_billed_amount || 0;
-
-          return {
-            invoice_id: revisionInvoiceId,
-            sov_item_id: item.id,
-            description: item.item_name,
-            scheduled_value: item.value_amount,
-            previous_billed: previousBilled,
-            current_billed: item.thisBillAmount,
-            total_billed: previousBilled + item.thisBillAmount,
-            billed_percent: item.thisBillPercent,
-            retainage_percent: retainagePercent,
-            retainage_amount: item.thisBillAmount * (retainagePercent / 100),
-            sort_order: index,
-          };
+        await reviseSovInvoice(supabase, {
+          invoiceId: revisionInvoiceId,
+          invoiceNumber: revisionData.invoiceNumber,
+          revisionCount: revisionData.revisionCount,
+          projectId,
+          userId: user.id,
+          retainagePercent,
+          items: billingItems,
+          ...period,
         });
-
-        const { error: lineItemsError } = await supabase
-          .from('invoice_line_items')
-          .insert(lineItemsToInsert);
-
-        if (lineItemsError) throw lineItemsError;
-
-        // 4. Update invoice to SUBMITTED — trigger fires here and reads NEW line items
-        const { error: updateError } = await supabase
-          .from('invoices')
-          .update({
-            status: 'SUBMITTED',
-            billing_period_start: format(periodStart!, 'yyyy-MM-dd'),
-            billing_period_end: format(periodEnd!, 'yyyy-MM-dd'),
-            notes: notes || null,
-            subtotal: grossAmount,
-            retainage_amount: retainageAmount,
-            total_amount: netAmount,
-            submitted_at: new Date().toISOString(),
-            submitted_by: user.id,
-            revision_count: revisionData.revisionCount + 1,
-            rejected_at: null,
-            rejected_by: null,
-            rejection_reason: null,
-          })
-          .eq('id', revisionInvoiceId);
-
-        if (updateError) throw updateError;
-
-        // 5. Update SOV billing totals
-        await supabase.rpc('update_sov_billing_totals', { p_project_id: projectId });
-
-        // Log activity
-        await supabase.from('project_activity').insert({
-          project_id: projectId,
-          activity_type: 'INVOICE_SUBMITTED',
-          description: `Invoice ${revisionData.invoiceNumber} revised and resubmitted (Rev ${revisionData.revisionCount + 1})`,
-          actor_user_id: user.id,
-        });
-
         toast.success('Invoice revised and resubmitted');
       } else {
-        // --- CREATE MODE: Insert new invoice ---
-        const { data: invoice, error: invoiceError } = await supabase
-          .from('invoices')
-          .insert({
-            project_id: projectId,
-            contract_id: selectedContract.id,
-            sov_id: selectedSOV ? selectedSOV.id : null,
-            co_ids: selectedCOId ? [selectedCOId] : null,
-            invoice_number: invoiceNumber,
-            billing_period_start: format(periodStart!, 'yyyy-MM-dd'),
-            billing_period_end: format(periodEnd!, 'yyyy-MM-dd'),
-            subtotal: grossAmount,
-            retainage_amount: retainageAmount,
-            total_amount: netAmount,
-            notes: notes || null,
-            created_by: user.id,
-          })
-          .select()
-          .single();
-
-        if (invoiceError) throw invoiceError;
-
-        let lineItemsToInsert: any[];
-        if (coLumpMode && selectedCO) {
-          const billedPct = selectedCO.grand_total > 0
-            ? (coBillAmount / selectedCO.grand_total) * 100
-            : 0;
-          // Build a meaningful line description. The CO's auto-title is often just
-          // "CO-XXX · <date>" (no scope). Prefer the first non-empty line of the
-          // scope of work; otherwise fall back to the title; otherwise the CO number.
-          const scopeText = extractScopeOfWork(selectedCO.description);
-          const scopeFirstLine = scopeText
-            ? scopeText.split('\n').map(l => l.replace(/^[*\-\s]+/, '').trim()).find(Boolean)
-            : null;
-          const rawTitle = (selectedCO.title || '').trim();
-          const looksLikeAutoTitle = /^CO-[A-Z0-9-]+(\s+·\s+.*)?$/i.test(rawTitle) || !rawTitle;
-          const labelBase = (!looksLikeAutoTitle && rawTitle)
-            ? rawTitle
-            : (scopeFirstLine && scopeFirstLine.length > 4 ? scopeFirstLine : (rawTitle || 'Change Order'));
-          const coRef = invoiceOrderReference(selectedCO.co_number);
-          const label = `${coRef} · ${labelBase}`;
-          lineItemsToInsert = [{
-            invoice_id: invoice.id,
-            sov_item_id: null,
-            ...coLumpInvoiceSource(selectedCO.co_id),
-            description: label.length > 240 ? label.slice(0, 237) + '…' : label,
-            // Keep the full reason_note so the renderer can show scope OR full notes.
-            line_notes: selectedCO.description || null,
-            scheduled_value: selectedCO.grand_total,
-            previous_billed: selectedCO.already_billed,
-            current_billed: coBillAmount,
-            total_billed: selectedCO.already_billed + coBillAmount,
-            billed_percent: Math.min(100, Math.round(billedPct * 100) / 100),
-            retainage_percent: retainagePercent,
-            retainage_amount: coBillAmount * (retainagePercent / 100),
-            sort_order: 0,
-          }];
-        } else {
-          lineItemsToInsert = enabledItems.map((item, index) => ({
-            invoice_id: invoice.id,
-            sov_item_id: item.id,
-            description: item.item_name,
-            scheduled_value: item.value_amount,
-            previous_billed: item.total_billed_amount || 0,
-            current_billed: item.thisBillAmount,
-            total_billed: (item.total_billed_amount || 0) + item.thisBillAmount,
-            billed_percent: item.thisBillPercent,
-            retainage_percent: retainagePercent,
-            retainage_amount: item.thisBillAmount * (retainagePercent / 100),
-            sort_order: index,
-          }));
-        }
-
-        const { error: lineItemsError } = await supabase
-          .from('invoice_line_items')
-          .insert(lineItemsToInsert);
-
-        if (lineItemsError) throw lineItemsError;
-
-        await supabase.from('project_activity').insert({
-          project_id: projectId,
-          activity_type: 'INVOICE_CREATED',
-          description: selectedCO
-            ? `Invoice ${invoiceNumber} created for CO ${selectedCO.co_number || ''} (${formatCurrency(grossAmount)})`
-            : `Invoice ${invoiceNumber} created for ${formatCurrency(grossAmount)}`,
-          actor_user_id: user.id,
+        await createSovInvoice(supabase, {
+          projectId,
+          userId: user.id,
+          contract: selectedContract,
+          sov: selectedSOV,
+          co: selectedCO,
+          coBillAmount,
+          items: billingItems,
+          invoiceNumber,
+          ...period,
         });
-
         toast.success('Invoice created successfully');
       }
-
 
       onSuccess();
       onOpenChange(false);
@@ -927,17 +570,9 @@ export const CreateInvoiceFromSOV = React.forwardRef<HTMLDivElement, CreateInvoi
                 </div>
 
                 {(() => {
-                  const total = selectedCO.grand_total || 0;
-                  const previousPct = total > 0 ? (selectedCO.already_billed / total) * 100 : 0;
-                  const maxPct = Math.max(0, 100 - previousPct);
-                  const thisPct = total > 0 ? Math.min((coBillAmount / total) * 100, maxPct) : 0;
-                  const newTotalPct = previousPct + thisPct;
+                  const { previousPct, maxPct, thisPct, newTotalPct, fullyBilled } = coLumpFigures(selectedCO, coBillAmount);
                   const enabled = coBillAmount > 0;
-                  const fullyBilled = maxPct <= 0.005;
-                  const setPct = (pct: number) => {
-                    const clamped = Math.max(0, Math.min(pct, maxPct));
-                    setCoBillAmount((total * clamped) / 100);
-                  };
+                  const setPct = (pct: number) => setCoBillAmount(coLumpAmountForPct(selectedCO, pct));
                   return (
                     <Card
                       className={cn(

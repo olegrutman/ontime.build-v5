@@ -43,7 +43,7 @@ export function ProjectMenuScreen({ id }: { id: string }) {
         <View key={group.title ?? `group-${groupIndex}`}>
           {group.title ? <SectionTitle>{group.title}</SectionTitle> : <View className="h-[12px]" />}
           {group.items.map((item, index) => {
-            const inApp = item.opens === "overview" || item.opens === "invoices" || item.screen === "orders" || item.screen === "purchase-orders" || item.screen === "field-reports" || item.screen === "reports" || item.screen === "rfis" || item.screen === "team" || item.screen === "project-info";
+            const inApp = item.opens === "overview" || item.opens === "invoices" || item.screen === "orders" || item.screen === "purchase-orders" || item.screen === "field-reports" || item.screen === "reports" || item.screen === "rfis" || item.screen === "team" || item.screen === "project-info" || item.screen === "sov";
             return (
               <View key={item.key}>
                 {index > 0 ? <RowSeparator /> : null}
@@ -77,6 +77,9 @@ export function ProjectMenuScreen({ id }: { id: string }) {
                     } else if (item.screen === "project-info") {
                       router.back();
                       router.push({ pathname: "/project-info/[projectId]", params: { projectId: id } });
+                    } else if (item.screen === "sov") {
+                      router.back();
+                      router.push({ pathname: "/sov/[projectId]", params: { projectId: id } });
                     } else void WebBrowser.openBrowserAsync(item.url);
                   }}
                   trailing={

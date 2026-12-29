@@ -26,6 +26,7 @@ import { COSOVSection } from './COSOVSection';
 import { RequireOrgType } from '@/components/auth/RequirePermission';
 import { useAuth } from '@/hooks/useAuth';
 import { DT } from '@/lib/design-tokens';
+import { sovBilledSummary, sovItemBilledLabel, sovItemProgress, sovSections } from '@/lib/sovView';
 
 interface ContractSOVEditorProps {
   projectId: string;
@@ -254,25 +255,8 @@ export function ContractSOVEditor({ projectId }: ContractSOVEditorProps) {
     );
   }
 
-  // Partition SOVs into main contracts vs work orders
-  const contractSovs = sovs.filter(sov => {
-    const contract = getContractForSOV(sov);
-    return contract?.trade !== 'Work Order' && contract?.trade !== 'Work Order Labor';
-  });
-  const workOrderSovs = sovs.filter(sov => {
-    const contract = getContractForSOV(sov);
-    return contract?.trade === 'Work Order' || contract?.trade === 'Work Order Labor';
-  });
-
-  // For TC: further partition main contracts by direction
-  const gcToTcSovs = isTC ? contractSovs.filter(sov => {
-    const contract = getContractForSOV(sov);
-    return contract?.from_org_id === currentOrgId; // TC is worker (GC pays TC)
-  }) : [];
-  const tcToFcSovs = isTC ? contractSovs.filter(sov => {
-    const contract = getContractForSOV(sov);
-    return contract?.to_org_id === currentOrgId; // TC is payer (TC pays FC)
-  }) : [];
+  // Upstream / Downstream for a Subcontractor, Main Contracts for everyone else, Work Orders last.
+  const sections = sovSections(sovs, contracts, { isTC, orgId: currentOrgId });
 
 
   const renderSOVItem = (sov: ContractSOV, item: ContractSOVItem, index: number, isLocked: boolean) => {
@@ -456,17 +440,11 @@ export function ContractSOVEditor({ projectId }: ContractSOVEditorProps) {
               size="sm"
             />
             {(() => {
-              const billed = item.total_billed_amount || 0;
-              const value = item.value_amount || 0;
-              const pct = value > 0 ? (billed / value) * 100 : 0;
-              const over = billed - value;
+              const billed = sovItemBilledLabel(item);
               return (
                 <div className="flex justify-between gap-2 mt-1 font-mono text-xs tabular-nums text-muted-foreground">
-                  <span className={over > 0.005 ? 'text-destructive' : undefined}>
-                    {formatCurrency(billed)} billed ({pct.toFixed(0)}%)
-                    {over > 0.005 && ` · ${formatCurrency(over)} overbilled`}
-                  </span>
-                  <span>{formatCurrency(Math.max(0, value - billed))} remaining</span>
+                  <span className={billed.overbilled ? 'text-destructive' : undefined}>{billed.label}</span>
+                  <span>{formatCurrency(sovItemProgress(item).remaining)} remaining</span>
                 </div>
               );
             })()}
@@ -533,7 +511,7 @@ export function ContractSOVEditor({ projectId }: ContractSOVEditorProps) {
                               size="sm"
                             />
                             <span className="text-xs text-muted-foreground tabular-nums">
-                              {Math.round((totals.totalBilled / totals.totalValue) * 100)}% billed • {formatCurrency(totals.totalBilled)} / {formatCurrency(totals.totalValue)}
+                              {sovBilledSummary(totals)}
                             </span>
                           </div>
                         )}
@@ -785,47 +763,18 @@ export function ContractSOVEditor({ projectId }: ContractSOVEditorProps) {
 
   return (
     <div className="space-y-4">
-      {/* TC-specific layout: Upstream (revenue) on top, Downstream (costs) below */}
-      {isTC ? (
-        <>
-          {gcToTcSovs.length > 0 && (
-            <>
-              <h3 className="font-heading text-sm font-bold text-muted-foreground">Upstream Contracts (Revenue)</h3>
-              {gcToTcSovs.map(sov => renderSOVCard(sov))}
-            </>
-          )}
-
-          {tcToFcSovs.length > 0 && (
-            <>
-              <div className="border-t pt-4 mt-2">
-                <h3 className="font-heading text-sm font-bold text-muted-foreground">Downstream Contracts (Costs)</h3>
-              </div>
-              {tcToFcSovs.map(sov => renderSOVCard(sov))}
-            </>
-          )}
-        </>
-      ) : (
-        <>
-          {contractSovs.length > 0 && (
-            <>
-              <h3 className="font-heading text-sm font-bold text-muted-foreground">Main Contracts</h3>
-              {contractSovs.map(sov => renderSOVCard(sov))}
-            </>
-          )}
-        </>
-      )}
-
-      {/* Work Orders Section */}
-      {workOrderSovs.length > 0 && (
-        <>
-          <div className="border-t pt-4 mt-2">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-base font-medium text-muted-foreground">Work Orders</h3>
+      {sections.map((section, index) => (
+        <div key={section.title} className="space-y-4">
+          {index > 0 ? (
+            <div className="border-t pt-4 mt-2">
+              <h3 className={section.title === 'Work Orders' ? "text-base font-medium text-muted-foreground mb-2" : "font-heading text-sm font-bold text-muted-foreground"}>{section.title}</h3>
             </div>
-          </div>
-          {workOrderSovs.map(sov => renderSOVCard(sov))}
-        </>
-      )}
+          ) : (
+            <h3 className={section.title === 'Work Orders' ? "text-base font-medium text-muted-foreground" : "font-heading text-sm font-bold text-muted-foreground"}>{section.title}</h3>
+          )}
+          {section.sovs.map(sov => renderSOVCard(sov))}
+        </div>
+      ))}
 
       {/* Change Order Schedules (each approved fixed-price CO bills on its own SOV) */}
       <COSOVSection projectId={projectId} contractIds={contracts.map(c => c.id)} />

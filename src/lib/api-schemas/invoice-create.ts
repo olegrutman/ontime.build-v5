@@ -105,10 +105,13 @@ export function invoiceSenderActions(input: { status: string; isIssuer: boolean;
   return {
     canSubmit: draft,
     canDelete: draft,
-    // A draft made from orders is rebuilt in the app; a Schedule of Values draft is edited on the website.
+    // A draft made from orders is rebuilt in the app; a Schedule of Values draft has its own flag below.
     canEdit: draft && !input.hasSovLines && input.hasOrderLines,
-    // A returned order or purchase-order invoice goes back to a draft; a Schedule of Values one is revised on the website.
+    // A returned order or purchase-order invoice goes back to a draft; a Schedule of Values one has its own flag below.
     canRevise: rejected && !input.hasSovLines,
     canVoid: rejected,
+    // A Schedule of Values invoice is rewritten line by line and sent again in one step, as a draft or once returned.
+    canEditSchedule: draft && input.hasSovLines,
+    canReviseSchedule: rejected && input.hasSovLines,
   };
 }

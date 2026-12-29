@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { sovReadiness } from '@/lib/sovView';
 
 interface SOVReadiness {
   isReady: boolean;
@@ -76,52 +77,8 @@ export function useSOVReadiness(
       };
     }
 
-    // Filter to primary contracts only (exclude Work Order trades) with contract_sum > 0
-    // Payer (to_org_id) manages SOVs, but project creator can manage all
-    const isWorkOrderContract = (c: Contract) =>
-      c.trade === 'Work Order' || c.trade === 'Work Order Labor';
-
-    const primaryContracts = contracts.filter(
-      c => (c.contract_sum || 0) > 0 && 
-           !isWorkOrderContract(c) &&
-           (!userOrgId || (isProjectCreator ? (c.from_org_id === userOrgId || c.to_org_id === userOrgId) : c.to_org_id === userOrgId))
-    );
-
-    // Edge case: No primary contracts with value - SOV is ready (nothing to configure)
-    if (primaryContracts.length === 0) {
-      return {
-        isReady: true,
-        pendingContracts: 0,
-        loading: false,
-        message: 'No contracts require SOV setup.'
-      };
-    }
-
-    // Check which contracts have LOCKED SOVs
-    const contractsWithLockedSOVs = new Set(
-      sovs.filter(s => (s as any).is_locked === true).map(s => s.contract_id).filter(Boolean)
-    );
-    const contractsWithoutLockedSOVs = primaryContracts.filter(c => !contractsWithLockedSOVs.has(c.id));
-    const pendingContracts = contractsWithoutLockedSOVs.length;
-
-    // Ready if all primary contracts have locked SOVs
-    const isReady = pendingContracts === 0;
-
-    // Generate message
-    let message = '';
-    if (isReady) {
-      message = 'All SOVs are locked and ready.';
-    } else {
-      message = `Lock SOVs for ${pendingContracts} contract${pendingContracts > 1 ? 's' : ''} before creating invoices.`;
-    }
-
-    return {
-      isReady,
-      pendingContracts,
-      loading: false,
-      message
-    };
-  }, [contracts, sovs, loading]);
+    return { ...sovReadiness(contracts, sovs as { contract_id: string | null; is_locked?: boolean | null }[], userOrgId, isProjectCreator), loading: false };
+  }, [contracts, sovs, loading, userOrgId, isProjectCreator]);
 
   return {
     ...readiness,

@@ -46,6 +46,9 @@ export const InvoiceActions = z.object({
   canDelete: z.boolean().optional(),
   canRevise: z.boolean().optional(),
   canVoid: z.boolean().optional(),
+  // A Schedule of Values invoice: rewrite its lines and send it again, as a draft or once returned.
+  canEditSchedule: z.boolean().optional(),
+  canReviseSchedule: z.boolean().optional(),
 });
 
 export const InvoiceDetail = z.object({
@@ -97,6 +100,8 @@ export const InvoiceList = z.object({
   invoices: z.array(InvoiceSummary),
   // Set when the person's company can start an invoice from this project's orders in the app.
   newInvoice: z.object({ label: z.string() }).nullable().optional(),
+  // Set on a fixed-price project when the company bills against its Schedule of Values; blocker says why it can't yet.
+  newScheduleInvoice: z.object({ label: z.string(), blocker: z.string().nullable() }).nullable().optional(),
 });
 
 const reason = z.string().trim().min(3).max(500);

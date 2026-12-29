@@ -1553,6 +1553,8 @@ export interface ApproveInvoiceOutput {
     canDelete?: boolean;
     canRevise?: boolean;
     canVoid?: boolean;
+    canEditSchedule?: boolean;
+    canReviseSchedule?: boolean;
   };
   url: string;
 }
@@ -2053,6 +2055,8 @@ export interface ConfirmInvoicePaymentReceivedOutput {
     canDelete?: boolean;
     canRevise?: boolean;
     canVoid?: boolean;
+    canEditSchedule?: boolean;
+    canReviseSchedule?: boolean;
   };
   url: string;
 }
@@ -2949,6 +2953,8 @@ export interface GetInvoiceOutput {
     canDelete?: boolean;
     canRevise?: boolean;
     canVoid?: boolean;
+    canEditSchedule?: boolean;
+    canReviseSchedule?: boolean;
   };
   url: string;
 }
@@ -3602,6 +3608,83 @@ export interface GetProjectOverviewOutput {
 export function getProjectOverview(input: GetProjectOverviewInput): Promise<GetProjectOverviewOutput> {
   const { id, ...rest } = input;
   return api.get<GetProjectOverviewOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/overview` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"project":{"props":{"headerHealth":{"anyOf":{"string":{"enum":["healthy","watch","at_risk"]}}}}},"hero":{"anyOf":{"object":{"props":{"health":{"enum":["green","amber","red","neutral"]},"stats":{"items":{"props":{"tone":{"enum":["pos","neg","neutral"]}}}}}}}},"attention":{"items":{"props":{"tone":{"enum":["green","amber","red","neutral"]},"opens":{"enum":["invoices","website"]}}}},"field":{"anyOf":{"object":{"props":{"row":{"props":{"tone":{"enum":["attention","done","quiet"]},"pulse":{"items":{"props":{"status":{"enum":["blocker","pending","released","draft","none"]}}}},"action":{"enum":["review","continue_draft","view_report","new_report","none"]}}}}}}},"cards":{"items":{"props":{"pills":{"items":{"props":{"tone":{"enum":["green","amber","red","neutral"]}}}}}}},"menu":{"items":{"props":{"items":{"items":{"props":{"opens":{"enum":["overview","invoices","website"]}}}}}}}}}) as GetProjectOverviewOutput);
+}
+
+export interface GetProjectScheduleInput {
+  id: string;
+}
+export interface GetProjectScheduleOutput {
+  project: {
+    id: string;
+    name: string;
+  };
+  sections: {
+    title: string;
+    schedules: {
+      id: string;
+      name: string;
+      kind: string;
+      summary: string;
+      extra: string | null;
+      billedSummary: string | null;
+      billedPct: number;
+      marks: {
+        label: string;
+        tone: "green" | "amber" | "red" | "neutral" | "__unknown__";
+      }[];
+      notice: string | null;
+      lines: {
+        id: string;
+        name: string;
+        tag: string | null;
+        pct: number;
+        value: number;
+        billedLabel: string;
+        overbilled: boolean;
+        billedPct: number;
+        remaining: number;
+      }[];
+      total: string | null;
+      billed: string | null;
+    }[];
+  }[];
+  empty: {
+    title: string;
+    detail: string;
+  } | null;
+  missing: {
+    id: string;
+    label: string;
+  }[];
+  orderSchedules: {
+    id: string;
+    name: string;
+    orderId: string;
+    total: number;
+    billed: number;
+    pctBilled: number;
+    fullyBilled: boolean;
+    lines: {
+      id: string;
+      name: string;
+      pct: number;
+      value: number;
+      billed: number;
+      remaining: number;
+    }[];
+  }[];
+  ordersTotal: number;
+  ordersBilled: number;
+  newInvoice: {
+    label: string;
+    blocker: string | null;
+  } | null;
+  url: string;
+}
+/** A project's Schedule of Values for each agreement the signed-in person's company is a party to, with what is billed on every line, and the schedules of approved change orders. */
+export function getProjectSchedule(input: GetProjectScheduleInput): Promise<GetProjectScheduleOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetProjectScheduleOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/sov` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"sections":{"items":{"props":{"schedules":{"items":{"props":{"marks":{"items":{"props":{"tone":{"enum":["green","amber","red","neutral"]}}}}}}}}}}}}) as GetProjectScheduleOutput);
 }
 
 export interface GetProjectTeamInput {
@@ -4408,6 +4491,72 @@ export function getRfi(input: GetRfiInput): Promise<GetRfiOutput> {
   return api.get<GetRfiOutput>(`/api/public/rfis/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"tone":{"enum":["green","amber","red","neutral"]}}}) as GetRfiOutput);
 }
 
+export interface GetScheduleInvoiceBuilderInput {
+  id: string;
+  edit?: string;
+}
+export interface GetScheduleInvoiceBuilderOutput {
+  projectId: string;
+  projectName: string;
+  blocker: string | null;
+  note: string | null;
+  targets: {
+    key: string;
+    group: string;
+    label: string;
+    disabled: boolean;
+    method: "lines" | "amount" | "__unknown__";
+    retainagePct: number;
+    problem: string | null;
+    lines: {
+      id: string;
+      name: string;
+      equipment: boolean;
+      value: number;
+      previousPct: number;
+      previousAmount: number;
+      remainingAmount: number;
+      maxPct: number;
+      startPct: number;
+      startAmount: number;
+    }[];
+    order: {
+      title: string;
+      scope: string | null;
+      ref: string;
+      under: string;
+      total: number;
+      billed: number;
+      remaining: number;
+      previousPct: number;
+      maxPct: number;
+    } | null;
+  }[];
+  bulk: {
+    orders: {
+      id: string;
+      label: string;
+      detail: string;
+      remaining: number;
+      contractId: string;
+    }[];
+    partialNote: string | null;
+  } | null;
+  edit: {
+    id: string;
+    number: string;
+    targetKey: string;
+    periodStart: string | null;
+    periodEnd: string | null;
+    notes: string | null;
+  } | null;
+}
+/** What the signed-in person's company can bill on a fixed-price project: each agreement's Schedule of Values, each approved change order, and several change orders at once; with edit, the invoice being revised. */
+export function getScheduleInvoiceBuilder(input: GetScheduleInvoiceBuilderInput): Promise<GetScheduleInvoiceBuilderOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetScheduleInvoiceBuilderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/schedule-invoice` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"targets":{"items":{"props":{"method":{"enum":["lines","amount"]}}}}}}) as GetScheduleInvoiceBuilderOutput);
+}
+
 export interface GetTodayOutput {
   items: {
     id: string;
@@ -4457,6 +4606,10 @@ export interface ListInvoicesOutput {
   }[];
   newInvoice?: {
     label: string;
+  } | null;
+  newScheduleInvoice?: {
+    label: string;
+    blocker: string | null;
   } | null;
 }
 /** The invoices of one project that the signed-in person's companies sent or received. */
@@ -5175,6 +5328,8 @@ export interface RecordInvoicePaymentSentOutput {
     canDelete?: boolean;
     canRevise?: boolean;
     canVoid?: boolean;
+    canEditSchedule?: boolean;
+    canReviseSchedule?: boolean;
   };
   url: string;
 }
@@ -5253,6 +5408,8 @@ export interface RejectInvoiceOutput {
     canDelete?: boolean;
     canRevise?: boolean;
     canVoid?: boolean;
+    canEditSchedule?: boolean;
+    canReviseSchedule?: boolean;
   };
   url: string;
 }
@@ -5570,6 +5727,8 @@ export interface RemoveInvoicePaymentOutput {
     canDelete?: boolean;
     canRevise?: boolean;
     canVoid?: boolean;
+    canEditSchedule?: boolean;
+    canReviseSchedule?: boolean;
   };
   url: string;
 }
@@ -6831,6 +6990,8 @@ export interface ReviewInvoiceLinesOutput {
     canDelete?: boolean;
     canRevise?: boolean;
     canVoid?: boolean;
+    canEditSchedule?: boolean;
+    canReviseSchedule?: boolean;
   };
   url: string;
 }
@@ -6908,6 +7069,8 @@ export interface ReviseInvoiceOutput {
     canDelete?: boolean;
     canRevise?: boolean;
     canVoid?: boolean;
+    canEditSchedule?: boolean;
+    canReviseSchedule?: boolean;
   };
   url: string;
 }
@@ -6915,6 +7078,29 @@ export interface ReviseInvoiceOutput {
 export function reviseInvoice(input: ReviseInvoiceInput): Promise<ReviseInvoiceOutput> {
   const { id, ...rest } = input;
   return api.post<ReviseInvoiceOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/revise`, rest);
+}
+
+export interface SaveBulkOrderInvoicesInput {
+  id: string;
+  /**
+   * @minItems 1
+   * @maxItems 200
+   */
+  orderIds: string[];
+  combine: boolean;
+  periodStart: string;
+  periodEnd: string;
+  notes?: string;
+}
+export interface SaveBulkOrderInvoicesOutput {
+  count: number;
+  firstId: string;
+  message: string;
+}
+/** Bills several approved change orders in full as itemized drafts: one invoice per agreement, or one per change order. */
+export function saveBulkOrderInvoices(input: SaveBulkOrderInvoicesInput): Promise<SaveBulkOrderInvoicesOutput> {
+  const { id, ...rest } = input;
+  return api.post<SaveBulkOrderInvoicesOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/bulk-invoices`, rest);
 }
 
 export interface SaveFieldReportTextInput {
@@ -7291,6 +7477,34 @@ export interface SavePurchaseOrderPricingOutput {
 export function savePurchaseOrderPricing(input: SavePurchaseOrderPricingInput): Promise<SavePurchaseOrderPricingOutput> {
   const { id, ...rest } = input;
   return api.post<SavePurchaseOrderPricingOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/pricing`, rest);
+}
+
+export interface SaveScheduleInvoiceInput {
+  id: string;
+  edit?: string;
+  target: string;
+  /**
+   * @maxItems 1000
+   */
+  lines: {
+    id: string;
+    pct?: number;
+    amount?: number;
+  }[];
+  amount?: number;
+  periodStart: string;
+  periodEnd: string;
+  notes?: string;
+}
+export interface SaveScheduleInvoiceOutput {
+  id: string;
+  number: string;
+  message: string;
+}
+/** Saves a draft invoice billed against a Schedule of Values or one change order, or rewrites and resends the invoice named in edit; the server works out every amount. */
+export function saveScheduleInvoice(input: SaveScheduleInvoiceInput): Promise<SaveScheduleInvoiceOutput> {
+  const { id, ...rest } = input;
+  return api.post<SaveScheduleInvoiceOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/schedule-invoice`, rest);
 }
 
 export interface SendBackOrderInput {
@@ -8558,6 +8772,8 @@ export interface SubmitInvoiceOutput {
     canDelete?: boolean;
     canRevise?: boolean;
     canVoid?: boolean;
+    canEditSchedule?: boolean;
+    canReviseSchedule?: boolean;
   };
   url: string;
 }
@@ -9547,6 +9763,8 @@ export interface VoidInvoiceOutput {
     canDelete?: boolean;
     canRevise?: boolean;
     canVoid?: boolean;
+    canEditSchedule?: boolean;
+    canReviseSchedule?: boolean;
   };
   url: string;
 }

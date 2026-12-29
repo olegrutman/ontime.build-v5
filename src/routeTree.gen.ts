@@ -130,6 +130,7 @@ import { Route as ApiPublicOrdersIdRecallRouteImport } from './routes/api/public
 import { Route as ApiPublicOrdersIdSendRouteImport } from './routes/api/public/orders.$id.send'
 import { Route as ApiPublicOrdersIdSendBackRouteImport } from './routes/api/public/orders.$id.send-back'
 import { Route as ApiPublicOrdersIdWorkRouteImport } from './routes/api/public/orders.$id.work'
+import { Route as ApiPublicProjectsIdBulkInvoicesRouteImport } from './routes/api/public/projects.$id.bulk-invoices'
 import { Route as ApiPublicProjectsIdFieldReportsRouteImport } from './routes/api/public/projects.$id.field-reports'
 import { Route as ApiPublicProjectsIdInfoRouteImport } from './routes/api/public/projects.$id.info'
 import { Route as ApiPublicProjectsIdInvoiceBuilderRouteImport } from './routes/api/public/projects.$id.invoice-builder'
@@ -146,6 +147,8 @@ import { Route as ApiPublicProjectsIdPurchaseOrderPacksRouteImport } from './rou
 import { Route as ApiPublicProjectsIdPurchaseOrderPreviewRouteImport } from './routes/api/public/projects.$id.purchase-order-preview'
 import { Route as ApiPublicProjectsIdPurchaseOrdersRouteImport } from './routes/api/public/projects.$id.purchase-orders'
 import { Route as ApiPublicProjectsIdRfisRouteImport } from './routes/api/public/projects.$id.rfis'
+import { Route as ApiPublicProjectsIdScheduleInvoiceRouteImport } from './routes/api/public/projects.$id.schedule-invoice'
+import { Route as ApiPublicProjectsIdSovRouteImport } from './routes/api/public/projects.$id.sov'
 import { Route as ApiPublicProjectsIdTeamRouteImport } from './routes/api/public/projects.$id.team'
 import { Route as ApiPublicProposalsIdPdfRouteImport } from './routes/api/public/proposals.$id.pdf'
 import { Route as ApiPublicProposalsIdStatusRouteImport } from './routes/api/public/proposals.$id.status'
@@ -807,6 +810,12 @@ const ApiPublicOrdersIdWorkRoute = ApiPublicOrdersIdWorkRouteImport.update({
   path: '/work',
   getParentRoute: () => ApiPublicOrdersIdRoute,
 } as any)
+const ApiPublicProjectsIdBulkInvoicesRoute =
+  ApiPublicProjectsIdBulkInvoicesRouteImport.update({
+    id: '/bulk-invoices',
+    path: '/bulk-invoices',
+    getParentRoute: () => ApiPublicProjectsIdRoute,
+  } as any)
 const ApiPublicProjectsIdFieldReportsRoute =
   ApiPublicProjectsIdFieldReportsRouteImport.update({
     id: '/field-reports',
@@ -899,6 +908,17 @@ const ApiPublicProjectsIdPurchaseOrdersRoute =
 const ApiPublicProjectsIdRfisRoute = ApiPublicProjectsIdRfisRouteImport.update({
   id: '/rfis',
   path: '/rfis',
+  getParentRoute: () => ApiPublicProjectsIdRoute,
+} as any)
+const ApiPublicProjectsIdScheduleInvoiceRoute =
+  ApiPublicProjectsIdScheduleInvoiceRouteImport.update({
+    id: '/schedule-invoice',
+    path: '/schedule-invoice',
+    getParentRoute: () => ApiPublicProjectsIdRoute,
+  } as any)
+const ApiPublicProjectsIdSovRoute = ApiPublicProjectsIdSovRouteImport.update({
+  id: '/sov',
+  path: '/sov',
   getParentRoute: () => ApiPublicProjectsIdRoute,
 } as any)
 const ApiPublicProjectsIdTeamRoute = ApiPublicProjectsIdTeamRouteImport.update({
@@ -1127,6 +1147,7 @@ export interface FileRoutesByFullPath {
   '/api/public/orders/$id/send': typeof ApiPublicOrdersIdSendRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/api/public/orders/$id/work': typeof ApiPublicOrdersIdWorkRoute
+  '/api/public/projects/$id/bulk-invoices': typeof ApiPublicProjectsIdBulkInvoicesRoute
   '/api/public/projects/$id/field-reports': typeof ApiPublicProjectsIdFieldReportsRoute
   '/api/public/projects/$id/info': typeof ApiPublicProjectsIdInfoRoute
   '/api/public/projects/$id/invoice-builder': typeof ApiPublicProjectsIdInvoiceBuilderRoute
@@ -1143,6 +1164,8 @@ export interface FileRoutesByFullPath {
   '/api/public/projects/$id/purchase-order-preview': typeof ApiPublicProjectsIdPurchaseOrderPreviewRoute
   '/api/public/projects/$id/purchase-orders': typeof ApiPublicProjectsIdPurchaseOrdersRoute
   '/api/public/projects/$id/rfis': typeof ApiPublicProjectsIdRfisRoute
+  '/api/public/projects/$id/schedule-invoice': typeof ApiPublicProjectsIdScheduleInvoiceRoute
+  '/api/public/projects/$id/sov': typeof ApiPublicProjectsIdSovRoute
   '/api/public/projects/$id/team': typeof ApiPublicProjectsIdTeamRoute
   '/api/public/proposals/$id/pdf': typeof ApiPublicProposalsIdPdfRoute
   '/api/public/proposals/$id/status': typeof ApiPublicProposalsIdStatusRoute
@@ -1284,6 +1307,7 @@ export interface FileRoutesByTo {
   '/api/public/orders/$id/send': typeof ApiPublicOrdersIdSendRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/api/public/orders/$id/work': typeof ApiPublicOrdersIdWorkRoute
+  '/api/public/projects/$id/bulk-invoices': typeof ApiPublicProjectsIdBulkInvoicesRoute
   '/api/public/projects/$id/field-reports': typeof ApiPublicProjectsIdFieldReportsRoute
   '/api/public/projects/$id/info': typeof ApiPublicProjectsIdInfoRoute
   '/api/public/projects/$id/invoice-builder': typeof ApiPublicProjectsIdInvoiceBuilderRoute
@@ -1300,6 +1324,8 @@ export interface FileRoutesByTo {
   '/api/public/projects/$id/purchase-order-preview': typeof ApiPublicProjectsIdPurchaseOrderPreviewRoute
   '/api/public/projects/$id/purchase-orders': typeof ApiPublicProjectsIdPurchaseOrdersRoute
   '/api/public/projects/$id/rfis': typeof ApiPublicProjectsIdRfisRoute
+  '/api/public/projects/$id/schedule-invoice': typeof ApiPublicProjectsIdScheduleInvoiceRoute
+  '/api/public/projects/$id/sov': typeof ApiPublicProjectsIdSovRoute
   '/api/public/projects/$id/team': typeof ApiPublicProjectsIdTeamRoute
   '/api/public/proposals/$id/pdf': typeof ApiPublicProposalsIdPdfRoute
   '/api/public/proposals/$id/status': typeof ApiPublicProposalsIdStatusRoute
@@ -1442,6 +1468,7 @@ export interface FileRoutesById {
   '/api/public/orders/$id/send': typeof ApiPublicOrdersIdSendRoute
   '/api/public/orders/$id/send-back': typeof ApiPublicOrdersIdSendBackRoute
   '/api/public/orders/$id/work': typeof ApiPublicOrdersIdWorkRoute
+  '/api/public/projects/$id/bulk-invoices': typeof ApiPublicProjectsIdBulkInvoicesRoute
   '/api/public/projects/$id/field-reports': typeof ApiPublicProjectsIdFieldReportsRoute
   '/api/public/projects/$id/info': typeof ApiPublicProjectsIdInfoRoute
   '/api/public/projects/$id/invoice-builder': typeof ApiPublicProjectsIdInvoiceBuilderRoute
@@ -1458,6 +1485,8 @@ export interface FileRoutesById {
   '/api/public/projects/$id/purchase-order-preview': typeof ApiPublicProjectsIdPurchaseOrderPreviewRoute
   '/api/public/projects/$id/purchase-orders': typeof ApiPublicProjectsIdPurchaseOrdersRoute
   '/api/public/projects/$id/rfis': typeof ApiPublicProjectsIdRfisRoute
+  '/api/public/projects/$id/schedule-invoice': typeof ApiPublicProjectsIdScheduleInvoiceRoute
+  '/api/public/projects/$id/sov': typeof ApiPublicProjectsIdSovRoute
   '/api/public/projects/$id/team': typeof ApiPublicProjectsIdTeamRoute
   '/api/public/proposals/$id/pdf': typeof ApiPublicProposalsIdPdfRoute
   '/api/public/proposals/$id/status': typeof ApiPublicProposalsIdStatusRoute
@@ -1601,6 +1630,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/send'
     | '/api/public/orders/$id/send-back'
     | '/api/public/orders/$id/work'
+    | '/api/public/projects/$id/bulk-invoices'
     | '/api/public/projects/$id/field-reports'
     | '/api/public/projects/$id/info'
     | '/api/public/projects/$id/invoice-builder'
@@ -1617,6 +1647,8 @@ export interface FileRouteTypes {
     | '/api/public/projects/$id/purchase-order-preview'
     | '/api/public/projects/$id/purchase-orders'
     | '/api/public/projects/$id/rfis'
+    | '/api/public/projects/$id/schedule-invoice'
+    | '/api/public/projects/$id/sov'
     | '/api/public/projects/$id/team'
     | '/api/public/proposals/$id/pdf'
     | '/api/public/proposals/$id/status'
@@ -1758,6 +1790,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/send'
     | '/api/public/orders/$id/send-back'
     | '/api/public/orders/$id/work'
+    | '/api/public/projects/$id/bulk-invoices'
     | '/api/public/projects/$id/field-reports'
     | '/api/public/projects/$id/info'
     | '/api/public/projects/$id/invoice-builder'
@@ -1774,6 +1807,8 @@ export interface FileRouteTypes {
     | '/api/public/projects/$id/purchase-order-preview'
     | '/api/public/projects/$id/purchase-orders'
     | '/api/public/projects/$id/rfis'
+    | '/api/public/projects/$id/schedule-invoice'
+    | '/api/public/projects/$id/sov'
     | '/api/public/projects/$id/team'
     | '/api/public/proposals/$id/pdf'
     | '/api/public/proposals/$id/status'
@@ -1915,6 +1950,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id/send'
     | '/api/public/orders/$id/send-back'
     | '/api/public/orders/$id/work'
+    | '/api/public/projects/$id/bulk-invoices'
     | '/api/public/projects/$id/field-reports'
     | '/api/public/projects/$id/info'
     | '/api/public/projects/$id/invoice-builder'
@@ -1931,6 +1967,8 @@ export interface FileRouteTypes {
     | '/api/public/projects/$id/purchase-order-preview'
     | '/api/public/projects/$id/purchase-orders'
     | '/api/public/projects/$id/rfis'
+    | '/api/public/projects/$id/schedule-invoice'
+    | '/api/public/projects/$id/sov'
     | '/api/public/projects/$id/team'
     | '/api/public/proposals/$id/pdf'
     | '/api/public/proposals/$id/status'
@@ -2894,6 +2932,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOrdersIdWorkRouteImport
       parentRoute: typeof ApiPublicOrdersIdRoute
     }
+    '/api/public/projects/$id/bulk-invoices': {
+      id: '/api/public/projects/$id/bulk-invoices'
+      path: '/bulk-invoices'
+      fullPath: '/api/public/projects/$id/bulk-invoices'
+      preLoaderRoute: typeof ApiPublicProjectsIdBulkInvoicesRouteImport
+      parentRoute: typeof ApiPublicProjectsIdRoute
+    }
     '/api/public/projects/$id/field-reports': {
       id: '/api/public/projects/$id/field-reports'
       path: '/field-reports'
@@ -3004,6 +3049,20 @@ declare module '@tanstack/react-router' {
       path: '/rfis'
       fullPath: '/api/public/projects/$id/rfis'
       preLoaderRoute: typeof ApiPublicProjectsIdRfisRouteImport
+      parentRoute: typeof ApiPublicProjectsIdRoute
+    }
+    '/api/public/projects/$id/schedule-invoice': {
+      id: '/api/public/projects/$id/schedule-invoice'
+      path: '/schedule-invoice'
+      fullPath: '/api/public/projects/$id/schedule-invoice'
+      preLoaderRoute: typeof ApiPublicProjectsIdScheduleInvoiceRouteImport
+      parentRoute: typeof ApiPublicProjectsIdRoute
+    }
+    '/api/public/projects/$id/sov': {
+      id: '/api/public/projects/$id/sov'
+      path: '/sov'
+      fullPath: '/api/public/projects/$id/sov'
+      preLoaderRoute: typeof ApiPublicProjectsIdSovRouteImport
       parentRoute: typeof ApiPublicProjectsIdRoute
     }
     '/api/public/projects/$id/team': {
@@ -3187,6 +3246,7 @@ const ApiPublicInvoicesRouteWithChildren =
   ApiPublicInvoicesRoute._addFileChildren(ApiPublicInvoicesRouteChildren)
 
 interface ApiPublicProjectsIdRouteChildren {
+  ApiPublicProjectsIdBulkInvoicesRoute: typeof ApiPublicProjectsIdBulkInvoicesRoute
   ApiPublicProjectsIdFieldReportsRoute: typeof ApiPublicProjectsIdFieldReportsRoute
   ApiPublicProjectsIdInfoRoute: typeof ApiPublicProjectsIdInfoRoute
   ApiPublicProjectsIdInvoiceBuilderRoute: typeof ApiPublicProjectsIdInvoiceBuilderRoute
@@ -3203,10 +3263,13 @@ interface ApiPublicProjectsIdRouteChildren {
   ApiPublicProjectsIdPurchaseOrderPreviewRoute: typeof ApiPublicProjectsIdPurchaseOrderPreviewRoute
   ApiPublicProjectsIdPurchaseOrdersRoute: typeof ApiPublicProjectsIdPurchaseOrdersRoute
   ApiPublicProjectsIdRfisRoute: typeof ApiPublicProjectsIdRfisRoute
+  ApiPublicProjectsIdScheduleInvoiceRoute: typeof ApiPublicProjectsIdScheduleInvoiceRoute
+  ApiPublicProjectsIdSovRoute: typeof ApiPublicProjectsIdSovRoute
   ApiPublicProjectsIdTeamRoute: typeof ApiPublicProjectsIdTeamRoute
 }
 
 const ApiPublicProjectsIdRouteChildren: ApiPublicProjectsIdRouteChildren = {
+  ApiPublicProjectsIdBulkInvoicesRoute: ApiPublicProjectsIdBulkInvoicesRoute,
   ApiPublicProjectsIdFieldReportsRoute: ApiPublicProjectsIdFieldReportsRoute,
   ApiPublicProjectsIdInfoRoute: ApiPublicProjectsIdInfoRoute,
   ApiPublicProjectsIdInvoiceBuilderRoute:
@@ -3229,6 +3292,9 @@ const ApiPublicProjectsIdRouteChildren: ApiPublicProjectsIdRouteChildren = {
   ApiPublicProjectsIdPurchaseOrdersRoute:
     ApiPublicProjectsIdPurchaseOrdersRoute,
   ApiPublicProjectsIdRfisRoute: ApiPublicProjectsIdRfisRoute,
+  ApiPublicProjectsIdScheduleInvoiceRoute:
+    ApiPublicProjectsIdScheduleInvoiceRoute,
+  ApiPublicProjectsIdSovRoute: ApiPublicProjectsIdSovRoute,
   ApiPublicProjectsIdTeamRoute: ApiPublicProjectsIdTeamRoute,
 }
 

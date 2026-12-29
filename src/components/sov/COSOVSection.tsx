@@ -9,6 +9,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ChevronDown, FileSpreadsheet, GitPullRequestArrow, Receipt } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { type CoScheduleRow, loadCoSchedules, visibleCoSchedules } from '@/lib/sovData';
+import { coScheduleFigures } from '@/lib/sovView';
 
 /**
  * Change Order SOVs.
@@ -19,23 +21,7 @@ import { cn } from '@/lib/utils';
  * schedules from this section.
  */
 
-interface COSOVRow {
-  id: string;
-  sov_name: string | null;
-  contract_id: string | null;
-  source_co_id: string;
-  co_number: string | null;
-  co_status: string | null;
-  items: {
-    id: string;
-    item_name: string;
-    item_group: string | null;
-    value_amount: number;
-    percent_of_contract: number;
-    total_billed_amount: number;
-    total_completion_percent: number;
-  }[];
-}
+type COSOVRow = CoScheduleRow;
 
 function fmt(n: number) {
   return `$${(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -55,71 +41,16 @@ export function COSOVSection({
   const { data: coSovs = [], isLoading } = useQuery<COSOVRow[]>({
     queryKey: ['co-sovs', projectId, contractIds.join(',')],
     enabled: !!projectId,
-    queryFn: async () => {
-      const { data: sovs, error } = await supabase
-        .from('project_sov')
-        .select('id, sov_name, contract_id, source_co_id')
-        .eq('project_id', projectId)
-        .eq('sov_kind', 'change_order')
-        .order('created_at');
-      if (error) throw error;
-      const rows = (sovs || []).filter(s => !!s.source_co_id);
-      if (rows.length === 0) return [];
-
-      const [itemsRes, cosRes] = await Promise.all([
-        supabase
-          .from('project_sov_items')
-          .select('id, sov_id, item_name, item_group, value_amount, percent_of_contract, total_billed_amount, total_completion_percent')
-          .in('sov_id', rows.map(r => r.id))
-          .order('sort_order'),
-        supabase
-          .from('change_orders')
-          .select('id, co_number, status')
-          .in('id', rows.map(r => r.source_co_id as string)),
-      ]);
-
-      const itemsBySov = new Map<string, any[]>();
-      (itemsRes.data || []).forEach((it: any) => {
-        const list = itemsBySov.get(it.sov_id) || [];
-        list.push(it);
-        itemsBySov.set(it.sov_id, list);
-      });
-      const coById = new Map((cosRes.data || []).map((c: any) => [c.id, c]));
-
-      return rows.map(r => ({
-        id: r.id,
-        sov_name: r.sov_name,
-        contract_id: r.contract_id,
-        source_co_id: r.source_co_id as string,
-        co_number: coById.get(r.source_co_id as string)?.co_number ?? null,
-        co_status: coById.get(r.source_co_id as string)?.status ?? null,
-        items: (itemsBySov.get(r.id) || []).map((it: any) => ({
-          id: it.id,
-          item_name: it.item_name,
-          item_group: it.item_group,
-          value_amount: Number(it.value_amount ?? 0),
-          percent_of_contract: Number(it.percent_of_contract ?? 0),
-          total_billed_amount: Number(it.total_billed_amount ?? 0),
-          total_completion_percent: Number(it.total_completion_percent ?? 0),
-        })),
-      }));
-    },
+    queryFn: () => loadCoSchedules(supabase, projectId),
   });
 
   if (isLoading) return <Skeleton className="h-24 w-full" />;
 
   // Only surface CO SOVs tied to a contract the viewer can already see.
-  const visible = coSovs.filter(s => !s.contract_id || contractIds.includes(s.contract_id));
+  const visible = visibleCoSchedules(coSovs, contractIds);
   if (visible.length === 0) return null;
 
-  const grandTotal = visible.reduce(
-    (sum, s) => sum + s.items.reduce((a, i) => a + i.value_amount, 0),
-    0
-  );
-  const grandBilled = visible.reduce(
-    (sum, s) => sum + s.items.reduce((a, i) => a + i.total_billed_amount, 0),
-    0
-  );
+  const { total: grandTotal, billed: grandBilled } = coScheduleFigures(visible.flatMap(s => s.items));
 
   return (
     <Card>
@@ -172,10 +103,7 @@ function COSOVRowCard({
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
-  const total = sov.items.reduce((a, i) => a + i.value_amount, 0);
-  const billed = sov.items.reduce((a, i) => a + i.total_billed_amount, 0);
-  const pctBilled = total > 0 ? (billed / total) * 100 : 0;
-  const fullyBilled = total > 0 && billed >= total - 0.005;
+  const { total, billed, pctBilled, fullyBilled } = coScheduleFigures(sov.items);
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>

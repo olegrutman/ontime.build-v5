@@ -219,13 +219,17 @@ export function InvoiceScreen({ id }: { id: string }) {
     if (!invoice || saving) return;
     void run(() => reviseInvoice({ id: invoice.id }), "Back to a draft. Correct it and send it again.", "The invoice wasn't reopened. Check your connection and try again.");
   };
+  // A Schedule of Values invoice is rewritten line by line and sent again from the billing screen.
+  const reviseSchedule = () => router.push({ pathname: "/schedule-invoice/[projectId]", params: { projectId: invoice?.projectId ?? "", edit: invoice?.id ?? "" } });
   const buttons: { label: string; step: Step; variant: "accent" | "tinted"; onPress?: () => void }[] = actions
     ? [
         ...(actions.canEdit ? [{ label: "Edit", step: "idle" as const, variant: "tinted" as const, onPress: () => router.push({ pathname: "/invoice-new/[projectId]", params: { projectId: invoice?.projectId ?? "", edit: invoice?.id ?? "" } }) }] : []),
+        ...(actions.canEditSchedule ? [{ label: "Edit", step: "idle" as const, variant: "tinted" as const, onPress: reviseSchedule }] : []),
         ...(actions.canDelete ? [{ label: "Delete", step: "deleting" as const, variant: "tinted" as const }] : []),
         ...(actions.canSubmit ? [{ label: "Submit for approval", step: "submitting" as const, variant: "accent" as const }] : []),
         ...(actions.canVoid ? [{ label: "Void", step: "voiding" as const, variant: "tinted" as const }] : []),
         ...(actions.canRevise ? [{ label: "Revise & resubmit", step: "idle" as const, variant: "accent" as const, onPress: revise }] : []),
+        ...(actions.canReviseSchedule ? [{ label: "Revise & resubmit", step: "idle" as const, variant: "accent" as const, onPress: reviseSchedule }] : []),
         ...(actions.canReject ? [{ label: "Reject", step: "rejecting" as const, variant: "tinted" as const }] : []),
         ...(actions.canApprove ? [{ label: "Approve", step: "approving" as const, variant: "accent" as const }] : []),
         ...(actions.canRemoveSent ? [{ label: "Remove payment sent", step: "removingSent" as const, variant: "tinted" as const }] : []),

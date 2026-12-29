@@ -2,7 +2,7 @@ import { Stack, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 
-import { Choice } from "@/components/choice";
+import { BillingPeriod } from "@/components/billing-period";
 import { ActionBar, Group, OptionCard, StepBar, StepIntro } from "@/components/order-create-parts";
 import { ListSkeleton, LoadFailed, RowSeparator } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
@@ -15,13 +15,10 @@ import {
   type BuilderOrder,
   type InvoiceDraft,
   allTicked,
-  dayText,
   draftFromBuilder,
   markInvoicesStale,
   orderPercent,
-  parseDay,
   percentOf,
-  periodPicks,
   retainageOf,
   reviewTotals,
   saveInput,
@@ -31,7 +28,6 @@ import {
   toggleItem,
   toggleOrder,
 } from "@/lib/invoice-create";
-import { dayLabel } from "@/lib/invoice-review";
 import { readable } from "@/lib/layout";
 import { decisionFailure } from "@/lib/order-failure";
 import { formatMoney } from "@/lib/order-review";
@@ -55,8 +51,6 @@ export function InvoiceBuilderScreen({ projectId, editId }: { projectId: string;
   const [preview, setPreview] = useState<PreviewInvoiceOutput | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [startText, setStartText] = useState<string | null>(null);
-  const [endText, setEndText] = useState<string | null>(null);
 
   const edit = (change: Partial<InvoiceDraft> | ((current: InvoiceDraft) => InvoiceDraft)) => {
     if (!builder) return;
@@ -98,11 +92,6 @@ export function InvoiceBuilderScreen({ projectId, editId }: { projectId: string;
       setProblem(decisionFailure(error, "The invoice wasn't saved. Check your connection and try again."));
       setBusy(false);
     }
-  };
-
-  const setDay = (which: "periodStart" | "periodEnd", text: string) => {
-    (which === "periodStart" ? setStartText : setEndText)(text);
-    edit({ [which]: parseDay(text) });
   };
 
   const usable = !!builder && !!draft && !builder.blocker;
@@ -302,37 +291,7 @@ export function InvoiceBuilderScreen({ projectId, editId }: { projectId: string;
 
             {preview.lines.length > 0 ? (
               <>
-                <Group title="Billing period" note={draft.periodStart && draft.periodEnd ? `${dayLabel(draft.periodStart)} to ${dayLabel(draft.periodEnd)}` : "Required. Pick one or type the dates."}>
-                  <View className="flex-row flex-wrap gap-stack">
-                    {periodPicks(draft).map((pick) => (
-                      <View key={pick.label} className="min-w-[46%] flex-1">
-                        <Choice
-                          label={pick.label}
-                          selected={draft.periodStart === pick.start && draft.periodEnd === pick.end}
-                          onPress={() => {
-                            setStartText(null);
-                            setEndText(null);
-                            edit({ periodStart: pick.start, periodEnd: pick.end });
-                          }}
-                        />
-                      </View>
-                    ))}
-                  </View>
-                  <View className="flex-row gap-stack">
-                    <View className="flex-1 gap-inline">
-                      <Text variant="caption" className="font-body-medium">
-                        Period start
-                      </Text>
-                      <Input className="bg-card" accessibilityLabel="Period start" placeholder="Month/day/year" keyboardType="numbers-and-punctuation" value={startText ?? dayText(draft.periodStart)} onChangeText={(value) => setDay("periodStart", value)} />
-                    </View>
-                    <View className="flex-1 gap-inline">
-                      <Text variant="caption" className="font-body-medium">
-                        Period end
-                      </Text>
-                      <Input className="bg-card" accessibilityLabel="Period end" placeholder="Month/day/year" keyboardType="numbers-and-punctuation" value={endText ?? dayText(draft.periodEnd)} onChangeText={(value) => setDay("periodEnd", value)} />
-                    </View>
-                  </View>
-                </Group>
+                <BillingPeriod start={draft.periodStart} end={draft.periodEnd} onChange={(periodStart, periodEnd) => edit({ periodStart, periodEnd })} />
 
                 <Group title="Retainage">
                   <View className="flex-row items-center gap-item">

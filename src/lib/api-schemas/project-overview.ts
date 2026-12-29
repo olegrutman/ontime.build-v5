@@ -173,7 +173,7 @@ const WARNING_TONE = { red: "red", yellow: "amber", blue: "neutral" } as const;
 const FIELD_KEY: Record<string, string> = { "Action Needed": "field-blocker", Review: "field-review", Submit: "field-draft", "New report": "field-missing" };
 
 // Screens added after the first version; a version that has one opens it instead of the website.
-const APP_SCREEN: Record<string, string> = { "change-orders": "orders", "purchase-orders": "purchase-orders", "daily-reports": "field-reports", reports: "reports", rfis: "rfis", team: "team", setup: "project-info" };
+const APP_SCREEN: Record<string, string> = { "change-orders": "orders", "purchase-orders": "purchase-orders", "daily-reports": "field-reports", reports: "reports", rfis: "rfis", team: "team", setup: "project-info", sov: "sov" };
 
 /** Field Report flags first, then the company's own, each pointed at the screen that handles it. */
 export function overviewAttention(
