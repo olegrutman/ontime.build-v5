@@ -258,3 +258,5 @@
 - [x] Phone invoice review: invoices open in the app (Today and a per-project Invoices list); approve or reject a whole invoice, record payment sent, confirm payment received, remove your own payment entry with a reason. 9 rule tests + 7 phone tests pass; checked in Quick view signed in as the owner on real invoices with every save stubbed, light and dark. No real invoice was approved, rejected or paid; not checked on a phone.
 - [ ] Phone app: project invitations (accept/decline), sending an approved crew order to the General Contractor, rejecting only some invoice lines — still on the website.
 - [ ] Phone app next slices: supplier material workflows (purchase orders, returns), then Field Reports and project numbers.
+- [x] Phone Field Report photos: Take photo / Choose photos on a draft report, shrunk on the phone and saved where the website keeps them; remove asks first. Added, removed and read back on a temporary draft in Quick view (light and dark), then deleted; 3,067 tests pass. Not tried with a real camera on a phone; the iPhone app needs a rebuild before the camera works there.
+

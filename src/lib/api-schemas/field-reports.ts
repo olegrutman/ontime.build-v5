@@ -1,5 +1,6 @@
 import { z } from "zod/v4";
 
+import { fieldPhotoValidationError } from "@/lib/fieldReportPhotos";
 import { FIELD_MANUAL_KINDS } from "@/lib/fieldReportView";
 
 /** The phone's Field Report screens: a project's register and one report, as the website shows them. No price is ever read. */
@@ -95,7 +96,8 @@ export const FieldReportDetail = z.object({
   // What the crew wrote or said; only the report's own companies get it.
   source: z.object({ text: z.string().nullable(), transcript: z.string().nullable(), hasVoiceNote: z.boolean() }).nullable(),
   // Links expire after an hour.
-  photos: z.array(z.object({ id: z.uuid(), url: z.string(), caption: z.string().nullable() })),
+  // canRemove: the person who added it may take it off their company's draft.
+  photos: z.array(z.object({ id: z.uuid(), url: z.string(), caption: z.string().nullable(), canRemove: z.boolean().optional() })),
   summary: z.object({ released: z.number(), total: z.number(), note: z.string() }),
   url: z.string(),
 });
@@ -112,6 +114,9 @@ export const FieldReportItemInput = z.object({
   quantity: z.number().nonnegative().max(100000).optional(),
   unit: z.string().trim().max(20).optional(),
 });
+
+// One photo as base64 image data (no "data:" prefix); the phone shrinks it first.
+export const FieldReportPhotoInput = z.object({ id: z.string(), image: z.string().min(1).max(14_000_000), type: z.string().max(40) });
 
 export const FieldItemDecisionInput = z.object({
   id: z.string(),
@@ -142,4 +147,13 @@ export function fieldSubmitBlocker(itemCount: number): string | null {
 /** Why there is nothing to sort; null when there is. */
 export function fieldSortProblem(text: string, hasVoiceNote: boolean): string | null {
   return !text.trim() && !hasVoiceNote ? "Type an update first." : null;
+}
+
+export const FIELD_PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+/** Why a photo can't be attached; null when it can. The size limit is the website's. */
+export function fieldPhotoProblem(type: string, bytes: number): string | null {
+  if (!FIELD_PHOTO_TYPES[type]) return "Choose a JPEG, PNG or WebP photo.";
+  if (bytes <= 0) return "This photo is empty. Try another one.";
+  return fieldPhotoValidationError({ type, size: bytes });
 }

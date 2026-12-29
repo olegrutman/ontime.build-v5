@@ -224,6 +224,7 @@ export interface AddFieldReportItemOutput {
     id: string;
     url: string;
     caption: string | null;
+    canRemove?: boolean;
   }[];
   summary: {
     released: number;
@@ -236,6 +237,99 @@ export interface AddFieldReportItemOutput {
 export function addFieldReportItem(input: AddFieldReportItemInput): Promise<AddFieldReportItemOutput> {
   const { id, ...rest } = input;
   return api.post<AddFieldReportItemOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}/items`, rest);
+}
+
+export interface AddFieldReportPhotoInput {
+  id: string;
+  image: string;
+  type: string;
+}
+export interface AddFieldReportPhotoOutput {
+  id: string;
+  projectId: string;
+  projectName: string;
+  date: string;
+  number: string;
+  crew: string;
+  reviewer: string;
+  status: string;
+  stats: {
+    value: string;
+    label: string;
+  }[];
+  draft: {
+    text: string;
+    kinds: {
+      key: string;
+      label: string;
+    }[];
+    hasVoiceNote: boolean;
+    submitBlocker: string | null;
+  } | null;
+  canReview: boolean;
+  items: {
+    id: string;
+    kind: string;
+    kindLabel: string;
+    description: string;
+    status: string;
+    statusLabel: string;
+    meta: string | null;
+    location: string | null;
+    quantity: number | null;
+    unit: string | null;
+    product: string | null;
+    holdReason: string | null;
+    canDecide: boolean;
+    canRemove: boolean;
+    orderId: string | null;
+    purchaseOrderId: string | null;
+  }[];
+  lanes: {
+    key: string;
+    title: string;
+    description: string;
+    items: {
+      id: string;
+      kind: string;
+      kindLabel: string;
+      description: string;
+      status: string;
+      statusLabel: string;
+      meta: string | null;
+      location: string | null;
+      quantity: number | null;
+      unit: string | null;
+      product: string | null;
+      holdReason: string | null;
+      canDecide: boolean;
+      canRemove: boolean;
+      orderId: string | null;
+      purchaseOrderId: string | null;
+    }[];
+  }[];
+  source: {
+    text: string | null;
+    transcript: string | null;
+    hasVoiceNote: boolean;
+  } | null;
+  photos: {
+    id: string;
+    url: string;
+    caption: string | null;
+    canRemove?: boolean;
+  }[];
+  summary: {
+    released: number;
+    total: number;
+    note: string;
+  };
+  url: string;
+}
+/** Attaches one jobsite photo to the reporting company's own draft. */
+export function addFieldReportPhoto(input: AddFieldReportPhotoInput): Promise<AddFieldReportPhotoOutput> {
+  const { id, ...rest } = input;
+  return api.post<AddFieldReportPhotoOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}/photos`, rest);
 }
 
 export interface AddOrderEquipmentInput {
@@ -1455,6 +1549,7 @@ export interface DecideFieldReportItemOutput {
     id: string;
     url: string;
     caption: string | null;
+    canRemove?: boolean;
   }[];
   summary: {
     released: number;
@@ -1775,6 +1870,7 @@ export interface GetFieldReportOutput {
     id: string;
     url: string;
     caption: string | null;
+    canRemove?: boolean;
   }[];
   summary: {
     released: number;
@@ -3235,6 +3331,7 @@ export interface RemoveFieldReportItemOutput {
     id: string;
     url: string;
     caption: string | null;
+    canRemove?: boolean;
   }[];
   summary: {
     released: number;
@@ -3247,6 +3344,97 @@ export interface RemoveFieldReportItemOutput {
 export function removeFieldReportItem(input: RemoveFieldReportItemInput): Promise<RemoveFieldReportItemOutput> {
   const { id, ...rest } = input;
   return api.delete<RemoveFieldReportItemOutput>(`/api/public/field-report-items/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface RemoveFieldReportPhotoInput {
+  id: string;
+}
+export interface RemoveFieldReportPhotoOutput {
+  id: string;
+  projectId: string;
+  projectName: string;
+  date: string;
+  number: string;
+  crew: string;
+  reviewer: string;
+  status: string;
+  stats: {
+    value: string;
+    label: string;
+  }[];
+  draft: {
+    text: string;
+    kinds: {
+      key: string;
+      label: string;
+    }[];
+    hasVoiceNote: boolean;
+    submitBlocker: string | null;
+  } | null;
+  canReview: boolean;
+  items: {
+    id: string;
+    kind: string;
+    kindLabel: string;
+    description: string;
+    status: string;
+    statusLabel: string;
+    meta: string | null;
+    location: string | null;
+    quantity: number | null;
+    unit: string | null;
+    product: string | null;
+    holdReason: string | null;
+    canDecide: boolean;
+    canRemove: boolean;
+    orderId: string | null;
+    purchaseOrderId: string | null;
+  }[];
+  lanes: {
+    key: string;
+    title: string;
+    description: string;
+    items: {
+      id: string;
+      kind: string;
+      kindLabel: string;
+      description: string;
+      status: string;
+      statusLabel: string;
+      meta: string | null;
+      location: string | null;
+      quantity: number | null;
+      unit: string | null;
+      product: string | null;
+      holdReason: string | null;
+      canDecide: boolean;
+      canRemove: boolean;
+      orderId: string | null;
+      purchaseOrderId: string | null;
+    }[];
+  }[];
+  source: {
+    text: string | null;
+    transcript: string | null;
+    hasVoiceNote: boolean;
+  } | null;
+  photos: {
+    id: string;
+    url: string;
+    caption: string | null;
+    canRemove?: boolean;
+  }[];
+  summary: {
+    released: number;
+    total: number;
+    note: string;
+  };
+  url: string;
+}
+/** Takes a photo off the reporting company's own draft; only the person who added it can. */
+export function removeFieldReportPhoto(input: RemoveFieldReportPhotoInput): Promise<RemoveFieldReportPhotoOutput> {
+  const { id, ...rest } = input;
+  return api.delete<RemoveFieldReportPhotoOutput>(`/api/public/field-report-photos/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface RemoveInvoicePaymentInput {
@@ -4280,6 +4468,7 @@ export interface SaveFieldReportTextOutput {
     id: string;
     url: string;
     caption: string | null;
+    canRemove?: boolean;
   }[];
   summary: {
     released: number;
@@ -5060,6 +5249,7 @@ export interface SortFieldReportOutput {
       id: string;
       url: string;
       caption: string | null;
+      canRemove?: boolean;
     }[];
     summary: {
       released: number;
@@ -5180,6 +5370,7 @@ export interface SubmitFieldReportOutput {
     id: string;
     url: string;
     caption: string | null;
+    canRemove?: boolean;
   }[];
   summary: {
     released: number;

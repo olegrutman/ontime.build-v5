@@ -14,18 +14,21 @@ import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import {
   addFieldReportItem,
+  addFieldReportPhoto,
   decideFieldReportItem,
   deleteFieldReportDraft,
   getFieldReport,
   removeFieldReportItem,
+  removeFieldReportPhoto,
   saveFieldReportText,
   sortFieldReport,
   submitFieldReport,
 } from "@/lib/api.gen";
-import { emptyItemDraft, type FieldItem, type FieldReport, holdProblem, type ItemDraft, itemDraftInput, itemDraftProblem, itemTone, reportDay, reportTone, restorable } from "@/lib/field-reports";
+import { emptyItemDraft, type FieldItem, type FieldPhoto, type FieldReport, holdProblem, type ItemDraft, itemDraftInput, itemDraftProblem, itemTone, photoBatchResult, photoProgress, reportDay, reportTone, restorable } from "@/lib/field-reports";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { decisionFailure } from "@/lib/order-failure";
+import { photosAvailable, pickPhotos, preparePhoto } from "@/lib/photos";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 import { cn } from "@/lib/utils";
@@ -190,6 +193,10 @@ export function FieldReportScreen({ id }: { id: string }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [entryProblem, setEntryProblem] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<"submit" | "delete" | null>(null);
+  const [photoWork, setPhotoWork] = useState<{ done: number; total: number } | null>(null);
+  const [photoProblem, setPhotoProblem] = useState<string | null>(null);
+  const [removingPhoto, setRemovingPhoto] = useState<string | null>(null);
+  const [busyPhoto, setBusyPhoto] = useState(false);
   useEffect(() => setEntryProblem(null), [entry]);
   useEffect(() => setProblem(null), [typed]);
 
@@ -254,6 +261,53 @@ export function FieldReportScreen({ id }: { id: string }) {
       setItemProblem({ id: item.id, text: decisionFailure(error, "It wasn't removed. Check your connection and try again.") });
     } finally {
       setBusyItem(null);
+    }
+  };
+
+  const addPhotos = async (from: "camera" | "library") => {
+    if (photoWork || busyPhoto) return;
+    setPhotoProblem(null);
+    setRemovingPhoto(null);
+    let picked;
+    try {
+      picked = await pickPhotos(from);
+    } catch {
+      return setPhotoProblem(from === "camera" ? "The camera couldn't be opened. Try again, or choose photos you already took." : "Your photos couldn't be opened. Try again.");
+    }
+    if (picked.problem) return setPhotoProblem(picked.problem);
+    if (picked.photos.length === 0) return;
+    let added = 0;
+    let lastError: unknown = null;
+    for (const [index, photo] of picked.photos.entries()) {
+      setPhotoWork({ done: index, total: picked.photos.length });
+      try {
+        show(await addFieldReportPhoto({ id, image: await preparePhoto(photo), type: "image/jpeg" }));
+        added += 1;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    setPhotoWork(null);
+    const result = photoBatchResult(added, picked.photos.length - added);
+    if (result.toast) {
+      success();
+      toast.show({ message: result.toast, symbol: "checkmark" });
+    }
+    if (result.problem) setPhotoProblem(picked.photos.length === 1 ? decisionFailure(lastError, result.problem) : result.problem);
+  };
+
+  const removePhoto = async (photo: FieldPhoto) => {
+    if (busyPhoto || photoWork) return;
+    setBusyPhoto(true);
+    setPhotoProblem(null);
+    try {
+      show(await removeFieldReportPhoto({ id: photo.id }));
+      setRemovingPhoto(null);
+      toast.show({ message: "Photo removed", symbol: "trash" });
+    } catch (error) {
+      setPhotoProblem(decisionFailure(error, "The photo wasn't removed. Check your connection and try again."));
+    } finally {
+      setBusyPhoto(false);
     }
   };
 
@@ -492,25 +546,94 @@ export function FieldReportScreen({ id }: { id: string }) {
                 <Text variant="caption" className="font-body-semibold uppercase tracking-wide">
                   {`Field photos · ${report.photos.length}`}
                 </Text>
+                {draft ? <Text className="text-[15px] leading-[20px] text-muted-foreground">Add jobsite photos to send with this report.</Text> : null}
                 {report.photos.length > 0 ? (
                   <View className="flex-row flex-wrap gap-stack">
                     {report.photos.map((photo, index) => (
-                      <Pressable
-                        key={photo.id}
-                        accessibilityRole="button"
-                        accessibilityLabel={photo.caption ?? `Field photo ${index + 1} of ${report.photos.length}`}
-                        accessibilityHint="Opens the photo full size"
-                        onPress={() => void WebBrowser.openBrowserAsync(photo.url)}
-                        className="aspect-square w-[31%] overflow-hidden rounded-control bg-muted active:opacity-80"
-                      >
-                        <Image source={{ uri: photo.url }} style={{ width: "100%", height: "100%" }} contentFit="cover" transition={150} />
-                      </Pressable>
+                      <View key={photo.id} className="w-[31%] gap-inline">
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={photo.caption ?? `Field photo ${index + 1} of ${report.photos.length}`}
+                          accessibilityHint="Opens the photo full size"
+                          onPress={() => void WebBrowser.openBrowserAsync(photo.url)}
+                          className={cn("aspect-square w-full overflow-hidden rounded-control bg-muted active:opacity-80", removingPhoto === photo.id ? "border-2 border-destructive" : "")}
+                        >
+                          <Image source={{ uri: photo.url }} style={{ width: "100%", height: "100%" }} contentFit="cover" transition={150} />
+                        </Pressable>
+                        {photo.canRemove ? (
+                          <Button
+                            variant="ghost"
+                            className="px-0"
+                            accessibilityLabel={`Remove field photo ${index + 1} of ${report.photos.length}`}
+                            onPress={() => {
+                              setPhotoProblem(null);
+                              setRemovingPhoto(photo.id);
+                            }}
+                          >
+                            Remove
+                          </Button>
+                        ) : null}
+                      </View>
                     ))}
                   </View>
                 ) : (
-                  <Text className="text-muted-foreground">No photos attached.</Text>
+                  <Text className="text-muted-foreground">{draft ? "No photos yet." : "No photos attached."}</Text>
                 )}
-                {draft ? <Text variant="caption">Photos, voice notes and exact material requests are added on the website for now.</Text> : null}
+                {draft && removingPhoto && report.photos.some((photo) => photo.id === removingPhoto) ? (
+                  <View className="gap-stack rounded-card bg-card p-inset">
+                    <Text className="font-body-semibold">Remove this photo from the report?</Text>
+                    <Text className="text-[15px] leading-[20px] text-muted-foreground">It can't be put back; you would have to add it again.</Text>
+                    {busyPhoto ? (
+                      <View accessibilityLabel="Removing the photo" className="min-h-[44px] items-center justify-center">
+                        <ActivityIndicator color={colors.mutedForeground} />
+                      </View>
+                    ) : (
+                      <View className="flex-row items-center gap-stack">
+                        <Button variant="ghost" className="min-w-[96px]" onPress={() => setRemovingPhoto(null)}>
+                          Keep photo
+                        </Button>
+                        <Button
+                          variant="default"
+                          className="flex-1"
+                          onPress={() => {
+                            const photo = report.photos.find((entry) => entry.id === removingPhoto);
+                            if (photo) void removePhoto(photo);
+                          }}
+                        >
+                          Remove photo
+                        </Button>
+                      </View>
+                    )}
+                  </View>
+                ) : null}
+                {photoProblem ? (
+                  <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-destructive">
+                    {photoProblem}
+                  </Text>
+                ) : null}
+                {draft && photoWork ? (
+                  <View accessibilityLabel={photoProgress(photoWork.done, photoWork.total)} className="min-h-[44px] flex-row items-center justify-center gap-stack">
+                    <ActivityIndicator color={colors.mutedForeground} />
+                    <Text className="text-muted-foreground">{photoProgress(photoWork.done, photoWork.total)}</Text>
+                  </View>
+                ) : draft && photosAvailable ? (
+                  <View className="flex-row flex-wrap gap-stack">
+                    <Button variant="tinted" className="min-w-[45%] flex-1" onPress={() => void addPhotos("camera")}>
+                      Take photo
+                    </Button>
+                    <Button variant="tinted" className="min-w-[45%] flex-1" onPress={() => void addPhotos("library")}>
+                      Choose photos
+                    </Button>
+                  </View>
+                ) : draft ? (
+                  <View className="gap-inline">
+                    <Button variant="tinted" disabled accessibilityState={{ disabled: true }} className="opacity-50">
+                      Take photo
+                    </Button>
+                    <Text variant="caption">Photos need the latest version of the app. Update Ontime.Build, or add photos on the website.</Text>
+                  </View>
+                ) : null}
+                {draft ? <Text variant="caption">Voice notes and exact material requests are added on the website for now.</Text> : null}
               </View>
               {!draft ? (
                 <View className="gap-inline rounded-card bg-card p-inset">

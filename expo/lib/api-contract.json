@@ -1176,6 +1176,567 @@
                       "type": "null"
                     }
                   ]
+                },
+                "canRemove": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "url",
+                "caption"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "released": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "released",
+              "total",
+              "note"
+            ],
+            "additionalProperties": false
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "projectName",
+          "date",
+          "number",
+          "crew",
+          "reviewer",
+          "status",
+          "stats",
+          "draft",
+          "canReview",
+          "items",
+          "lanes",
+          "source",
+          "photos",
+          "summary",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "addFieldReportPhoto",
+      "method": "POST",
+      "path": "/api/public/field-reports/$id/photos",
+      "file": "src/routes/api/public/field-reports.$id.photos.ts",
+      "summary": "Attaches one jobsite photo to the reporting company's own draft.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 14000000
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "id",
+          "image",
+          "type"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "crew": {
+            "type": "string"
+          },
+          "reviewer": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "stats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "kinds": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "hasVoiceNote": {
+                    "type": "boolean"
+                  },
+                  "submitBlocker": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "text",
+                  "kinds",
+                  "hasVoiceNote",
+                  "submitBlocker"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canReview": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "kindLabel": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "statusLabel": {
+                  "type": "string"
+                },
+                "meta": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "location": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quantity": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "product": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "holdReason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "canDecide": {
+                  "type": "boolean"
+                },
+                "canRemove": {
+                  "type": "boolean"
+                },
+                "orderId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "purchaseOrderId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "kindLabel",
+                "description",
+                "status",
+                "statusLabel",
+                "meta",
+                "location",
+                "quantity",
+                "unit",
+                "product",
+                "holdReason",
+                "canDecide",
+                "canRemove",
+                "orderId",
+                "purchaseOrderId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "lanes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "kindLabel": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "statusLabel": {
+                        "type": "string"
+                      },
+                      "meta": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "location": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "quantity": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "unit": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "product": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "holdReason": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "canDecide": {
+                        "type": "boolean"
+                      },
+                      "canRemove": {
+                        "type": "boolean"
+                      },
+                      "orderId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "purchaseOrderId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "kindLabel",
+                      "description",
+                      "status",
+                      "statusLabel",
+                      "meta",
+                      "location",
+                      "quantity",
+                      "unit",
+                      "product",
+                      "holdReason",
+                      "canDecide",
+                      "canRemove",
+                      "orderId",
+                      "purchaseOrderId"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "description",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "transcript": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "hasVoiceNote": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "text",
+                  "transcript",
+                  "hasVoiceNote"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "caption": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "canRemove": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -8843,6 +9404,9 @@
                       "type": "null"
                     }
                   ]
+                },
+                "canRemove": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -10824,6 +11388,9 @@
                       "type": "null"
                     }
                   ]
+                },
+                "canRemove": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -19256,6 +19823,556 @@
                       "type": "null"
                     }
                   ]
+                },
+                "canRemove": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "url",
+                "caption"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "released": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "released",
+              "total",
+              "note"
+            ],
+            "additionalProperties": false
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "projectName",
+          "date",
+          "number",
+          "crew",
+          "reviewer",
+          "status",
+          "stats",
+          "draft",
+          "canReview",
+          "items",
+          "lanes",
+          "source",
+          "photos",
+          "summary",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removeFieldReportPhoto",
+      "method": "DELETE",
+      "path": "/api/public/field-report-photos/$id",
+      "file": "src/routes/api/public/field-report-photos.$id.ts",
+      "summary": "Takes a photo off the reporting company's own draft; only the person who added it can.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "crew": {
+            "type": "string"
+          },
+          "reviewer": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "stats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "kinds": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "hasVoiceNote": {
+                    "type": "boolean"
+                  },
+                  "submitBlocker": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "text",
+                  "kinds",
+                  "hasVoiceNote",
+                  "submitBlocker"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canReview": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "kindLabel": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "statusLabel": {
+                  "type": "string"
+                },
+                "meta": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "location": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quantity": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "product": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "holdReason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "canDecide": {
+                  "type": "boolean"
+                },
+                "canRemove": {
+                  "type": "boolean"
+                },
+                "orderId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "purchaseOrderId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "kindLabel",
+                "description",
+                "status",
+                "statusLabel",
+                "meta",
+                "location",
+                "quantity",
+                "unit",
+                "product",
+                "holdReason",
+                "canDecide",
+                "canRemove",
+                "orderId",
+                "purchaseOrderId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "lanes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "kindLabel": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "statusLabel": {
+                        "type": "string"
+                      },
+                      "meta": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "location": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "quantity": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "unit": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "product": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "holdReason": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "canDecide": {
+                        "type": "boolean"
+                      },
+                      "canRemove": {
+                        "type": "boolean"
+                      },
+                      "orderId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "purchaseOrderId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "kindLabel",
+                      "description",
+                      "status",
+                      "statusLabel",
+                      "meta",
+                      "location",
+                      "quantity",
+                      "unit",
+                      "product",
+                      "holdReason",
+                      "canDecide",
+                      "canRemove",
+                      "orderId",
+                      "purchaseOrderId"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "description",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "transcript": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "hasVoiceNote": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "text",
+                  "transcript",
+                  "hasVoiceNote"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "caption": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "canRemove": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -26078,6 +27195,9 @@
                       "type": "null"
                     }
                   ]
+                },
+                "canRemove": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -31100,6 +32220,9 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "canRemove": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -31744,6 +32867,9 @@
                       "type": "null"
                     }
                   ]
+                },
+                "canRemove": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -35948,7 +37074,7 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/alerts.ts": "sha256:2a1d819e3ee80970faa92579062b13f5974766c5c48d3ddf58cad685080cf179",
-    "src/lib/api-schemas/field-reports.ts": "sha256:d317d709e29440c7e70f0e414115164cafdd9c723ffc58f41793b1b0cc8cda06",
+    "src/lib/api-schemas/field-reports.ts": "sha256:59b750789bd06ded3927bab1ed51a6c7c2a900fd7bd584a372b154563ce6e418",
     "src/lib/api-schemas/home.ts": "sha256:0258f79b0e8d02c6a23bef540b709bae8b3c6d742aac250f9ffe6a43814fd2e6",
     "src/lib/api-schemas/invitations.ts": "sha256:b87705042c27e7eec6843185450806b4a261e31bed3f5780f5d2aa6e2d35afb5",
     "src/lib/api-schemas/invoices.ts": "sha256:dc6e87f303d2c235a32ea631ab358fbc5075dc2a44d39442a584112b2d20cd9b",
@@ -36003,6 +37129,7 @@
     "src/lib/fieldMaterialRequests.ts": "sha256:59b3e18375f90e517be59a31353e65490fcd71c15bbe43549a498f1904d67d1d",
     "src/lib/fieldOperations.ts": "sha256:6b7db430cb46c6adc99e4151b3b673cdfb3dbb9449ea3b89ca5058a68f7a0b6e",
     "src/lib/fieldReportDelete.server.ts": "sha256:ad92bdb9d5e2481238d8ef5d173fd5d053da1aebc8cd584f8d98e482065e979c",
+    "src/lib/fieldReportPhotos.ts": "sha256:031d8e0500df80755f00f9752024f569bd0f8f8782ef671cba73d31b3cdae0d2",
     "src/lib/fieldReportView.ts": "sha256:52ace248f9764325e68d7ac59e618ef9eb635fd55743558dc8f51b72b78336c0",
     "src/lib/fieldReportsData.ts": "sha256:c68867267a83e56fbe0365e9d09db10c444d59aae4537e86fa38e6c506542de8",
     "src/lib/fixedWork.ts": "sha256:99c0515f86fdf9e39fffa742e84d5c40d24ed2caff329c27d148decda2724b1f",
@@ -36019,7 +37146,7 @@
     "src/lib/omitUndefined.ts": "sha256:2c9122adfbdb1678ac9430e55340cec5539fafad5cf321cab3498dc8e6ef1358",
     "src/lib/overviewWarnings.ts": "sha256:abc7ca820b375e3c221f09c1dd0422794a3b96d856346b99fddc6d13fa2ab582",
     "src/lib/ownerContract.ts": "sha256:e50ae4060638eed1a9db8feb27124678d73849bf955f88cfaff3a480520b5902",
-    "src/lib/phone-field-reports.server.ts": "sha256:57406560f833962878191c5538c654ce03e649f95ba8ceed1d0dd098595f5635",
+    "src/lib/phone-field-reports.server.ts": "sha256:ff15b95a637e2619b5eec8827bfa11158fffef3f186397aac5d12d1be0101bf0",
     "src/lib/phone-home.server.ts": "sha256:563ddf78152f5f7c94380457e1866758fde46ed29e2b1ba811ac105a2ac78418",
     "src/lib/phone-invitations.server.ts": "sha256:a7e3f1c0298861c78b3c0a88855935f74d6659643c7c26b6fb13bad3a8a8162f",
     "src/lib/phone-invoices.server.ts": "sha256:3bd72aef5d668413aafe7b31620a4ee08acc945069b728ee24e94b384bb18f22",
@@ -36053,7 +37180,9 @@
     "src/routes/api/public/alerts.$id.read.ts": "sha256:a52d7f7a5e918162ca83efb1c1f7aacf3d1a158dca0d0de4e0620def39a86bde",
     "src/routes/api/public/alerts.ts": "sha256:531085d5b7da0ff9873aa18cb1273ebe16ec55b409a5d8d4f08217adc9af5ef9",
     "src/routes/api/public/field-report-items.$id.ts": "sha256:024c4f98a30add3dfb5fbfd2a3c7c525810fb68f4c1f3a13759458c1dd1a652a",
+    "src/routes/api/public/field-report-photos.$id.ts": "sha256:80cc78ba4273af8966791df00e6d655b83852325c0cfe68654fcca9ab1c32ef9",
     "src/routes/api/public/field-reports.$id.items.ts": "sha256:bfb6f001a189c50d6f34458be93a4ebb33052dac7ae88bff92d179524c864f3b",
+    "src/routes/api/public/field-reports.$id.photos.ts": "sha256:6482d7ccb06625b05738eca70c4d8a4904ca37f71f283219f0b91aef11fb1141",
     "src/routes/api/public/field-reports.$id.sort.ts": "sha256:2658506104be5d2839724e0ae889ca92bbf05dbe12f228275e9d3358b83ca8c3",
     "src/routes/api/public/field-reports.$id.submit.ts": "sha256:c9b6453718c908b761b886fb4425ab2e0ef84f654a8e5bb592ef14fe89ed370b",
     "src/routes/api/public/field-reports.$id.ts": "sha256:51730f52c55ee496e8b4d6380f1ccf753d9474e70b13386a79be3df0be991cc2",

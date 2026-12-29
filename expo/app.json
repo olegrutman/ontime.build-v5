@@ -29,7 +29,15 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Ontime.Build uses the camera so you can take jobsite photos and attach them to your Field Report.",
+          "photosPermission": "Ontime.Build opens your photo library so you can attach jobsite photos you already took to your Field Report.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "android": {
       "package": "app.ontimebuildv5.t78wkt"

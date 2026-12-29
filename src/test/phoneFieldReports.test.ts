@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { fieldDecisionProblem, fieldItemProblem, fieldSortProblem, fieldSubmitBlocker } from "@/lib/api-schemas/field-reports";
+import { fieldDecisionProblem, fieldItemProblem, fieldPhotoProblem, fieldSortProblem, fieldSubmitBlocker } from "@/lib/api-schemas/field-reports";
 import {
   buildFieldRegister,
   fieldItemMeta,
@@ -104,5 +104,14 @@ describe("phone Field Report saves", () => {
     expect(fieldSubmitBlocker(1)).toBeNull();
     expect(fieldSortProblem("  ", false)).toBe("Type an update first.");
     expect(fieldSortProblem("", true)).toBeNull();
+  });
+
+  it("accepts jobsite photos up to the website's 10 MB limit and nothing that isn't a photo", () => {
+    expect(fieldPhotoProblem("image/jpeg", 400_000)).toBeNull();
+    expect(fieldPhotoProblem("image/png", 10 * 1024 * 1024)).toBeNull();
+    expect(fieldPhotoProblem("image/jpeg", 10 * 1024 * 1024 + 1)).toBe("Each photo must be 10 MB or smaller.");
+    expect(fieldPhotoProblem("application/pdf", 1000)).toBe("Choose a JPEG, PNG or WebP photo.");
+    expect(fieldPhotoProblem("image/svg+xml", 1000)).toBe("Choose a JPEG, PNG or WebP photo.");
+    expect(fieldPhotoProblem("image/jpeg", 0)).toBe("This photo is empty. Try another one.");
   });
 });

@@ -4,14 +4,17 @@ import type { z } from "zod/v4";
 import type { Database } from "@/integrations/supabase/types";
 import { apiError } from "@/lib/api-route";
 import {
+  FIELD_PHOTO_TYPES,
   fieldDecisionProblem,
   fieldItemProblem,
+  fieldPhotoProblem,
   fieldSortProblem,
   fieldSubmitBlocker,
   type FieldItemDecisionInput,
   type FieldReportDetail,
   type FieldReportItem,
   type FieldReportItemInput,
+  type FieldReportPhotoInput,
   type FieldReportSorted,
   type ProjectFieldReports,
 } from "@/lib/api-schemas/field-reports";
@@ -127,6 +130,7 @@ interface Loaded {
   ownDraft: boolean;
   reviewer: boolean;
   orgIds: string[];
+  userId: string;
 }
 
 /** One report as this company may read it: its own in full, another company's by its released items only. */
@@ -145,7 +149,7 @@ async function loadReport(db: Db, userId: string, reportId: string): Promise<Loa
   const party = !!header.data && isFieldReportParty(report, me.orgIds);
   const items = party ? all : all.filter((item) => item.status === "released" || item.status === "converted");
   if (!party && items.length === 0) throw apiError(404, "Field Report not found");
-  return { report, items, party, ownDraft: party && isOwnFieldDraft(report, me.crewIds), reviewer: party && me.orgIds.includes(report.reviewer_org_id), orgIds: me.orgIds };
+  return { report, items, party, ownDraft: party && isOwnFieldDraft(report, me.crewIds), reviewer: party && me.orgIds.includes(report.reviewer_org_id), orgIds: me.orgIds, userId };
 }
 
 function itemView(item: Row, loaded: Loaded): Item {
@@ -174,7 +178,7 @@ async function detail(db: Db, loaded: Loaded, site: string): Promise<Detail> {
   const [project, companies, photos] = await Promise.all([
     db.from("projects").select("id, name").eq("id", report.project_id).maybeSingle(),
     db.from("organizations").select("id, name").in("id", [report.crew_org_id, report.reviewer_org_id]),
-    db.from("field_report_photos").select("id, storage_path, caption").eq("report_id", report.id).order("created_at", { ascending: true }),
+    db.from("field_report_photos").select("id, storage_path, caption, uploaded_by").eq("report_id", report.id).order("created_at", { ascending: true }),
   ]);
   if (project.error) throw project.error;
   if (companies.error) throw companies.error;
@@ -210,7 +214,7 @@ async function detail(db: Db, loaded: Loaded, site: string): Promise<Detail> {
     source: loaded.party && !loaded.ownDraft && (report.raw_text || report.audio_path) ? { text: report.raw_text ?? null, transcript: report.transcript ?? null, hasVoiceNote: !!report.audio_path } : null,
     photos: photos.data.flatMap((photo) => {
       const url = link.get(photo.storage_path);
-      return url ? [{ id: photo.id, url, caption: photo.caption ?? null }] : [];
+      return url ? [{ id: photo.id, url, caption: photo.caption ?? null, canRemove: loaded.ownDraft && photo.uploaded_by === loaded.userId }] : [];
     }),
     summary: {
       released: items.filter((item) => item.status === "released" || item.status === "converted").length,
@@ -268,6 +272,54 @@ export async function removeFieldReportItem(db: Db, userId: string, itemId: stri
   if (removed.error) throw refusal(removed.error);
   if (!removed.data.length) throw apiError(409, "This item was already submitted, so it can't be removed.");
   return loadFieldReport(db, userId, item.data.report_id, site);
+}
+
+function imageBytes(image: string): Uint8Array | null {
+  try {
+    const raw = atob(image.replace(/\s/g, ""));
+    const bytes = new Uint8Array(raw.length);
+    for (let index = 0; index < raw.length; index += 1) bytes[index] = raw.charCodeAt(index);
+    return bytes;
+  } catch {
+    return null;
+  }
+}
+
+/** Attaches one jobsite photo to the reporting company's own draft, stored where the website stores them. */
+export async function addFieldReportPhoto(db: Db, userId: string, input: z.infer<typeof FieldReportPhotoInput>, site: string): Promise<Detail> {
+  const bytes = imageBytes(input.image);
+  if (!bytes) throw apiError(400, "This photo couldn't be read. Try another one.");
+  const problem = fieldPhotoProblem(input.type, bytes.length);
+  if (problem) throw apiError(400, problem);
+  const loaded = await ownDraft(db, userId, input.id);
+  const id = crypto.randomUUID();
+  const path = `${loaded.report.id}/${id}.${FIELD_PHOTO_TYPES[input.type]}`;
+  const stored = await db.storage.from("field-report-photos").upload(path, bytes, { contentType: input.type, cacheControl: "3600", upsert: false });
+  if (stored.error) {
+    console.error("Field photo was not stored:", stored.error.message);
+    throw apiError(409, "The photo couldn't be added to this report.");
+  }
+  const saved = await db.from("field_report_photos").insert({ id, report_id: loaded.report.id, project_id: loaded.report.project_id, uploaded_by: userId, storage_path: path });
+  if (saved.error) {
+    await db.storage.from("field-report-photos").remove([path]);
+    throw refusal(saved.error);
+  }
+  return detail(db, loaded, site);
+}
+
+/** Takes a photo off the draft; only the person who added it can, as on the website. */
+export async function removeFieldReportPhoto(db: Db, userId: string, photoId: string, site: string): Promise<Detail> {
+  const photo = await db.from("field_report_photos").select("id, report_id, storage_path, uploaded_by").eq("id", photoId).maybeSingle();
+  if (photo.error) throw photo.error;
+  if (!photo.data) throw apiError(404, "Photo not found");
+  const loaded = await ownDraft(db, userId, photo.data.report_id);
+  if (photo.data.uploaded_by !== userId) throw apiError(403, "Only the person who added this photo can remove it.");
+  const removed = await db.from("field_report_photos").delete().eq("id", photoId).select("id");
+  if (removed.error) throw refusal(removed.error);
+  if (!removed.data.length) throw apiError(409, "This photo can no longer be removed.");
+  const cleared = await db.storage.from("field-report-photos").remove([photo.data.storage_path]);
+  if (cleared.error) console.error("Field photo file was not removed:", cleared.error.message);
+  return detail(db, loaded, site);
 }
 
 /** Saves what was typed, then has the website's sorter turn it into draft items. */

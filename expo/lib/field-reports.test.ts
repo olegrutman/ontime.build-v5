@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { emptyItemDraft, filterFieldReports, type FieldItem, type FieldReportRow, holdProblem, itemDraftInput, itemDraftProblem, itemTone, reportDay, reportTone, restorable } from "./field-reports";
+import { emptyItemDraft, filterFieldReports, type FieldItem, type FieldReportRow, holdProblem, itemDraftInput, itemDraftProblem, itemTone, photoBatchResult, photoProgress, photoResize, reportDay, reportTone, restorable } from "./field-reports";
 
 const row = (over: Partial<FieldReportRow>): FieldReportRow => ({
   id: "1", date: "2026-12-28", company: "Pacifico Builders", status: "Reviewed", title: "Siding", itemCount: 1, hours: 0, photoCount: 0, action: "Open report", yourMove: false, search: "pacifico builders 1 siding on the front wall", ...over,
@@ -53,5 +53,25 @@ describe("removing and holding", () => {
   test("holding needs a reason", () => {
     expect(holdProblem("   ")).toBe("Say why you are holding this item.");
     expect(holdProblem("Wrong area")).toBeNull();
+  });
+});
+
+describe("field report photos", () => {
+  test("a large photo shrinks to a 1600px long edge, a small one is left alone", () => {
+    expect(photoResize(4032, 3024)).toEqual({ width: 1600 });
+    expect(photoResize(3024, 4032)).toEqual({ height: 1600 });
+    expect(photoResize(1600, 1200)).toBeNull();
+    expect(photoResize(0, 0)).toBeNull();
+  });
+
+  test("progress counts the photo being sent", () => {
+    expect(photoProgress(0, 1)).toBe("Adding the photo…");
+    expect(photoProgress(1, 5)).toBe("Adding photo 2 of 5…");
+  });
+
+  test("a finished batch says what was added and what was not", () => {
+    expect(photoBatchResult(3, 0)).toEqual({ toast: "3 photos added", problem: null });
+    expect(photoBatchResult(1, 2)).toEqual({ toast: "1 photo added", problem: "2 photos weren't added. Check your connection and try again." });
+    expect(photoBatchResult(0, 1)).toEqual({ toast: null, problem: "1 photo wasn't added. Check your connection and try again." });
   });
 });

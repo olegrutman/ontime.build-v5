@@ -85,3 +85,29 @@ export function holdProblem(reason: string): string | null {
   return reason.trim() ? null : "Say why you are holding this item.";
 }
 
+
+export type FieldPhoto = FieldReport["photos"][number];
+
+/** How many photos one visit to the library can bring back. */
+export const PHOTO_BATCH_LIMIT = 10;
+const PHOTO_LONG_EDGE = 1600;
+
+/** The size to shrink a photo to so its long edge is 1600px; null when it is already that small or its size is unknown. */
+export function photoResize(width: number, height: number): { width: number } | { height: number } | null {
+  if (!(width > 0) || !(height > 0)) return null;
+  if (Math.max(width, height) <= PHOTO_LONG_EDGE) return null;
+  return width >= height ? { width: PHOTO_LONG_EDGE } : { height: PHOTO_LONG_EDGE };
+}
+
+/** "Adding photo 2 of 5…" while a batch uploads. */
+export function photoProgress(done: number, total: number): string {
+  return total <= 1 ? "Adding the photo…" : `Adding photo ${Math.min(done + 1, total)} of ${total}…`;
+}
+
+/** What to say once a batch finished: how many were added, and how many were not. */
+export function photoBatchResult(added: number, failed: number): { toast: string | null; problem: string | null } {
+  return {
+    toast: added > 0 ? `${countText(added, "photo")} added` : null,
+    problem: failed > 0 ? `${failed === 1 ? "1 photo wasn't" : `${failed} photos weren't`} added. Check your connection and try again.` : null,
+  };
+}
