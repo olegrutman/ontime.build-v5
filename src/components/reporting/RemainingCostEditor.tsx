@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { finishingCostLines, validRemainingCost, type ReportProject } from '@/lib/yearlyReporting';
+import { FINISHING_AMOUNT_PROBLEM, finishingBasisNote, finishingEntryNote, finishingMissingNote, finishingSavedNote } from '@/lib/yearlyReportView';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,7 +18,7 @@ export function RemainingCostEditor({row, orgId, end, focus, onSaved}: {row: Rep
   const cache = useQueryClient();
   const done = async () => {await cache.invalidateQueries({queryKey:['yearly-report']});onSaved?.();};
   const save = useMutation({mutationFn: async () => {
-    if (!validRemainingCost(cost) || (pending !== '' && !validRemainingCost(pending))) throw new Error('Enter nonnegative dollar amounts with up to two decimal places.');
+    if (!validRemainingCost(cost) || (pending !== '' && !validRemainingCost(pending))) throw new Error(FINISHING_AMOUNT_PROBLEM);
     const {error} = await supabase.from('report_remaining_cost_estimates').upsert({organization_id:orgId,project_id:row.id,as_of_date:end,remaining_cost:Number(cost),pending_cost:pending === '' ? null : Number(pending)});
     if(error) throw error;
   },onSuccess: done});
@@ -33,14 +34,12 @@ export function RemainingCostEditor({row, orgId, end, focus, onSaved}: {row: Rep
       <dl className="divide-y text-sm">{finishingCostLines(parts).map(line => <div key={line.key} className="flex flex-wrap justify-between gap-x-4 gap-y-1 px-3 py-2"><dt className="min-w-0 text-muted-foreground">{line.label}</dt><dd className="ml-auto font-mono">{currency.format(line.value)}</dd></div>)}
         <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 px-3 py-2 font-semibold"><dt>Calculated finishing costs</dt><dd className="ml-auto font-mono">{currency.format(row.auto_remaining_cost ?? 0)}</dd></div>
       </dl>
-      <p className="border-t px-3 py-2 text-xs text-muted-foreground">{parts.basis === 'crew_budget'
-        ? 'Your private job budget minus what you have spent through the report end date, category by category.'
-        : 'Counts what is already on record through the report end date: agreements, approved orders, approved material estimates and placed material orders. With no material estimate or order, material cost is $0. Bills you have already approved are recorded costs, not finishing costs. It cannot foresee overruns or work nobody has entered.'}</p>
-    </div> : <p className="text-sm text-muted-foreground">{row.remaining_cost == null ? 'There is not enough on record to calculate this project. A Crew needs a job budget on the project; otherwise enter your own number below.' : 'Using the number your company saved.'}</p>}
-    {saved && <p className="text-sm" data-testid="estimate-carried">Your own number is in use: <span className="font-mono font-semibold">{currency.format(row.remaining_cost ?? 0)}</span>{row.remaining_cost_as_of ? `, saved for the report ending ${row.remaining_cost_as_of}. It stays in use for other date ranges until you change it.` : '.'}</p>}
+      <p className="border-t px-3 py-2 text-xs text-muted-foreground">{finishingBasisNote(parts)}</p>
+    </div> : <p className="text-sm text-muted-foreground">{finishingMissingNote(row)}</p>}
+    {saved && <p className="text-sm" data-testid="estimate-carried">Your own number is in use: <span className="font-mono font-semibold">{currency.format(row.remaining_cost ?? 0)}</span>{finishingSavedNote(row)}</p>}
     {!open && <Button type="button" variant="outline" size="sm" className="h-auto min-h-8 whitespace-normal" onClick={()=>setOpen(true)}>Use my own number instead</Button>}
     {open && <form className="space-y-3" onSubmit={e=>{e.preventDefault();save.mutate();}}>
-      <p className="text-xs text-muted-foreground">Enter only costs still needed for the unbilled approved work, as of {end}. Leave out costs already spent. This does not change expenses or contracts.</p>
+      <p className="text-xs text-muted-foreground">{finishingEntryNote(end)}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <div><Label htmlFor={`finish-${row.id}`}>Expected remaining costs ($)</Label><Input id={`finish-${row.id}`} inputMode="decimal" autoFocus={focus==='cost'} value={cost} onChange={e=>setCost(e.target.value)} disabled={busy} /></div>
         <div><Label htmlFor={`pending-cost-${row.id}`}>Expected pending-order costs ($)</Label><Input id={`pending-cost-${row.id}`} inputMode="decimal" autoFocus={focus==='pending'} value={pending} onChange={e=>setPending(e.target.value)} disabled={busy} /><p className="mt-1 text-xs text-muted-foreground">Optional. Leave empty to use the calculated cost of pending orders when there is one.</p></div>

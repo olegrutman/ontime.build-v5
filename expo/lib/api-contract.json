@@ -18287,6 +18287,701 @@
       }
     },
     {
+      "name": "getReport",
+      "method": "GET",
+      "path": "/api/public/reports",
+      "file": "src/routes/api/public/reports.ts",
+      "summary": "The yearly report for the signed-in person's company, or for one of its projects: billed or cash, with pending orders optionally in the forecast.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "billed",
+              "cash"
+            ]
+          },
+          "pending": {
+            "type": "boolean"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "basis",
+          "pending"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "eyebrow": {
+            "type": "string"
+          },
+          "projectName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "access": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pendingSwitch": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "detail"
+            ],
+            "additionalProperties": false
+          },
+          "kpis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "subtitle": {
+                  "type": "string"
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "intro": {
+                  "type": "string"
+                },
+                "explainer": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "column": {
+                  "type": "string"
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "projectId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "negative": {
+                        "type": "boolean"
+                      },
+                      "detail": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "note": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "action": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "projectId",
+                      "name",
+                      "value",
+                      "negative",
+                      "detail",
+                      "note",
+                      "action"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "total": {
+                  "type": "string"
+                },
+                "unknownNote": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "value",
+                "subtitle",
+                "note",
+                "intro",
+                "explainer",
+                "column",
+                "rows",
+                "total",
+                "unknownNote"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "strip": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "chart": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "incomeLabel": {
+                    "type": "string"
+                  },
+                  "costsLabel": {
+                    "type": "string"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "months": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "month": {
+                          "type": "string"
+                        },
+                        "tick": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "income": {
+                          "type": "number"
+                        },
+                        "costs": {
+                          "type": "number"
+                        },
+                        "incomeText": {
+                          "type": "string"
+                        },
+                        "costsText": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "month",
+                        "tick",
+                        "name",
+                        "income",
+                        "costs",
+                        "incomeText",
+                        "costsText"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "title",
+                  "incomeLabel",
+                  "costsLabel",
+                  "max",
+                  "months"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "breakdownNote": {
+            "type": "string"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "emphasis": {
+                        "type": "boolean"
+                      },
+                      "note": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "label",
+                      "value",
+                      "emphasis",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "gapAction": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "mismatch": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "rows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "value"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "footnote": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "text",
+                        "rows",
+                        "footnote"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "details": {
+                  "type": "object",
+                  "properties": {
+                    "baselineNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "comparisons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "note": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "rows": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "title",
+                          "note",
+                          "rows"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "agreement": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "footnote": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "baselineNote",
+                    "comparisons",
+                    "agreement",
+                    "footnote"
+                  ],
+                  "additionalProperties": false
+                },
+                "finishing": {
+                  "type": "object",
+                  "properties": {
+                    "calculated": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string"
+                            },
+                            "lines": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "value"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "total": {
+                              "type": "string"
+                            },
+                            "note": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "lines",
+                            "total",
+                            "note"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "missingNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "savedNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "entryNote": {
+                      "type": "string"
+                    },
+                    "saved": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "cost": {
+                              "type": "string"
+                            },
+                            "pendingCost": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "cost",
+                            "pendingCost"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "removeLabel": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "calculated",
+                    "missingNote",
+                    "savedNote",
+                    "entryNote",
+                    "saved",
+                    "removeLabel"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "summary",
+                "gapAction",
+                "mismatch",
+                "details",
+                "finishing"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "emptyText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "howToRead": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "company",
+          "eyebrow",
+          "projectName",
+          "access",
+          "pendingSwitch",
+          "kpis",
+          "strip",
+          "chart",
+          "breakdownNote",
+          "projects",
+          "emptyText",
+          "howToRead"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getToday",
       "method": "GET",
       "path": "/api/public/today",
@@ -22534,6 +23229,41 @@
           "photos",
           "summary",
           "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removeFinishingCosts",
+      "method": "DELETE",
+      "path": "/api/public/reports/finishing-costs",
+      "file": "src/routes/api/public/reports.finishing-costs.ts",
+      "summary": "Removes the company's saved finishing-cost number for a project, so the calculation is used again.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "projectId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
         ],
         "additionalProperties": false
       }
@@ -30235,6 +30965,55 @@
           "photos",
           "summary",
           "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "saveFinishingCosts",
+      "method": "PUT",
+      "path": "/api/public/reports/finishing-costs",
+      "file": "src/routes/api/public/reports.finishing-costs.ts",
+      "summary": "Saves the company's own finishing-cost number for a project's report; it replaces the calculated one until removed.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "cost": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "pendingCost": {
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "projectId",
+          "end",
+          "cost"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
         ],
         "additionalProperties": false
       }
@@ -41109,10 +41888,11 @@
     "src/lib/api-schemas/order-create.ts": "sha256:baee85548bd3ceec0df1812284d1b83204a9aab42ac5d0ea6dc357339f0b09af",
     "src/lib/api-schemas/order-pricing.ts": "sha256:f5476341af95257ef44f1fb2ad7265eef983d9445158b746e1953092a2dbfe32",
     "src/lib/api-schemas/orders.ts": "sha256:50788ac8f67a3b792f83511251ec5fc56caa0392fd6e2272dab591646ecf595d",
-    "src/lib/api-schemas/project-overview.ts": "sha256:8842d179eb6cc7e4928b7b1a94c23765c98daf66b76768327bcce7132f72a6d2",
+    "src/lib/api-schemas/project-overview.ts": "sha256:e416169a11eb59e154721ba0a28d0af50b63d317d3ab8cc2226663c0613e140a",
     "src/lib/api-schemas/projects.ts": "sha256:a96371b565c1f9eb2d3dc6e5d19fb278474df191c80acba9c2709f836f88ce4e",
     "src/lib/api-schemas/purchase-order-create.ts": "sha256:61a8649fb1d5f5e40a802d4e0efd78735e3525cd6aae6aa626e7198ab7bed91c",
     "src/lib/api-schemas/purchase-orders.ts": "sha256:70f3eecd01826ecdcce1af2a7d77d5323e067523cd129fc2810ba965143a2c74",
+    "src/lib/api-schemas/reports.ts": "sha256:e69fd070410932da7f36941e2b4ce0915333c4ccbfc2005bfe9388614ef7ef61",
     "src/lib/api-schemas/today.ts": "sha256:cf3854850e8726907f76ca6ba9672fc8c0874aa86fba23ef5903d5a40b181250",
     "src/lib/api-site.ts": "sha256:7e1dbf2883b7688ebcc92e52472fb91399c5e6de8d3b8d3c3628ae19d3e1cd8e",
     "src/lib/canonicalKpi.ts": "sha256:3ec80b7608d48e8aa45c7f200f8e5b98f2f2049aa15f7829dee410b2d47279c4",
@@ -41186,6 +41966,7 @@
     "src/lib/phone-po-create.server.ts": "sha256:1e021dc4579ed0f6858d3459880d393d1fdf3cbe070784e48d0648f566777d44",
     "src/lib/phone-project.server.ts": "sha256:deb4bee6ca93cb3c7493f47cb1acfac76d1b618b95835314484fb6971207addc",
     "src/lib/phone-purchase-orders.server.ts": "sha256:c36920f06325765c0e41ea47fb769cb1646baea07df3aea954c7dc02e2cdeb00",
+    "src/lib/phone-reports.server.ts": "sha256:e269dd36a65408041268befa50197cb7fb8e2b2b4ceaea67288a616f714cc8b9",
     "src/lib/poQuantity.ts": "sha256:4b4121b8c41494ee522a4904ab9bbb7dc6d271bf39767a117b02a62328b3bd52",
     "src/lib/poView.ts": "sha256:bb0995585e43a313889140b0797151d6754c20d6eca8e23face3730683070b16",
     "src/lib/poWizardData.ts": "sha256:5a3d6b0c5a7fdcbc3015a9888eb7371c4d8f2765c6d2277b5df18f520a7d636b",
@@ -41204,6 +41985,9 @@
     "src/lib/tmWorkspace.ts": "sha256:04424e1cb41ec1d6934dd1211cef6d2381f4ba7248d8b52fd27714fba5eee285",
     "src/lib/typedOrderScope.ts": "sha256:165c7fb827997b83099b1daf7fc247e9fdc99a9c15b31127984061dd9b4e8c2e",
     "src/lib/woProgressBillingData.ts": "sha256:8cb06d4a79a117f696d8773aafdf32b0aa14f8860388c03cd414bbed37eaf300",
+    "src/lib/yearlyReportData.ts": "sha256:82f479b068e5e08fb54c7d5f7720d169baeb649504eea1183647770e9ac18c35",
+    "src/lib/yearlyReportView.ts": "sha256:690e225a02adb869f80712772889b21923e5c71fce8b532e048ba44acc01dedd",
+    "src/lib/yearlyReporting.ts": "sha256:727ee24986e28bb8d5c3322d10a4c334cb3da888a987ea7c7482b132b97142d6",
     "src/router.tsx": "sha256:db483dc06829d291030bb68c53ab65a9d596e8161c2cc93b6898914a2265af8c",
     "src/routes/api/public/alerts.$id.read.ts": "sha256:a52d7f7a5e918162ca83efb1c1f7aacf3d1a158dca0d0de4e0620def39a86bde",
     "src/routes/api/public/alerts.ts": "sha256:531085d5b7da0ff9873aa18cb1273ebe16ec55b409a5d8d4f08217adc9af5ef9",
@@ -41261,6 +42045,8 @@
     "src/routes/api/public/purchase-orders.$id.edit.ts": "sha256:19475cff94fd76e6adc2d64e4760e0bec48f173d5414cb5258f9173d87b0ebf0",
     "src/routes/api/public/purchase-orders.$id.pricing.ts": "sha256:00a40daf61ab24b111461fef60a7cff152db8befbf5ae6b239ea5be4926f928a",
     "src/routes/api/public/purchase-orders.$id.ts": "sha256:a7ab7fcec03a0cd1009b980177d5974af08c397341e63e0b7f23574229f74373",
+    "src/routes/api/public/reports.finishing-costs.ts": "sha256:94cf4a42ee03c8b11b6ded56242783758f82fb6faa862de83303f784e8882fd6",
+    "src/routes/api/public/reports.ts": "sha256:5bbe0a22b2da5b2469aaa3818e0782bb19e068c08f48e13e182259b19169de02",
     "src/routes/api/public/today.ts": "sha256:d86bcc514c5cafc6e8f8b6b1f20b2c48c19711c5a47d858c3870017d84b41020",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/start.ts": "sha256:84d2c640d11d27f496c05efcd5d33a8dfe23173b9283ca98f4f6c3475424a330",

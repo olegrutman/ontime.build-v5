@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { RefreshControl, ScrollView, View } from "react-native";
 
@@ -16,10 +17,11 @@ const PAGES = [
   { key: "partners", title: "Partners", detail: "Companies you work with" },
 ] as const;
 
-/** The website's side menu beyond projects: each page opens on the website until the app has its own screen for it. */
+/** The website's side menu beyond projects: Reports opens in the app; the other pages open on the website until the app has its own screens for them. */
 export function MoreScreen() {
   const padding = useTabScreenPadding();
   const colors = useThemeColors();
+  const router = useRouter();
   const { load, refreshing, refresh } = useLoad(getMe, "Couldn't load this menu. Check your connection.");
   const links = load.state === "ready" ? load.data.links : undefined;
 
@@ -42,9 +44,9 @@ export function MoreScreen() {
               <ListRow
                 title={page.title}
                 detail={page.detail}
-                opens="website"
+                opens={page.key === "reports" ? "screen" : "website"}
                 label={page.title}
-                onPress={() => void WebBrowser.openBrowserAsync(links[page.key])}
+                onPress={() => (page.key === "reports" ? router.push("/reports") : void WebBrowser.openBrowserAsync(links[page.key]))}
               />
             </View>
           ))

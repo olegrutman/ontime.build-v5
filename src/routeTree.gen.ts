@@ -54,6 +54,7 @@ import { Route as ApiPublicHomeRouteImport } from './routes/api/public/home'
 import { Route as ApiPublicInvoicesRouteImport } from './routes/api/public/invoices'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicProjectsRouteImport } from './routes/api/public/projects'
+import { Route as ApiPublicReportsRouteImport } from './routes/api/public/reports'
 import { Route as ApiPublicTodayRouteImport } from './routes/api/public/today'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ExternalCoApproveTokenRouteImport } from './routes/external/co-approve/$token'
@@ -85,6 +86,7 @@ import { Route as ApiPublicOrderDraftsIdRouteImport } from './routes/api/public/
 import { Route as ApiPublicOrdersIdRouteImport } from './routes/api/public/orders.$id'
 import { Route as ApiPublicProjectsIdRouteImport } from './routes/api/public/projects.$id'
 import { Route as ApiPublicPurchaseOrdersIdRouteImport } from './routes/api/public/purchase-orders.$id'
+import { Route as ApiPublicReportsFinishingCostsRouteImport } from './routes/api/public/reports.finishing-costs'
 import { Route as ProjectIdChangeOrdersBuilderRouteImport } from './routes/project/$id/change-orders/builder'
 import { Route as ProjectIdChangeOrdersGuidedRouteImport } from './routes/project/$id/change-orders/guided'
 import { Route as ProjectIdChangeOrdersIntakeRouteImport } from './routes/project/$id/change-orders/intake'
@@ -367,6 +369,11 @@ const ApiPublicProjectsRoute = ApiPublicProjectsRouteImport.update({
   path: '/api/public/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicReportsRoute = ApiPublicReportsRouteImport.update({
+  id: '/api/public/reports',
+  path: '/api/public/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTodayRoute = ApiPublicTodayRouteImport.update({
   id: '/api/public/today',
   path: '/api/public/today',
@@ -526,6 +533,12 @@ const ApiPublicPurchaseOrdersIdRoute =
     id: '/api/public/purchase-orders/$id',
     path: '/api/public/purchase-orders/$id',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicReportsFinishingCostsRoute =
+  ApiPublicReportsFinishingCostsRouteImport.update({
+    id: '/finishing-costs',
+    path: '/finishing-costs',
+    getParentRoute: () => ApiPublicReportsRoute,
   } as any)
 const ProjectIdChangeOrdersBuilderRoute =
   ProjectIdChangeOrdersBuilderRouteImport.update({
@@ -904,6 +917,7 @@ export interface FileRoutesByFullPath {
   '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
+  '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/external/co-approve/$token': typeof ExternalCoApproveTokenRoute
@@ -935,6 +949,7 @@ export interface FileRoutesByFullPath {
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
+  '/api/public/reports/finishing-costs': typeof ApiPublicReportsFinishingCostsRoute
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
   '/project/$id/change-orders/guided': typeof ProjectIdChangeOrdersGuidedRoute
   '/project/$id/change-orders/intake': typeof ProjectIdChangeOrdersIntakeRoute
@@ -1038,6 +1053,7 @@ export interface FileRoutesByTo {
   '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
+  '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/external/co-approve/$token': typeof ExternalCoApproveTokenRoute
@@ -1069,6 +1085,7 @@ export interface FileRoutesByTo {
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
+  '/api/public/reports/finishing-costs': typeof ApiPublicReportsFinishingCostsRoute
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
   '/project/$id/change-orders/guided': typeof ProjectIdChangeOrdersGuidedRoute
   '/project/$id/change-orders/intake': typeof ProjectIdChangeOrdersIntakeRoute
@@ -1173,6 +1190,7 @@ export interface FileRoutesById {
   '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
+  '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/external/co-approve/$token': typeof ExternalCoApproveTokenRoute
@@ -1204,6 +1222,7 @@ export interface FileRoutesById {
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
+  '/api/public/reports/finishing-costs': typeof ApiPublicReportsFinishingCostsRoute
   '/project/$id/change-orders/builder': typeof ProjectIdChangeOrdersBuilderRoute
   '/project/$id/change-orders/guided': typeof ProjectIdChangeOrdersGuidedRoute
   '/project/$id/change-orders/intake': typeof ProjectIdChangeOrdersIntakeRoute
@@ -1309,6 +1328,7 @@ export interface FileRouteTypes {
     | '/api/public/invoices'
     | '/api/public/me'
     | '/api/public/projects'
+    | '/api/public/reports'
     | '/api/public/today'
     | '/api/public/version'
     | '/external/co-approve/$token'
@@ -1340,6 +1360,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id'
     | '/api/public/projects/$id'
     | '/api/public/purchase-orders/$id'
+    | '/api/public/reports/finishing-costs'
     | '/project/$id/change-orders/builder'
     | '/project/$id/change-orders/guided'
     | '/project/$id/change-orders/intake'
@@ -1443,6 +1464,7 @@ export interface FileRouteTypes {
     | '/api/public/invoices'
     | '/api/public/me'
     | '/api/public/projects'
+    | '/api/public/reports'
     | '/api/public/today'
     | '/api/public/version'
     | '/external/co-approve/$token'
@@ -1474,6 +1496,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id'
     | '/api/public/projects/$id'
     | '/api/public/purchase-orders/$id'
+    | '/api/public/reports/finishing-costs'
     | '/project/$id/change-orders/builder'
     | '/project/$id/change-orders/guided'
     | '/project/$id/change-orders/intake'
@@ -1577,6 +1600,7 @@ export interface FileRouteTypes {
     | '/api/public/invoices'
     | '/api/public/me'
     | '/api/public/projects'
+    | '/api/public/reports'
     | '/api/public/today'
     | '/api/public/version'
     | '/external/co-approve/$token'
@@ -1608,6 +1632,7 @@ export interface FileRouteTypes {
     | '/api/public/orders/$id'
     | '/api/public/projects/$id'
     | '/api/public/purchase-orders/$id'
+    | '/api/public/reports/finishing-costs'
     | '/project/$id/change-orders/builder'
     | '/project/$id/change-orders/guided'
     | '/project/$id/change-orders/intake'
@@ -1712,6 +1737,7 @@ export interface RootRouteChildren {
   ApiPublicInvoicesRoute: typeof ApiPublicInvoicesRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicProjectsRoute: typeof ApiPublicProjectsRouteWithChildren
+  ApiPublicReportsRoute: typeof ApiPublicReportsRouteWithChildren
   ApiPublicTodayRoute: typeof ApiPublicTodayRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ExternalCoApproveTokenRoute: typeof ExternalCoApproveTokenRoute
@@ -2074,6 +2100,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/reports': {
+      id: '/api/public/reports'
+      path: '/api/public/reports'
+      fullPath: '/api/public/reports'
+      preLoaderRoute: typeof ApiPublicReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/today': {
       id: '/api/public/today'
       path: '/api/public/today'
@@ -2290,6 +2323,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/purchase-orders/$id'
       preLoaderRoute: typeof ApiPublicPurchaseOrdersIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/reports/finishing-costs': {
+      id: '/api/public/reports/finishing-costs'
+      path: '/finishing-costs'
+      fullPath: '/api/public/reports/finishing-costs'
+      preLoaderRoute: typeof ApiPublicReportsFinishingCostsRouteImport
+      parentRoute: typeof ApiPublicReportsRoute
     }
     '/project/$id/change-orders/builder': {
       id: '/project/$id/change-orders/builder'
@@ -2776,6 +2816,17 @@ const ApiPublicProjectsRouteChildren: ApiPublicProjectsRouteChildren = {
 const ApiPublicProjectsRouteWithChildren =
   ApiPublicProjectsRoute._addFileChildren(ApiPublicProjectsRouteChildren)
 
+interface ApiPublicReportsRouteChildren {
+  ApiPublicReportsFinishingCostsRoute: typeof ApiPublicReportsFinishingCostsRoute
+}
+
+const ApiPublicReportsRouteChildren: ApiPublicReportsRouteChildren = {
+  ApiPublicReportsFinishingCostsRoute: ApiPublicReportsFinishingCostsRoute,
+}
+
+const ApiPublicReportsRouteWithChildren =
+  ApiPublicReportsRoute._addFileChildren(ApiPublicReportsRouteChildren)
+
 interface ApiPublicFieldReportsIdRouteChildren {
   ApiPublicFieldReportsIdCatalogRoute: typeof ApiPublicFieldReportsIdCatalogRoute
   ApiPublicFieldReportsIdItemsRoute: typeof ApiPublicFieldReportsIdItemsRoute
@@ -2970,6 +3021,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicInvoicesRoute: ApiPublicInvoicesRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicProjectsRoute: ApiPublicProjectsRouteWithChildren,
+  ApiPublicReportsRoute: ApiPublicReportsRouteWithChildren,
   ApiPublicTodayRoute: ApiPublicTodayRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ExternalCoApproveTokenRoute: ExternalCoApproveTokenRoute,

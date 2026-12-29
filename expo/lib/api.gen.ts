@@ -3060,6 +3060,131 @@ export function getPurchaseOrderPacks(input: GetPurchaseOrderPacksInput): Promis
   return api.get<GetPurchaseOrderPacksOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-order-packs` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetReportInput {
+  start: string;
+  end: string;
+  basis: "billed" | "cash";
+  pending: boolean;
+  projectId?: string;
+}
+export interface GetReportOutput {
+  company: string;
+  eyebrow: string;
+  projectName: string | null;
+  access: {
+    title: string;
+    text: string;
+  } | null;
+  pendingSwitch: {
+    label: string;
+    detail: string;
+  };
+  kpis: {
+    key: string;
+    label: string;
+    value: string;
+    subtitle: string;
+    note: string | null;
+    intro: string;
+    explainer: string | null;
+    column: string;
+    rows: {
+      projectId: string;
+      name: string;
+      value: string;
+      negative: boolean;
+      detail: string | null;
+      note: string | null;
+      action: string | null;
+    }[];
+    total: string;
+    unknownNote: string | null;
+  }[];
+  strip: {
+    label: string;
+    value: string;
+  }[];
+  chart: {
+    title: string;
+    incomeLabel: string;
+    costsLabel: string;
+    max: number;
+    months: {
+      month: string;
+      tick: string;
+      name: string;
+      income: number;
+      costs: number;
+      incomeText: string;
+      costsText: string;
+    }[];
+  } | null;
+  breakdownNote: string;
+  projects: {
+    id: string;
+    name: string;
+    summary: {
+      key: string;
+      label: string;
+      value: string;
+      emphasis: boolean;
+      note: string | null;
+    }[];
+    gapAction: string | null;
+    mismatch: {
+      title: string;
+      text: string;
+      rows: {
+        label: string;
+        value: string;
+      }[];
+      footnote: string;
+    } | null;
+    details: {
+      baselineNote: string | null;
+      comparisons: {
+        key: string;
+        title: string;
+        note: string | null;
+        rows: {
+          label: string;
+          value: string;
+        }[];
+      }[];
+      agreement: {
+        label: string;
+        value: string;
+      }[];
+      footnote: string;
+    };
+    finishing: {
+      calculated: {
+        status: string;
+        lines: {
+          label: string;
+          value: string;
+        }[];
+        total: string;
+        note: string;
+      } | null;
+      missingNote: string | null;
+      savedNote: string | null;
+      entryNote: string;
+      saved: {
+        cost: string;
+        pendingCost: string;
+      } | null;
+      removeLabel: string | null;
+    };
+  }[];
+  emptyText: string | null;
+  howToRead: string[];
+}
+/** The yearly report for the signed-in person's company, or for one of its projects: billed or cash, with pending orders optionally in the forecast. */
+export function getReport(input: GetReportInput): Promise<GetReportOutput> {
+  return api.get<GetReportOutput>(`/api/public/reports` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetTodayOutput {
   items: {
     id: string;
@@ -3782,6 +3907,17 @@ export interface RemoveFieldReportPhotoOutput {
 export function removeFieldReportPhoto(input: RemoveFieldReportPhotoInput): Promise<RemoveFieldReportPhotoOutput> {
   const { id, ...rest } = input;
   return api.delete<RemoveFieldReportPhotoOutput>(`/api/public/field-report-photos/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface RemoveFinishingCostsInput {
+  projectId: string;
+}
+export interface RemoveFinishingCostsOutput {
+  saved: boolean;
+}
+/** Removes the company's saved finishing-cost number for a project, so the calculation is used again. */
+export function removeFinishingCosts(input: RemoveFinishingCostsInput): Promise<RemoveFinishingCostsOutput> {
+  return api.delete<RemoveFinishingCostsOutput>(`/api/public/reports/finishing-costs` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface RemoveInvoicePaymentInput {
@@ -4967,6 +5103,20 @@ export interface SaveFieldReportVoiceNoteOutput {
 export function saveFieldReportVoiceNote(input: SaveFieldReportVoiceNoteInput): Promise<SaveFieldReportVoiceNoteOutput> {
   const { id, ...rest } = input;
   return api.post<SaveFieldReportVoiceNoteOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}/voice-note`, rest);
+}
+
+export interface SaveFinishingCostsInput {
+  projectId: string;
+  end: string;
+  cost: string;
+  pendingCost?: string;
+}
+export interface SaveFinishingCostsOutput {
+  saved: boolean;
+}
+/** Saves the company's own finishing-cost number for a project's report; it replaces the calculated one until removed. */
+export function saveFinishingCosts(input: SaveFinishingCostsInput): Promise<SaveFinishingCostsOutput> {
+  return api.put<SaveFinishingCostsOutput>(`/api/public/reports/finishing-costs`, input);
 }
 
 export interface SavePurchaseOrderPricingInput {
