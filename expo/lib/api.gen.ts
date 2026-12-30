@@ -242,6 +242,21 @@ export interface AddFieldReportItemOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    convert?: {
+      kind: string;
+      label: string;
+    };
+    materialOrder?: {
+      status: string;
+      supplier: string;
+    };
+    receipt?: {
+      canConfirm: boolean;
+      unit: string;
+      quantity: number | null;
+      at: string | null;
+      suggested: number | null;
+    };
     request?: {
       kind: string;
       count: number;
@@ -273,6 +288,21 @@ export interface AddFieldReportItemOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      convert?: {
+        kind: string;
+        label: string;
+      };
+      materialOrder?: {
+        status: string;
+        supplier: string;
+      };
+      receipt?: {
+        canConfirm: boolean;
+        unit: string;
+        quantity: number | null;
+        at: string | null;
+        suggested: number | null;
+      };
       request?: {
         kind: string;
         count: number;
@@ -364,6 +394,21 @@ export interface AddFieldReportMaterialOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    convert?: {
+      kind: string;
+      label: string;
+    };
+    materialOrder?: {
+      status: string;
+      supplier: string;
+    };
+    receipt?: {
+      canConfirm: boolean;
+      unit: string;
+      quantity: number | null;
+      at: string | null;
+      suggested: number | null;
+    };
     request?: {
       kind: string;
       count: number;
@@ -395,6 +440,21 @@ export interface AddFieldReportMaterialOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      convert?: {
+        kind: string;
+        label: string;
+      };
+      materialOrder?: {
+        status: string;
+        supplier: string;
+      };
+      receipt?: {
+        canConfirm: boolean;
+        unit: string;
+        quantity: number | null;
+        at: string | null;
+        suggested: number | null;
+      };
       request?: {
         kind: string;
         count: number;
@@ -480,6 +540,21 @@ export interface AddFieldReportPhotoOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    convert?: {
+      kind: string;
+      label: string;
+    };
+    materialOrder?: {
+      status: string;
+      supplier: string;
+    };
+    receipt?: {
+      canConfirm: boolean;
+      unit: string;
+      quantity: number | null;
+      at: string | null;
+      suggested: number | null;
+    };
     request?: {
       kind: string;
       count: number;
@@ -511,6 +586,21 @@ export interface AddFieldReportPhotoOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      convert?: {
+        kind: string;
+        label: string;
+      };
+      materialOrder?: {
+        status: string;
+        supplier: string;
+      };
+      receipt?: {
+        canConfirm: boolean;
+        unit: string;
+        quantity: number | null;
+        at: string | null;
+        suggested: number | null;
+      };
       request?: {
         kind: string;
         count: number;
@@ -2086,6 +2176,151 @@ export function closeRfi(input: CloseRfiInput): Promise<CloseRfiOutput> {
   return api.post<CloseRfiOutput>(`/api/public/rfis/${encodeURIComponent(String(id))}/close`, rest).then((data) => _knownEnums(data, {"props":{"tone":{"enum":["green","amber","red","neutral"]}}}) as CloseRfiOutput);
 }
 
+export interface ConfirmFieldReportDeliveryInput {
+  id: string;
+  quantity: number;
+}
+export interface ConfirmFieldReportDeliveryOutput {
+  id: string;
+  projectId: string;
+  projectName: string;
+  date: string;
+  number: string;
+  crew: string;
+  reviewer: string;
+  status: string;
+  stats: {
+    value: string;
+    label: string;
+  }[];
+  draft: {
+    text: string;
+    kinds: {
+      key: string;
+      label: string;
+    }[];
+    hasVoiceNote: boolean;
+    transcript?: string | null;
+    submitBlocker: string | null;
+    catalogs?: {
+      id: string;
+      name: string;
+    }[];
+  } | null;
+  canReview: boolean;
+  items: {
+    id: string;
+    kind: string;
+    kindLabel: string;
+    description: string;
+    status: string;
+    statusLabel: string;
+    meta: string | null;
+    location: string | null;
+    quantity: number | null;
+    unit: string | null;
+    product: string | null;
+    holdReason: string | null;
+    canDecide: boolean;
+    canRemove: boolean;
+    orderId: string | null;
+    purchaseOrderId: string | null;
+    convert?: {
+      kind: string;
+      label: string;
+    };
+    materialOrder?: {
+      status: string;
+      supplier: string;
+    };
+    receipt?: {
+      canConfirm: boolean;
+      unit: string;
+      quantity: number | null;
+      at: string | null;
+      suggested: number | null;
+    };
+    request?: {
+      kind: string;
+      count: number;
+      lengthFt: number | null;
+      packageName: string | null;
+      packageSize: number | null;
+      unit: string;
+      note: string | null;
+    };
+  }[];
+  lanes: {
+    key: string;
+    title: string;
+    description: string;
+    items: {
+      id: string;
+      kind: string;
+      kindLabel: string;
+      description: string;
+      status: string;
+      statusLabel: string;
+      meta: string | null;
+      location: string | null;
+      quantity: number | null;
+      unit: string | null;
+      product: string | null;
+      holdReason: string | null;
+      canDecide: boolean;
+      canRemove: boolean;
+      orderId: string | null;
+      purchaseOrderId: string | null;
+      convert?: {
+        kind: string;
+        label: string;
+      };
+      materialOrder?: {
+        status: string;
+        supplier: string;
+      };
+      receipt?: {
+        canConfirm: boolean;
+        unit: string;
+        quantity: number | null;
+        at: string | null;
+        suggested: number | null;
+      };
+      request?: {
+        kind: string;
+        count: number;
+        lengthFt: number | null;
+        packageName: string | null;
+        packageSize: number | null;
+        unit: string;
+        note: string | null;
+      };
+    }[];
+  }[];
+  source: {
+    text: string | null;
+    transcript: string | null;
+    hasVoiceNote: boolean;
+  } | null;
+  photos: {
+    id: string;
+    url: string;
+    caption: string | null;
+    canRemove?: boolean;
+  }[];
+  summary: {
+    released: number;
+    total: number;
+    note: string;
+  };
+  url: string;
+}
+/** One of the report's own companies records how much of a material request arrived on site, once the supplier has the order. */
+export function confirmFieldReportDelivery(input: ConfirmFieldReportDeliveryInput): Promise<ConfirmFieldReportDeliveryOutput> {
+  const { id, ...rest } = input;
+  return api.post<ConfirmFieldReportDeliveryOutput>(`/api/public/field-report-items/${encodeURIComponent(String(id))}/receipt`, rest);
+}
+
 export interface ConfirmInvoicePaymentReceivedInput {
   id: string;
   date: string;
@@ -2168,6 +2403,155 @@ export interface ConfirmInvoicePaymentReceivedOutput {
 export function confirmInvoicePaymentReceived(input: ConfirmInvoicePaymentReceivedInput): Promise<ConfirmInvoicePaymentReceivedOutput> {
   const { id, ...rest } = input;
   return api.post<ConfirmInvoicePaymentReceivedOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/payment-received`, rest);
+}
+
+export interface ConvertFieldReportItemInput {
+  id: string;
+}
+export interface ConvertFieldReportItemOutput {
+  report: {
+    id: string;
+    projectId: string;
+    projectName: string;
+    date: string;
+    number: string;
+    crew: string;
+    reviewer: string;
+    status: string;
+    stats: {
+      value: string;
+      label: string;
+    }[];
+    draft: {
+      text: string;
+      kinds: {
+        key: string;
+        label: string;
+      }[];
+      hasVoiceNote: boolean;
+      transcript?: string | null;
+      submitBlocker: string | null;
+      catalogs?: {
+        id: string;
+        name: string;
+      }[];
+    } | null;
+    canReview: boolean;
+    items: {
+      id: string;
+      kind: string;
+      kindLabel: string;
+      description: string;
+      status: string;
+      statusLabel: string;
+      meta: string | null;
+      location: string | null;
+      quantity: number | null;
+      unit: string | null;
+      product: string | null;
+      holdReason: string | null;
+      canDecide: boolean;
+      canRemove: boolean;
+      orderId: string | null;
+      purchaseOrderId: string | null;
+      convert?: {
+        kind: string;
+        label: string;
+      };
+      materialOrder?: {
+        status: string;
+        supplier: string;
+      };
+      receipt?: {
+        canConfirm: boolean;
+        unit: string;
+        quantity: number | null;
+        at: string | null;
+        suggested: number | null;
+      };
+      request?: {
+        kind: string;
+        count: number;
+        lengthFt: number | null;
+        packageName: string | null;
+        packageSize: number | null;
+        unit: string;
+        note: string | null;
+      };
+    }[];
+    lanes: {
+      key: string;
+      title: string;
+      description: string;
+      items: {
+        id: string;
+        kind: string;
+        kindLabel: string;
+        description: string;
+        status: string;
+        statusLabel: string;
+        meta: string | null;
+        location: string | null;
+        quantity: number | null;
+        unit: string | null;
+        product: string | null;
+        holdReason: string | null;
+        canDecide: boolean;
+        canRemove: boolean;
+        orderId: string | null;
+        purchaseOrderId: string | null;
+        convert?: {
+          kind: string;
+          label: string;
+        };
+        materialOrder?: {
+          status: string;
+          supplier: string;
+        };
+        receipt?: {
+          canConfirm: boolean;
+          unit: string;
+          quantity: number | null;
+          at: string | null;
+          suggested: number | null;
+        };
+        request?: {
+          kind: string;
+          count: number;
+          lengthFt: number | null;
+          packageName: string | null;
+          packageSize: number | null;
+          unit: string;
+          note: string | null;
+        };
+      }[];
+    }[];
+    source: {
+      text: string | null;
+      transcript: string | null;
+      hasVoiceNote: boolean;
+    } | null;
+    photos: {
+      id: string;
+      url: string;
+      caption: string | null;
+      canRemove?: boolean;
+    }[];
+    summary: {
+      released: number;
+      total: number;
+      note: string;
+    };
+    url: string;
+  };
+  orderId: string | null;
+  purchaseOrderId: string | null;
+  message: string;
+}
+/** The reviewing company turns an extra-work item into a draft work order, or a material item into a draft material order, through the website's own saves. */
+export function convertFieldReportItem(input: ConvertFieldReportItemInput): Promise<ConvertFieldReportItemOutput> {
+  const { id, ...rest } = input;
+  return api.post<ConvertFieldReportItemOutput>(`/api/public/field-report-items/${encodeURIComponent(String(id))}/convert`, rest);
 }
 
 export interface CreateDescribedOrderInput {
@@ -2557,6 +2941,21 @@ export interface DecideFieldReportItemOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    convert?: {
+      kind: string;
+      label: string;
+    };
+    materialOrder?: {
+      status: string;
+      supplier: string;
+    };
+    receipt?: {
+      canConfirm: boolean;
+      unit: string;
+      quantity: number | null;
+      at: string | null;
+      suggested: number | null;
+    };
     request?: {
       kind: string;
       count: number;
@@ -2588,6 +2987,21 @@ export interface DecideFieldReportItemOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      convert?: {
+        kind: string;
+        label: string;
+      };
+      materialOrder?: {
+        status: string;
+        supplier: string;
+      };
+      receipt?: {
+        canConfirm: boolean;
+        unit: string;
+        quantity: number | null;
+        at: string | null;
+        suggested: number | null;
+      };
       request?: {
         kind: string;
         count: number;
@@ -2992,6 +3406,21 @@ export interface GetFieldReportOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    convert?: {
+      kind: string;
+      label: string;
+    };
+    materialOrder?: {
+      status: string;
+      supplier: string;
+    };
+    receipt?: {
+      canConfirm: boolean;
+      unit: string;
+      quantity: number | null;
+      at: string | null;
+      suggested: number | null;
+    };
     request?: {
       kind: string;
       count: number;
@@ -3023,6 +3452,21 @@ export interface GetFieldReportOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      convert?: {
+        kind: string;
+        label: string;
+      };
+      materialOrder?: {
+        status: string;
+        supplier: string;
+      };
+      receipt?: {
+        canConfirm: boolean;
+        unit: string;
+        quantity: number | null;
+        at: string | null;
+        suggested: number | null;
+      };
       request?: {
         kind: string;
         count: number;
@@ -6169,6 +6613,21 @@ export interface RemoveFieldReportItemOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    convert?: {
+      kind: string;
+      label: string;
+    };
+    materialOrder?: {
+      status: string;
+      supplier: string;
+    };
+    receipt?: {
+      canConfirm: boolean;
+      unit: string;
+      quantity: number | null;
+      at: string | null;
+      suggested: number | null;
+    };
     request?: {
       kind: string;
       count: number;
@@ -6200,6 +6659,21 @@ export interface RemoveFieldReportItemOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      convert?: {
+        kind: string;
+        label: string;
+      };
+      materialOrder?: {
+        status: string;
+        supplier: string;
+      };
+      receipt?: {
+        canConfirm: boolean;
+        unit: string;
+        quantity: number | null;
+        at: string | null;
+        suggested: number | null;
+      };
       request?: {
         kind: string;
         count: number;
@@ -6283,6 +6757,21 @@ export interface RemoveFieldReportPhotoOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    convert?: {
+      kind: string;
+      label: string;
+    };
+    materialOrder?: {
+      status: string;
+      supplier: string;
+    };
+    receipt?: {
+      canConfirm: boolean;
+      unit: string;
+      quantity: number | null;
+      at: string | null;
+      suggested: number | null;
+    };
     request?: {
       kind: string;
       count: number;
@@ -6314,6 +6803,21 @@ export interface RemoveFieldReportPhotoOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      convert?: {
+        kind: string;
+        label: string;
+      };
+      materialOrder?: {
+        status: string;
+        supplier: string;
+      };
+      receipt?: {
+        canConfirm: boolean;
+        unit: string;
+        quantity: number | null;
+        at: string | null;
+        suggested: number | null;
+      };
       request?: {
         kind: string;
         count: number;
@@ -8074,6 +8578,21 @@ export interface SaveFieldReportTextOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    convert?: {
+      kind: string;
+      label: string;
+    };
+    materialOrder?: {
+      status: string;
+      supplier: string;
+    };
+    receipt?: {
+      canConfirm: boolean;
+      unit: string;
+      quantity: number | null;
+      at: string | null;
+      suggested: number | null;
+    };
     request?: {
       kind: string;
       count: number;
@@ -8105,6 +8624,21 @@ export interface SaveFieldReportTextOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      convert?: {
+        kind: string;
+        label: string;
+      };
+      materialOrder?: {
+        status: string;
+        supplier: string;
+      };
+      receipt?: {
+        canConfirm: boolean;
+        unit: string;
+        quantity: number | null;
+        at: string | null;
+        suggested: number | null;
+      };
       request?: {
         kind: string;
         count: number;
@@ -8190,6 +8724,21 @@ export interface SaveFieldReportVoiceNoteOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    convert?: {
+      kind: string;
+      label: string;
+    };
+    materialOrder?: {
+      status: string;
+      supplier: string;
+    };
+    receipt?: {
+      canConfirm: boolean;
+      unit: string;
+      quantity: number | null;
+      at: string | null;
+      suggested: number | null;
+    };
     request?: {
       kind: string;
       count: number;
@@ -8221,6 +8770,21 @@ export interface SaveFieldReportVoiceNoteOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      convert?: {
+        kind: string;
+        label: string;
+      };
+      materialOrder?: {
+        status: string;
+        supplier: string;
+      };
+      receipt?: {
+        canConfirm: boolean;
+        unit: string;
+        quantity: number | null;
+        at: string | null;
+        suggested: number | null;
+      };
       request?: {
         kind: string;
         count: number;
@@ -9451,6 +10015,21 @@ export interface SortFieldReportOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      convert?: {
+        kind: string;
+        label: string;
+      };
+      materialOrder?: {
+        status: string;
+        supplier: string;
+      };
+      receipt?: {
+        canConfirm: boolean;
+        unit: string;
+        quantity: number | null;
+        at: string | null;
+        suggested: number | null;
+      };
       request?: {
         kind: string;
         count: number;
@@ -9482,6 +10061,21 @@ export interface SortFieldReportOutput {
         canRemove: boolean;
         orderId: string | null;
         purchaseOrderId: string | null;
+        convert?: {
+          kind: string;
+          label: string;
+        };
+        materialOrder?: {
+          status: string;
+          supplier: string;
+        };
+        receipt?: {
+          canConfirm: boolean;
+          unit: string;
+          quantity: number | null;
+          at: string | null;
+          suggested: number | null;
+        };
         request?: {
           kind: string;
           count: number;
@@ -9595,6 +10189,21 @@ export interface SubmitFieldReportOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    convert?: {
+      kind: string;
+      label: string;
+    };
+    materialOrder?: {
+      status: string;
+      supplier: string;
+    };
+    receipt?: {
+      canConfirm: boolean;
+      unit: string;
+      quantity: number | null;
+      at: string | null;
+      suggested: number | null;
+    };
     request?: {
       kind: string;
       count: number;
@@ -9626,6 +10235,21 @@ export interface SubmitFieldReportOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      convert?: {
+        kind: string;
+        label: string;
+      };
+      materialOrder?: {
+        status: string;
+        supplier: string;
+      };
+      receipt?: {
+        canConfirm: boolean;
+        unit: string;
+        quantity: number | null;
+        at: string | null;
+        suggested: number | null;
+      };
       request?: {
         kind: string;
         count: number;
@@ -9795,6 +10419,21 @@ export interface UpdateFieldReportMaterialOutput {
     canRemove: boolean;
     orderId: string | null;
     purchaseOrderId: string | null;
+    convert?: {
+      kind: string;
+      label: string;
+    };
+    materialOrder?: {
+      status: string;
+      supplier: string;
+    };
+    receipt?: {
+      canConfirm: boolean;
+      unit: string;
+      quantity: number | null;
+      at: string | null;
+      suggested: number | null;
+    };
     request?: {
       kind: string;
       count: number;
@@ -9826,6 +10465,21 @@ export interface UpdateFieldReportMaterialOutput {
       canRemove: boolean;
       orderId: string | null;
       purchaseOrderId: string | null;
+      convert?: {
+        kind: string;
+        label: string;
+      };
+      materialOrder?: {
+        status: string;
+        supplier: string;
+      };
+      receipt?: {
+        canConfirm: boolean;
+        unit: string;
+        quantity: number | null;
+        at: string | null;
+        suggested: number | null;
+      };
       request?: {
         kind: string;
         count: number;

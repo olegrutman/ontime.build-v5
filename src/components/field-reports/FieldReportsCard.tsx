@@ -4,6 +4,7 @@ import { Mic, Square, Plus, Trash2, Send, Check, Pause, Loader2, ClipboardList, 
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from '@/lib/router-compat';
 import { conversionFor, createWorkOrderFromItem, createMaterialOrderFromItem } from '@/lib/fieldItemConversion';
+import { canConfirmFieldDelivery, confirmFieldDeliveryWith, fieldConversionLabel, fieldConversionMessage, fieldMaterialOrderStatusWith } from '@/lib/fieldItemConversionData';
 import { trimRequestFromMaterialContext } from '@/lib/trimMaterial';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
@@ -201,15 +202,12 @@ function ConvertAction({ item, onChange }: { item: any; onChange: () => void }) 
     try {
       if (kind === 'work_order') {
         const id = await createWorkOrderFromItem(item, user.id);
-        toast({ title: 'Draft order created', description: 'Add pricing on the order page, then submit it.' });
+        toast(fieldConversionMessage(kind));
         onChange(); navigate(`/project/${item.project_id}/change-orders/${id}`);
       } else {
         const id = await createMaterialOrderFromItem(item);
         const trimRequest = trimRequestFromMaterialContext(item.description, item.material_context);
-        toast({
-          title: 'Draft material order created',
-          description: trimRequest ? 'Choose the project-matched trim and confirm its quantity before sending.' : 'Review it under Orders before sending to the supplier.',
-        });
+        toast(fieldConversionMessage(kind, !!trimRequest));
         onChange();
         const params = new URLSearchParams({ tab: 'purchase-orders', edit_po: id });
         if (trimRequest) params.set('field_item', item.id);
@@ -222,7 +220,7 @@ function ConvertAction({ item, onChange }: { item: any; onChange: () => void }) 
   return (
     <Button size="sm" variant="outline" disabled={busy} onClick={run}>
       {busy ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : kind === 'work_order' ? <FileText className="h-4 w-4 mr-1" /> : <Package className="h-4 w-4 mr-1" />}
-      {kind === 'work_order' ? 'Make work order' : 'Make material order'}
+      {kind ? fieldConversionLabel(kind) : null}
     </Button>
   );
 }
@@ -240,11 +238,7 @@ function MaterialOrderLink({ item }: { item: any }) {
   const navigate = useNavigate();
   const { data } = useQuery({
     queryKey: ['field-material-order-status', item.id, item.converted_po_id],
-    queryFn: async () => {
-      const { data, error } = await db.rpc('field_material_order_status', { p_item_id: item.id });
-      if (error) throw error;
-      return (data || [])[0] as { status: string; supplier_name: string } | undefined;
-    },
+    queryFn: () => fieldMaterialOrderStatusWith(db, item.id),
   });
   const trimRequest = trimRequestFromMaterialContext(item.description, item.material_context);
   const params = new URLSearchParams({ tab: 'purchase-orders', edit_po: item.converted_po_id });
@@ -258,8 +252,6 @@ function MaterialOrderLink({ item }: { item: any }) {
   </div>;
 }
 
-const SENT_STATUSES = ['ORDERED', 'READY_FOR_DELIVERY', 'DELIVERED', 'FINALIZED'];
-
 function MaterialReceipt({ item, orderStatus }: { item: any; orderStatus?: string | undefined }) {
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -268,13 +260,13 @@ function MaterialReceipt({ item, orderStatus }: { item: any; orderStatus?: strin
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<{ q: number; at: string } | null>(null);
   const received = saved ?? (item.received_quantity != null ? { q: Number(item.received_quantity), at: item.received_at } : null);
-  if (!orderStatus || !SENT_STATUSES.includes(orderStatus)) return null;
+  if (!canConfirmFieldDelivery(orderStatus)) return null;
   const unit = item.unit || 'pcs';
   const save = async () => {
     setBusy(true);
-    const { error } = await db.rpc('confirm_field_material_receipt', { p_item_id: item.id, p_quantity: Number(qty) });
+    try { await confirmFieldDeliveryWith(db, item.id, Number(qty)); }
+    catch (error: any) { setBusy(false); toast({ title: 'Could not record delivery', description: error.message, variant: 'destructive' }); return; }
     setBusy(false);
-    if (error) { toast({ title: 'Could not record delivery', description: error.message, variant: 'destructive' }); return; }
     setSaved({ q: Number(qty), at: new Date().toISOString() });
     setOpen(false);
     toast({ title: 'Delivery recorded' });

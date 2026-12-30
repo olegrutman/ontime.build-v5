@@ -19,6 +19,8 @@ import { useToast } from "@/components/ui/Toast";
 import {
   addFieldReportItem,
   addFieldReportPhoto,
+  confirmFieldReportDelivery,
+  convertFieldReportItem,
   decideFieldReportItem,
   deleteFieldReportDraft,
   getFieldReport,
@@ -29,7 +31,7 @@ import {
   submitFieldReport,
   updateFieldReportMaterial,
 } from "@/lib/api.gen";
-import { emptyItemDraft, type FieldItem, type FieldPhoto, type FieldReport, holdProblem, type ItemDraft, itemDraftInput, itemDraftProblem, itemTone, materialEdit, materialSession, materialSessionKey, materialUpdateInput, needsProduct, photoBatchResult, photoProgress, reportDay, reportTone, restorable } from "@/lib/field-reports";
+import { convertQuestion, emptyItemDraft, type FieldItem, type FieldPhoto, type FieldReport, holdProblem, type ItemDraft, itemDraftInput, itemDraftProblem, itemTone, materialEdit, materialSession, materialSessionKey, materialUpdateInput, needsProduct, photoBatchResult, photoProgress, receiptAction, receiptAmount, receiptText, reportDay, reportTone, restorable } from "@/lib/field-reports";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { decisionFailure } from "@/lib/order-failure";
@@ -95,6 +97,15 @@ function ItemRow({
   onSaveEdit,
   onCancelEdit,
   onChoose,
+  converting,
+  onConvert,
+  onConfirmConvert,
+  onCancelConvert,
+  receiving,
+  onReceive,
+  onReceiveChange,
+  onSaveReceive,
+  onCancelReceive,
 }: {
   item: FieldItem;
   draft: boolean;
@@ -117,6 +128,17 @@ function ItemRow({
   onCancelEdit: () => void;
   /** Opens the catalog to pick this item's exact product; absent when the project has no catalog. */
   onChoose: (() => void) | undefined;
+  /** The person was asked whether to turn this item into a draft order. */
+  converting: boolean;
+  onConvert: () => void;
+  onConfirmConvert: () => void;
+  onCancelConvert: () => void;
+  /** The amount that arrived on site while it is being typed. */
+  receiving: string | null;
+  onReceive: () => void;
+  onReceiveChange: (text: string) => void;
+  onSaveReceive: () => void;
+  onCancelReceive: () => void;
 }) {
   const colors = useThemeColors();
   return (
@@ -135,6 +157,8 @@ function ItemRow({
       ) : null}
       {item.meta ? <Text variant="caption">{item.meta}</Text> : null}
       {item.holdReason ? <Text className="text-[15px] leading-[20px] text-destructive">{`Held: ${item.holdReason}`}</Text> : null}
+      {item.materialOrder ? <Text variant="caption">{`${item.materialOrder.status} · ${item.materialOrder.supplier}`}</Text> : null}
+      {item.receipt && receiptText(item.receipt) ? <Text className="font-body-semibold text-[15px] leading-[20px]">{receiptText(item.receipt)}</Text> : null}
       {draft && needsProduct(item) ? (
         <Text variant="caption">{onChoose ? "Choose the exact product and quantity so this can be ordered." : "No material catalog is available for this project, so this stays a written request."}</Text>
       ) : null}
@@ -212,6 +236,54 @@ function ItemRow({
           </Button>
         </View>
       ) : null}
+      {busy || holding ? null : receiving !== null && item.receipt ? (
+        <View className="gap-stack">
+          <Input
+            accessibilityLabel="Quantity received"
+            placeholder={`How many ${item.receipt.unit} arrived on site?`}
+            value={receiving}
+            onChangeText={onReceiveChange}
+            keyboardType="numbers-and-punctuation"
+            autoFocus
+            returnKeyType="done"
+            onSubmitEditing={onSaveReceive}
+          />
+          <Text variant="caption">{`${item.receipt.unit} arrived on site`}</Text>
+          <View className="flex-row gap-stack">
+            <Button variant="ghost" className="min-w-[96px]" onPress={onCancelReceive}>
+              Cancel
+            </Button>
+            <Button variant="accent" className="flex-1" onPress={onSaveReceive}>
+              Save
+            </Button>
+          </View>
+        </View>
+      ) : item.receipt?.canConfirm ? (
+        <View className="flex-row">
+          <Button variant="tinted" accessibilityLabel={`${receiptAction(item.receipt)}: ${item.description}`} onPress={onReceive}>
+            {receiptAction(item.receipt)}
+          </Button>
+        </View>
+      ) : null}
+      {busy || holding || !item.convert ? null : converting ? (
+        <View className="gap-stack">
+          <Text variant="caption">{convertQuestion(item.convert.kind)}</Text>
+          <View className="flex-row gap-stack">
+            <Button variant="ghost" className="min-w-[96px]" onPress={onCancelConvert}>
+              Cancel
+            </Button>
+            <Button variant="accent" className="flex-1" onPress={onConfirmConvert}>
+              {item.convert.label}
+            </Button>
+          </View>
+        </View>
+      ) : (
+        <View className="flex-row">
+          <Button variant="tinted" accessibilityLabel={`${item.convert.label}: ${item.description}`} onPress={onConvert}>
+            {item.convert.label}
+          </Button>
+        </View>
+      )}
     </View>
   );
 }
@@ -251,6 +323,8 @@ export function FieldReportScreen({ id }: { id: string }) {
   const [tool, setTool] = useState<"voice" | "note" | null>(null);
   const [noteVersion, setNoteVersion] = useState(0);
   const [edit, setEdit] = useState<({ id: string } & MaterialEdit) | null>(null);
+  const [converting, setConverting] = useState<string | null>(null);
+  const [receiving, setReceiving] = useState<{ id: string; text: string } | null>(null);
   const catalogs = draft?.catalogs ?? [];
   useEffect(() => () => closeSession(materialSessionKey(id)), [id]);
   useEffect(() => setEntryProblem(null), [entry]);
@@ -408,6 +482,43 @@ export function FieldReportScreen({ id }: { id: string }) {
       setReason("");
     } catch (error) {
       setItemProblem({ id: item.id, text: `${decisionFailure(error, FAILED)} It is still awaiting review.` });
+    } finally {
+      setBusyItem(null);
+    }
+  };
+
+  const convert = async (item: FieldItem) => {
+    if (busyItem || !item.convert) return;
+    setBusyItem(item.id);
+    setItemProblem(null);
+    try {
+      const made = await convertFieldReportItem({ id: item.id });
+      show(made.report);
+      setConverting(null);
+      success();
+      toast.show({ message: made.message, symbol: "checkmark" });
+      if (made.orderId) router.push({ pathname: "/order/[id]", params: { id: made.orderId } });
+      else if (made.purchaseOrderId) router.push({ pathname: "/purchase-order/[id]", params: { id: made.purchaseOrderId } });
+    } catch (error) {
+      setItemProblem({ id: item.id, text: decisionFailure(error, "The order wasn't created. Check your connection and try again.") });
+    } finally {
+      setBusyItem(null);
+    }
+  };
+
+  const saveReceipt = async (item: FieldItem) => {
+    if (busyItem || receiving?.id !== item.id) return;
+    const quantity = receiptAmount(receiving.text);
+    if (quantity === null) return setItemProblem({ id: item.id, text: "Enter how many arrived." });
+    setBusyItem(item.id);
+    setItemProblem(null);
+    try {
+      show(await confirmFieldReportDelivery({ id: item.id, quantity }));
+      setReceiving(null);
+      success();
+      toast.show({ message: "Delivery recorded", symbol: "checkmark" });
+    } catch (error) {
+      setItemProblem({ id: item.id, text: decisionFailure(error, "The delivery wasn't recorded. Check your connection and try again.") });
     } finally {
       setBusyItem(null);
     }
@@ -803,6 +914,24 @@ export function FieldReportScreen({ id }: { id: string }) {
             onSaveEdit={() => void saveEdit(item)}
             onCancelEdit={() => setEdit(null)}
             onChoose={catalogs.length > 0 ? () => chooseMaterials(item.id) : undefined}
+            converting={converting === item.id}
+            onConvert={() => {
+              setConverting(item.id);
+              setItemProblem(null);
+            }}
+            onConfirmConvert={() => void convert(item)}
+            onCancelConvert={() => setConverting(null)}
+            receiving={receiving?.id === item.id ? receiving.text : null}
+            onReceive={() => {
+              setReceiving({ id: item.id, text: item.receipt?.suggested != null ? String(item.receipt.suggested) : "" });
+              setItemProblem(null);
+            }}
+            onReceiveChange={(next) => {
+              setReceiving({ id: item.id, text: next });
+              setItemProblem(null);
+            }}
+            onSaveReceive={() => void saveReceipt(item)}
+            onCancelReceive={() => setReceiving(null)}
             onOpenOrder={() => {
               if (item.orderId) router.push({ pathname: "/order/[id]", params: { id: item.orderId } });
               else if (item.purchaseOrderId) router.push({ pathname: "/purchase-order/[id]", params: { id: item.purchaseOrderId } });

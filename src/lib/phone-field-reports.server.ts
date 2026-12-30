@@ -14,7 +14,9 @@ import {
   fieldSubmitBlocker,
   fieldVoiceNoteExtension,
   fieldVoiceNoteProblem,
+  type FieldItemConverted,
   type FieldItemDecisionInput,
+  type FieldItemReceiptInput,
   type FieldMaterialUpdateInput,
   type FieldReportMaterialInput,
   type FieldReportDetail,
@@ -27,7 +29,19 @@ import {
 } from "@/lib/api-schemas/field-reports";
 import { deleteFieldReportDraftWith } from "@/lib/fieldReportDelete.server";
 import type { PurchaseOrderCatalog, PurchaseOrderCatalogInput } from "@/lib/api-schemas/purchase-order-create";
-import { fieldMaterialSelection, isStructuredMaterialItem } from "@/lib/fieldMaterialRequests";
+import {
+  canConfirmFieldDelivery,
+  confirmFieldDeliveryWith,
+  conversionFor,
+  createMaterialOrderFromItemWith,
+  createWorkOrderFromItemWith,
+  fieldConversionLabel,
+  fieldConversionMessage,
+  fieldMaterialOrderStatusWith,
+  fieldReceiptProblem,
+} from "@/lib/fieldItemConversionData";
+import { fieldMaterialOrderStatusLabel, fieldMaterialSelection, isStructuredMaterialItem } from "@/lib/fieldMaterialRequests";
+import { trimRequestFromMaterialContext } from "@/lib/trimMaterial";
 import { addFieldItemWith, loadFieldReportRegister, sortFieldReportWith, sortedFieldItemsMessage, startFieldReportWith } from "@/lib/fieldReportsData";
 import {
   FIELD_ITEM_STATUS_LABEL,
@@ -164,7 +178,28 @@ async function loadReport(db: Db, userId: string, reportId: string): Promise<Loa
   return { report, items, party, ownDraft: party && isOwnFieldDraft(report, me.crewIds), reviewer: party && me.orgIds.includes(report.reviewer_org_id), orgIds: me.orgIds, userId };
 }
 
-function itemView(item: Row, loaded: Loaded): Item {
+type MaterialOrders = Map<string, { status: string; supplier_name: string }>;
+
+/** Each linked material order as it stands, read the way the website's item reads it; an unreadable one is left out. */
+async function materialOrders(db: Db, items: Row[]): Promise<MaterialOrders> {
+  const linked = items.filter((item) => item.status === "converted" && item.kind === "material" && item.converted_po_id);
+  const found = await Promise.all(
+    linked.map(async (item) => {
+      try {
+        return [item.id as string, await fieldMaterialOrderStatusWith(db, item.id)] as const;
+      } catch (error) {
+        console.error("A material order's status was not read:", error instanceof Error ? error.message : error);
+        return [item.id as string, undefined] as const;
+      }
+    }),
+  );
+  return new Map(found.flatMap(([id, order]) => (order ? [[id, order] as const] : [])));
+}
+
+function itemView(item: Row, loaded: Loaded, orders: MaterialOrders): Item {
+  const conversion = loaded.reviewer ? conversionFor(item) : null;
+  const order = orders.get(item.id);
+  const received = item.received_quantity == null ? null : Number(item.received_quantity);
   return {
     id: item.id,
     kind: item.kind,
@@ -182,6 +217,19 @@ function itemView(item: Row, loaded: Loaded): Item {
     canRemove: loaded.ownDraft && item.status === "draft",
     orderId: item.status === "converted" ? (item.converted_co_id ?? null) : null,
     purchaseOrderId: item.status === "converted" ? (item.converted_po_id ?? null) : null,
+    ...(conversion ? { convert: { kind: conversion, label: fieldConversionLabel(conversion) } } : {}),
+    ...(order ? { materialOrder: { status: fieldMaterialOrderStatusLabel(order.status), supplier: order.supplier_name } } : {}),
+    ...(order && (received != null || canConfirmFieldDelivery(order.status))
+      ? {
+          receipt: {
+            canConfirm: loaded.party && canConfirmFieldDelivery(order.status),
+            unit: item.unit || "pcs",
+            quantity: received,
+            at: received != null ? (item.received_at ?? null) : null,
+            suggested: received ?? (item.quantity == null ? null : Number(item.quantity)),
+          },
+        }
+      : {}),
     ...(loaded.ownDraft && item.status === "draft" && isStructuredMaterialItem(item) ? { request: fieldMaterialRequest(item) } : {}),
   };
 }
@@ -198,11 +246,12 @@ async function materialCatalogs(db: Db, projectId: string): Promise<{ id: string
 
 async function detail(db: Db, loaded: Loaded, site: string): Promise<Detail> {
   const { report, items } = loaded;
-  const [project, companies, photos, catalogs] = await Promise.all([
+  const [project, companies, photos, catalogs, orders] = await Promise.all([
     db.from("projects").select("id, name").eq("id", report.project_id).maybeSingle(),
     db.from("organizations").select("id, name").in("id", [report.crew_org_id, report.reviewer_org_id]),
     db.from("field_report_photos").select("id, storage_path, caption, uploaded_by").eq("report_id", report.id).order("created_at", { ascending: true }),
     loaded.ownDraft ? materialCatalogs(db, report.project_id) : Promise.resolve([]),
+    materialOrders(db, items),
   ]);
   if (project.error) throw project.error;
   if (companies.error) throw companies.error;
@@ -212,7 +261,7 @@ async function detail(db: Db, loaded: Loaded, site: string): Promise<Detail> {
   const signed = paths.length ? await db.storage.from("field-report-photos").createSignedUrls(paths, 3600) : { data: [], error: null };
   if (signed.error) console.error("Field photo links were not signed:", signed.error.message);
   const link = new Map((signed.data ?? []).map((entry) => [entry.path, entry.signedUrl]));
-  const views = items.map((item) => itemView(item, loaded));
+  const views = items.map((item) => itemView(item, loaded, orders));
   const text = String(report.raw_text ?? "");
   return {
     id: report.id,
@@ -511,4 +560,51 @@ export async function decideFieldReportItem(db: Db, userId: string, input: z.inf
   const decided = await db.rpc("decide_field_item", { p_item_id: input.id, p_decision: input.decision, ...(input.decision === "hold" ? { p_reason: input.reason!.trim() } : {}) });
   if (decided.error) throw refusal(decided.error);
   return loadFieldReport(db, userId, item.data.report_id, site);
+}
+
+/** The item with the report it belongs to, as this person may read it. */
+async function itemOf(db: Db, userId: string, itemId: string): Promise<{ item: Row; loaded: Loaded }> {
+  const item = await db.from("field_report_items").select("*").eq("id", itemId).maybeSingle();
+  if (item.error) throw item.error;
+  if (!item.data) throw apiError(404, "Item not found");
+  return { item: item.data, loaded: await loadReport(db, userId, item.data.report_id) };
+}
+
+/** Turns an extra-work item into a draft work order, or a material item into a draft material order, through the website's own saves. */
+export async function convertFieldReportItem(db: Db, userId: string, itemId: string, site: string): Promise<z.input<typeof FieldItemConverted>> {
+  const { item, loaded } = await itemOf(db, userId, itemId);
+  if (!loaded.reviewer) throw apiError(403, "Only the reviewing company can turn this item into an order.");
+  if (item.status === "converted") throw apiError(409, "This item was already turned into an order.");
+  const kind = conversionFor(item);
+  if (!kind) throw apiError(409, "This item can't be turned into an order.");
+  let id: string;
+  try {
+    id = kind === "work_order" ? await createWorkOrderFromItemWith(db, item, userId) : await createMaterialOrderFromItemWith(db, item);
+  } catch (error) {
+    throw refusal(error as { code?: string; message?: string });
+  }
+  const trim = kind === "material_order" && !!trimRequestFromMaterialContext(item.description, item.material_context);
+  const told = fieldConversionMessage(kind);
+  return {
+    report: await loadFieldReport(db, userId, item.report_id, site),
+    orderId: kind === "work_order" ? id : null,
+    purchaseOrderId: kind === "material_order" ? id : null,
+    // Matching a written trim request to the project's trim is done on the website.
+    message: trim ? `${told.title}. Choose the project-matched trim on the website before sending.` : `${told.title}. ${told.description}`,
+  };
+}
+
+/** Records how much of a material request arrived on site, through the website's own confirmation. */
+export async function confirmFieldReportDelivery(db: Db, userId: string, input: z.infer<typeof FieldItemReceiptInput>, site: string): Promise<Detail> {
+  const problem = fieldReceiptProblem(input.quantity);
+  if (problem) throw apiError(400, problem);
+  const { item, loaded } = await itemOf(db, userId, input.id);
+  if (!loaded.party) throw apiError(403, "Only the report's own companies can confirm this delivery.");
+  if (item.kind !== "material" || !item.converted_po_id) throw apiError(409, "There is no material order on this item.");
+  try {
+    await confirmFieldDeliveryWith(db, input.id, input.quantity);
+  } catch (error) {
+    throw refusal(error as { code?: string; message?: string });
+  }
+  return loadFieldReport(db, userId, item.report_id, site);
 }

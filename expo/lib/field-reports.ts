@@ -191,3 +191,33 @@ export function materialEdit(item: FieldItem): { product: { packageName: string 
 export function materialUpdateInput(engineered: boolean, quantity: Quantity, location: string) {
   return { count: quantity.count, ...(engineered ? { lengthFt: quantity.lengthFt } : {}), note: quantity.note.trim(), location: location.trim() };
 }
+
+export type FieldReceipt = NonNullable<FieldItem["receipt"]>;
+
+/** "Received 12 pcs on site · Dec 29, 2026" once an amount was recorded; null before. */
+export function receiptText(receipt: FieldReceipt): string | null {
+  if (receipt.quantity == null) return null;
+  const at = receipt.at ? new Date(receipt.at) : null;
+  const day = at && !Number.isNaN(at.getTime()) ? reportDay(`${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")}`) : null;
+  return `Received ${receipt.quantity} ${receipt.unit} on site${day ? ` · ${day}` : ""}`;
+}
+
+/** The button that opens the amount field. */
+export function receiptAction(receipt: FieldReceipt): string {
+  return receipt.quantity == null ? "Confirm delivery" : "Change received amount";
+}
+
+/** The typed amount as a number; null when it isn't an amount above zero. */
+export function receiptAmount(text: string): number | null {
+  const typed = text.trim().replace(",", ".");
+  if (!/^\d+(\.\d+)?$/.test(typed)) return null;
+  const amount = Number(typed);
+  return amount > 0 && amount <= 1_000_000 ? amount : null;
+}
+
+/** What the confirmation says before an item becomes a draft order, which can't be undone on the item. */
+export function convertQuestion(kind: string): string {
+  return kind === "work_order"
+    ? "This creates a draft work order from this item and marks the item as turned into an order. You price and send the order afterwards."
+    : "This creates a draft material order from this item and marks the item as turned into an order. Nothing is sent to the supplier yet.";
+}

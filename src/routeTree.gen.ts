@@ -101,6 +101,8 @@ import { Route as ProjectIdProposalsNewRouteImport } from './routes/project/$id/
 import { Route as ProjectIdRfisRfiIdRouteImport } from './routes/project/$id/rfis/$rfiId'
 import { Route as ProjectIdRfisNewRouteImport } from './routes/project/$id/rfis/new'
 import { Route as ApiPublicAlertsIdReadRouteImport } from './routes/api/public/alerts.$id.read'
+import { Route as ApiPublicFieldReportItemsIdConvertRouteImport } from './routes/api/public/field-report-items.$id.convert'
+import { Route as ApiPublicFieldReportItemsIdReceiptRouteImport } from './routes/api/public/field-report-items.$id.receipt'
 import { Route as ApiPublicFieldReportsIdCatalogRouteImport } from './routes/api/public/field-reports.$id.catalog'
 import { Route as ApiPublicFieldReportsIdItemsRouteImport } from './routes/api/public/field-reports.$id.items'
 import { Route as ApiPublicFieldReportsIdMaterialsRouteImport } from './routes/api/public/field-reports.$id.materials'
@@ -654,6 +656,18 @@ const ApiPublicAlertsIdReadRoute = ApiPublicAlertsIdReadRouteImport.update({
   path: '/$id/read',
   getParentRoute: () => ApiPublicAlertsRoute,
 } as any)
+const ApiPublicFieldReportItemsIdConvertRoute =
+  ApiPublicFieldReportItemsIdConvertRouteImport.update({
+    id: '/convert',
+    path: '/convert',
+    getParentRoute: () => ApiPublicFieldReportItemsIdRoute,
+  } as any)
+const ApiPublicFieldReportItemsIdReceiptRoute =
+  ApiPublicFieldReportItemsIdReceiptRouteImport.update({
+    id: '/receipt',
+    path: '/receipt',
+    getParentRoute: () => ApiPublicFieldReportItemsIdRoute,
+  } as any)
 const ApiPublicFieldReportsIdCatalogRoute =
   ApiPublicFieldReportsIdCatalogRouteImport.update({
     id: '/catalog',
@@ -1184,7 +1198,7 @@ export interface FileRoutesByFullPath {
   '/platform/users/': typeof PlatformUsersIndexRoute
   '/project/$id/': typeof ProjectIdIndexRoute
   '/api/public/equipment-costs/$id': typeof ApiPublicEquipmentCostsIdRoute
-  '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRoute
+  '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRouteWithChildren
   '/api/public/field-report-photos/$id': typeof ApiPublicFieldReportPhotosIdRoute
   '/api/public/field-reports/$id': typeof ApiPublicFieldReportsIdRouteWithChildren
   '/api/public/invitations/$projectId': typeof ApiPublicInvitationsProjectIdRouteWithChildren
@@ -1207,6 +1221,8 @@ export interface FileRoutesByFullPath {
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
+  '/api/public/field-report-items/$id/convert': typeof ApiPublicFieldReportItemsIdConvertRoute
+  '/api/public/field-report-items/$id/receipt': typeof ApiPublicFieldReportItemsIdReceiptRoute
   '/api/public/field-reports/$id/catalog': typeof ApiPublicFieldReportsIdCatalogRoute
   '/api/public/field-reports/$id/items': typeof ApiPublicFieldReportsIdItemsRoute
   '/api/public/field-reports/$id/materials': typeof ApiPublicFieldReportsIdMaterialsRoute
@@ -1357,7 +1373,7 @@ export interface FileRoutesByTo {
   '/platform/users': typeof PlatformUsersIndexRoute
   '/project/$id': typeof ProjectIdIndexRoute
   '/api/public/equipment-costs/$id': typeof ApiPublicEquipmentCostsIdRoute
-  '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRoute
+  '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRouteWithChildren
   '/api/public/field-report-photos/$id': typeof ApiPublicFieldReportPhotosIdRoute
   '/api/public/field-reports/$id': typeof ApiPublicFieldReportsIdRouteWithChildren
   '/api/public/invitations/$projectId': typeof ApiPublicInvitationsProjectIdRouteWithChildren
@@ -1380,6 +1396,8 @@ export interface FileRoutesByTo {
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
+  '/api/public/field-report-items/$id/convert': typeof ApiPublicFieldReportItemsIdConvertRoute
+  '/api/public/field-report-items/$id/receipt': typeof ApiPublicFieldReportItemsIdReceiptRoute
   '/api/public/field-reports/$id/catalog': typeof ApiPublicFieldReportsIdCatalogRoute
   '/api/public/field-reports/$id/items': typeof ApiPublicFieldReportsIdItemsRoute
   '/api/public/field-reports/$id/materials': typeof ApiPublicFieldReportsIdMaterialsRoute
@@ -1531,7 +1549,7 @@ export interface FileRoutesById {
   '/platform/users/': typeof PlatformUsersIndexRoute
   '/project/$id/': typeof ProjectIdIndexRoute
   '/api/public/equipment-costs/$id': typeof ApiPublicEquipmentCostsIdRoute
-  '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRoute
+  '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRouteWithChildren
   '/api/public/field-report-photos/$id': typeof ApiPublicFieldReportPhotosIdRoute
   '/api/public/field-reports/$id': typeof ApiPublicFieldReportsIdRouteWithChildren
   '/api/public/invitations/$projectId': typeof ApiPublicInvitationsProjectIdRouteWithChildren
@@ -1554,6 +1572,8 @@ export interface FileRoutesById {
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
+  '/api/public/field-report-items/$id/convert': typeof ApiPublicFieldReportItemsIdConvertRoute
+  '/api/public/field-report-items/$id/receipt': typeof ApiPublicFieldReportItemsIdReceiptRoute
   '/api/public/field-reports/$id/catalog': typeof ApiPublicFieldReportsIdCatalogRoute
   '/api/public/field-reports/$id/items': typeof ApiPublicFieldReportsIdItemsRoute
   '/api/public/field-reports/$id/materials': typeof ApiPublicFieldReportsIdMaterialsRoute
@@ -1729,6 +1749,8 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
+    | '/api/public/field-report-items/$id/convert'
+    | '/api/public/field-report-items/$id/receipt'
     | '/api/public/field-reports/$id/catalog'
     | '/api/public/field-reports/$id/items'
     | '/api/public/field-reports/$id/materials'
@@ -1902,6 +1924,8 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
+    | '/api/public/field-report-items/$id/convert'
+    | '/api/public/field-report-items/$id/receipt'
     | '/api/public/field-reports/$id/catalog'
     | '/api/public/field-reports/$id/items'
     | '/api/public/field-reports/$id/materials'
@@ -2075,6 +2099,8 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
+    | '/api/public/field-report-items/$id/convert'
+    | '/api/public/field-report-items/$id/receipt'
     | '/api/public/field-reports/$id/catalog'
     | '/api/public/field-reports/$id/items'
     | '/api/public/field-reports/$id/materials'
@@ -2226,7 +2252,7 @@ export interface RootRouteChildren {
   PlatformUsersIndexRoute: typeof PlatformUsersIndexRoute
   ProjectIdIndexRoute: typeof ProjectIdIndexRoute
   ApiPublicEquipmentCostsIdRoute: typeof ApiPublicEquipmentCostsIdRoute
-  ApiPublicFieldReportItemsIdRoute: typeof ApiPublicFieldReportItemsIdRoute
+  ApiPublicFieldReportItemsIdRoute: typeof ApiPublicFieldReportItemsIdRouteWithChildren
   ApiPublicFieldReportPhotosIdRoute: typeof ApiPublicFieldReportPhotosIdRoute
   ApiPublicFieldReportsIdRoute: typeof ApiPublicFieldReportsIdRouteWithChildren
   ApiPublicInvitationsProjectIdRoute: typeof ApiPublicInvitationsProjectIdRouteWithChildren
@@ -2898,6 +2924,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/alerts/$id/read'
       preLoaderRoute: typeof ApiPublicAlertsIdReadRouteImport
       parentRoute: typeof ApiPublicAlertsRoute
+    }
+    '/api/public/field-report-items/$id/convert': {
+      id: '/api/public/field-report-items/$id/convert'
+      path: '/convert'
+      fullPath: '/api/public/field-report-items/$id/convert'
+      preLoaderRoute: typeof ApiPublicFieldReportItemsIdConvertRouteImport
+      parentRoute: typeof ApiPublicFieldReportItemsIdRoute
+    }
+    '/api/public/field-report-items/$id/receipt': {
+      id: '/api/public/field-report-items/$id/receipt'
+      path: '/receipt'
+      fullPath: '/api/public/field-report-items/$id/receipt'
+      preLoaderRoute: typeof ApiPublicFieldReportItemsIdReceiptRouteImport
+      parentRoute: typeof ApiPublicFieldReportItemsIdRoute
     }
     '/api/public/field-reports/$id/catalog': {
       id: '/api/public/field-reports/$id/catalog'
@@ -3592,6 +3632,24 @@ const ApiPublicReportsRouteChildren: ApiPublicReportsRouteChildren = {
 const ApiPublicReportsRouteWithChildren =
   ApiPublicReportsRoute._addFileChildren(ApiPublicReportsRouteChildren)
 
+interface ApiPublicFieldReportItemsIdRouteChildren {
+  ApiPublicFieldReportItemsIdConvertRoute: typeof ApiPublicFieldReportItemsIdConvertRoute
+  ApiPublicFieldReportItemsIdReceiptRoute: typeof ApiPublicFieldReportItemsIdReceiptRoute
+}
+
+const ApiPublicFieldReportItemsIdRouteChildren: ApiPublicFieldReportItemsIdRouteChildren =
+  {
+    ApiPublicFieldReportItemsIdConvertRoute:
+      ApiPublicFieldReportItemsIdConvertRoute,
+    ApiPublicFieldReportItemsIdReceiptRoute:
+      ApiPublicFieldReportItemsIdReceiptRoute,
+  }
+
+const ApiPublicFieldReportItemsIdRouteWithChildren =
+  ApiPublicFieldReportItemsIdRoute._addFileChildren(
+    ApiPublicFieldReportItemsIdRouteChildren,
+  )
+
 interface ApiPublicFieldReportsIdRouteChildren {
   ApiPublicFieldReportsIdCatalogRoute: typeof ApiPublicFieldReportsIdCatalogRoute
   ApiPublicFieldReportsIdItemsRoute: typeof ApiPublicFieldReportsIdItemsRoute
@@ -3869,7 +3927,8 @@ const rootRouteChildren: RootRouteChildren = {
   PlatformUsersIndexRoute: PlatformUsersIndexRoute,
   ProjectIdIndexRoute: ProjectIdIndexRoute,
   ApiPublicEquipmentCostsIdRoute: ApiPublicEquipmentCostsIdRoute,
-  ApiPublicFieldReportItemsIdRoute: ApiPublicFieldReportItemsIdRoute,
+  ApiPublicFieldReportItemsIdRoute:
+    ApiPublicFieldReportItemsIdRouteWithChildren,
   ApiPublicFieldReportPhotosIdRoute: ApiPublicFieldReportPhotosIdRoute,
   ApiPublicFieldReportsIdRoute: ApiPublicFieldReportsIdRouteWithChildren,
   ApiPublicInvitationsProjectIdRoute:

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { clock, emptyItemDraft, filterFieldReports, type FieldItem, type FieldReportRow, holdProblem, itemDraftInput, itemDraftProblem, itemTone, materialAddInput, materialEdit, materialSession, materialUpdateInput, needsProduct, PHOTO_ATTEMPTS, PHOTO_MAX_CHARS, photoBatchResult, photoProgress, photoResize, recordingProblem, recordingText, reportDay, reportTone, restorable } from "./field-reports";
+import { clock, convertQuestion, emptyItemDraft, filterFieldReports, type FieldItem, type FieldReportRow, holdProblem, itemDraftInput, itemDraftProblem, itemTone, materialAddInput, materialEdit, materialSession, materialUpdateInput, needsProduct, PHOTO_ATTEMPTS, PHOTO_MAX_CHARS, photoBatchResult, photoProgress, photoResize, receiptAction, receiptAmount, receiptText, recordingProblem, recordingText, reportDay, reportTone, restorable } from "./field-reports";
 
 const row = (over: Partial<FieldReportRow>): FieldReportRow => ({
   id: "1", date: "2026-12-28", company: "Pacifico Builders", status: "Reviewed", title: "Siding", itemCount: 1, hours: 0, photoCount: 0, action: "Open report", yourMove: false, search: "pacifico builders 1 siding on the front wall", ...over,
@@ -126,5 +126,31 @@ describe("Field Report material requests", () => {
     expect(session.draft.supplierId).toBe("s1");
     expect(session.field).toEqual({ reportId: "r", replaceItemId: "old" });
     expect(session.suppliers.every((entry) => !entry.hasEstimate)).toBe(true);
+  });
+});
+
+describe("Field Report delivery confirmation", () => {
+  const receipt = { canConfirm: true, unit: "pcs", quantity: null, at: null, suggested: 12 };
+  test("nothing is shown as received until an amount is recorded", () => {
+    expect(receiptText(receipt)).toBeNull();
+    expect(receiptAction(receipt)).toBe("Confirm delivery");
+  });
+  test("a recorded amount reads with its unit and day, and can be changed", () => {
+    const saved = { ...receipt, quantity: 10, at: new Date(2026, 11, 29, 9).toISOString() };
+    expect(receiptText(saved)).toBe("Received 10 pcs on site · Dec 29, 2026");
+    expect(receiptText({ ...saved, at: null })).toBe("Received 10 pcs on site");
+    expect(receiptAction(saved)).toBe("Change received amount");
+  });
+  test("only an amount above zero can be saved", () => {
+    expect(receiptAmount(" 12 ")).toBe(12);
+    expect(receiptAmount("2,5")).toBe(2.5);
+    expect(receiptAmount("0")).toBeNull();
+    expect(receiptAmount("")).toBeNull();
+    expect(receiptAmount("-3")).toBeNull();
+    expect(receiptAmount("ten")).toBeNull();
+  });
+  test("turning an item into an order says what it creates before it does", () => {
+    expect(convertQuestion("work_order")).toContain("draft work order");
+    expect(convertQuestion("material_order")).toContain("Nothing is sent to the supplier yet");
   });
 });

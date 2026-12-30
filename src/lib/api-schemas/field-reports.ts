@@ -65,6 +65,22 @@ export const FieldReportItem = z.object({
   // The order it was turned into.
   orderId: z.uuid().nullable(),
   purchaseOrderId: z.uuid().nullable(),
+  // The reviewing company may turn it into a draft order: "work_order" or "material_order", with the button's label.
+  convert: z.object({ kind: z.string(), label: z.string() }).optional(),
+  // The linked material order as it stands, in the website's words, e.g. "Sent to supplier".
+  materialOrder: z.object({ status: z.string(), supplier: z.string() }).optional(),
+  // What arrived on site for the linked material order. `canConfirm`: the report's own companies, once the supplier has the order.
+  receipt: z
+    .object({
+      canConfirm: z.boolean(),
+      unit: z.string(),
+      // The amount already recorded, and when.
+      quantity: z.number().nullable(),
+      at: z.string().nullable(),
+      // What the amount field starts with: the recorded amount, else the requested one.
+      suggested: z.number().nullable(),
+    })
+    .optional(),
   // An exact catalog request on the company's own draft, as its quantity is edited. No price.
   request: z
     .object({
@@ -174,6 +190,12 @@ export const FieldItemDecisionInput = z.object({
   decision: z.enum(["release", "hold"]),
   reason: z.string().trim().max(500).optional(),
 });
+
+// `id` is the item.
+export const FieldItemReceiptInput = z.object({ id: z.string(), quantity: z.number().positive().max(1_000_000) });
+
+// The report after an item became a draft order, with the order to open.
+export const FieldItemConverted = z.object({ report: FieldReportDetail, orderId: z.uuid().nullable(), purchaseOrderId: z.uuid().nullable(), message: z.string() });
 
 export const FieldReportSorted = z.object({ report: FieldReportDetail, added: z.number(), message: z.string() });
 
