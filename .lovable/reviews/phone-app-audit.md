@@ -1,36 +1,31 @@
-# Website vs. phone app — full audit (Dec 29, 2026)
+# Website vs. phone app — full audit (updated Dec 30, 2026)
 
-## Already in the app
+## In the app today
 | Area | What works in the app |
 | --- | --- |
-| Sign-in | Email and password, same accounts as the website |
-| Home | Greeting counts, portfolio margin card, Waiting on you, Field Operations |
-| Projects | Search, status tabs, cards with Unbilled and details |
-| Alerts | Unread alerts, opening one marks it read |
-| Account | Name, companies, Sign out |
-| Project Overview | Header, margin health card, Needs attention, six Financials cards, companies, project menu |
-| Approvals | Project invitations, order approve / reject, crew hours, send crew work to the General Contractor |
-| Change / Work Orders | List, full order page, Describe the work, Step-by-step Builder, labor, materials, equipment, item and order completion |
-| Purchase Orders | List, order page, send / approve / return / remind / delete, supplier pricing, ordered, delivery, create and edit from packs or catalog |
-| Field Reports | List, report page, release / hold, write, AI sort, photos, voice notes, exact material requests, submit |
-| Invoices | List, invoice page, approve, reject (whole or some lines), payment sent / received, PDF |
-| Reports | Company and project yearly report, Billed / Cash, pending toggle, chart, finishing costs |
-| RFIs | List, RFI page, new, answer, close, void |
-| Team | Companies and roles, Resend invitation |
-| Project Info | Read-only project information page |
+| Sign-in | Email and password, Continue with Google (no Apple) |
+| Today / Projects / Alerts / Account | Waiting on you, money tiles, Field Operations, project search and status tabs, unread alerts, sign out |
+| Create (+) | Starts an order, purchase order, Field Report, RFI, invoice or return for a chosen project |
+| Project | Overview with margin, flags, money cards, companies; section tiles |
+| Approvals | Project invitations, order approve / reject, crew hours, send crew work on, invoice approve / reject (whole or some lines) |
+| Change / Work Orders | Pipeline list, order page, Describe the work, Step-by-step Builder, add items, prices and hours, materials, equipment, completion, send / resubmit / recall, quotes, outside approval |
+| Purchase Orders | List, page, create and edit from packs or catalog with pictures, send / approve / return, supplier pricing, ordered, delivery, PDF, Email PO, invoice from an order |
+| Returns | List, page with every step, Create Return |
+| Field Reports | List, page, release / hold, write, AI sort, photos, voice notes, exact material requests, submit, items into orders, confirm delivery |
+| Invoices | Pipeline list, page, payment sent / received, new from orders, new from Schedule of Values, edit, submit, revise, void |
+| Schedule of Values | View and bill against it |
+| Owner and equipment | Owner price, owner billings, equipment costs |
+| Reports | Company and project yearly report, finishing costs |
+| RFIs, Team, Project Info | RFI list / new / answer / close / void, Team with Resend invitation, Project Info read-only |
 
-## Not in the app yet (opens the website today)
-**Orders** — sending / resubmitting an order and adding items · private costs, crew-hours pricing switch, start and finish dates, not-to-exceed maximum and increases · proposals and outside (owner / architect) approval · order photos
+## Still to build (chosen by the owner, in order)
+9 Daily summary and Typed report view · 10 Crew Tracker · 11 Field Report request setup · 12 My Team and Partners · 13 Reminders · 14 Profile, settings, account deletion · 15 Creating a project · 16 Apple sign-in (needs the owner's Apple developer credentials) · 17 Store readiness (needs the owner's paid developer accounts)
 
-**Materials** — Estimates (upload, review, approve) · Returns · Catalog page and Supplier Home numbers · purchase order extras (PDF / Email PO, invoice from a purchase order, product pictures)
+## On the website only, by the owner's earlier choice
+Order private costs, crew-hours pricing switch, dates, not-to-exceed maximum and increases, order photos · Estimates · Catalog page and Supplier Home numbers · Schedule · Payment Apps and Backcharges · adding a company to a project, editing Project Info, project Settings · setting up a Schedule of Values · platform admin, Sasha demos, printable Summary report, sign-up, legal pages
 
-**Field** — turning a report item into an order, confirming a delivery · Daily summary and Typed report view · Crew Tracker · Schedule
+## Smaller gaps inside built areas
+Quick Log and adding items by describing them · withdrawing an order, internal approval, closing for pricing · inviting an outside company to an order · estimate single-material browser, trim calculator and trim match · CSV download of a purchase order · return credit memo · AI reading of equipment invoice PDFs · editing one invoice line, invoice Send Reminder, invoice outside approval · suggested product from a written material request
 
-**Money** — creating, editing and sending invoices · Schedule of Values · Payment Apps and Backcharges · owner price, owner billings and equipment costs
-
-**Company** — My Team and Partners · Reminders · Profile, Settings and account deletion · adding a company to a project, editing Project Info, project Settings
-
-**Setup and launch** — creating a project and the setup wizards · Field Report request setup · Google and Apple sign-in (needs your Apple developer credentials) · App Store / Google Play readiness
-
-## Staying on the website (your earlier decision)
-Platform admin tools, Sasha demos, the printable Summary report with its AI paragraph, sign-up for new companies, legal pages.
+## Not yet decided (not in the first audit)
+Company-wide Orders, Purchase Orders and RFIs pages (across all projects) · contract scope pages · project archive · supplier inventory · Security page
