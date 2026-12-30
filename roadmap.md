@@ -269,7 +269,8 @@
 
 - [x] Phone app added (iPhone and Android) with Ontime's colors, fonts, icon and opening screen; sign-in building blocks installed. Checked in Quick view only, light and dark.
 - [x] Phone app sign-in with the existing Ontime account by email and password, a signed-in screen with the person's name and companies, and sign-out on this phone only. Checked in Quick view (wrong password, signed in as the owner, sign out) with the data link pointed at this sandbox; not checked on a phone.
-- [ ] Phone app Sign in with Apple and Google buttons — waits on the owner's own Apple developer credentials (or their choice to go without).
+- [x] Phone app Continue with Google on the sign-in screen (Quick view light and dark; button starts Google; not finished on a phone).
+- [ ] Phone app Sign in with Apple — not possible while the website's Apple sign-in runs on Lovable-managed credentials; needs the owner's decision (existing Apple users would get new accounts on a switch). App Store review expects it next to Google.
 - [ ] Phone app: forgot password, account deletion and privacy screen — needed before store submission.
 - [x] Phone app tabs on real data: Today, Projects (with an in-app project screen), Alerts and Account. Checked in Quick view signed in as the owner, light and dark; marking an alert read was not run against real alerts; not checked on a phone.
 - [x] Phone app order review: orders waiting on the company open in the app; approve (General Contractor with owner billing, Subcontractor for crew work) or send back with a reason. 12 rule tests pass; screen checked in Quick view signed in as the owner with saves stubbed, light and dark. No real order was approved or rejected, and it is not checked on a phone.
