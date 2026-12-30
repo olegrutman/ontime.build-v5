@@ -11,8 +11,8 @@ export interface WoBilledInfo {
   draft: number;
   /** Includes draft entry IDs as well, preventing a second invoice for the same entry. */
   entryIds: Set<string>;
-  /** Billed by an invoice created before progress billing existed (whole WO consumed). */
-  legacyFullyBilled: boolean;
+  /** Part of the billed amount comes from an older invoice that names the order without tagging its lines. */
+  legacy: boolean;
 }
 
 export type WoInvoiceLineLike = {
@@ -37,9 +37,12 @@ export function applyWoInvoiceLine(info: WoBilledInfo, status: string, line: WoI
   else info.billed += amount;
 }
 
-/** Billed and draft amounts per WO for invoices issued or received by the given org; rejected/void are excluded. */
-export function fetchWoBilledToDate(projectId: string, orgId: string, coIds: string[], direction: 'issued' | 'received' = 'issued') {
-  return fetchWoBilledToDateWith(supabase, projectId, orgId, coIds, direction);
+/**
+ * Billed and draft amounts per WO for invoices issued or received by the given org; rejected/void are excluded.
+ * The database decides which invoice amounts count for which order, the same rule the billable list uses.
+ */
+export function fetchWoBilledToDate(projectId: string, orgId: string, coIds: string[], direction: 'issued' | 'received' = 'issued', excludeInvoiceId?: string) {
+  return fetchWoBilledToDateWith(supabase, projectId, orgId, coIds, direction, excludeInvoiceId);
 }
 
 /** The same read with the caller's database client, for the phone's server. */
@@ -49,9 +52,11 @@ export async function fetchWoBilledToDateWith(
   orgId: string,
   coIds: string[],
   direction: 'issued' | 'received' = 'issued',
+  /** A draft being edited is left out, so its own amounts and entries are free again exactly once. */
+  excludeInvoiceId?: string,
 ): Promise<Map<string, WoBilledInfo>> {
   const out = new Map<string, WoBilledInfo>();
-  coIds.forEach(id => out.set(id, { billed: 0, draft: 0, entryIds: new Set(), legacyFullyBilled: false }));
+  coIds.forEach(id => out.set(id, { billed: 0, draft: 0, entryIds: new Set(), legacy: false }));
   if (coIds.length === 0) return out;
 
   // One authorized read avoids the invoice-line RLS chain that also evaluates
@@ -61,6 +66,7 @@ export async function fetchWoBilledToDateWith(
     p_org_id: orgId,
     p_co_ids: coIds,
     p_direction: direction,
+    ...(excludeInvoiceId ? { p_exclude_invoice_id: excludeInvoiceId } : {}),
   });
   if (error) throw error;
 
@@ -69,7 +75,7 @@ export async function fetchWoBilledToDateWith(
       billed: Number(row.billed ?? 0),
       draft: Number(row.draft ?? 0),
       entryIds: new Set(row.entry_ids ?? []),
-      legacyFullyBilled: !!row.legacy_fully_billed,
+      legacy: Number(row.legacy_billed ?? 0) > 0.005,
     });
   }
   return out;
@@ -100,7 +106,7 @@ export async function fetchWoItemBilledToDateWith(
 
   for (const line of data ?? []) {
     if (line.invoice_id === editingInvoiceId || !line.source_line_item_id || !line.source_co_id) continue;
-    const info: WoBilledInfo = { billed: 0, draft: 0, entryIds: new Set(), legacyFullyBilled: false };
+    const info: WoBilledInfo = { billed: 0, draft: 0, entryIds: new Set(), legacy: false };
     applyWoInvoiceLine(info, line.invoices.status, line);
     const reserved = info.billed + info.draft;
     itemBilled.set(line.source_line_item_id, (itemBilled.get(line.source_line_item_id) ?? 0) + reserved);

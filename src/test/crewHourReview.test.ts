@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canBillCrewLaborEntry, canCrewBillOrder, canUseCrewEntryForPricing, crewPricingEntries, crewReviewDecisionError, crewUpstreamPricingError } from '@/lib/crewHourReview';
+import { canBillCrewLaborEntry, canUseCrewEntryForPricing, crewPricingEntries, crewReviewDecisionError, crewUpstreamPricingError } from '@/lib/crewHourReview';
 
 const crewEntry = (crew_review_status: 'pending' | 'approved' | 'rejected' | null) => ({
   id: crew_review_status ?? 'legacy',
@@ -52,27 +52,6 @@ describe('crew-hour rejection reason', () => {
 });
 
 describe('crew T&M billing eligibility', () => {
-  it('opens a submitted T&M order when the subcontractor approved crew hours', () => {
-    expect(canCrewBillOrder({ pricing_type: 'tm', status: 'submitted' }, true)).toBe(true);
-  });
-
-  it('keeps a submitted T&M order closed without approved crew hours', () => {
-    expect(canCrewBillOrder({ pricing_type: 'tm', status: 'submitted' }, false)).toBe(false);
-  });
-
-  it('does not use hour approval to open fixed-price billing', () => {
-    expect(canCrewBillOrder({ pricing_type: 'fixed', status: 'submitted' }, true)).toBe(false);
-  });
-
-  it('allows approved T&M hours even while the upstream order is still draft', () => {
-    expect(canCrewBillOrder({ pricing_type: 'tm', status: 'draft' }, true)).toBe(true);
-  });
-
-  it('preserves existing overall-approval billing', () => {
-    expect(canCrewBillOrder({ pricing_type: 'tm', status: 'approved' }, false)).toBe(true);
-    expect(canCrewBillOrder({ pricing_type: 'tm', status: 'contracted' }, false)).toBe(true);
-  });
-
   it('bills approved hours on a submitted T&M order before item completion', () => {
     expect(canBillCrewLaborEntry(crewEntry('approved'), { pricing_type: 'tm', status: 'submitted' })).toBe(true);
   });

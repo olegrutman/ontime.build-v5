@@ -5,10 +5,10 @@ import type { COEquipmentItem, COLaborEntry, COLineItem, COMaterialItem } from '
 
 import { completedItemClaims, isCompletedBillableItem } from './coItemCompletion';
 import { untaggedProgressAmount } from './coInvoiceRows';
-import { canBillCrewLaborEntry, canCrewBillOrder } from './crewHourReview';
+import { canBillCrewLaborEntry } from './crewHourReview';
 import { splitWorkDone } from './invoiceLineText';
 import { buildInvoiceNumberWith } from './invoiceNumber';
-import { type EditableWoInvoice, releaseEditedInvoice } from './woInvoiceEdit';
+import type { EditableWoInvoice } from './woInvoiceEdit';
 import { EXTRAS_KEY, approvedInvoiceValue, itemProgressAmount, itemValues } from './woItemBilling';
 import { fixedProgressAmount, hasBillableBalance, woBillingSummary } from './woProgressBilling';
 import { type WoBilledInfo, fetchWoBilledToDateWith, fetchWoItemBilledToDateWith } from './woProgressBillingData';
@@ -127,66 +127,35 @@ export async function loadBillableOrders(
 ): Promise<BillableOrders> {
   const { projectId, orgId, role, tables: t, editInvoice } = input;
 
-  // Overall approval preserves existing billing. For crews, subcontractor-approved
-  // T&M hours also open billing while the order is still submitted upstream.
-  const hourApprovedCoIds = new Set<string>();
-  if (role === 'FC') {
-    const { data: approvedHours, error: hoursError } = await db
-      .from(t.labor)
-      .select('co_id')
-      .eq('org_id', orgId)
-      .eq('entered_by_role', 'FC')
-      .eq('is_actual_cost', false)
-      .eq('crew_review_status', 'approved');
-    if (hoursError) throw hoursError;
-    for (const entry of approvedHours ?? []) hourApprovedCoIds.add(entry.co_id);
-  }
-
-  let orderQuery = db
-    .from(t.co)
-    .select('id, status, title, co_number, location_tag, reason, reason_note, problem_summary, pricing_type, tc_submitted_price, approved_amount, nte_cap, org_id, originating_org_id, assigned_to_org_id, completion_acknowledged_at')
-    .eq('project_id', projectId);
-  if (role !== 'FC') orderQuery = orderQuery.in('status', ['approved', 'contracted']);
-  const { data: cos, error: cosErr } = await orderQuery.order('created_at', { ascending: false });
-  if (cosErr) throw cosErr;
-
-  // Crews stay billable after their work order is forwarded upstream: once a
-  // sub forwards, org_id is rewritten to the sub and the crew only survives in
-  // originating_org_id / the collaborator list. Owning it by any of those routes
-  // must keep it invoiceable.
-  let collabCoIds = new Set<string>();
-  if (role === 'FC' && (cos ?? []).length > 0) {
-    const { data: collabs } = await db
-      .from('change_order_collaborators')
-      .select('co_id')
-      .eq('organization_id', orgId)
-      .in('co_id', (cos ?? []).map(c => c.id));
-    collabCoIds = new Set((collabs ?? []).map(c => c.co_id as string));
-  }
-
-  // Filter: TC sees COs assigned to them; FC sees COs their own org performed
-  const filtered = ((cos ?? []) as BillableOrder[]).filter(co => {
-    if (role === 'TC') {
-      // TC invoices GC for orders it is a party to — whether the sub wrote it
-      // (org_id) or the GC assigned it (assigned_to_org_id). Progress billing
-      // starts at approval; GC completion acknowledgment only gates the final bill.
-      return co.assigned_to_org_id === orgId || co.org_id === orgId;
-    }
-    if (role === 'FC') {
-      // FC invoices TC for its own work once the order is approved overall,
-      // or earlier when its T&M hours have been approved by the reviewer.
-      const involved = co.org_id === orgId || co.originating_org_id === orgId || collabCoIds.has(co.id);
-      return involved && canCrewBillOrder(co, hourApprovedCoIds.has(co.id));
-    }
-    return false; // GC doesn't create invoices from COs
+  // The database decides which orders this company may bill and what is left on each: the same list the order
+  // page, the schedule picker and the invoice-line price guard read. A draft being edited is left out of the
+  // count, so its own amounts and entries are free again exactly once.
+  const balanceResult = await db.rpc('list_billable_change_orders', {
+    p_project_id: projectId,
+    p_from_org_id: orgId,
+    ...(editInvoice ? { p_exclude_invoice_id: editInvoice.id } : {}),
   });
-  const fIds = filtered.map(c => c.id);
-
-  const [billed, balanceResult] = await Promise.all([
-    fetchWoBilledToDateWith(db, projectId, orgId, fIds),
-    db.rpc('list_billable_change_orders', { p_project_id: projectId, p_from_org_id: orgId }),
-  ]);
   if (balanceResult.error) throw balanceResult.error;
+  const balances = new Map<string, BillingBalance>((balanceResult.data ?? []).map(row => [row.co_id, {
+    grand_total: Number(row.grand_total ?? 0),
+    already_billed: Number(row.already_billed ?? 0),
+    remaining: Number(row.remaining ?? 0),
+  }]));
+  const fIds = [...balances.keys()];
+
+  let filtered: BillableOrder[] = [];
+  if (role && fIds.length > 0) {
+    const { data: cos, error: cosErr } = await db
+      .from(t.co)
+      .select('id, status, title, co_number, location_tag, reason, reason_note, problem_summary, pricing_type, tc_submitted_price, approved_amount, nte_cap, org_id, originating_org_id, assigned_to_org_id, completion_acknowledged_at')
+      .eq('project_id', projectId)
+      .in('id', fIds)
+      .order('created_at', { ascending: false });
+    if (cosErr) throw cosErr;
+    filtered = (cos ?? []) as BillableOrder[];
+  }
+
+  const billedInfo = await fetchWoBilledToDateWith(db, projectId, orgId, fIds, 'issued', editInvoice?.id);
   const { data: completed, error: completedError } = await db.from(t.line)
     .select('co_id').in('co_id', fIds).eq('approval_status', 'approved').not('completed_at', 'is', null);
   if (completedError) throw completedError;
@@ -205,11 +174,6 @@ export async function loadBillableOrders(
   if (weightRes.error) throw weightRes.error;
   const weight = new Map<string, number>();
   for (const w of weightRes.data ?? []) if (w.co_line_item_id) weight.set(w.co_line_item_id, (weight.get(w.co_line_item_id) ?? 0) + Number(w.line_total ?? 0));
-  let balances = new Map<string, BillingBalance>((balanceResult.data ?? []).map(row => [row.co_id, {
-    grand_total: Number(row.grand_total ?? 0),
-    already_billed: Number(row.already_billed ?? 0),
-    remaining: Number(row.remaining ?? 0),
-  }]));
   const billItems: Record<string, BillItem[]> = {};
   for (const co of filtered) {
     const rows = (itemsRes.data ?? []).filter(r => r.co_id === co.id);
@@ -220,11 +184,7 @@ export async function loadBillableOrders(
   Object.entries(billItems).forEach(([coId, list]) => { allKeys.push(EXTRAS_KEY(coId)); list.forEach(i => allKeys.push(i.id)); });
 
   const start: BillableOrders['start'] = { orderIds: [], selectedItems: allKeys, itemPct: {}, itemNote: {}, percentById: {}, workNoteById: {}, mode: 'per_co', retainagePercent: 0 };
-  let billedInfo = billed;
   if (editInvoice) {
-    const released = releaseEditedInvoice(billed, balances, editInvoice.lines);
-    billedInfo = released.billed;
-    balances = released.balances;
     const coIds = [...new Set(editInvoice.lines.map(l => l.source_co_id).filter((id): id is string => !!id))];
     start.orderIds = coIds.filter(id => filtered.some(c => c.id === id));
     for (const line of editInvoice.lines) {
@@ -297,19 +257,12 @@ export function isFixedProgressOrder(state: Pick<BillableOrders, 'role' | 'balan
 export function orderBillingSummary(state: Pick<BillableOrders, 'role' | 'balances' | 'billed'>, co: BillableOrder) {
   const info = state.billed.get(co.id);
   const value = state.balances.get(co.id)?.grand_total ?? approvedInvoiceValue(co, undefined, state.role === 'FC');
-  return woBillingSummary(value, info?.legacyFullyBilled ? value : (info?.billed ?? 0), co.nte_cap);
+  return woBillingSummary(value, info?.billed ?? 0, co.nte_cap);
 }
 
-/** Orders that still have something to bill. */
+/** Orders that still have something to bill: the database's balance, with drafts held back, and nothing else. */
 export function availableBillableOrders(state: BillableOrders): BillableOrder[] {
-  return state.orders.filter(co => {
-    const balance = state.balances.get(co.id);
-    if (balance) return hasBillableBalance(balance);
-    const info = state.billed.get(co.id);
-    if (info?.legacyFullyBilled) return false;
-    if (isFixedProgressOrder(state, co)) return orderBillingSummary(state, co).remaining > 0;
-    return true;
-  });
+  return state.orders.filter(co => hasBillableBalance(state.balances.get(co.id)));
 }
 
 /** How one fixed-price order is billed in the selection step. */
@@ -349,7 +302,10 @@ export async function generateInvoiceLines(
 ): Promise<GeneratedInvoice> {
   const { state, orgId, tables: t, selection } = input;
   const role = state.role;
-  const ids = selection.orderIds;
+  // Only orders the shared balance still lists can be billed, whatever the selection carries.
+  const billable = availableBillableOrders(state);
+  const billableIds = new Set(billable.map(co => co.id));
+  const ids = selection.orderIds.filter(id => billableIds.has(id));
   const selectedItems = new Set(selection.selectedItems);
   const { itemPct, itemNote, percentById, workNoteById } = selection;
 
@@ -378,7 +334,7 @@ export async function generateInvoiceLines(
   if (equipmentRes.error) throw equipmentRes.error;
   if (cosRes.error) throw cosRes.error;
 
-  const orderById = new Map(state.orders.map(co => [co.id, co]));
+  const orderById = new Map(billable.map(co => [co.id, co]));
   const rawScopeItems = (lineItemsRes.data ?? []) as unknown as COLineItem[];
   const allLabor = (laborRes.data ?? []) as unknown as COLaborEntry[];
   const labor = allLabor.filter(entry => {
@@ -431,7 +387,7 @@ export async function generateInvoiceLines(
   }
 
   const generated: GeneratedLineItem[] = [];
-  const coById = new Map(availableBillableOrders(state).map(c => [c.id, c]));
+  const coById = orderById;
   const fixedIds = new Set(ids.filter(id => { const c = coById.get(id); return c && isFixedProgressOrder(state, c); }));
   const completedFixedIds = new Set([...fixedIds].filter(id => state.completedCoIds.has(id)));
   const alreadyBilled = (coId: string, entryId: string) => !!state.billed.get(coId)?.entryIds.has(entryId);

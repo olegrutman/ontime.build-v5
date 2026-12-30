@@ -11719,6 +11719,10 @@ export type Database = {
         Args: { _co_id: string; _org_id: string }
         Returns: Json
       }
+      _co_issuer_billable_total: {
+        Args: { p_co_id: string; p_org_id: string }
+        Returns: number
+      }
       _co_pricing_change_block: {
         Args: {
           c: Omit<
@@ -11761,6 +11765,22 @@ export type Database = {
       _review_actor: {
         Args: { _uid: string }
         Returns: Record<string, unknown>
+      }
+      _wo_invoice_attribution: {
+        Args: {
+          p_direction: string
+          p_exclude_invoice_id: string
+          p_org_id: string
+          p_project_id: string
+        }
+        Returns: {
+          amount: number
+          co_id: string
+          entry_ids: string[]
+          invoice_id: string
+          is_draft: boolean
+          legacy: boolean
+        }[]
       }
       accept_org_invitation: {
         Args: { p_invitation_id: string }
@@ -12368,6 +12388,7 @@ export type Database = {
         Args: {
           p_co_ids: string[]
           p_direction?: string
+          p_exclude_invoice_id?: string
           p_org_id: string
           p_project_id: string
         }
@@ -12376,6 +12397,7 @@ export type Database = {
           co_id: string
           draft: number
           entry_ids: string[]
+          legacy_billed: number
           legacy_fully_billed: boolean
         }[]
       }
@@ -12447,14 +12469,20 @@ export type Database = {
         Returns: undefined
       }
       list_billable_change_orders: {
-        Args: { p_from_org_id: string; p_project_id: string }
+        Args: {
+          p_exclude_invoice_id?: string
+          p_from_org_id: string
+          p_project_id: string
+        }
         Returns: {
           already_billed: number
+          billed: number
           co_id: string
           co_number: string
           contract_id: string
           contract_sum: number
           description: string
+          draft: number
           from_org_name: string
           grand_total: number
           remaining: number

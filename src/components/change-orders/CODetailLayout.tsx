@@ -690,7 +690,7 @@ export function CODetailLayout({ coId, projectId }: CODetailLayoutProps) {
     ? Number(financials.viewer.totalToUpstream ?? 0)
     : Number(finalizedApprovalAmount ?? (co as any).tc_submitted_price ?? tcBillableTotal ?? 0);
   const orderBillingValue = Number(viewerBillingBalance?.grand_total ?? fallbackBillingValue);
-  const billedToDate = billingInfo?.legacyFullyBilled ? orderBillingValue : Number(billingInfo?.billed ?? 0);
+  const billedToDate = Number(billingInfo?.billed ?? 0);
   const draftBilling = Number(billingInfo?.draft ?? 0);
   const canCreateProgressInvoice = (isTC || isFC) && hasBillableBalance(viewerBillingBalance);
   const typedTotal = typedOrderTotal(co, tcBillableTotal, isFC, financials.viewer.totalToUpstream);

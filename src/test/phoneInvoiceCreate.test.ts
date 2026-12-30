@@ -60,7 +60,8 @@ describe("invoices from orders: who bills what", () => {
       state: s, orgId: "crew", tables: invoiceTables(false),
       selection: { ...s.start, orderIds: ["a"], selectedItems: ["a1", "a::extras"] },
     });
-    expect(result.lines.map(line => ({ type: line.type, amount: line.amount }))).toEqual([{ type: "labor", amount: 100 }]);
+    // Without a balance from the database the order is not billable at all: there is no local fallback.
+    expect(result.lines.map(line => ({ type: line.type, amount: line.amount }))).toEqual(hasBalance ? [{ type: "labor", amount: 100 }] : []);
   });
   it("only a Subcontractor or a Crew makes them", () => {
     expect(invoicingRoleFor("TC")).toBe("TC");
@@ -69,7 +70,16 @@ describe("invoices from orders: who bills what", () => {
     expect(invoicingRoleFor("SUPPLIER")).toBeNull();
   });
   it("leaves out an order with nothing left to bill", () => {
-    expect(availableBillableOrders(state()).map((co) => co.id)).toEqual(["a", "c"]);
+    expect(availableBillableOrders(state()).map((co) => co.id)).toEqual(["a"]);
+  });
+  it("offers only orders the database lists with a balance, whatever the order itself says", () => {
+    const listed = state({ balances: new Map([["c", { grand_total: 400, already_billed: 0, remaining: 400 }]]) });
+    expect(availableBillableOrders(listed).map((co) => co.id)).toEqual(["c"]);
+    expect(availableBillableOrders(state({ balances: new Map() }))).toEqual([]);
+  });
+  it("an older invoice counts for its real amount, never as the whole order", () => {
+    const billed = new Map([["a", { billed: 500, draft: 0, entryIds: new Set<string>(), legacy: true }]]);
+    expect(orderBillingSummary(state({ billed }), order("a"))).toMatchObject({ limit: 2000, billed: 500, remaining: 1500, status: "partially_billed" });
   });
   it("a crew never bills from the upstream price", () => {
     const crew = state({ role: "FC", balances: new Map() });
@@ -92,7 +102,7 @@ describe("invoices from orders: how an order is billed", () => {
     expect(itemPercentLimits(item("x", "a", 0))).toEqual({ left: 0, maxPct: 0 });
   });
   it("an order's percent stops at what is left after drafts, and starts at the rest once completion is acknowledged", () => {
-    const billed = new Map([["a", { billed: 500, draft: 500, entryIds: new Set<string>(), legacyFullyBilled: false }]]);
+    const billed = new Map([["a", { billed: 500, draft: 500, entryIds: new Set<string>(), legacy: false }]]);
     expect(orderPercentLimits(state({ billed }), order("a"))).toEqual({ value: 2000, billed: 1000, maxPct: 50, startPct: 0 });
     expect(orderPercentLimits(state({ billed }), order("a", { completion_acknowledged_at: "2026-12-01" })).startPct).toBe(50);
   });

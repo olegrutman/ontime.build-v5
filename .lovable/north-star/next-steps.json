@@ -16,20 +16,14 @@
       "id": "one-billable-balance-for-invoices",
       "lane": "polish",
       "title": "Show the same billable work wherever an invoice starts",
-      "status": "open",
-      "problem": "Contractors may leave billable work off their invoices",
-      "cause": "A Work Order can look ready to invoice in one place but be missing or show a different amount left in another, and editing a draft can show more left to bill than there is.",
+      "status": "done",
+      "date": "2026-12-30",
       "kind": "change",
       "source": "dreaming",
       "target": {
         "metric": "Invoices marked paid each week",
         "window_days": 28
-      },
-      "cta": "Make invoice balances match",
-      "change": "Make every way to start or edit an invoice use one list of billable work and one balance.",
-      "message": "Make every way of starting or editing an invoice show the same billable Work Orders and the same amount left to bill, without counting drafts as billed. Earlier code reviews found the invoice builder and the Work Order page can disagree. Step one-billable-balance-for-invoices in .lovable/north-star/next-steps.json.",
-      "journey_step": "Opened invoices",
-      "context": "Rests on two fragile-code findings from earlier code reviews, re-read in the code on 2026-12-29: the invoice builder (src/lib/coInvoiceBuild.ts, used by src/components/invoices/CreateInvoiceFromCOs.tsx) still filters orders with its own local rules and falls back to local balances, while CODetailLayout and other entry points read the database's billable list. Finding OA3N36TCZXEDMC7L, files: drizzle/migrations/0097_fix_crew_procurement_billing_balance_columns.sql, drizzle/migrations/0130_guard_invoice_line_own_price.sql, src/components/invoices/CreateInvoiceFromCOs.tsx; fix: Return eligible work and its balance together from the database for each agreement and have the builder and other invoice entry points use that result. Finding ARI3RKUKKK2OKFHW, files: drizzle/migrations/0097_fix_crew_procurement_billing_balance_columns.sql, drizzle/migrations/0102_fix_wo_billing_status_legacy_alias.sql, src/lib/woInvoiceEdit.ts, src/lib/woProgressBillingData.ts; fix: Share invoice-line attribution and status classification in the database with an option to exclude the draft being edited while keeping billed amounts, reservations, item totals and legacy indicators distinct. Both are large; plan with the user before building. Visits 2026-12-22 to 2026-12-29: 78 visits, 31 opened a project, 13 opened Work Orders, 2 opened invoices."
+      }
     },
     {
       "id": "remind-unpaid-approved-invoices",

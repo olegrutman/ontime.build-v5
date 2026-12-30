@@ -40,7 +40,7 @@ describe('WO progress billing', () => {
   });
 
   it('shows a $1,550 draft separately: $0 billed while reserving its source entry', () => {
-    const info: WoBilledInfo = { billed: 0, draft: 0, entryIds: new Set(), legacyFullyBilled: false };
+    const info: WoBilledInfo = { billed: 0, draft: 0, entryIds: new Set(), legacy: false };
     applyWoInvoiceLine(info, 'DRAFT', { source_co_id: 'co-1', source_entry_ids: ['entry-1'], current_billed: 1550 });
     expect(info.billed).toBe(0);
     expect(info.draft).toBe(1550);
@@ -49,7 +49,7 @@ describe('WO progress billing', () => {
   });
 
   it('keeps sales tax outside the approved pre-tax work balance', () => {
-    const info: WoBilledInfo = { billed: 0, draft: 0, entryIds: new Set(), legacyFullyBilled: false };
+    const info: WoBilledInfo = { billed: 0, draft: 0, entryIds: new Set(), legacy: false };
     applyWoInvoiceLine(info, 'APPROVED', { source_co_id: 'co-1', current_billed: 100, description: 'CO-1 · Framing' });
     applyWoInvoiceLine(info, 'APPROVED', { source_co_id: 'co-1', current_billed: 8.25, description: 'Sales Tax (8.25%)' });
     applyWoInvoiceLine(info, 'DRAFT', { source_co_id: 'co-1', current_billed: 8.25, description: 'Tax' });
@@ -60,7 +60,7 @@ describe('WO progress billing', () => {
   });
 
   it('counts submitted, approved and paid lines as billed but never rejected lines', () => {
-    const info: WoBilledInfo = { billed: 0, draft: 0, entryIds: new Set(), legacyFullyBilled: false };
+    const info: WoBilledInfo = { billed: 0, draft: 0, entryIds: new Set(), legacy: false };
     for (const status of ['SUBMITTED', 'APPROVED', 'PAID']) {
       applyWoInvoiceLine(info, status, { source_co_id: 'co-1', current_billed: 100 });
     }

@@ -19,7 +19,6 @@ const fmt = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits
 export function WOBilledToDateCard({ projectId, coId, orgId, value, nteCap, status }: Props) {
   const [billed, setBilled] = useState<number | null>(null);
   const [draft, setDraft] = useState(0);
-  const [legacy, setLegacy] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [retry, setRetry] = useState(0);
 
@@ -32,7 +31,6 @@ export function WOBilledToDateCard({ projectId, coId, orgId, value, nteCap, stat
       const info = m.get(coId);
       setBilled(info?.billed ?? 0);
       setDraft(info?.draft ?? 0);
-      setLegacy(!!info?.legacyFullyBilled);
     }).catch(() => {
       if (!cancelled) setLoadFailed(true);
     });
@@ -48,7 +46,9 @@ export function WOBilledToDateCard({ projectId, coId, orgId, value, nteCap, stat
     );
   }
   if (!['approved', 'contracted'].includes(status) || billed === null || value <= 0) return null;
-  const s = woBillingSummary(value, legacy ? value : billed, nteCap);
+  const s = woBillingSummary(value, billed, nteCap);
+  // Drafts are not billed, but they hold their amount back from what a new invoice can take.
+  const left = Math.max(0, Math.round((s.remaining - draft) * 100) / 100);
   const tone = s.status === 'fully_billed' ? 'bg-success' : 'bg-primary';
 
   return (
@@ -71,15 +71,15 @@ export function WOBilledToDateCard({ projectId, coId, orgId, value, nteCap, stat
           </div>
         )}
         <div className="rounded-lg bg-muted/30 px-3 py-2.5">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Remaining</p>
-          <p className="mt-1 whitespace-nowrap font-mono text-sm font-bold text-foreground sm:text-lg">{fmt(s.remaining)}</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Left to bill</p>
+          <p className="mt-1 whitespace-nowrap font-mono text-sm font-bold text-foreground sm:text-lg">{fmt(left)}</p>
         </div>
       </div>
       <div className="h-2 rounded-full bg-muted overflow-hidden">
         <div className={`h-full rounded-full ${tone} transition-all`} style={{ width: `${s.percentBilled}%` }} />
       </div>
       <p className="text-[11px] text-muted-foreground">
-        {s.remaining > 0 ? `${s.percentBilled}% of the approved price billed` : 'Nothing left to bill'}
+        {left > 0 ? `${s.percentBilled}% of the approved price billed` : s.remaining > 0 ? 'The rest is on a draft invoice' : 'Nothing left to bill'}
       </p>
     </div>
   );
