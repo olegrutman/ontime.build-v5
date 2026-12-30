@@ -17,12 +17,14 @@ import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { approveOrder, forwardOrder, getOrder, recallOrder, sendBackOrder, sendOrder, type GetOrderOutput } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
+import { orderCostLines } from "@/lib/drawn-list";
 import { readable } from "@/lib/layout";
 import { dayLabel } from "@/lib/invoice-review";
 import { decisionFailure } from "@/lib/order-failure";
 import { rememberOrder, takeOrder } from "@/lib/order-pricing";
 import { formatMoney, parseMarkup, priceWithMarkup } from "@/lib/order-review";
 import { historyWhen, hoursLabel } from "@/lib/orders-view";
+import { sectionIcon } from "@/lib/project-sections";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
@@ -56,6 +58,41 @@ function Facts({ rows }: { rows: { label: string; value: string }[] }) {
           <View className="min-h-[44px] flex-row items-start gap-item px-margin py-item">
             <Text className="w-[120px] text-muted-foreground">{fact.label}</Text>
             <Text className="flex-1 text-right font-body-semibold">{fact.value}</Text>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** The drawn cost card: Labor, Materials and Equipment, one total each, from the figures this company already sees below. */
+function CostCard({ order }: { order: Order }) {
+  const colors = useThemeColors();
+  const lines = orderCostLines(order);
+  if (lines.length === 0) return null;
+  const icons = {
+    labor: symbolProps("person.2", { android: "group" }),
+    materials: symbolProps(sectionIcon("purchase-orders").sf, { android: sectionIcon("purchase-orders").android }),
+    equipment: symbolProps("wrench", { android: "build" }),
+  };
+  return (
+    <View className="mx-margin mt-margin rounded-card bg-card">
+      {lines.map((line, index) => (
+        <View key={line.key} accessible accessibilityLabel={[line.title, line.detail, line.amount == null ? "no figure" : formatMoney(line.amount)].join(", ")}>
+          {index > 0 ? <View className="ml-[68px] h-hairline bg-border" /> : null}
+          <View className="min-h-[64px] flex-row items-center gap-item px-inset py-[13px]">
+            <View className="h-[40px] w-[40px] items-center justify-center rounded-[13px] bg-secondary">
+              <SymbolView {...icons[line.key]} size={19} tintColor={colors.foreground} style={{ width: 19, height: 19 }} />
+            </View>
+            <View className="flex-1">
+              <Text className="font-body-semibold text-[15.5px] leading-[20px]">{line.title}</Text>
+              <Text className="mt-[1px] text-[13px] leading-[18px] text-muted-foreground" numberOfLines={2}>
+                {line.detail}
+              </Text>
+            </View>
+            <Text className="font-mono text-[15px] leading-[20px]" style={{ fontVariant: ["tabular-nums"] }}>
+              {line.amount == null ? "—" : wholeMoney(line.amount)}
+            </Text>
           </View>
         </View>
       ))}
@@ -324,6 +361,8 @@ export function OrderScreen({ id, act }: { id: string; act?: string | undefined 
             </View>
           ) : null}
         </View>
+
+        {order ? <CostCard order={order} /> : null}
 
         {order?.crewReview ? (
           <CrewHoursReview key={order.crewReview.submissionId} orderId={order.id} review={order.crewReview} onSaved={(saved) => setData(() => saved)} />

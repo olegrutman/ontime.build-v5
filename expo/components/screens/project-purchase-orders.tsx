@@ -1,19 +1,20 @@
 import { Stack, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, Platform, RefreshControl, SectionList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Pill } from "@/components/pill";
-import { PoMeter } from "@/components/po-meter";
-import { ListSkeleton, LoadFailed, ScreenTitle } from "@/components/screen-parts";
+import { AppTabBar } from "@/components/app-tab-bar";
+import { DrawnRow, FilterChips, GroupTitle, ListTop, SearchBox } from "@/components/drawn-list";
+import { ListSkeleton, LoadFailed } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { listProjectPurchaseOrders, type ListProjectPurchaseOrdersOutput } from "@/lib/api.gen";
+import { groupRows, markTone, PURCHASE_ORDER_GROUPS, purchaseOrderGroup, WAITING } from "@/lib/drawn-list";
 import { readable } from "@/lib/layout";
 import { formatMoney } from "@/lib/order-review";
-import { filterPurchaseOrders, itemCount, type PurchaseOrderRow, shortDay, startingGroup, statusTone } from "@/lib/purchase-orders";
+import { sectionIcon } from "@/lib/project-sections";
+import { filterPurchaseOrders, itemCount, startingGroup, statusTone } from "@/lib/purchase-orders";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 import { cn } from "@/lib/utils";
@@ -89,89 +90,7 @@ function MoneySummary({ data }: { data: ListProjectPurchaseOrdersOutput }) {
   );
 }
 
-/** One purchase order as the website's card: number and marks, supplier, where it came from, its total and its stage. */
-function PurchaseOrderCard({ order, onPress }: { order: PurchaseOrderRow; onPress: () => void }) {
-  const total = order.total == null ? null : formatMoney(order.total);
-  const estimate = order.estimate;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[order.number, order.supplier, order.status, total, order.yourMove ? "Your move" : null].filter(Boolean).join(", ")}
-      accessibilityHint="Opens the purchase order"
-      onPress={onPress}
-      className="mx-margin gap-stack rounded-card bg-card p-inset active:bg-secondary"
-    >
-      <View className="flex-row flex-wrap items-center gap-inline">
-        <Text className="font-mono text-[13px] leading-[18px] text-muted-foreground" style={mono}>
-          {order.number}
-        </Text>
-        <Pill tone={statusTone(order.status)}>{order.status}</Pill>
-        {order.yourMove ? <Pill tone="amber">Your move</Pill> : null}
-        {order.invoiced ? <Pill tone="green">Invoiced</Pill> : null}
-        {order.supplierRaised ? <Pill>Supplier raised</Pill> : null}
-      </View>
-      <Text className="font-body-semibold" numberOfLines={2}>
-        {order.supplier ?? "No supplier yet"}
-      </Text>
-      <Text variant="caption" numberOfLines={1}>
-        {[itemCount(order.itemCount), shortDay(order.createdAt, true)].join(" · ")}
-      </Text>
-      {estimate ? (
-        <Text variant="caption" numberOfLines={2}>
-          {[
-            `From estimate${estimate.pack ? ` · ${estimate.pack}` : ""}`,
-            estimate.estimated == null ? null : `Est ${whole.format(estimate.estimated)}`,
-            estimate.difference ? `${estimate.difference > 0 ? "+" : "−"}${whole.format(Math.abs(estimate.difference))}` : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </Text>
-      ) : null}
-      {total ? (
-        <Text className="font-mono text-[17px] leading-[22px]" style={mono}>
-          {total}
-        </Text>
-      ) : order.priceHidden ? (
-        <Text variant="caption">Pricing managed by another party</Text>
-      ) : null}
-      <PoMeter stages={order.stages} caption={order.lifecycle} />
-    </Pressable>
-  );
-}
-
-function Chips({ tabs, chosen, onPick, label }: { tabs: { key: string; label: string; count: number }[]; chosen: string | null; onPick: (key: string) => void; label: string }) {
-  return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      accessibilityRole="tablist"
-      accessibilityLabel={label}
-      contentContainerClassName="gap-stack px-margin pt-item"
-    >
-      {tabs.map((tab) => {
-        const selected = tab.key === chosen;
-        return (
-          <Pressable
-            key={tab.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            accessibilityLabel={`${tab.label}, ${tab.count}`}
-            onPress={() => onPick(tab.key)}
-            className={cn("min-h-[44px] min-w-[44px] flex-row items-center gap-inline rounded-full px-4", selected ? "bg-primary active:bg-primary/90" : "bg-card active:bg-secondary")}
-          >
-            <Text className={cn("font-body-semibold text-[15px] leading-[20px]", selected ? "text-primary-foreground" : "text-foreground")}>{tab.label}</Text>
-            <Text className={cn("font-mono text-[13px] leading-[18px]", selected ? "text-primary-foreground" : "text-muted-foreground")} style={mono}>
-              {tab.count}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
-  );
-}
-
-/** A project's purchase orders as on the website: delivery summary, mine and received, status filters, and each order with its stage. */
+/** A project's purchase orders as drawn: search and filters on top, what waits on the company grouped first, the delivery summary at the end, the bottom bar beneath. */
 export function ProjectPurchaseOrdersScreen({ projectId }: { projectId: string }) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
@@ -185,92 +104,83 @@ export function ProjectPurchaseOrdersScreen({ projectId }: { projectId: string }
   const orders = data?.orders ?? [];
   const group = pickedGroup ?? startingGroup(data?.groups ?? []);
   const shown = filterPurchaseOrders(orders, group, filter, query);
+  const sections = groupRows(shown, PURCHASE_ORDER_GROUPS, purchaseOrderGroup);
+  const icon = sectionIcon("purchase-orders");
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          title: "",
-          headerBackTitle: "Back",
-          headerShadowVisible: false,
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.primary,
-        }}
-      />
-      <FlatList
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
+      <Stack.Screen options={{ headerShown: false }} />
+      <SectionList
         className="flex-1 bg-background"
-        data={shown}
+        sections={sections}
         keyExtractor={(item) => item.id}
+        stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh("pull")} tintColor={colors.mutedForeground} />}
-        contentContainerStyle={[readable, { paddingTop: space.stack, paddingBottom: (data?.create ? 0 : insets.bottom) + space.group }]}
-        ItemSeparatorComponent={() => <View className="h-[12px]" />}
+        contentContainerStyle={[readable, { paddingTop: insets.top + space.stack, paddingBottom: space.group }]}
         ListHeaderComponent={
-          <View className="pb-item">
+          <View>
             <View className="px-margin">
-              <ScreenTitle {...(data ? { eyebrow: data.project.name } : {})}>Purchase Orders</ScreenTitle>
-              {data?.note ? <Text variant="caption">{data.note}</Text> : null}
+              <ListTop projectId={projectId} projectName={data?.project.name ?? null} title="Purchase Orders" />
+              {data?.note ? <Text variant="caption" className="mt-stack">{data.note}</Text> : null}
               {load.state === "loading" ? <ListSkeleton label="Loading the purchase orders" /> : null}
               {load.state === "failed" ? <LoadFailed message={load.message} onRetry={load.canRetry ? () => void refresh("first") : undefined} /> : null}
               {data && orders.length === 0 ? (
                 <View className="mt-group gap-item">
-                  <Text className="text-muted-foreground">{data.create ? "No purchase orders on this project yet. Create the first one below." : "No purchase orders on this project yet. They show up here as soon as one is created."}</Text>
-                  <Button variant="tinted" onPress={() => void WebBrowser.openBrowserAsync(data.url)}>
-                    Open on the website
-                  </Button>
+                  <Text className="text-muted-foreground">
+                    No purchase orders on this project yet. {data.create ? "Start the first one with the amber + button below." : "They show up here as soon as one is created."}
+                  </Text>
+                  {data.create ? undefined : (
+                    <Button variant="tinted" onPress={() => void WebBrowser.openBrowserAsync(data.url)}>
+                      Open on the website
+                    </Button>
+                  )}
                 </View>
               ) : null}
             </View>
-            {data ? <MoneySummary data={data} /> : null}
-            {data && orders.length > 0 ? (
-              <View className="px-margin pt-item">
-                <Input
-                  className="bg-card"
-                  value={query}
-                  onChangeText={setQuery}
-                  placeholder="Search by number or supplier"
-                  accessibilityLabel="Search purchase orders"
-                  autoCorrect={false}
-                  autoCapitalize="none"
-                  returnKeyType="search"
-                  clearButtonMode="while-editing"
-                />
+            {data && orders.length > 0 ? <SearchBox value={query} onChange={setQuery} placeholder="Search by number or supplier" label="Search purchase orders" /> : null}
+            {data && orders.length > 0 && data.groups.length > 0 ? <FilterChips label="Whose purchase orders" tabs={data.groups} chosen={group} onPick={setPickedGroup} /> : null}
+            {data && orders.length > 0 ? <FilterChips label="Status" tabs={data.filters} chosen={filter} onPick={setFilter} /> : null}
+            {orders.length > 0 && shown.length === 0 ? (
+              <View className="gap-item px-margin pt-margin">
+                <Text className="text-muted-foreground">{query.trim() ? `Nothing here matches "${query.trim()}".` : "Nothing in this view."}</Text>
+                {query.trim() || filter !== "all" ? (
+                  <Button
+                    variant="tinted"
+                    onPress={() => {
+                      setQuery("");
+                      setFilter("all");
+                    }}
+                  >
+                    Show every status
+                  </Button>
+                ) : null}
               </View>
             ) : null}
-            {data && orders.length > 0 && data.groups.length > 0 ? <Chips label="Whose purchase orders" tabs={data.groups} chosen={group} onPick={setPickedGroup} /> : null}
-            {data && orders.length > 0 ? <Chips label="Status" tabs={data.filters} chosen={filter} onPick={setFilter} /> : null}
           </View>
         }
-        ListEmptyComponent={
-          orders.length > 0 ? (
-            <View className="gap-item px-margin pt-item">
-              <Text className="text-muted-foreground">{query.trim() ? `Nothing here matches "${query.trim()}".` : "Nothing in this view."}</Text>
-              {query.trim() || filter !== "all" ? (
-                <Button
-                  variant="tinted"
-                  onPress={() => {
-                    setQuery("");
-                    setFilter("all");
-                  }}
-                >
-                  Show every status
-                </Button>
-              ) : null}
-            </View>
-          ) : undefined
-        }
-        renderItem={({ item }) => <PurchaseOrderCard order={item} onPress={() => router.push({ pathname: "/purchase-order/[id]", params: { id: item.id } })} />}
+        renderSectionHeader={({ section }) => <GroupTitle title={section.title} count={section.data.length} waiting={section.key === WAITING} />}
+        renderItem={({ item, index, section }) => {
+          const total = item.total == null ? null : formatMoney(item.total);
+          return (
+            <DrawnRow
+              icon={icon}
+              title={item.supplier ?? "No supplier yet"}
+              detail={[item.number, itemCount(item.itemCount)].join(" · ")}
+              value={total ?? (item.priceHidden ? "—" : null)}
+              mark={item.status}
+              tone={markTone(item.yourMove, statusTone(item.status))}
+              first={index === 0}
+              last={index === section.data.length - 1}
+              label={[item.supplier ?? "No supplier yet", item.number, item.status, total, item.yourMove ? "Waiting on you" : null].filter(Boolean).join(", ")}
+              hint="Opens the purchase order"
+              onPress={() => router.push({ pathname: "/purchase-order/[id]", params: { id: item.id } })}
+            />
+          );
+        }}
+        ListFooterComponent={data ? <View className="pt-margin"><MoneySummary data={data} /></View> : undefined}
       />
-      {data?.create ? (
-        <View className="bg-background" style={{ paddingBottom: insets.bottom + space.item }}>
-          <View style={readable} className="px-margin pt-item">
-            <Button variant="accent" onPress={() => router.push({ pathname: "/purchase-order-new/[projectId]", params: { projectId } })}>
-              {data.create}
-            </Button>
-          </View>
-        </View>
-      ) : null}
+      <AppTabBar active="projects" projectId={projectId} />
     </KeyboardAvoidingView>
   );
 }
