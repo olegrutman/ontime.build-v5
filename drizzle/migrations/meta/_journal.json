@@ -1268,6 +1268,13 @@
       "when": 1798599628308,
       "tag": "0180_invoice_payment_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 181,
+      "version": "7",
+      "when": 1798599844127,
+      "tag": "0181_invoice_reminder_payer_30_days",
+      "breakpoints": true
     }
   ]
 }
