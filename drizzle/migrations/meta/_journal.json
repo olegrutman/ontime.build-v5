@@ -1254,6 +1254,20 @@
       "when": 1798598851369,
       "tag": "0178_billable_orders_own_agreement_only",
       "breakpoints": true
+    },
+    {
+      "idx": 179,
+      "version": "7",
+      "when": 1798599590294,
+      "tag": "0179_invoice_reminder_alert_types",
+      "breakpoints": true
+    },
+    {
+      "idx": 180,
+      "version": "7",
+      "when": 1798599628308,
+      "tag": "0180_invoice_payment_reminders",
+      "breakpoints": true
     }
   ]
 }

@@ -241,7 +241,7 @@ export default function Settings() {
                   />
                 </div>
                 <div className="flex items-center justify-between">
-                  <p className="text-sm">Payment recorded</p>
+                  <p className="text-sm">Payments and payment reminders</p>
                   <Switch
                     checked={userSettings?.notify_inv_paid ?? true}
                     onCheckedChange={(v) => handleNotificationChange('notify_inv_paid', v)}

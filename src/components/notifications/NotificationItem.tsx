@@ -86,6 +86,8 @@ const typeIcons: Record<string, React.ComponentType<{ className?: string | undef
   INVOICE_PAID: DollarSign,
   INVOICE_PAYMENT_SENT: DollarSign,
   INVOICE_PAYMENT_CORRECTED: AlertTriangle,
+  INVOICE_PAYMENT_REMINDER: DollarSign,
+  INVOICE_CONFIRM_REMINDER: DollarSign,
 
   // RFIs
   RFI_SUBMITTED: HelpCircle,
@@ -152,6 +154,8 @@ const typeColors: Record<string, string> = {
   INVOICE_PAID: 'text-success',
   INVOICE_PAYMENT_SENT: 'text-primary',
   INVOICE_PAYMENT_CORRECTED: 'text-warning',
+  INVOICE_PAYMENT_REMINDER: 'text-warning',
+  INVOICE_CONFIRM_REMINDER: 'text-warning',
 
   // RFIs
   RFI_SUBMITTED: 'text-primary',

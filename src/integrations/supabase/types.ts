@@ -5477,6 +5477,39 @@ export type Database = {
           },
         ]
       }
+      invoice_payment_reminders: {
+        Row: {
+          id: string
+          invoice_id: string
+          kind: string
+          recipient_org_id: string
+          sent_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          invoice_id: string
+          kind: string
+          recipient_org_id: string
+          sent_at?: string
+        }
+        Update: {
+          id?: string
+          invoice_id?: string
+          kind?: string
+          recipient_org_id?: string
+          sent_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_payment_reminders_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoices: {
         Row: {
           approved_at: string | null
@@ -12441,6 +12474,23 @@ export type Database = {
         }
         Returns: string
       }
+      invoice_payment_reminders_due: {
+        Args: {
+          _confirm_days?: number
+          _max_reminders?: number
+          _now?: string
+          _payer_days?: number
+          _repeat_days?: number
+        }
+        Returns: {
+          invoice_id: string
+          kind: string
+          other_org: string
+          recipient_org: string
+          reminders_sent: number
+          waiting_since: string
+        }[]
+      }
       is_field_reviewer_pair: {
         Args: { _crew: string; _project: string; _reviewer: string }
         Returns: boolean
@@ -12935,6 +12985,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      send_invoice_payment_reminders: {
+        Args: {
+          _confirm_days?: number
+          _max_reminders?: number
+          _payer_days?: number
+          _repeat_days?: number
+        }
+        Returns: number
+      }
       send_nudge: {
         Args: { _entity_id: string; _entity_type: string }
         Returns: undefined
@@ -13290,6 +13349,8 @@ export type Database = {
         | "NTE_WARNING_95"
         | "INVOICE_PAYMENT_SENT"
         | "INVOICE_PAYMENT_CORRECTED"
+        | "INVOICE_PAYMENT_REMINDER"
+        | "INVOICE_CONFIRM_REMINDER"
       order_status:
         | "DRAFT"
         | "SUBMITTED"
@@ -13517,6 +13578,8 @@ export const Constants = {
         "NTE_WARNING_95",
         "INVOICE_PAYMENT_SENT",
         "INVOICE_PAYMENT_CORRECTED",
+        "INVOICE_PAYMENT_REMINDER",
+        "INVOICE_CONFIRM_REMINDER",
       ],
       order_status: [
         "DRAFT",
