@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Choice } from "@/components/choice";
 import { Toggle } from "@/components/native";
+import { Pill } from "@/components/pill";
 import { LoadFailed, RowSeparator, SectionTitle } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -38,6 +39,7 @@ import {
   rejectedAmount,
 } from "@/lib/invoice-review";
 import { readable } from "@/lib/layout";
+import { invoiceTimeline, unpaidAge } from "@/lib/pipeline";
 import { decisionFailure } from "@/lib/order-failure";
 import { formatMoney } from "@/lib/order-review";
 import { space, useThemeColors } from "@/lib/theme";
@@ -215,6 +217,8 @@ export function InvoiceScreen({ id }: { id: string }) {
   };
 
   const actions = invoice?.actions;
+  const late = invoice ? unpaidAge(invoice) : null;
+  const waitingOnMe = !!actions && (actions.canApprove || actions.canRecordSent || (actions.canConfirmReceived && invoice?.paymentSent != null));
   const revise = () => {
     if (!invoice || saving) return;
     void run(() => reviseInvoice({ id: invoice.id }), "Back to a draft. Correct it and send it again.", "The invoice wasn't reopened. Check your connection and try again.");
@@ -441,19 +445,23 @@ export function InvoiceScreen({ id }: { id: string }) {
               ) : null}
               {invoice ? (
                 <View>
-                  <Text variant="caption" className="font-body-medium">
-                    Invoice
-                  </Text>
-                  <Text accessibilityRole="header" className="mt-inline font-heading-heavy text-[34px] uppercase leading-[40px]">
-                    {invoice.number}
-                  </Text>
-                  <Text className="mt-inline text-muted-foreground">{invoice.projectName}</Text>
-                  <View className="mt-group">
-                    <Text variant="caption">{invoiceStatus(invoice.status, invoice.paymentSent != null)}</Text>
-                    <Text className="mt-inline font-mono text-[34px] leading-[42px]" style={moneyStyle} numberOfLines={1} adjustsFontSizeToFit>
-                      {amount}
+                  <View className="flex-row items-center justify-between gap-stack">
+                    <Text className="font-mono text-[14px] leading-[20px] text-muted-foreground" style={moneyStyle}>
+                      {invoice.number}
                     </Text>
+                    <Pill tone={late ? (late.late ? "red" : "amber") : invoice.status === "PAID" ? "green" : waitingOnMe ? "amber" : "neutral"}>
+                      {late ? late.label : waitingOnMe ? "Waiting on you" : invoiceStatus(invoice.status, invoice.paymentSent != null)}
+                    </Pill>
                   </View>
+                  <Text accessibilityRole="header" className="mt-stack font-heading-heavy text-[28px] uppercase leading-[32px]">
+                    {invoice.sentByMe ? (invoice.toCompany ?? "Invoice") : (invoice.fromCompany ?? "Invoice")}
+                  </Text>
+                  <Text className="mt-stack font-mono text-[38px] leading-[46px]" style={moneyStyle} numberOfLines={1} adjustsFontSizeToFit>
+                    {amount}
+                  </Text>
+                  <Text className="mt-inline text-[14px] leading-[19px] text-muted-foreground">
+                    {[invoice.periodStart && invoice.periodEnd ? `${dayLabel(invoice.periodStart)} – ${dayLabel(invoice.periodEnd)}` : null, invoice.projectName].filter(Boolean).join(" · ")}
+                  </Text>
                   {invoice.status === "APPROVED" && invoice.paymentSent ? (
                     <Text className="mt-inset">
                       {payer} recorded a payment sent: {paymentLine(invoice.paymentSent)}.
@@ -479,6 +487,34 @@ export function InvoiceScreen({ id }: { id: string }) {
               <View>
                 <SectionTitle>Why it was voided</SectionTitle>
                 <Text className="px-margin">{invoice.voidReason}</Text>
+              </View>
+            ) : null}
+
+            {invoice ? (
+              <View>
+                <SectionTitle>Where it stands</SectionTitle>
+                <View className="px-margin">
+                  {invoiceTimeline(invoice).map((item, index, all) => (
+                    <View key={item.label} className="flex-row gap-item" accessible accessibilityLabel={[item.label, item.detail, item.state === "done" ? "done" : item.state === "waiting" ? "waiting" : "not yet"].filter(Boolean).join(", ")}>
+                      <View className="w-[14px] items-center">
+                        <View
+                          className={
+                            item.state === "done"
+                              ? "mt-[4px] h-[12px] w-[12px] rounded-full bg-brand dark:bg-foreground"
+                              : item.state === "waiting"
+                                ? "mt-[4px] h-[12px] w-[12px] rounded-full bg-accent"
+                                : "mt-[4px] h-[12px] w-[12px] rounded-full border-2 border-border bg-background"
+                          }
+                        />
+                        {index < all.length - 1 ? <View className="w-[2px] flex-1 bg-border" /> : null}
+                      </View>
+                      <View className="flex-1 pb-item">
+                        <Text className={item.state === "idle" ? "font-body-semibold text-muted-foreground" : "font-body-semibold"}>{item.label}</Text>
+                        {item.detail ? <Text variant="caption">{item.detail}</Text> : null}
+                      </View>
+                    </View>
+                  ))}
+                </View>
               </View>
             ) : null}
 

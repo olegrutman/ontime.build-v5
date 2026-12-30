@@ -1586,6 +1586,7 @@ export interface ApproveInvoiceOutput {
   periodStart: string | null;
   periodEnd: string | null;
   submittedAt: string | null;
+  approvedAt?: string | null;
   notes: string | null;
   rejectionReason: string | null;
   voidReason: string | null;
@@ -2108,6 +2109,7 @@ export interface ConfirmInvoicePaymentReceivedOutput {
   periodStart: string | null;
   periodEnd: string | null;
   submittedAt: string | null;
+  approvedAt?: string | null;
   notes: string | null;
   rejectionReason: string | null;
   voidReason: string | null;
@@ -3172,6 +3174,7 @@ export interface GetInvoiceOutput {
   periodStart: string | null;
   periodEnd: string | null;
   submittedAt: string | null;
+  approvedAt?: string | null;
   notes: string | null;
   rejectionReason: string | null;
   voidReason: string | null;
@@ -5137,6 +5140,7 @@ export interface ListInvoicesOutput {
     sentByMe: boolean;
     paymentSent: boolean;
     since: string | null;
+    approvedAt?: string | null;
     todo: string | null;
   }[];
   newInvoice?: {
@@ -5943,6 +5947,7 @@ export interface RecordInvoicePaymentSentOutput {
   periodStart: string | null;
   periodEnd: string | null;
   submittedAt: string | null;
+  approvedAt?: string | null;
   notes: string | null;
   rejectionReason: string | null;
   voidReason: string | null;
@@ -6023,6 +6028,7 @@ export interface RejectInvoiceOutput {
   periodStart: string | null;
   periodEnd: string | null;
   submittedAt: string | null;
+  approvedAt?: string | null;
   notes: string | null;
   rejectionReason: string | null;
   voidReason: string | null;
@@ -6374,6 +6380,7 @@ export interface RemoveInvoicePaymentOutput {
   periodStart: string | null;
   periodEnd: string | null;
   submittedAt: string | null;
+  approvedAt?: string | null;
   notes: string | null;
   rejectionReason: string | null;
   voidReason: string | null;
@@ -7755,6 +7762,7 @@ export interface ReviewInvoiceLinesOutput {
   periodStart: string | null;
   periodEnd: string | null;
   submittedAt: string | null;
+  approvedAt?: string | null;
   notes: string | null;
   rejectionReason: string | null;
   voidReason: string | null;
@@ -7933,6 +7941,7 @@ export interface ReviseInvoiceOutput {
   periodStart: string | null;
   periodEnd: string | null;
   submittedAt: string | null;
+  approvedAt?: string | null;
   notes: string | null;
   rejectionReason: string | null;
   voidReason: string | null;
@@ -9673,6 +9682,7 @@ export interface SubmitInvoiceOutput {
   periodStart: string | null;
   periodEnd: string | null;
   submittedAt: string | null;
+  approvedAt?: string | null;
   notes: string | null;
   rejectionReason: string | null;
   voidReason: string | null;
@@ -10696,6 +10706,7 @@ export interface VoidInvoiceOutput {
   periodStart: string | null;
   periodEnd: string | null;
   submittedAt: string | null;
+  approvedAt?: string | null;
   notes: string | null;
   rejectionReason: string | null;
   voidReason: string | null;

@@ -2,18 +2,20 @@ import { Stack, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useState } from "react";
 import { SymbolView } from "expo-symbols";
-import { KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, SectionList, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, FlatList, Pressable, RefreshControl, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppTabBar } from "@/components/app-tab-bar";
 import { Pill } from "@/components/pill";
+import { StageStrip, StepBars } from "@/components/stage-strip";
 import { ListSkeleton, LoadFailed } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { listProjectOrders, type ListProjectOrdersOutput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { formatMoney } from "@/lib/order-review";
-import { filterOrders, orderGroups, type OrderRow, trailTone } from "@/lib/orders-view";
+import { filterOrders, type OrderRow, trailSteps } from "@/lib/orders-view";
+import { orderStages, startingStage } from "@/lib/pipeline";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
@@ -65,48 +67,50 @@ function MoneySummary({ data }: { data: ListProjectOrdersOutput }) {
   );
 }
 
-const TRAIL_PILL = { green: "green", amber: "amber", red: "red", neutral: "neutral" } as const;
-
-/** One order as the drawn row: its picture, title, number and pricing, then the amount over where it stands. */
-function OrderLine({ order, first, last, onPress }: { order: OrderRow; first: boolean; last: boolean; onPress: () => void }) {
-  const colors = useThemeColors();
+/** One order as a pipeline card: number and pricing, title, where it stands with its four bars, the amount and, when it waits on the company, the button. */
+function OrderCard({ order, onPress }: { order: OrderRow; onPress: () => void }) {
   const amount = formatMoney(order.amount);
-  const detail = [order.number, order.pricing].filter(Boolean).join(" · ");
+  const standing = [order.correction ?? order.trail.label, order.age].filter(Boolean).join(" · ");
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[order.title, order.number, order.trail.label, amount, order.yourMove ? "Waiting on you" : null].filter(Boolean).join(", ")}
+      accessibilityLabel={[order.title, order.number, standing, amount, order.yourMove ? "Waiting on you" : null].filter(Boolean).join(", ")}
       accessibilityHint="Opens the order"
       onPress={onPress}
-      className={cn("mx-margin bg-card active:bg-secondary", first && "rounded-t-card", last && "rounded-b-card", order.closed && "opacity-60")}
+      className={cn("mx-margin mt-stack rounded-card border border-border bg-card p-inset active:bg-secondary", order.closed && "opacity-60")}
     >
-      <View className="min-h-[64px] flex-row items-center gap-item px-inset py-[13px]">
-        <View className="h-[40px] w-[40px] items-center justify-center rounded-[13px] bg-secondary">
-          <SymbolView {...symbolProps("hammer", { android: "construction" })} size={19} tintColor={colors.foreground} style={{ width: 19, height: 19 }} />
-        </View>
-        <View className="flex-1">
-          <Text className="font-body-semibold text-[15.5px] leading-[20px]" numberOfLines={2} style={order.closed ? { textDecorationLine: "line-through" } : undefined}>
-            {order.title}
+      <View className="flex-row items-center justify-between gap-stack">
+        <View className="rounded-[6px] bg-secondary px-[7px] py-[2px]">
+          <Text className="font-mono text-[12px] leading-[16px] text-muted-foreground" style={mono}>
+            {order.number ?? "No number"}
           </Text>
-          {detail ? (
-            <Text className="mt-[1px] font-mono text-[12px] leading-[16px] text-muted-foreground" style={mono} numberOfLines={2}>
-              {detail}
-            </Text>
-          ) : null}
         </View>
-        <View className="max-w-[46%] items-end gap-inline">
-          <Text className="font-mono text-[15px] leading-[20px]" style={mono}>
-            {amount}
-          </Text>
-          <Pill tone={order.yourMove ? "amber" : TRAIL_PILL[trailTone(order.trail.tone)]}>{order.correction ?? order.trail.label}</Pill>
-        </View>
+        {order.pricing ? <Pill>{order.pricing}</Pill> : null}
       </View>
-      {last ? null : <View className="ml-[68px] h-hairline bg-border" />}
+      <Text className="mt-stack font-body-semibold text-[16px] leading-[21px]" numberOfLines={2} style={order.closed ? { textDecorationLine: "line-through" } : undefined}>
+        {order.title}
+      </Text>
+      <Text className={cn("mt-[2px] text-[13px] leading-[18px]", order.stale ? "text-amber-800 dark:text-amber-300" : "text-muted-foreground")} numberOfLines={2}>
+        {standing}
+      </Text>
+      <View className="mt-item">
+        <StepBars steps={trailSteps(order.trail)} label={order.trail.label} />
+      </View>
+      <View className="mt-item min-h-[44px] flex-row items-center justify-between gap-item">
+        <Text className="flex-1 font-mono text-[18px] leading-[24px]" style={mono} numberOfLines={1} adjustsFontSizeToFit>
+          {amount}
+        </Text>
+        {order.yourMove && !order.closed ? (
+          <View className="min-h-[44px] min-w-[96px] items-center justify-center rounded-control bg-brand px-inset dark:bg-accent">
+            <Text className="font-body-semibold text-[15px] leading-[20px] text-brand-foreground dark:text-accent-foreground">Review</Text>
+          </View>
+        ) : null}
+      </View>
     </Pressable>
   );
 }
 
-/** A project's change orders or work orders as drawn: search and filters on top, what waits on the company grouped first, the bottom bar beneath. */
+/** A project's change orders or work orders as a pipeline: stages across the top with their totals, the chosen stage's cards below, the bottom bar beneath. */
 export function ProjectOrdersScreen({ projectId }: { projectId: string }) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
@@ -117,19 +121,19 @@ export function ProjectOrdersScreen({ projectId }: { projectId: string }) {
   const [query, setQuery] = useState("");
   const [chosen, setChosen] = useState<string | null>(null);
   const orders = data?.orders ?? [];
-  const filter = chosen ?? "all";
-  const shown = filterOrders(orders, filter, query);
   const plural = (data?.title ?? "Orders").toLowerCase();
-  const sections = orderGroups(shown);
+  // Searching looks through every order; the stages then show where the matches stand.
+  const stages = orderStages(filterOrders(orders, "all", query));
+  const stageKey = stages.some((stage) => stage.key === chosen) ? (chosen as string) : startingStage(stages);
+  const shown = stages.find((stage) => stage.key === stageKey)?.data ?? [];
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
       <Stack.Screen options={{ headerShown: false }} />
-      <SectionList
+      <FlatList
         className="flex-1 bg-background"
-        sections={sections}
+        data={shown}
         keyExtractor={(item) => item.id}
-        stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh("pull")} tintColor={colors.mutedForeground} />}
         contentContainerStyle={[readable, { paddingTop: insets.top + space.stack, paddingBottom: space.group }]}
@@ -183,67 +187,20 @@ export function ProjectOrdersScreen({ projectId }: { projectId: string }) {
                 />
               </View>
             ) : null}
-            {data && orders.length > 0 ? (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                accessibilityRole="tablist"
-                contentContainerClassName="gap-stack px-margin pt-item"
-              >
-                {data.filters.map((tab) => {
-                  const selected = tab.key === filter;
-                  return (
-                    <Pressable
-                      key={tab.key}
-                      accessibilityRole="tab"
-                      accessibilityState={{ selected }}
-                      accessibilityLabel={`${tab.label}, ${tab.count}`}
-                      onPress={() => setChosen(tab.key)}
-                      className={cn("min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-[14px]", selected ? "bg-brand active:opacity-90 dark:bg-accent" : "bg-card active:bg-secondary")}
-                    >
-                      <Text className={cn("font-body-semibold text-[14px] leading-[18px]", selected ? "text-brand-foreground dark:text-accent-foreground" : "text-foreground")}>
-                        {`${tab.label} ${tab.count}`}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            ) : null}
+            {data && orders.length > 0 ? <StageStrip stages={stages} chosen={stageKey} onChoose={setChosen} noun="order" /> : null}
             {orders.length > 0 && shown.length === 0 ? (
               <View className="gap-item px-margin pt-margin">
-                <Text className="text-muted-foreground">{query.trim() ? `Nothing here matches "${query.trim()}".` : "Nothing in this view."}</Text>
-                <Button
-                  variant="tinted"
-                  onPress={() => {
-                    setQuery("");
-                    setChosen("all");
-                  }}
-                >
-                  {`Show all ${plural}`}
-                </Button>
+                <Text className="text-muted-foreground">{query.trim() ? `Nothing in this stage matches "${query.trim()}".` : "Nothing in this stage right now."}</Text>
+                {query.trim() ? (
+                  <Button variant="tinted" onPress={() => setQuery("")}>
+                    Clear the search
+                  </Button>
+                ) : undefined}
               </View>
             ) : null}
           </View>
         }
-        renderSectionHeader={({ section }) => (
-          <Text
-            className={cn(
-              "px-margin pb-[10px] pt-margin font-body-semibold text-[12px] uppercase leading-[16px] tracking-wider",
-              section.key === "waiting" ? "text-amber-800 dark:text-amber-300" : "text-muted-foreground",
-            )}
-          >
-            {`${section.title} · ${section.data.length}`}
-          </Text>
-        )}
-        renderItem={({ item, index, section }) => (
-          <OrderLine
-            order={item}
-            first={index === 0}
-            last={index === section.data.length - 1}
-            onPress={() => router.push({ pathname: "/order/[id]", params: { id: item.id } })}
-          />
-        )}
+        renderItem={({ item }) => <OrderCard order={item} onPress={() => router.push({ pathname: "/order/[id]", params: { id: item.id } })} />}
         ListFooterComponent={
           data ? (
             <View className="pt-margin">

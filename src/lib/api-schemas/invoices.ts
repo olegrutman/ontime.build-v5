@@ -69,6 +69,7 @@ export const InvoiceDetail = z.object({
   periodStart: z.string().nullable(),
   periodEnd: z.string().nullable(),
   submittedAt: z.iso.datetime({ offset: true }).nullable(),
+  approvedAt: z.iso.datetime({ offset: true }).nullable().optional(),
   notes: z.string().nullable(),
   rejectionReason: z.string().nullable(),
   voidReason: z.string().nullable(),
@@ -92,6 +93,8 @@ export const InvoiceSummary = z.object({
   sentByMe: z.boolean(),
   paymentSent: z.boolean(),
   since: z.iso.datetime({ offset: true }).nullable(),
+  // When it was approved, for how long it has gone unpaid; absent from older servers.
+  approvedAt: z.iso.datetime({ offset: true }).nullable().optional(),
   // What the signed-in person's company has to do next; null when nothing.
   todo: z.string().nullable(),
 });

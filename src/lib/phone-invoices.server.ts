@@ -91,7 +91,7 @@ export async function loadInvoice(supabase: Db, userId: string, request: Request
     supabase
       .from("invoices")
       .select(
-        "id, invoice_number, status, project_id, contract_id, po_id, created_by, revision_count, total_amount, subtotal, retainage_amount, billing_period_start, billing_period_end, submitted_at, notes, rejection_reason, void_reason, payment_sent_at, payment_sent_method, payment_sent_reference, payment_sent_note, paid_at, payment_method, payment_reference, payment_note, invoice_pdf_url, invoice_pdf_generated_at",
+        "id, invoice_number, status, project_id, contract_id, po_id, created_by, revision_count, total_amount, subtotal, retainage_amount, billing_period_start, billing_period_end, submitted_at, approved_at, notes, rejection_reason, void_reason, payment_sent_at, payment_sent_method, payment_sent_reference, payment_sent_note, paid_at, payment_method, payment_reference, payment_note, invoice_pdf_url, invoice_pdf_generated_at",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -148,6 +148,7 @@ export async function loadInvoice(supabase: Db, userId: string, request: Request
     periodStart: row.billing_period_start,
     periodEnd: row.billing_period_end,
     submittedAt: toIso(row.submitted_at),
+    approvedAt: toIso(row.approved_at),
     notes: notEmpty(row.notes),
     rejectionReason: row.status === "REJECTED" ? notEmpty(row.rejection_reason) : null,
     voidReason: row.status === "VOIDED" ? notEmpty(row.void_reason) : null,

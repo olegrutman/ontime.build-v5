@@ -25,7 +25,7 @@ export const Route = createFileRoute("/api/public/invoices")({
           const [invoices, orgIds] = await Promise.all([
             supabase
               .from("invoices")
-              .select("id, invoice_number, status, total_amount, contract_id, po_id, payment_sent_at, submitted_at, created_at")
+              .select("id, invoice_number, status, total_amount, contract_id, po_id, payment_sent_at, submitted_at, approved_at, created_at")
               .eq("project_id", input.projectId)
               .order("created_at", { ascending: false })
               .order("id")
@@ -68,6 +68,7 @@ export const Route = createFileRoute("/api/public/invoices")({
                   sentByMe: sides.isIssuer,
                   paymentSent,
                   since: toIso(row.submitted_at ?? row.created_at),
+                  approvedAt: toIso(row.approved_at),
                   todo: invoiceTodo(invoiceActions({ status: row.status, paymentSent, ...sides }), paymentSent),
                 },
               ];

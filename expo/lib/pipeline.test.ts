@@ -1,0 +1,54 @@
+import { describe, expect, test } from "bun:test";
+
+import { invoiceStages, invoiceSteps, invoiceTimeline, orderStages, startingStage, unpaidAge } from "./pipeline";
+
+const order = (amount: number, yourMove: boolean, tone: string, closed = false) => ({ amount, yourMove, closed, trail: { tone } });
+const invoice = (status: string, total: number, paymentSent = false, todo: string | null = null) => ({ status, total, paymentSent, todo });
+
+describe("order stages", () => {
+  test("each order sits in one stage and totals add up to the cent", () => {
+    const stages = orderStages([order(0.1, true, "pending"), order(0.2, true, "pending"), order(50, false, "pending"), order(70, false, "approved")]);
+    expect(stages.map((s) => [s.key, s.data.length, s.total])).toEqual([["review", 2, 0.3], ["progress", 1, 50], ["approved", 1, 70]]);
+    expect(stages[0]!.yours).toBe(true);
+  });
+  test("a closed order never counts as waiting, and Closed shows only when filled", () => {
+    const stages = orderStages([order(10, true, "rejected", true)]);
+    expect(stages.map((s) => s.key)).toEqual(["review", "progress", "approved", "closed"]);
+    expect(stages[0]!.data).toHaveLength(0);
+    expect(startingStage(stages)).toBe("closed");
+  });
+});
+
+describe("invoice stages", () => {
+  test("approved invoices split by whether a payment was recorded; drafts are not billed stages unless present", () => {
+    const stages = invoiceStages([invoice("SUBMITTED", 100, false, "Approve or reject"), invoice("APPROVED", 200), invoice("APPROVED", 300, true), invoice("PAID", 400), invoice("VOIDED", 5)]);
+    expect(stages.map((s) => [s.key, s.total])).toEqual([["approve", 100], ["unpaid", 200], ["sent", 300], ["paid", 400], ["closed", 5]]);
+    expect(startingStage(stages)).toBe("approve");
+  });
+  test("opens on the first filled stage when nothing waits on the company", () => {
+    expect(startingStage(invoiceStages([invoice("PAID", 1)]))).toBe("paid");
+    expect(startingStage(invoiceStages([]))).toBe("approve");
+  });
+});
+
+test("invoice steps follow the status", () => {
+  expect(invoiceSteps("SUBMITTED", false)).toEqual(["done", "done", "waiting", "idle", "idle"]);
+  expect(invoiceSteps("APPROVED", false)).toEqual(["done", "done", "done", "waiting", "idle"]);
+  expect(invoiceSteps("APPROVED", true)).toEqual(["done", "done", "done", "done", "waiting"]);
+  expect(invoiceSteps("PAID", true)).toEqual(["done", "done", "done", "done", "done"]);
+  expect(invoiceSteps("VOIDED", false)).toEqual(["idle", "idle", "idle", "idle", "idle"]);
+});
+
+test("unpaid age is late after 30 days and only for approved invoices", () => {
+  const now = new Date("2026-12-29T12:00:00Z");
+  expect(unpaidAge({ status: "APPROVED", approvedAt: "2026-11-20T12:00:00Z" }, now)).toEqual({ label: "39d unpaid", late: true });
+  expect(unpaidAge({ status: "APPROVED", approvedAt: "2026-11-29T12:00:00Z" }, now)).toEqual({ label: "30d unpaid", late: false });
+  expect(unpaidAge({ status: "PAID", approvedAt: "2026-11-20T12:00:00Z" }, now)).toBeNull();
+});
+
+test("the timeline waits on confirmation once a payment is recorded", () => {
+  const steps = invoiceTimeline({ status: "APPROVED", toCompany: "Haley", fromCompany: "IMIS", submittedAt: "2026-11-17", paymentSent: { date: "2026-12-18", method: "Check", reference: null }, paymentReceived: null });
+  expect(steps.map((s) => s.state)).toEqual(["done", "done", "done", "done", "waiting"]);
+  expect(steps[3]!.detail).toBe("Dec 18, 2026 · Check");
+  expect(steps[4]!.detail).toBe("IMIS confirms it arrived");
+});
