@@ -1,7 +1,9 @@
 import { cn } from '@/lib/utils';
 import { FileText, Wrench } from 'lucide-react';
 
-export type ContractMode = 'fixed' | 'tm';
+import type { ContractMode } from '@/lib/projectCreateRules';
+
+export type { ContractMode };
 
 interface Props {
   selected: ContractMode;

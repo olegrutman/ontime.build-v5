@@ -57,6 +57,7 @@ import { Route as ApiPublicHomeRouteImport } from './routes/api/public/home'
 import { Route as ApiPublicInvoicesRouteImport } from './routes/api/public/invoices'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicPartnersRouteImport } from './routes/api/public/partners'
+import { Route as ApiPublicProjectCreateRouteImport } from './routes/api/public/project-create'
 import { Route as ApiPublicProjectsRouteImport } from './routes/api/public/projects'
 import { Route as ApiPublicRemindersRouteImport } from './routes/api/public/reminders'
 import { Route as ApiPublicReportsRouteImport } from './routes/api/public/reports'
@@ -100,6 +101,9 @@ import { Route as ApiPublicInvoicesIdRouteImport } from './routes/api/public/inv
 import { Route as ApiPublicOrderDraftsIdRouteImport } from './routes/api/public/order-drafts.$id'
 import { Route as ApiPublicOrdersIdRouteImport } from './routes/api/public/orders.$id'
 import { Route as ApiPublicOwnerBillingsIdRouteImport } from './routes/api/public/owner-billings.$id'
+import { Route as ApiPublicProjectCreateCompaniesRouteImport } from './routes/api/public/project-create.companies'
+import { Route as ApiPublicProjectCreateInviteCheckRouteImport } from './routes/api/public/project-create.invite-check'
+import { Route as ApiPublicProjectCreateSaveRouteImport } from './routes/api/public/project-create.save'
 import { Route as ApiPublicProjectsIdRouteImport } from './routes/api/public/projects.$id'
 import { Route as ApiPublicProposalsIdRouteImport } from './routes/api/public/proposals.$id'
 import { Route as ApiPublicPurchaseOrdersIdRouteImport } from './routes/api/public/purchase-orders.$id'
@@ -446,6 +450,11 @@ const ApiPublicPartnersRoute = ApiPublicPartnersRouteImport.update({
   path: '/api/public/partners',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicProjectCreateRoute = ApiPublicProjectCreateRouteImport.update({
+  id: '/api/public/project-create',
+  path: '/api/public/project-create',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicProjectsRoute = ApiPublicProjectsRouteImport.update({
   id: '/api/public/projects',
   path: '/api/public/projects',
@@ -671,6 +680,24 @@ const ApiPublicOwnerBillingsIdRoute =
     id: '/api/public/owner-billings/$id',
     path: '/api/public/owner-billings/$id',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicProjectCreateCompaniesRoute =
+  ApiPublicProjectCreateCompaniesRouteImport.update({
+    id: '/companies',
+    path: '/companies',
+    getParentRoute: () => ApiPublicProjectCreateRoute,
+  } as any)
+const ApiPublicProjectCreateInviteCheckRoute =
+  ApiPublicProjectCreateInviteCheckRouteImport.update({
+    id: '/invite-check',
+    path: '/invite-check',
+    getParentRoute: () => ApiPublicProjectCreateRoute,
+  } as any)
+const ApiPublicProjectCreateSaveRoute =
+  ApiPublicProjectCreateSaveRouteImport.update({
+    id: '/save',
+    path: '/save',
+    getParentRoute: () => ApiPublicProjectCreateRoute,
   } as any)
 const ApiPublicProjectsIdRoute = ApiPublicProjectsIdRouteImport.update({
   id: '/$id',
@@ -1323,6 +1350,7 @@ export interface FileRoutesByFullPath {
   '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/partners': typeof ApiPublicPartnersRoute
+  '/api/public/project-create': typeof ApiPublicProjectCreateRouteWithChildren
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
   '/api/public/reminders': typeof ApiPublicRemindersRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
@@ -1366,6 +1394,9 @@ export interface FileRoutesByFullPath {
   '/api/public/order-drafts/$id': typeof ApiPublicOrderDraftsIdRouteWithChildren
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
   '/api/public/owner-billings/$id': typeof ApiPublicOwnerBillingsIdRoute
+  '/api/public/project-create/companies': typeof ApiPublicProjectCreateCompaniesRoute
+  '/api/public/project-create/invite-check': typeof ApiPublicProjectCreateInviteCheckRoute
+  '/api/public/project-create/save': typeof ApiPublicProjectCreateSaveRoute
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/api/public/proposals/$id': typeof ApiPublicProposalsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
@@ -1520,6 +1551,7 @@ export interface FileRoutesByTo {
   '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/partners': typeof ApiPublicPartnersRoute
+  '/api/public/project-create': typeof ApiPublicProjectCreateRouteWithChildren
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
   '/api/public/reminders': typeof ApiPublicRemindersRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
@@ -1563,6 +1595,9 @@ export interface FileRoutesByTo {
   '/api/public/order-drafts/$id': typeof ApiPublicOrderDraftsIdRouteWithChildren
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
   '/api/public/owner-billings/$id': typeof ApiPublicOwnerBillingsIdRoute
+  '/api/public/project-create/companies': typeof ApiPublicProjectCreateCompaniesRoute
+  '/api/public/project-create/invite-check': typeof ApiPublicProjectCreateInviteCheckRoute
+  '/api/public/project-create/save': typeof ApiPublicProjectCreateSaveRoute
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/api/public/proposals/$id': typeof ApiPublicProposalsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
@@ -1718,6 +1753,7 @@ export interface FileRoutesById {
   '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/partners': typeof ApiPublicPartnersRoute
+  '/api/public/project-create': typeof ApiPublicProjectCreateRouteWithChildren
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
   '/api/public/reminders': typeof ApiPublicRemindersRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
@@ -1761,6 +1797,9 @@ export interface FileRoutesById {
   '/api/public/order-drafts/$id': typeof ApiPublicOrderDraftsIdRouteWithChildren
   '/api/public/orders/$id': typeof ApiPublicOrdersIdRouteWithChildren
   '/api/public/owner-billings/$id': typeof ApiPublicOwnerBillingsIdRoute
+  '/api/public/project-create/companies': typeof ApiPublicProjectCreateCompaniesRoute
+  '/api/public/project-create/invite-check': typeof ApiPublicProjectCreateInviteCheckRoute
+  '/api/public/project-create/save': typeof ApiPublicProjectCreateSaveRoute
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/api/public/proposals/$id': typeof ApiPublicProposalsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
@@ -1917,6 +1956,7 @@ export interface FileRouteTypes {
     | '/api/public/invoices'
     | '/api/public/me'
     | '/api/public/partners'
+    | '/api/public/project-create'
     | '/api/public/projects'
     | '/api/public/reminders'
     | '/api/public/reports'
@@ -1960,6 +2000,9 @@ export interface FileRouteTypes {
     | '/api/public/order-drafts/$id'
     | '/api/public/orders/$id'
     | '/api/public/owner-billings/$id'
+    | '/api/public/project-create/companies'
+    | '/api/public/project-create/invite-check'
+    | '/api/public/project-create/save'
     | '/api/public/projects/$id'
     | '/api/public/proposals/$id'
     | '/api/public/purchase-orders/$id'
@@ -2114,6 +2157,7 @@ export interface FileRouteTypes {
     | '/api/public/invoices'
     | '/api/public/me'
     | '/api/public/partners'
+    | '/api/public/project-create'
     | '/api/public/projects'
     | '/api/public/reminders'
     | '/api/public/reports'
@@ -2157,6 +2201,9 @@ export interface FileRouteTypes {
     | '/api/public/order-drafts/$id'
     | '/api/public/orders/$id'
     | '/api/public/owner-billings/$id'
+    | '/api/public/project-create/companies'
+    | '/api/public/project-create/invite-check'
+    | '/api/public/project-create/save'
     | '/api/public/projects/$id'
     | '/api/public/proposals/$id'
     | '/api/public/purchase-orders/$id'
@@ -2311,6 +2358,7 @@ export interface FileRouteTypes {
     | '/api/public/invoices'
     | '/api/public/me'
     | '/api/public/partners'
+    | '/api/public/project-create'
     | '/api/public/projects'
     | '/api/public/reminders'
     | '/api/public/reports'
@@ -2354,6 +2402,9 @@ export interface FileRouteTypes {
     | '/api/public/order-drafts/$id'
     | '/api/public/orders/$id'
     | '/api/public/owner-billings/$id'
+    | '/api/public/project-create/companies'
+    | '/api/public/project-create/invite-check'
+    | '/api/public/project-create/save'
     | '/api/public/projects/$id'
     | '/api/public/proposals/$id'
     | '/api/public/purchase-orders/$id'
@@ -2509,6 +2560,7 @@ export interface RootRouteChildren {
   ApiPublicInvoicesRoute: typeof ApiPublicInvoicesRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicPartnersRoute: typeof ApiPublicPartnersRoute
+  ApiPublicProjectCreateRoute: typeof ApiPublicProjectCreateRouteWithChildren
   ApiPublicProjectsRoute: typeof ApiPublicProjectsRouteWithChildren
   ApiPublicRemindersRoute: typeof ApiPublicRemindersRouteWithChildren
   ApiPublicReportsRoute: typeof ApiPublicReportsRouteWithChildren
@@ -2900,6 +2952,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPartnersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/project-create': {
+      id: '/api/public/project-create'
+      path: '/api/public/project-create'
+      fullPath: '/api/public/project-create'
+      preLoaderRoute: typeof ApiPublicProjectCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/projects': {
       id: '/api/public/projects'
       path: '/api/public/projects'
@@ -3200,6 +3259,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/owner-billings/$id'
       preLoaderRoute: typeof ApiPublicOwnerBillingsIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/project-create/companies': {
+      id: '/api/public/project-create/companies'
+      path: '/companies'
+      fullPath: '/api/public/project-create/companies'
+      preLoaderRoute: typeof ApiPublicProjectCreateCompaniesRouteImport
+      parentRoute: typeof ApiPublicProjectCreateRoute
+    }
+    '/api/public/project-create/invite-check': {
+      id: '/api/public/project-create/invite-check'
+      path: '/invite-check'
+      fullPath: '/api/public/project-create/invite-check'
+      preLoaderRoute: typeof ApiPublicProjectCreateInviteCheckRouteImport
+      parentRoute: typeof ApiPublicProjectCreateRoute
+    }
+    '/api/public/project-create/save': {
+      id: '/api/public/project-create/save'
+      path: '/save'
+      fullPath: '/api/public/project-create/save'
+      preLoaderRoute: typeof ApiPublicProjectCreateSaveRouteImport
+      parentRoute: typeof ApiPublicProjectCreateRoute
     }
     '/api/public/projects/$id': {
       id: '/api/public/projects/$id'
@@ -4090,6 +4170,25 @@ const ApiPublicInvoicesRouteChildren: ApiPublicInvoicesRouteChildren = {
 const ApiPublicInvoicesRouteWithChildren =
   ApiPublicInvoicesRoute._addFileChildren(ApiPublicInvoicesRouteChildren)
 
+interface ApiPublicProjectCreateRouteChildren {
+  ApiPublicProjectCreateCompaniesRoute: typeof ApiPublicProjectCreateCompaniesRoute
+  ApiPublicProjectCreateInviteCheckRoute: typeof ApiPublicProjectCreateInviteCheckRoute
+  ApiPublicProjectCreateSaveRoute: typeof ApiPublicProjectCreateSaveRoute
+}
+
+const ApiPublicProjectCreateRouteChildren: ApiPublicProjectCreateRouteChildren =
+  {
+    ApiPublicProjectCreateCompaniesRoute: ApiPublicProjectCreateCompaniesRoute,
+    ApiPublicProjectCreateInviteCheckRoute:
+      ApiPublicProjectCreateInviteCheckRoute,
+    ApiPublicProjectCreateSaveRoute: ApiPublicProjectCreateSaveRoute,
+  }
+
+const ApiPublicProjectCreateRouteWithChildren =
+  ApiPublicProjectCreateRoute._addFileChildren(
+    ApiPublicProjectCreateRouteChildren,
+  )
+
 interface ApiPublicProjectsIdRouteChildren {
   ApiPublicProjectsIdBulkInvoicesRoute: typeof ApiPublicProjectsIdBulkInvoicesRoute
   ApiPublicProjectsIdEquipmentRoute: typeof ApiPublicProjectsIdEquipmentRoute
@@ -4462,6 +4561,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicInvoicesRoute: ApiPublicInvoicesRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicPartnersRoute: ApiPublicPartnersRoute,
+  ApiPublicProjectCreateRoute: ApiPublicProjectCreateRouteWithChildren,
   ApiPublicProjectsRoute: ApiPublicProjectsRouteWithChildren,
   ApiPublicRemindersRoute: ApiPublicRemindersRouteWithChildren,
   ApiPublicReportsRoute: ApiPublicReportsRouteWithChildren,

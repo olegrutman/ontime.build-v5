@@ -29,7 +29,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { ORG_TYPE_LABELS, OrgType } from '@/types/organization';
-import { TEAM_ROLES, TRADES, TeamRole, Trade } from '@/types/projectWizard';
+import { TRADES, TeamRole, Trade } from '@/types/projectWizard';
+import { invitableRolesFor } from '@/lib/projectCreateRules';
 
 interface SearchResult {
   result_type: string;
@@ -108,25 +109,7 @@ export function AddTeamMemberDialog({
   // - General Contractor can add: Subcontractor, Supplier (NOT Crew)
   // - Subcontractor can add: General Contractor, Crew, Supplier (NOT another TC)
   // - Crew cannot add anyone
-  const availableRoles = TEAM_ROLES.filter(role => {
-    if (creatorOrgType === 'GC') {
-      // GC can add Subcontractor, Crew, and Supplier, but NOT another GC
-      return role === 'Subcontractor' || role === 'Crew' || role === 'Supplier';
-    }
-    if (creatorOrgType === 'TC') {
-      // TC can add General Contractor, Crew, and Supplier (NOT another TC)
-      return role === 'General Contractor' || role === 'Crew' || role === 'Supplier';
-    }
-    if (creatorOrgType === 'FC') {
-      // FC cannot invite anyone
-      return false;
-    }
-    if (creatorOrgType === 'SUPPLIER') {
-      // Supplier can add GC and TC, but NOT FC or another Supplier
-      return role === 'General Contractor' || role === 'Subcontractor';
-    }
-    return true;
-  }).filter(role => !restrictRoles || restrictRoles.includes(role));
+  const availableRoles = invitableRolesFor(creatorOrgType).filter(role => !restrictRoles || restrictRoles.includes(role));
 
   const requiresTrade = (role: TeamRole) => role === 'Subcontractor' || role === 'Crew';
 

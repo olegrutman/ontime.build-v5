@@ -2210,6 +2210,17 @@ export function cancelCompanyInvite(input: CancelCompanyInviteInput): Promise<Ca
   return api.delete<CancelCompanyInviteOutput>(`/api/public/company-team/invites/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"scope":{"enum":["org","assigned"]}}}}}}) as CancelCompanyInviteOutput);
 }
 
+export interface CheckProjectInviteEmailInput {
+  email: string;
+}
+export interface CheckProjectInviteEmailOutput {
+  problem: string | null;
+}
+/** Whether a company can be invited to a new project by this email. Saves nothing. */
+export function checkProjectInviteEmail(input: CheckProjectInviteEmailInput): Promise<CheckProjectInviteEmailOutput> {
+  return api.post<CheckProjectInviteEmailOutput>(`/api/public/project-create/invite-check`, input);
+}
+
 export interface CloseRfiInput {
   id: string;
 }
@@ -2694,6 +2705,94 @@ export interface CreateOrderOutput {
 export function createOrder(input: CreateOrderInput): Promise<CreateOrderOutput> {
   const { id, ...rest } = input;
   return api.post<CreateOrderOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/orders`, rest);
+}
+
+export interface CreateProjectInput {
+  basics: {
+    name: string;
+    address: string;
+    city: string;
+    state: string;
+    zip: string;
+    startDate: string | null;
+  };
+  /**
+   * @maxItems 30
+   */
+  team: {
+    key: string;
+    orgId: string | null;
+    companyName: string;
+    contactName: string;
+    contactEmail: string;
+    role: "General Contractor" | "Subcontractor" | "Crew" | "Supplier";
+    trade: string | null;
+    tradeCustom: string;
+  }[];
+  selfPerform: boolean;
+  mode: "fixed" | "tm";
+  building: {
+    materialResponsibility: "GC" | "TC" | "SPLIT";
+    buildingType: string;
+    stories: number;
+    foundationType: "Slab" | "Crawl Space" | "Basement" | "";
+    basementType: "Walkout" | "Garden Level" | "Standard" | null;
+    basementFinish: "Finished" | "Unfinished" | "Partially Finished" | null;
+    garageType: "Attached" | "Detached" | "None";
+    sidingIncluded: boolean;
+    /**
+     * @maxItems 10
+     */
+    sidingMaterials: string[];
+    totalSqft: number | null;
+  };
+  buildingType: "custom_home" | "track_home" | "townhome" | "apartments_mf" | "hotel" | "senior_living" | null;
+  otherLabel: string | null;
+  answers: {
+    [k: string]:
+      | string
+      | number
+      | boolean
+      | null
+      | {
+          enabled: boolean;
+          percent?: number | "";
+          /**
+           * @maxItems 120
+           */
+          floors?: string[];
+          subtype?: string;
+        }
+      | undefined;
+  };
+  scopeBoundaries: {
+    building_scope:
+      "complete" | "shell_only" | "interior_only" | "addition_vertical" | "addition_horizontal" | "specific";
+    exterior_walls: "self" | "by_others_concrete" | "by_others_cmu" | "by_others_tilt" | "by_others_steel" | "na";
+    interior_partitions: "full" | "partial" | "none";
+    roof_structure: "trusses" | "rafters" | "steel_joist" | "by_others";
+    roof_covering: boolean;
+    /**
+     * @maxItems 4
+     */
+    envelope_layers: ("sheathing" | "wrb" | "insulation" | "siding")[];
+    mep_backout: boolean;
+    ground_floor: "framed_self" | "slab_by_others" | "podium_by_others" | "na";
+    upper_floors: "framed_self" | "ijoist_self" | "steel_by_others" | "concrete_by_others" | "na";
+    stair_framing: boolean;
+    /**
+     * @maxItems 99
+     */
+    framed_floors: number[] | null;
+  } | null;
+}
+export interface CreateProjectOutput {
+  projectId: string;
+  message: string;
+}
+/** Creates a project from the New Project steps, with its building details or setup records, and invites its team. */
+export function createProject(input: CreateProjectInput): Promise<CreateProjectOutput> {
+  return api.post<CreateProjectOutput>(`/api/public/project-create/save`, input);
 }
 
 export interface CreateProposalInput {
@@ -9806,6 +9905,26 @@ export function saveScheduleInvoice(input: SaveScheduleInvoiceInput): Promise<Sa
   return api.post<SaveScheduleInvoiceOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/schedule-invoice`, rest);
 }
 
+export interface SearchProjectCompaniesInput {
+  query: string;
+}
+export interface SearchProjectCompaniesOutput {
+  companies: {
+    orgId: string;
+    name: string;
+    kind: string;
+    suggestedRole: "General Contractor" | "Subcontractor" | "Crew" | "Supplier" | "__unknown__" | null;
+    trade: string | null;
+    contactName: string;
+    contactEmail: string;
+    place: string | null;
+  }[];
+}
+/** Companies connected to the caller's company, to add to a project being created. */
+export function searchProjectCompanies(input: SearchProjectCompaniesInput): Promise<SearchProjectCompaniesOutput> {
+  return api.get<SearchProjectCompaniesOutput>(`/api/public/project-create/companies` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"companies":{"items":{"props":{"suggestedRole":{"anyOf":{"string":{"enum":["General Contractor","Subcontractor","Crew","Supplier"]}}}}}}}}) as SearchProjectCompaniesOutput);
+}
+
 export interface SendBackOrderInput {
   id: string;
   note: string;
@@ -12963,6 +13082,279 @@ export interface UpdatePurchaseOrderOutput {
 export function updatePurchaseOrder(input: UpdatePurchaseOrderInput): Promise<UpdatePurchaseOrderOutput> {
   const { id, ...rest } = input;
   return api.put<UpdatePurchaseOrderOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/edit`, rest);
+}
+
+export interface ViewProjectDraftInput {
+  draft: {
+    basics: {
+      name: string;
+      address: string;
+      city: string;
+      state: string;
+      zip: string;
+      startDate: string | null;
+    };
+    /**
+     * @maxItems 30
+     */
+    team: {
+      key: string;
+      orgId: string | null;
+      companyName: string;
+      contactName: string;
+      contactEmail: string;
+      role: "General Contractor" | "Subcontractor" | "Crew" | "Supplier";
+      trade: string | null;
+      tradeCustom: string;
+    }[];
+    selfPerform: boolean;
+    mode: "fixed" | "tm";
+    building: {
+      materialResponsibility: "GC" | "TC" | "SPLIT";
+      buildingType: string;
+      stories: number;
+      foundationType: "Slab" | "Crawl Space" | "Basement" | "";
+      basementType: "Walkout" | "Garden Level" | "Standard" | null;
+      basementFinish: "Finished" | "Unfinished" | "Partially Finished" | null;
+      garageType: "Attached" | "Detached" | "None";
+      sidingIncluded: boolean;
+      /**
+       * @maxItems 10
+       */
+      sidingMaterials: string[];
+      totalSqft: number | null;
+    };
+    buildingType: "custom_home" | "track_home" | "townhome" | "apartments_mf" | "hotel" | "senior_living" | null;
+    otherLabel: string | null;
+    answers: {
+      [k: string]:
+        | string
+        | number
+        | boolean
+        | null
+        | {
+            enabled: boolean;
+            percent?: number | "";
+            /**
+             * @maxItems 120
+             */
+            floors?: string[];
+            subtype?: string;
+          }
+        | undefined;
+    };
+    scopeBoundaries: {
+      building_scope:
+        "complete" | "shell_only" | "interior_only" | "addition_vertical" | "addition_horizontal" | "specific";
+      exterior_walls: "self" | "by_others_concrete" | "by_others_cmu" | "by_others_tilt" | "by_others_steel" | "na";
+      interior_partitions: "full" | "partial" | "none";
+      roof_structure: "trusses" | "rafters" | "steel_joist" | "by_others";
+      roof_covering: boolean;
+      /**
+       * @maxItems 4
+       */
+      envelope_layers: ("sheathing" | "wrb" | "insulation" | "siding")[];
+      mep_backout: boolean;
+      ground_floor: "framed_self" | "slab_by_others" | "podium_by_others" | "na";
+      upper_floors: "framed_self" | "ijoist_self" | "steel_by_others" | "concrete_by_others" | "na";
+      stair_framing: boolean;
+      /**
+       * @maxItems 99
+       */
+      framed_floors: number[] | null;
+    } | null;
+  };
+  change?:
+    | {
+        type: "building";
+        slug: "custom_home" | "track_home" | "townhome" | "apartments_mf" | "hotel" | "senior_living" | null;
+        other: string | null;
+      }
+    | {
+        type: "boundary";
+        key: string;
+        value: string | boolean | number;
+      };
+}
+export interface ViewProjectDraftOutput {
+  blocked: string | null;
+  creator: {
+    company: string;
+    role: string | null;
+  };
+  steps: {
+    id: string;
+    label: string;
+    description: string;
+    problem: string | null;
+  }[];
+  team: {
+    upstream: {
+      title: string;
+      roles: ("General Contractor" | "Subcontractor" | "Crew" | "Supplier" | "__unknown__")[];
+      required: boolean;
+      missing: string | null;
+    } | null;
+    downstream: {
+      title: string;
+      roles: ("General Contractor" | "Subcontractor" | "Crew" | "Supplier" | "__unknown__")[];
+      required: boolean;
+      missing: string | null;
+    } | null;
+    selfPerformLabel: string | null;
+    otherRoles: ("General Contractor" | "Subcontractor" | "Crew" | "Supplier" | "__unknown__")[];
+    trades: string[];
+  };
+  choices: {
+    states: string[];
+    modes: {
+      value: string;
+      label: string;
+      hint: string | null;
+    }[];
+    buildingTypes: {
+      value: string;
+      label: string;
+      hint: string | null;
+    }[];
+    otherGroups: {
+      label: string;
+      options: string[];
+    }[];
+    sidingMaterials: string[];
+    materials: {
+      value: string;
+      label: string;
+      hint: string | null;
+    }[];
+    equipment: {
+      value: string;
+      label: string;
+      hint: string | null;
+    }[];
+  };
+  buildingInfo: {
+    title: string;
+    description: string;
+    askMaterials: boolean;
+  };
+  contracts: {
+    title: string;
+    description: string;
+    fields: {
+      key: string;
+      title: string;
+      label: string;
+      optional: boolean;
+    }[];
+  } | null;
+  buildingType: string | null;
+  otherLabel: string | null;
+  answers: {
+    [k: string]:
+      | string
+      | number
+      | boolean
+      | null
+      | {
+          enabled: boolean;
+          percent?: number | "";
+          /**
+           * @maxItems 120
+           */
+          floors?: string[];
+          subtype?: string;
+        }
+      | undefined;
+  };
+  scopeBoundaries: {
+    building_scope:
+      | "complete"
+      | "shell_only"
+      | "interior_only"
+      | "addition_vertical"
+      | "addition_horizontal"
+      | "specific"
+      | "__unknown__";
+    exterior_walls:
+      "self" | "by_others_concrete" | "by_others_cmu" | "by_others_tilt" | "by_others_steel" | "na" | "__unknown__";
+    interior_partitions: "full" | "partial" | "none" | "__unknown__";
+    roof_structure: "trusses" | "rafters" | "steel_joist" | "by_others" | "__unknown__";
+    roof_covering: boolean;
+    /**
+     * @maxItems 4
+     */
+    envelope_layers: ("sheathing" | "wrb" | "insulation" | "siding" | "__unknown__")[];
+    mep_backout: boolean;
+    ground_floor: "framed_self" | "slab_by_others" | "podium_by_others" | "na" | "__unknown__";
+    upper_floors: "framed_self" | "ijoist_self" | "steel_by_others" | "concrete_by_others" | "na" | "__unknown__";
+    stair_framing: boolean;
+    /**
+     * @maxItems 99
+     */
+    framed_floors: number[] | null;
+  };
+  scope: {
+    boundaries: {
+      key: string;
+      title: string;
+      subtitle: string | null;
+      many: boolean;
+      options: {
+        value: string;
+        label: string;
+        hint: string | null;
+        selected: boolean;
+      }[];
+    }[];
+    groups: {
+      key: string;
+      label: string;
+      progress: string;
+      questions: {
+        id: string;
+        key: string;
+        label: string;
+        input: "yes_no" | "number" | "dropdown" | "yes_no_percent" | "yes_no_floors" | "yes_no_subtype" | "__unknown__";
+        options: string[];
+        floors: string[];
+        gate: boolean;
+      }[];
+    }[];
+    schedules: {
+      title: string;
+      summary: string;
+      warnings: {
+        message: string;
+        hard: boolean;
+      }[];
+      groups: {
+        title: string;
+        lines: {
+          description: string;
+          percent: string;
+          amount: string | null;
+        }[];
+      }[];
+      byOthers: {
+        description: string;
+        reason: string | null;
+      }[];
+    }[];
+  } | null;
+  review: {
+    title: string;
+    note: string | null;
+    rows: {
+      label: string;
+      value: string;
+    }[];
+  }[];
+  createLabel: string;
+}
+/** The New Project steps, choices, scope questions and Schedule of Values preview for a draft. Saves nothing. */
+export function viewProjectDraft(input: ViewProjectDraftInput): Promise<ViewProjectDraftOutput> {
+  return api.post<ViewProjectDraftOutput>(`/api/public/project-create`, input).then((data) => _knownEnums(data, {"props":{"team":{"props":{"upstream":{"anyOf":{"object":{"props":{"roles":{"items":{"enum":["General Contractor","Subcontractor","Crew","Supplier"]}}}}}},"downstream":{"anyOf":{"object":{"props":{"roles":{"items":{"enum":["General Contractor","Subcontractor","Crew","Supplier"]}}}}}},"otherRoles":{"items":{"enum":["General Contractor","Subcontractor","Crew","Supplier"]}}}},"scopeBoundaries":{"props":{"building_scope":{"enum":["complete","shell_only","interior_only","addition_vertical","addition_horizontal","specific"]},"exterior_walls":{"enum":["self","by_others_concrete","by_others_cmu","by_others_tilt","by_others_steel","na"]},"interior_partitions":{"enum":["full","partial","none"]},"roof_structure":{"enum":["trusses","rafters","steel_joist","by_others"]},"envelope_layers":{"items":{"enum":["sheathing","wrb","insulation","siding"]}},"ground_floor":{"enum":["framed_self","slab_by_others","podium_by_others","na"]},"upper_floors":{"enum":["framed_self","ijoist_self","steel_by_others","concrete_by_others","na"]}}},"scope":{"anyOf":{"object":{"props":{"groups":{"items":{"props":{"questions":{"items":{"props":{"input":{"enum":["yes_no","number","dropdown","yes_no_percent","yes_no_floors","yes_no_subtype"]}}}}}}}}}}}}}) as ViewProjectDraftOutput);
 }
 
 export interface VoidInvoiceInput {

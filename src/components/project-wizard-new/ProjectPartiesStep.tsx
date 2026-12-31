@@ -8,6 +8,7 @@ import { TeamMember, TeamRole } from '@/types/projectWizard';
 import { OrgType } from '@/types/organization';
 import { AddTeamMemberDialog } from '@/components/project/AddTeamMemberDialog';
 import { cn } from '@/lib/utils';
+import { downstreamRolesFor, partiesStepComplete, upstreamRolesFor } from '@/lib/projectCreateRules';
 
 interface ProjectPartiesStepProps {
   team: TeamMember[];
@@ -19,36 +20,7 @@ interface ProjectPartiesStepProps {
   creatorOrgType?: OrgType | null | undefined;
 }
 
-/** Roles that sit above the creator in the billing chain (creator bills them). */
-export function upstreamRolesFor(orgType?: OrgType | null): TeamRole[] {
-  if (orgType === 'TC') return ['General Contractor'];
-  if (orgType === 'FC') return ['Subcontractor', 'General Contractor'];
-  if (orgType === 'SUPPLIER') return ['General Contractor', 'Subcontractor'];
-  return [];
-}
-
-/** Roles that sit below the creator in the billing chain (they bill the creator). */
-export function downstreamRolesFor(orgType?: OrgType | null): TeamRole[] {
-  if (orgType === 'GC') return ['Subcontractor', 'Crew'];
-  if (orgType === 'TC') return ['Crew'];
-  return [];
-}
-
-export function partiesStepComplete(
-  team: TeamMember[],
-  selfPerform: boolean,
-  orgType?: OrgType | null,
-): boolean {
-  const upstream = upstreamRolesFor(orgType);
-  const downstream = downstreamRolesFor(orgType);
-
-  const upstreamOk =
-    upstream.length === 0 || team.some((m) => upstream.includes(m.role));
-  const downstreamOk =
-    downstream.length === 0 || selfPerform || team.some((m) => downstream.includes(m.role));
-
-  return upstreamOk && downstreamOk;
-}
+export { upstreamRolesFor, downstreamRolesFor, partiesStepComplete };
 
 function MemberRow({ member, onRemove }: { member: TeamMember; onRemove: () => void }) {
   return (

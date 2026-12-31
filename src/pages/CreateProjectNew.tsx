@@ -1,4 +1,3 @@
-import { omitUndefined } from "@/lib/omitUndefined";
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
@@ -29,42 +28,11 @@ import { ScopeQuestionsPanel } from '@/components/setup-wizard-v2/ScopeQuestions
 import { ScopeBoundariesPanel } from '@/components/setup-wizard-v2/ScopeBoundariesPanel';
 import { ContractsStep } from '@/components/project-wizard-new/ContractsStep';
 import { UnifiedReviewStep } from '@/components/project-wizard-new/UnifiedReviewStep';
-import { ProjectPartiesStep, partiesStepComplete } from '@/components/project-wizard-new/ProjectPartiesStep';
+import { ProjectPartiesStep } from '@/components/project-wizard-new/ProjectPartiesStep';
 import { ContractModeSelector, type ContractMode } from '@/components/project-wizard-new/ContractModeSelector';
 import { TMBuildingInfoStep, initialTMBuildingInfo, type TMBuildingInfo } from '@/components/project-wizard-new/TMBuildingInfoStep';
-import { sendCompanyInviteEmail } from '@/lib/sendCompanyInvite';
-
-interface StepDef {
-  id: string;
-  label: string;
-  description: string;
-}
-
-const FIXED_STEPS: StepDef[] = [
-  { id: 'basics', label: 'Project Basics', description: 'Name & location' },
-  { id: 'team', label: 'Project Team', description: 'Who you bill & who bills you' },
-  { id: 'mode', label: 'Contract Mode', description: 'Fixed or T&M' },
-  { id: 'contracts', label: 'Contracts', description: 'Contract values' },
-  { id: 'building_type', label: 'Building Type', description: 'What are you building?' },
-  { id: 'scope_boundaries', label: 'Scope Boundaries', description: "What's in your scope?" },
-  { id: 'scope', label: 'Scope', description: 'Scope & live SOV' },
-  { id: 'review', label: 'Review', description: 'Review and create' },
-];
-
-const TM_STEPS: StepDef[] = [
-  { id: 'basics', label: 'Project Basics', description: 'Name & location' },
-  { id: 'team', label: 'Project Team', description: 'Who you bill & who bills you' },
-  { id: 'mode', label: 'Contract Mode', description: 'Fixed or T&M' },
-  { id: 'building_info', label: 'Building Info', description: 'Building details for WOs' },
-  { id: 'review', label: 'Review', description: 'Review and create' },
-];
-
-const SUPPLIER_STEPS: StepDef[] = [
-  { id: 'basics', label: 'Project Basics', description: 'Name & location' },
-  { id: 'team', label: 'Project Team', description: 'Who you supply' },
-  { id: 'building_info', label: 'Building Info', description: 'Structure & size' },
-  { id: 'review', label: 'Review', description: 'Review and create' },
-];
+import { createProjectWith } from '@/lib/projectCreateData';
+import { projectCreateSteps, projectStepProblem, type ProjectDraft } from '@/lib/projectCreateRules';
 
 const initialBasics: ProjectBasics = {
   name: '',
@@ -135,10 +103,7 @@ export default function CreateProjectNew() {
 
   const isTM = contractMode === 'tm';
   const isSupplier = creatorOrgType === 'SUPPLIER';
-  const activeSteps = useMemo(() => {
-    if (isSupplier) return SUPPLIER_STEPS;
-    return isTM ? TM_STEPS : FIXED_STEPS;
-  }, [isTM, isSupplier]);
+  const activeSteps = useMemo(() => projectCreateSteps(creatorOrgType, contractMode), [creatorOrgType, contractMode]);
 
   // Clamp draft-restored step if it now points past the filtered step list
   useEffect(() => {
@@ -165,29 +130,10 @@ export default function CreateProjectNew() {
 
   const isTC = creatorOrgType === 'TC';
 
+  const projectDraft: ProjectDraft = { basics, team, selfPerform, contractMode, tmScope, buildingType: wizard.buildingType, otherProjectLabel, answers: wizard.answers };
+
   // Map step id to validation
-  const canProceed = (): boolean => {
-    const stepId = activeSteps[currentStep]?.id;
-    switch (stepId) {
-      case 'basics': return !!(basics.name && basics.address && basics.city && basics.state && basics.zip);
-      case 'team': return partiesStepComplete(team, selfPerform, creatorOrgType);
-      case 'mode': return true;
-      case 'building_info': return !!(tmScope.buildingType && tmScope.stories >= 1 && tmScope.foundationType);
-      case 'contracts': {
-        const hasGcContract = typeof wizard.answers["contract_value"] === 'number' && wizard.answers["contract_value"] > 0;
-        if (isTC) {
-          const hasFcContract = typeof wizard.answers["fc_contract_value"] === 'number' && wizard.answers["fc_contract_value"] > 0;
-          return hasGcContract && hasFcContract;
-        }
-        return hasGcContract;
-      }
-      case 'building_type': return !!wizard.buildingType;
-      case 'scope_boundaries': return true;
-      case 'scope': return true;
-      case 'review': return true;
-      default: return false;
-    }
-  };
+  const canProceed = (): boolean => projectStepProblem(activeSteps[currentStep]?.id, projectDraft, creatorOrgType) === null;
 
   const nextStep = () => setCurrentStep((prev: number) => Math.min(prev + 1, activeSteps.length - 1));
   const prevStep = () => setCurrentStep((prev: number) => Math.max(prev - 1, 0));
@@ -212,136 +158,16 @@ export default function CreateProjectNew() {
 
     setSaving(true);
     try {
-      const { data: project, error: projErr } = await supabase
-        .from('projects')
-        .insert({
-          name: basics.name,
-          project_type: isSupplier ? (tmScope.buildingType || '') : (isTM ? 'Remodel / T&M' : (otherProjectLabel || wizard.buildingType || '')),
-          address: { street: basics.address } as any,
-          city: basics.city,
-          state: basics.state,
-          zip: basics.zip,
-          start_date: basics.startDate || null,
-          created_by: user.id,
-          created_by_org_id: currentOrg.id,
-          organization_id: currentOrg.id,
-          status: (isTM || isSupplier) ? 'active' : 'setup',
-          contract_mode: contractMode,
-        })
-        .select('id')
-        .single();
-
-      if (projErr) throw projErr;
-      const pid = project.id;
-
-      const roleLabel = currentOrg.type === 'GC' ? 'General Contractor'
-        : currentOrg.type === 'TC' ? 'Subcontractor'
-        : currentOrg.type === 'FC' ? 'Crew'
-        : 'Supplier';
-
-      await Promise.all([
-        supabase.from('project_participants').insert({
-          project_id: pid,
-          organization_id: currentOrg.id,
-          role: currentOrg.type as any,
-          invite_status: 'ACCEPTED',
-          invited_by: user.id,
-          // Remodel/T&M default for who supplies materials; copied onto the
-          // auto-created work-order contract. "Split" stays undecided per order.
-          ...(isTM && tmScope.materialResponsibility !== 'SPLIT'
-            ? { material_responsibility: tmScope.materialResponsibility }
-            : {}),
-        }),
-        supabase.from('project_team').insert({
-          project_id: pid,
-          org_id: currentOrg.id,
-          user_id: user.id,
-          role: roleLabel,
-          trade: currentOrg.type === 'TC' || currentOrg.type === 'FC' ? (currentOrg as any).trade : null,
-          invited_email: profile?.email || '',
-          invited_name: profile?.full_name || profile?.first_name || '',
-          invited_org_name: currentOrg.name,
-          invited_by_user_id: user.id,
-          status: 'Accepted',
-          is_self_performing: selfPerform,
-          accepted_at: new Date().toISOString(),
-        }),
-      ]);
-
-      // Save wizard answers + contract(s) + SOV(s) — skip for T&M and Supplier
-      if (isSupplier || isTM) {
-        // Save building info to project_scope_details
-        const { error: scopeErr } = await supabase.from('project_scope_details').insert({
-          project_id: pid,
-          home_type: tmScope.buildingType,
-          floors: tmScope.stories,
-          stories: tmScope.stories,
-          foundation_type: tmScope.foundationType || null,
-          basement_type: tmScope.foundationType === 'Basement' ? (tmScope.basementType || null) : null,
-          basement_finish: tmScope.foundationType === 'Basement' ? (tmScope.basementFinish || null) : null,
-          garage_type: tmScope.garageType,
-          siding_included: tmScope.sidingIncluded,
-          siding_materials: tmScope.sidingIncluded && tmScope.sidingMaterials?.length ? tmScope.sidingMaterials : null,
-          total_sqft: tmScope.totalSqft || null,
-        });
-        if (scopeErr) {
-          console.error('Failed to save scope details:', scopeErr);
-          toast({ title: 'Project created', description: 'Building info could not be saved. You can update it later.', variant: 'destructive' });
-        }
-      } else {
-        await wizard.saveAll(pid, currentOrg.id, currentOrg.type, user.id);
+      const { projectId: pid, buildingInfoSaved } = await createProjectWith(
+        supabase,
+        { userId: user.id, org: { id: currentOrg.id, name: currentOrg.name, type: currentOrg.type as OrgType, trade: (currentOrg as any).trade }, profile },
+        projectDraft,
+      );
+      if (!buildingInfoSaved) {
+        toast({ title: 'Project created', description: 'Building info could not be saved. You can update it later.', variant: 'destructive' });
       }
-
-      // Save team members
-      for (const member of team) {
-        try {
-          const { data: teamMember, error: teamErr } = await supabase
-            .from('project_team')
-            .insert(omitUndefined({
-              project_id: pid,
-              org_id: member.orgId || null,
-              user_id: member.userId || null,
-              role: member.role,
-              trade: member.trade,
-              trade_custom: member.tradeCustom,
-              invited_email: member.contactEmail,
-              invited_name: member.contactName,
-              invited_org_name: member.companyName,
-              invited_by_user_id: user.id,
-              status: 'Invited',
-            }))
-            .select('id')
-            .single();
-
-          if (teamErr) throw teamErr;
-
-          await supabase.from('project_invites').insert(omitUndefined({
-            project_id: pid,
-            project_team_id: teamMember.id,
-            role: member.role,
-            trade: member.trade,
-            trade_custom: member.tradeCustom,
-            invited_email: member.contactEmail,
-            invited_name: member.contactName,
-            invited_org_name: member.companyName,
-            invited_by_user_id: user.id,
-          }));
-
-          // Send the branded "[Company] has invited you to Ontime.Build" email.
-          // Non-fatal: the invite record exists even if email delivery fails.
-          if (member.contactEmail) {
-            await sendCompanyInviteEmail({
-              to: member.contactEmail,
-              companyName: currentOrg.name,
-              invitedName: member.contactName || undefined,
-              projectName: basics.name || undefined,
-              roleLabel: member.role,
-            });
-          }
-        } catch (err: any) {
-          console.error('Error saving team member:', err);
-        }
-      }
+      // The wizard's cached reads must not outlive the records just written.
+      void wizard.refreshAfterSave(pid);
 
       sessionStorage.removeItem(DRAFT_KEY);
       toast({ title: 'Project created!', description: isTM ? 'Your T&M project is ready. Add Work Orders to get started.' : 'Invitations will be sent to team members.' });

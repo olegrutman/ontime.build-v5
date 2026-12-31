@@ -10,29 +10,9 @@ import { SIDING_MATERIALS } from '@/types/projectWizard';
 import { BUILDING_TYPES, type BuildingType } from '@/hooks/useSetupWizardV2';
 import { ALL_OTHER_PROJECT_OPTIONS, OTHER_PROJECT_GROUPS } from '@/lib/otherProjectTypes';
 import { cn } from '@/lib/utils';
+import { initialTMBuildingInfo, type TMBuildingInfo } from '@/lib/projectCreateRules';
 
-export interface TMBuildingInfo {
-  materialResponsibility: 'GC' | 'TC' | 'SPLIT';
-  buildingType: string;
-  stories: number;
-  foundationType: 'Slab' | 'Crawl Space' | 'Basement' | '';
-  basementType?: 'Walkout' | 'Garden Level' | 'Standard' | undefined;
-  basementFinish?: 'Finished' | 'Unfinished' | 'Partially Finished' | undefined;
-  garageType: 'Attached' | 'Detached' | 'None';
-  sidingIncluded: boolean;
-  sidingMaterials: string[];
-  totalSqft?: number | undefined;
-}
-
-export const initialTMBuildingInfo: TMBuildingInfo = {
-  materialResponsibility: 'GC',
-  buildingType: '',
-  stories: 1,
-  foundationType: '',
-  garageType: 'None',
-  sidingIncluded: false,
-  sidingMaterials: [],
-};
+export { initialTMBuildingInfo, type TMBuildingInfo };
 
 interface Props {
   data: TMBuildingInfo;

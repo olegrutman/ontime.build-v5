@@ -13,6 +13,7 @@ import {
   listProjectPurchaseOrders,
   listProjectReturns,
   listProjectRfis,
+  getMe,
   listProjects,
   startFieldReport,
 } from "@/lib/api.gen";
@@ -20,6 +21,7 @@ import { createActions, type CreateAction, type CreateRights } from "@/lib/creat
 import { localDay } from "@/lib/invoice-review";
 import { readable } from "@/lib/layout";
 import { decisionFailure } from "@/lib/order-failure";
+import { mayStartProject } from "@/lib/project-create";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
@@ -156,7 +158,12 @@ function Actions({ project }: { project: Project }) {
 
 /** Asked first when the create button is pressed outside a project. */
 function ProjectPicker({ onPick }: { onPick: (project: Project) => void }) {
+  const router = useRouter();
+  const colors = useThemeColors();
   const { load, refresh } = useLoad(listProjects, "Couldn't load your projects. Check your connection.");
+  // Starting a project is offered to the kinds of company that start them on the website.
+  const me = useLoad(getMe, "");
+  const canStart = me.load.state === "ready" && mayStartProject(me.load.data.companies[0]?.kind);
   const projects = load.state === "ready" ? load.data.projects.filter((project) => project.status === "active") : [];
   return (
     <FlatList
@@ -175,6 +182,25 @@ function ProjectPicker({ onPick }: { onPick: (project: Project) => void }) {
           </View>
           {load.state === "loading" ? <Skeleton label="Loading your projects" /> : null}
         </View>
+      }
+      ListFooterComponent={
+        canStart ? (
+          <View className="gap-item pt-group">
+            <Text variant="caption" className="px-margin font-body-semibold uppercase tracking-wide">
+              Or start something new
+            </Text>
+            <Row
+              title="New project"
+              detail="Name, team, contract and building details"
+              onPress={() => router.replace("/project-new")}
+              picture={
+                <View className="h-[44px] w-[44px] items-center justify-center rounded-control bg-accent">
+                  <SymbolView {...symbolProps("plus", { android: "add" })} size={22} tintColor={colors.accentForeground} style={{ width: 22, height: 22 }} />
+                </View>
+              }
+            />
+          </View>
+        ) : undefined
       }
       ListEmptyComponent={
         load.state === "ready" ? <Text className="px-margin text-muted-foreground">You have no active project to start work on yet.</Text> : undefined

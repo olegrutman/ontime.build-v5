@@ -13312,6 +13312,49 @@
       }
     },
     {
+      "name": "checkProjectInviteEmail",
+      "method": "POST",
+      "path": "/api/public/project-create/invite-check",
+      "file": "src/routes/api/public/project-create.invite-check.ts",
+      "summary": "Whether a company can be invited to a new project by this email. Saves nothing.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 200,
+            "format": "email",
+            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "problem"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "closeRfi",
       "method": "POST",
       "path": "/api/public/rfis/$id/close",
@@ -16130,6 +16173,491 @@
           "id",
           "number",
           "document"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createProject",
+      "method": "POST",
+      "path": "/api/public/project-create/save",
+      "file": "src/routes/api/public/project-create.save.ts",
+      "summary": "Creates a project from the New Project steps, with its building details or setup records, and invites its team.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "basics": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "address": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "city": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "state": {
+                "type": "string",
+                "maxLength": 2
+              },
+              "zip": {
+                "type": "string",
+                "maxLength": 20
+              },
+              "startDate": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "address",
+              "city",
+              "state",
+              "zip",
+              "startDate"
+            ]
+          },
+          "team": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "orgId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "companyName": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "contactName": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "contactEmail": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "General Contractor",
+                    "Subcontractor",
+                    "Crew",
+                    "Supplier"
+                  ]
+                },
+                "trade": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "tradeCustom": {
+                  "type": "string",
+                  "maxLength": 80
+                }
+              },
+              "required": [
+                "key",
+                "orgId",
+                "companyName",
+                "contactName",
+                "contactEmail",
+                "role",
+                "trade",
+                "tradeCustom"
+              ]
+            }
+          },
+          "selfPerform": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "tm"
+            ]
+          },
+          "building": {
+            "type": "object",
+            "properties": {
+              "materialResponsibility": {
+                "type": "string",
+                "enum": [
+                  "GC",
+                  "TC",
+                  "SPLIT"
+                ]
+              },
+              "buildingType": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "stories": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              },
+              "foundationType": {
+                "type": "string",
+                "enum": [
+                  "Slab",
+                  "Crawl Space",
+                  "Basement",
+                  ""
+                ]
+              },
+              "basementType": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "Walkout",
+                      "Garden Level",
+                      "Standard"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "basementFinish": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "Finished",
+                      "Unfinished",
+                      "Partially Finished"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "garageType": {
+                "type": "string",
+                "enum": [
+                  "Attached",
+                  "Detached",
+                  "None"
+                ]
+              },
+              "sidingIncluded": {
+                "type": "boolean"
+              },
+              "sidingMaterials": {
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "totalSqft": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "materialResponsibility",
+              "buildingType",
+              "stories",
+              "foundationType",
+              "basementType",
+              "basementFinish",
+              "garageType",
+              "sidingIncluded",
+              "sidingMaterials",
+              "totalSqft"
+            ]
+          },
+          "buildingType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "custom_home",
+                  "track_home",
+                  "townhome",
+                  "apartments_mf",
+                  "hotel",
+                  "senior_living"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "otherLabel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answers": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "percent": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        {
+                          "type": "string",
+                          "const": ""
+                        }
+                      ]
+                    },
+                    "floors": {
+                      "maxItems": 120,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 20
+                      }
+                    },
+                    "subtype": {
+                      "type": "string",
+                      "maxLength": 120
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ]
+                }
+              ]
+            }
+          },
+          "scopeBoundaries": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "building_scope": {
+                    "type": "string",
+                    "enum": [
+                      "complete",
+                      "shell_only",
+                      "interior_only",
+                      "addition_vertical",
+                      "addition_horizontal",
+                      "specific"
+                    ]
+                  },
+                  "exterior_walls": {
+                    "type": "string",
+                    "enum": [
+                      "self",
+                      "by_others_concrete",
+                      "by_others_cmu",
+                      "by_others_tilt",
+                      "by_others_steel",
+                      "na"
+                    ]
+                  },
+                  "interior_partitions": {
+                    "type": "string",
+                    "enum": [
+                      "full",
+                      "partial",
+                      "none"
+                    ]
+                  },
+                  "roof_structure": {
+                    "type": "string",
+                    "enum": [
+                      "trusses",
+                      "rafters",
+                      "steel_joist",
+                      "by_others"
+                    ]
+                  },
+                  "roof_covering": {
+                    "type": "boolean"
+                  },
+                  "envelope_layers": {
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "sheathing",
+                        "wrb",
+                        "insulation",
+                        "siding"
+                      ]
+                    }
+                  },
+                  "mep_backout": {
+                    "type": "boolean"
+                  },
+                  "ground_floor": {
+                    "type": "string",
+                    "enum": [
+                      "framed_self",
+                      "slab_by_others",
+                      "podium_by_others",
+                      "na"
+                    ]
+                  },
+                  "upper_floors": {
+                    "type": "string",
+                    "enum": [
+                      "framed_self",
+                      "ijoist_self",
+                      "steel_by_others",
+                      "concrete_by_others",
+                      "na"
+                    ]
+                  },
+                  "stair_framing": {
+                    "type": "boolean"
+                  },
+                  "framed_floors": {
+                    "anyOf": [
+                      {
+                        "maxItems": 99,
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 99
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "building_scope",
+                  "exterior_walls",
+                  "interior_partitions",
+                  "roof_structure",
+                  "roof_covering",
+                  "envelope_layers",
+                  "mep_backout",
+                  "ground_floor",
+                  "upper_floors",
+                  "stair_framing",
+                  "framed_floors"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "basics",
+          "team",
+          "selfPerform",
+          "mode",
+          "building",
+          "buildingType",
+          "otherLabel",
+          "answers",
+          "scopeBoundaries"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId",
+          "message"
         ],
         "additionalProperties": false
       }
@@ -56665,6 +57193,109 @@
       }
     },
     {
+      "name": "searchProjectCompanies",
+      "method": "GET",
+      "path": "/api/public/project-create/companies",
+      "file": "src/routes/api/public/project-create.companies.ts",
+      "summary": "Companies connected to the caller's company, to add to a project being created.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orgId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "suggestedRole": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "General Contractor",
+                        "Subcontractor",
+                        "Crew",
+                        "Supplier"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "trade": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "contactName": {
+                  "type": "string"
+                },
+                "contactEmail": {
+                  "type": "string"
+                },
+                "place": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "orgId",
+                "name",
+                "kind",
+                "suggestedRole",
+                "trade",
+                "contactName",
+                "contactEmail",
+                "place"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "companies"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "sendBackOrder",
       "method": "POST",
       "path": "/api/public/orders/$id/send-back",
@@ -75724,6 +76355,1547 @@
       }
     },
     {
+      "name": "viewProjectDraft",
+      "method": "POST",
+      "path": "/api/public/project-create",
+      "file": "src/routes/api/public/project-create.ts",
+      "summary": "The New Project steps, choices, scope questions and Schedule of Values preview for a draft. Saves nothing.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "draft": {
+            "type": "object",
+            "properties": {
+              "basics": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "address": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "city": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "state": {
+                    "type": "string",
+                    "maxLength": 2
+                  },
+                  "zip": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "startDate": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "address",
+                  "city",
+                  "state",
+                  "zip",
+                  "startDate"
+                ]
+              },
+              "team": {
+                "maxItems": 30,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "orgId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "companyName": {
+                      "type": "string",
+                      "maxLength": 160
+                    },
+                    "contactName": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "contactEmail": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "General Contractor",
+                        "Subcontractor",
+                        "Crew",
+                        "Supplier"
+                      ]
+                    },
+                    "trade": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 60
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "tradeCustom": {
+                      "type": "string",
+                      "maxLength": 80
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "orgId",
+                    "companyName",
+                    "contactName",
+                    "contactEmail",
+                    "role",
+                    "trade",
+                    "tradeCustom"
+                  ]
+                }
+              },
+              "selfPerform": {
+                "type": "boolean"
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "tm"
+                ]
+              },
+              "building": {
+                "type": "object",
+                "properties": {
+                  "materialResponsibility": {
+                    "type": "string",
+                    "enum": [
+                      "GC",
+                      "TC",
+                      "SPLIT"
+                    ]
+                  },
+                  "buildingType": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "stories": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 99
+                  },
+                  "foundationType": {
+                    "type": "string",
+                    "enum": [
+                      "Slab",
+                      "Crawl Space",
+                      "Basement",
+                      ""
+                    ]
+                  },
+                  "basementType": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "Walkout",
+                          "Garden Level",
+                          "Standard"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "basementFinish": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "Finished",
+                          "Unfinished",
+                          "Partially Finished"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "garageType": {
+                    "type": "string",
+                    "enum": [
+                      "Attached",
+                      "Detached",
+                      "None"
+                    ]
+                  },
+                  "sidingIncluded": {
+                    "type": "boolean"
+                  },
+                  "sidingMaterials": {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 40
+                    }
+                  },
+                  "totalSqft": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "materialResponsibility",
+                  "buildingType",
+                  "stories",
+                  "foundationType",
+                  "basementType",
+                  "basementFinish",
+                  "garageType",
+                  "sidingIncluded",
+                  "sidingMaterials",
+                  "totalSqft"
+                ]
+              },
+              "buildingType": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "custom_home",
+                      "track_home",
+                      "townhome",
+                      "apartments_mf",
+                      "hotel",
+                      "senior_living"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "otherLabel": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "answers": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "percent": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            {
+                              "type": "string",
+                              "const": ""
+                            }
+                          ]
+                        },
+                        "floors": {
+                          "maxItems": 120,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 20
+                          }
+                        },
+                        "subtype": {
+                          "type": "string",
+                          "maxLength": 120
+                        }
+                      },
+                      "required": [
+                        "enabled"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "scopeBoundaries": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "building_scope": {
+                        "type": "string",
+                        "enum": [
+                          "complete",
+                          "shell_only",
+                          "interior_only",
+                          "addition_vertical",
+                          "addition_horizontal",
+                          "specific"
+                        ]
+                      },
+                      "exterior_walls": {
+                        "type": "string",
+                        "enum": [
+                          "self",
+                          "by_others_concrete",
+                          "by_others_cmu",
+                          "by_others_tilt",
+                          "by_others_steel",
+                          "na"
+                        ]
+                      },
+                      "interior_partitions": {
+                        "type": "string",
+                        "enum": [
+                          "full",
+                          "partial",
+                          "none"
+                        ]
+                      },
+                      "roof_structure": {
+                        "type": "string",
+                        "enum": [
+                          "trusses",
+                          "rafters",
+                          "steel_joist",
+                          "by_others"
+                        ]
+                      },
+                      "roof_covering": {
+                        "type": "boolean"
+                      },
+                      "envelope_layers": {
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "sheathing",
+                            "wrb",
+                            "insulation",
+                            "siding"
+                          ]
+                        }
+                      },
+                      "mep_backout": {
+                        "type": "boolean"
+                      },
+                      "ground_floor": {
+                        "type": "string",
+                        "enum": [
+                          "framed_self",
+                          "slab_by_others",
+                          "podium_by_others",
+                          "na"
+                        ]
+                      },
+                      "upper_floors": {
+                        "type": "string",
+                        "enum": [
+                          "framed_self",
+                          "ijoist_self",
+                          "steel_by_others",
+                          "concrete_by_others",
+                          "na"
+                        ]
+                      },
+                      "stair_framing": {
+                        "type": "boolean"
+                      },
+                      "framed_floors": {
+                        "anyOf": [
+                          {
+                            "maxItems": 99,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 99
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "building_scope",
+                      "exterior_walls",
+                      "interior_partitions",
+                      "roof_structure",
+                      "roof_covering",
+                      "envelope_layers",
+                      "mep_backout",
+                      "ground_floor",
+                      "upper_floors",
+                      "stair_framing",
+                      "framed_floors"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "basics",
+              "team",
+              "selfPerform",
+              "mode",
+              "building",
+              "buildingType",
+              "otherLabel",
+              "answers",
+              "scopeBoundaries"
+            ]
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "building"
+                  },
+                  "slug": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "custom_home",
+                          "track_home",
+                          "townhome",
+                          "apartments_mf",
+                          "hotel",
+                          "senior_living"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "other": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "slug",
+                  "other"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "boundary"
+                  },
+                  "key": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "key",
+                  "value"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "draft"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "creator": {
+            "type": "object",
+            "properties": {
+              "company": {
+                "type": "string"
+              },
+              "role": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "company",
+              "role"
+            ],
+            "additionalProperties": false
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "problem": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "description",
+                "problem"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "team": {
+            "type": "object",
+            "properties": {
+              "upstream": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "roles": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "General Contractor",
+                            "Subcontractor",
+                            "Crew",
+                            "Supplier"
+                          ]
+                        }
+                      },
+                      "required": {
+                        "type": "boolean"
+                      },
+                      "missing": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "roles",
+                      "required",
+                      "missing"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "downstream": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "roles": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "General Contractor",
+                            "Subcontractor",
+                            "Crew",
+                            "Supplier"
+                          ]
+                        }
+                      },
+                      "required": {
+                        "type": "boolean"
+                      },
+                      "missing": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "roles",
+                      "required",
+                      "missing"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "selfPerformLabel": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "otherRoles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "General Contractor",
+                    "Subcontractor",
+                    "Crew",
+                    "Supplier"
+                  ]
+                }
+              },
+              "trades": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "upstream",
+              "downstream",
+              "selfPerformLabel",
+              "otherRoles",
+              "trades"
+            ],
+            "additionalProperties": false
+          },
+          "choices": {
+            "type": "object",
+            "properties": {
+              "states": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "modes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "hint": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label",
+                    "hint"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "buildingTypes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "hint": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label",
+                    "hint"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "otherGroups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "options"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "sidingMaterials": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "materials": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "hint": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label",
+                    "hint"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "equipment": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "hint": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label",
+                    "hint"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "states",
+              "modes",
+              "buildingTypes",
+              "otherGroups",
+              "sidingMaterials",
+              "materials",
+              "equipment"
+            ],
+            "additionalProperties": false
+          },
+          "buildingInfo": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "askMaterials": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "title",
+              "description",
+              "askMaterials"
+            ],
+            "additionalProperties": false
+          },
+          "contracts": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "optional": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "title",
+                        "label",
+                        "optional"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "title",
+                  "description",
+                  "fields"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buildingType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "otherLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answers": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "percent": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        {
+                          "type": "string",
+                          "const": ""
+                        }
+                      ]
+                    },
+                    "floors": {
+                      "maxItems": 120,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 20
+                      }
+                    },
+                    "subtype": {
+                      "type": "string",
+                      "maxLength": 120
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "scopeBoundaries": {
+            "type": "object",
+            "properties": {
+              "building_scope": {
+                "type": "string",
+                "enum": [
+                  "complete",
+                  "shell_only",
+                  "interior_only",
+                  "addition_vertical",
+                  "addition_horizontal",
+                  "specific"
+                ]
+              },
+              "exterior_walls": {
+                "type": "string",
+                "enum": [
+                  "self",
+                  "by_others_concrete",
+                  "by_others_cmu",
+                  "by_others_tilt",
+                  "by_others_steel",
+                  "na"
+                ]
+              },
+              "interior_partitions": {
+                "type": "string",
+                "enum": [
+                  "full",
+                  "partial",
+                  "none"
+                ]
+              },
+              "roof_structure": {
+                "type": "string",
+                "enum": [
+                  "trusses",
+                  "rafters",
+                  "steel_joist",
+                  "by_others"
+                ]
+              },
+              "roof_covering": {
+                "type": "boolean"
+              },
+              "envelope_layers": {
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "sheathing",
+                    "wrb",
+                    "insulation",
+                    "siding"
+                  ]
+                }
+              },
+              "mep_backout": {
+                "type": "boolean"
+              },
+              "ground_floor": {
+                "type": "string",
+                "enum": [
+                  "framed_self",
+                  "slab_by_others",
+                  "podium_by_others",
+                  "na"
+                ]
+              },
+              "upper_floors": {
+                "type": "string",
+                "enum": [
+                  "framed_self",
+                  "ijoist_self",
+                  "steel_by_others",
+                  "concrete_by_others",
+                  "na"
+                ]
+              },
+              "stair_framing": {
+                "type": "boolean"
+              },
+              "framed_floors": {
+                "anyOf": [
+                  {
+                    "maxItems": 99,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 99
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "building_scope",
+              "exterior_walls",
+              "interior_partitions",
+              "roof_structure",
+              "roof_covering",
+              "envelope_layers",
+              "mep_backout",
+              "ground_floor",
+              "upper_floors",
+              "stair_framing",
+              "framed_floors"
+            ],
+            "additionalProperties": false
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "boundaries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "subtitle": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "many": {
+                          "type": "boolean"
+                        },
+                        "options": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "hint": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "selected": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "value",
+                              "label",
+                              "hint",
+                              "selected"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "title",
+                        "subtitle",
+                        "many",
+                        "options"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "groups": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "progress": {
+                          "type": "string"
+                        },
+                        "questions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "key": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "input": {
+                                "type": "string",
+                                "enum": [
+                                  "yes_no",
+                                  "number",
+                                  "dropdown",
+                                  "yes_no_percent",
+                                  "yes_no_floors",
+                                  "yes_no_subtype"
+                                ]
+                              },
+                              "options": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "floors": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "gate": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "key",
+                              "label",
+                              "input",
+                              "options",
+                              "floors",
+                              "gate"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "label",
+                        "progress",
+                        "questions"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "schedules": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "hard": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "message",
+                              "hard"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "groups": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "lines": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string"
+                                    },
+                                    "percent": {
+                                      "type": "string"
+                                    },
+                                    "amount": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "description",
+                                    "percent",
+                                    "amount"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "lines"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "byOthers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "description": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "description",
+                              "reason"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "summary",
+                        "warnings",
+                        "groups",
+                        "byOthers"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "boundaries",
+                  "groups",
+                  "schedules"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "review": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "note",
+                "rows"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "createLabel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "blocked",
+          "creator",
+          "steps",
+          "team",
+          "choices",
+          "buildingInfo",
+          "contracts",
+          "buildingType",
+          "otherLabel",
+          "answers",
+          "scopeBoundaries",
+          "scope",
+          "review",
+          "createLabel"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "voidInvoice",
       "method": "POST",
       "path": "/api/public/invoices/$id/void",
@@ -77065,6 +79237,7 @@
     "src/lib/api-schemas/order-create.ts": "sha256:d71ba83b1385a5240eea5b59dff1b607403a13de3235c52b52c9b8d15b187ef2",
     "src/lib/api-schemas/order-pricing.ts": "sha256:f5476341af95257ef44f1fb2ad7265eef983d9445158b746e1953092a2dbfe32",
     "src/lib/api-schemas/orders.ts": "sha256:e66a4f78e4d8d9f6340b20fb8e12447391079703415e73f8274e092f7bab673e",
+    "src/lib/api-schemas/project-create.ts": "sha256:0c680fc0b49fcd22105e1efe4b5780c7033b2dc71321daa18fb3b76dcd3c6a1c",
     "src/lib/api-schemas/project-info.ts": "sha256:2ddd2f7441670cddc70b33c8bb8d276738284f1f0027c532cf67b10ee5ea869e",
     "src/lib/api-schemas/project-money.ts": "sha256:be8cf6d5a507b6ce0fe44442e1da79420c3458309bccbe6e65f39988592f2034",
     "src/lib/api-schemas/project-overview.ts": "sha256:f0f5f2a3e0b96217d90189d1692ca565e98940de46cb67c12b761bfac938867a",
@@ -77157,12 +79330,13 @@
     "src/lib/moneyShort.ts": "sha256:447d3a4b1c265dde599046241e98f205445d9c4a9d9cd6499e3ae03cc0ee75f4",
     "src/lib/omitUndefined.ts": "sha256:2c9122adfbdb1678ac9430e55340cec5539fafad5cf321cab3498dc8e6ef1358",
     "src/lib/orgTeamView.ts": "sha256:d685d9642f65bea07443f2275d2b0ec35346ef378f69dc1198ae280cdb68fae1",
+    "src/lib/otherProjectTypes.ts": "sha256:7f3d2b06d2e6b1712b353b4e76de8268964c38f0045172d96b36f867414b80b2",
     "src/lib/overviewWarnings.ts": "sha256:abc7ca820b375e3c221f09c1dd0422794a3b96d856346b99fddc6d13fa2ab582",
     "src/lib/ownerBillings.ts": "sha256:e1ee5ee1654fa92598500d8054d018571cfe3dd5ce86269f3040840c1c001096",
     "src/lib/ownerContract.ts": "sha256:e50ae4060638eed1a9db8feb27124678d73849bf955f88cfaff3a480520b5902",
     "src/lib/ownerPriceData.ts": "sha256:981157a1b2ffe095859cfaf561c5208b65975facb4343c8dded8a25eb2341f46",
     "src/lib/partnerDirectoryData.ts": "sha256:19f6b73c46209341883656b71288beb19b5b8d556800e1c0e52618704f7e4be7",
-    "src/lib/phone-account.server.ts": "sha256:fbe50abb74838ba6dcaadac2c4e285cc6f6d80d684a105e913df79fd6f24c6e0",
+    "src/lib/phone-account.server.ts": "sha256:52769dfdffd3e6c1422ea13398feac7600e37cbd211ec443457ff72b4befc0a9",
     "src/lib/phone-company.server.ts": "sha256:60869e179934a371183c3af35c5342cc764bad7a03526f70c378043393dee1c7",
     "src/lib/phone-field-report-requests.server.ts": "sha256:c88ba5f37c529d52af00e8eed0442ce1e19189797406574bf2620195adddb361",
     "src/lib/phone-field-reports.server.ts": "sha256:dd16c14b7921827da58497e2926057248cd335571021b7ee71aecab87b18e259",
@@ -77178,6 +79352,7 @@
     "src/lib/phone-orders.server.ts": "sha256:8326acf9f702e048bf8f4bed03bb21423cc549be62c42b8d4fc0ff33bd7bb85e",
     "src/lib/phone-po-create.server.ts": "sha256:925aeccbd7bc63404538434c62bdc0184dc0d3db70aaaaa8f8952e4e815cf6be",
     "src/lib/phone-po-extras.server.ts": "sha256:a49cdf6080eab538efdeb8ce31207a4c2ef5540eb11498b25e5815ed9e721d3a",
+    "src/lib/phone-project-create.server.ts": "sha256:45ef67ea9ed136b54f555e5e6c0fa8265aaf0c35d655a65add32ca85cbd01dd6",
     "src/lib/phone-project-info.server.ts": "sha256:2795545a0629119f909a09f8827cce0ba3cb859eee57be60f7abf2e9f878780e",
     "src/lib/phone-project-money.server.ts": "sha256:2ccc5908453710736c77c0d0d377096dc5ce7af2029e8824a6af6c77ec200735",
     "src/lib/phone-project.server.ts": "sha256:1cd090eadbcef989081240ab5a8bec8138486a28dadbd809c8e9e7791ee81d45",
@@ -77194,11 +79369,14 @@
     "src/lib/poWizardData.ts": "sha256:5a3d6b0c5a7fdcbc3015a9888eb7371c4d8f2765c6d2277b5df18f520a7d636b",
     "src/lib/poWizardSave.ts": "sha256:a1b2f7736799bcced254f4804f4a3e0b29538b9f819ea10e765f4f2bd124fab6",
     "src/lib/pricingTypeChoice.ts": "sha256:76d4758c1bf3f93293c15a2a35c46b74fba7d3afd796bc2c4684ee3c7d0a3f4d",
+    "src/lib/projectCreateData.ts": "sha256:15b1f8d90e4a70492d06f6211f9754365a5f5c45415df7f141ad0f6a4b705b89",
+    "src/lib/projectCreateRules.ts": "sha256:5efbaf4e8695101eea005ad398c10211ca7f8b8da071a7d78c98040294054ca1",
     "src/lib/projectFinancialsData.ts": "sha256:79a82f1b2a5ac97d56375a6f41b6b669923c1dcfafd8afb69d83507aa8142eac",
     "src/lib/projectHealth.ts": "sha256:1856a9cc2c61e068da5a1131717270f0c0b96f8b8eff2c3e9ccc3f8faceac924",
     "src/lib/projectInfoAccess.ts": "sha256:95c5e064b927d80537c6e4ed0c12faef4dd9a4bdc9a3e8831e3b534ff902d47d",
     "src/lib/projectInfoView.ts": "sha256:6793ad4f61d72fe6ccbdeeabaf1c77b9747f5db2c3fd654d19ec64812ea7b44d",
     "src/lib/projectNav.ts": "sha256:0fd977cb99dd89c6fb7e4b6290d10c0e3d3c6de6175e8a31152643b375098a95",
+    "src/lib/projectSetupSave.ts": "sha256:6b0735b895e28f9a7f59c3bff8d9f110866414172b519466df238f3442c1af92",
     "src/lib/projectTeamView.ts": "sha256:02d11d181844025b88837518c2299c0edc9d2d990a1eaa3daaf583ebf96786a7",
     "src/lib/publicLinks.ts": "sha256:296f659eddb5b7827f69a6ebc88005c65042693cd5eaad288e50913c10c34a98",
     "src/lib/purchaseOrdersData.ts": "sha256:b226465aa45bb5b6d6bf5f5554b60fe6f946320b61ac3f9ebfca04fc727bca62",
@@ -77206,6 +79384,7 @@
     "src/lib/returnsData.ts": "sha256:7525f24270581e114c681730f3d5f576e31b974e38f8c12df7fc9466b5e6e920",
     "src/lib/rfiView.ts": "sha256:e3bdd83d9f346ff2df9a01aba3de9530436d61753c387862cd4a0ec53f4b656f",
     "src/lib/scenarioSystems.ts": "sha256:8ff5c9da0c1711a2b789b2e7794f5412c91786b956925a59db8a135fc7accc87",
+    "src/lib/setupWizardRules.ts": "sha256:084401c241360205c89b7529660cce65e8eafed575b74a47970e2c5b17ddb27d",
     "src/lib/sidebarAttention.ts": "sha256:a70c004aee161ff9e4072ee740a847d5a791fb805c6839ed2747dcdb224df0df",
     "src/lib/sovData.ts": "sha256:df1a7aeebe6128024944616b930bce2d6df4896a67fcc4aad9ddadeabaf0099b",
     "src/lib/sovInvoiceBuild.ts": "sha256:faba1c7ca226703680b2817aa1b630914ee5e990e70ab07c688f2b053e4b21a6",
@@ -77295,6 +79474,10 @@
     "src/routes/api/public/orders.$id.work.ts": "sha256:e4f90c1948a5828dc0a06b8f6767a9c90f6a8e8a4db117e1187c28b593aa1cbf",
     "src/routes/api/public/owner-billings.$id.ts": "sha256:2c14e9bc6055a0bb9d16d2de4bcc92df2b193dc0fe082edad37184beae4d7871",
     "src/routes/api/public/partners.ts": "sha256:94179ba6cf632d2a34a4a469e7fadc5aec8bdab835d4235d6d7c0086cf1ea1b1",
+    "src/routes/api/public/project-create.companies.ts": "sha256:98b87035a78de2603795936cff69e4566482a81f673298452f5a4c085d3aa4ce",
+    "src/routes/api/public/project-create.invite-check.ts": "sha256:987f52fbe8b5a2df31e0df72a6a6a421efa864d35b12dd1053319bd72e2f6bd3",
+    "src/routes/api/public/project-create.save.ts": "sha256:833d18bbb3862fc38523e4147d8bd26e9761822c3f7c3887af3dc0b63e64aeb6",
+    "src/routes/api/public/project-create.ts": "sha256:2eb26d3f80160fee67a6a00b815b44dacc3011b5b4bab78b2109e845e3a5b0e7",
     "src/routes/api/public/projects.$id.bulk-invoices.ts": "sha256:ae4b720417f40ef0658c319c79e9c502af27da09dbfc97f8156fab42812b5cad",
     "src/routes/api/public/projects.$id.equipment.ts": "sha256:c5701027b5cfcb2187704c3ce16cc539c08c263d2e455eb998a93b000db74806",
     "src/routes/api/public/projects.$id.field-reports.ts": "sha256:e7de94992aeff8a2a4a9b1df980810b8183641c51efc2ebfc0f2708770f30c3c",
