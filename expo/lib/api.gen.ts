@@ -7195,6 +7195,19 @@ export function recordInvoicePaymentSent(input: RecordInvoicePaymentSentInput): 
   return api.post<RecordInvoicePaymentSentOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/payment-sent`, rest);
 }
 
+export interface RegisterPushDeviceInput {
+  platform: "ios" | "android";
+  token: string;
+  appVersion?: string;
+}
+export interface RegisterPushDeviceOutput {
+  registered: boolean;
+}
+/** Registers the phone in the caller's hand for push alerts; a phone that changed hands moves to the caller. */
+export function registerPushDevice(input: RegisterPushDeviceInput): Promise<RegisterPushDeviceOutput> {
+  return api.post<RegisterPushDeviceOutput>(`/api/public/push-devices`, input);
+}
+
 export interface RejectInvoiceInput {
   id: string;
   reason: string;
@@ -11793,6 +11806,17 @@ export interface TransferCompanyAdminOutput {
 export function transferCompanyAdmin(input: TransferCompanyAdminInput): Promise<TransferCompanyAdminOutput> {
   const { id, ...rest } = input;
   return api.post<TransferCompanyAdminOutput>(`/api/public/company-team/members/${encodeURIComponent(String(id))}/admin`, rest).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"scope":{"enum":["org","assigned"]}}}}}}) as TransferCompanyAdminOutput);
+}
+
+export interface UnregisterPushDeviceInput {
+  token: string;
+}
+export interface UnregisterPushDeviceOutput {
+  removed: boolean;
+}
+/** Stops push alerts to one of the caller's own phones, as on sign-out. */
+export function unregisterPushDevice(input: UnregisterPushDeviceInput): Promise<UnregisterPushDeviceOutput> {
+  return api.post<UnregisterPushDeviceOutput>(`/api/public/push-devices/remove`, input);
 }
 
 export interface UpdateCompanyMemberInput {

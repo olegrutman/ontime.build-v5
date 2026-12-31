@@ -6569,6 +6569,85 @@ export type Database = {
           },
         ]
       }
+      phone_push_devices: {
+        Row: {
+          apns_sandbox: boolean | null
+          app_version: string | null
+          created_at: string
+          id: string
+          last_seen_at: string
+          platform: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          apns_sandbox?: boolean | null
+          app_version?: string | null
+          created_at?: string
+          id?: string
+          last_seen_at?: string
+          platform: string
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          apns_sandbox?: boolean | null
+          app_version?: string | null
+          created_at?: string
+          id?: string
+          last_seen_at?: string
+          platform?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "phone_push_devices_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "connected_team_target_directory"
+            referencedColumns: ["contact_user_id"]
+          },
+          {
+            foreignKeyName: "phone_push_devices_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      phone_push_outbox: {
+        Row: {
+          created_at: string
+          nonce: string
+          notification_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          nonce: string
+          notification_id: string
+        }
+        Update: {
+          created_at?: string
+          nonce?: string
+          notification_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "phone_push_outbox_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: true
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plan_features: {
         Row: {
           created_at: string
@@ -12713,6 +12792,10 @@ export type Database = {
         }
         Returns: string
       }
+      register_phone_push_device: {
+        Args: { _app_version?: string; _platform: string; _token: string }
+        Returns: string
+      }
       reject_join_request: { Args: { _request_id: string }; Returns: undefined }
       reject_tm_period: {
         Args: { notes?: string; period_id: string }
@@ -13206,6 +13289,10 @@ export type Database = {
         }[]
       }
       transfer_admin: { Args: { _target_role_id: string }; Returns: undefined }
+      unregister_phone_push_device: {
+        Args: { _token: string }
+        Returns: undefined
+      }
       update_co_description: {
         Args: {
           _co_id: string

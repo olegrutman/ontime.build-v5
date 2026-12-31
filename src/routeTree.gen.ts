@@ -59,6 +59,7 @@ import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicPartnersRouteImport } from './routes/api/public/partners'
 import { Route as ApiPublicProjectCreateRouteImport } from './routes/api/public/project-create'
 import { Route as ApiPublicProjectsRouteImport } from './routes/api/public/projects'
+import { Route as ApiPublicPushDevicesRouteImport } from './routes/api/public/push-devices'
 import { Route as ApiPublicRemindersRouteImport } from './routes/api/public/reminders'
 import { Route as ApiPublicReportsRouteImport } from './routes/api/public/reports'
 import { Route as ApiPublicTodayRouteImport } from './routes/api/public/today'
@@ -96,6 +97,7 @@ import { Route as ApiPublicFieldReportPhotosIdRouteImport } from './routes/api/p
 import { Route as ApiPublicFieldReportRequestsIdRouteImport } from './routes/api/public/field-report-requests.$id'
 import { Route as ApiPublicFieldReportRequestsHistoryRouteImport } from './routes/api/public/field-report-requests.history'
 import { Route as ApiPublicFieldReportsIdRouteImport } from './routes/api/public/field-reports.$id'
+import { Route as ApiPublicHooksPhonePushRouteImport } from './routes/api/public/hooks.phone-push'
 import { Route as ApiPublicInvitationsProjectIdRouteImport } from './routes/api/public/invitations.$projectId'
 import { Route as ApiPublicInvoicesIdRouteImport } from './routes/api/public/invoices.$id'
 import { Route as ApiPublicOrderDraftsIdRouteImport } from './routes/api/public/order-drafts.$id'
@@ -107,6 +109,7 @@ import { Route as ApiPublicProjectCreateSaveRouteImport } from './routes/api/pub
 import { Route as ApiPublicProjectsIdRouteImport } from './routes/api/public/projects.$id'
 import { Route as ApiPublicProposalsIdRouteImport } from './routes/api/public/proposals.$id'
 import { Route as ApiPublicPurchaseOrdersIdRouteImport } from './routes/api/public/purchase-orders.$id'
+import { Route as ApiPublicPushDevicesRemoveRouteImport } from './routes/api/public/push-devices.remove'
 import { Route as ApiPublicReportsFinishingCostsRouteImport } from './routes/api/public/reports.finishing-costs'
 import { Route as ApiPublicReturnsIdRouteImport } from './routes/api/public/returns.$id'
 import { Route as ApiPublicRfisIdRouteImport } from './routes/api/public/rfis.$id'
@@ -460,6 +463,11 @@ const ApiPublicProjectsRoute = ApiPublicProjectsRouteImport.update({
   path: '/api/public/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPushDevicesRoute = ApiPublicPushDevicesRouteImport.update({
+  id: '/api/public/push-devices',
+  path: '/api/public/push-devices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicRemindersRoute = ApiPublicRemindersRouteImport.update({
   id: '/api/public/reminders',
   path: '/api/public/reminders',
@@ -654,6 +662,11 @@ const ApiPublicFieldReportsIdRoute = ApiPublicFieldReportsIdRouteImport.update({
   path: '/api/public/field-reports/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksPhonePushRoute = ApiPublicHooksPhonePushRouteImport.update({
+  id: '/api/public/hooks/phone-push',
+  path: '/api/public/hooks/phone-push',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicInvitationsProjectIdRoute =
   ApiPublicInvitationsProjectIdRouteImport.update({
     id: '/api/public/invitations/$projectId',
@@ -714,6 +727,12 @@ const ApiPublicPurchaseOrdersIdRoute =
     id: '/api/public/purchase-orders/$id',
     path: '/api/public/purchase-orders/$id',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicPushDevicesRemoveRoute =
+  ApiPublicPushDevicesRemoveRouteImport.update({
+    id: '/remove',
+    path: '/remove',
+    getParentRoute: () => ApiPublicPushDevicesRoute,
   } as any)
 const ApiPublicReportsFinishingCostsRoute =
   ApiPublicReportsFinishingCostsRouteImport.update({
@@ -1352,6 +1371,7 @@ export interface FileRoutesByFullPath {
   '/api/public/partners': typeof ApiPublicPartnersRoute
   '/api/public/project-create': typeof ApiPublicProjectCreateRouteWithChildren
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
+  '/api/public/push-devices': typeof ApiPublicPushDevicesRouteWithChildren
   '/api/public/reminders': typeof ApiPublicRemindersRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
@@ -1389,6 +1409,7 @@ export interface FileRoutesByFullPath {
   '/api/public/field-report-requests/$id': typeof ApiPublicFieldReportRequestsIdRouteWithChildren
   '/api/public/field-report-requests/history': typeof ApiPublicFieldReportRequestsHistoryRoute
   '/api/public/field-reports/$id': typeof ApiPublicFieldReportsIdRouteWithChildren
+  '/api/public/hooks/phone-push': typeof ApiPublicHooksPhonePushRoute
   '/api/public/invitations/$projectId': typeof ApiPublicInvitationsProjectIdRouteWithChildren
   '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/order-drafts/$id': typeof ApiPublicOrderDraftsIdRouteWithChildren
@@ -1400,6 +1421,7 @@ export interface FileRoutesByFullPath {
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/api/public/proposals/$id': typeof ApiPublicProposalsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
+  '/api/public/push-devices/remove': typeof ApiPublicPushDevicesRemoveRoute
   '/api/public/reports/finishing-costs': typeof ApiPublicReportsFinishingCostsRoute
   '/api/public/returns/$id': typeof ApiPublicReturnsIdRouteWithChildren
   '/api/public/rfis/$id': typeof ApiPublicRfisIdRouteWithChildren
@@ -1553,6 +1575,7 @@ export interface FileRoutesByTo {
   '/api/public/partners': typeof ApiPublicPartnersRoute
   '/api/public/project-create': typeof ApiPublicProjectCreateRouteWithChildren
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
+  '/api/public/push-devices': typeof ApiPublicPushDevicesRouteWithChildren
   '/api/public/reminders': typeof ApiPublicRemindersRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
@@ -1590,6 +1613,7 @@ export interface FileRoutesByTo {
   '/api/public/field-report-requests/$id': typeof ApiPublicFieldReportRequestsIdRouteWithChildren
   '/api/public/field-report-requests/history': typeof ApiPublicFieldReportRequestsHistoryRoute
   '/api/public/field-reports/$id': typeof ApiPublicFieldReportsIdRouteWithChildren
+  '/api/public/hooks/phone-push': typeof ApiPublicHooksPhonePushRoute
   '/api/public/invitations/$projectId': typeof ApiPublicInvitationsProjectIdRouteWithChildren
   '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/order-drafts/$id': typeof ApiPublicOrderDraftsIdRouteWithChildren
@@ -1601,6 +1625,7 @@ export interface FileRoutesByTo {
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/api/public/proposals/$id': typeof ApiPublicProposalsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
+  '/api/public/push-devices/remove': typeof ApiPublicPushDevicesRemoveRoute
   '/api/public/reports/finishing-costs': typeof ApiPublicReportsFinishingCostsRoute
   '/api/public/returns/$id': typeof ApiPublicReturnsIdRouteWithChildren
   '/api/public/rfis/$id': typeof ApiPublicRfisIdRouteWithChildren
@@ -1755,6 +1780,7 @@ export interface FileRoutesById {
   '/api/public/partners': typeof ApiPublicPartnersRoute
   '/api/public/project-create': typeof ApiPublicProjectCreateRouteWithChildren
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
+  '/api/public/push-devices': typeof ApiPublicPushDevicesRouteWithChildren
   '/api/public/reminders': typeof ApiPublicRemindersRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
@@ -1792,6 +1818,7 @@ export interface FileRoutesById {
   '/api/public/field-report-requests/$id': typeof ApiPublicFieldReportRequestsIdRouteWithChildren
   '/api/public/field-report-requests/history': typeof ApiPublicFieldReportRequestsHistoryRoute
   '/api/public/field-reports/$id': typeof ApiPublicFieldReportsIdRouteWithChildren
+  '/api/public/hooks/phone-push': typeof ApiPublicHooksPhonePushRoute
   '/api/public/invitations/$projectId': typeof ApiPublicInvitationsProjectIdRouteWithChildren
   '/api/public/invoices/$id': typeof ApiPublicInvoicesIdRouteWithChildren
   '/api/public/order-drafts/$id': typeof ApiPublicOrderDraftsIdRouteWithChildren
@@ -1803,6 +1830,7 @@ export interface FileRoutesById {
   '/api/public/projects/$id': typeof ApiPublicProjectsIdRouteWithChildren
   '/api/public/proposals/$id': typeof ApiPublicProposalsIdRouteWithChildren
   '/api/public/purchase-orders/$id': typeof ApiPublicPurchaseOrdersIdRouteWithChildren
+  '/api/public/push-devices/remove': typeof ApiPublicPushDevicesRemoveRoute
   '/api/public/reports/finishing-costs': typeof ApiPublicReportsFinishingCostsRoute
   '/api/public/returns/$id': typeof ApiPublicReturnsIdRouteWithChildren
   '/api/public/rfis/$id': typeof ApiPublicRfisIdRouteWithChildren
@@ -1958,6 +1986,7 @@ export interface FileRouteTypes {
     | '/api/public/partners'
     | '/api/public/project-create'
     | '/api/public/projects'
+    | '/api/public/push-devices'
     | '/api/public/reminders'
     | '/api/public/reports'
     | '/api/public/today'
@@ -1995,6 +2024,7 @@ export interface FileRouteTypes {
     | '/api/public/field-report-requests/$id'
     | '/api/public/field-report-requests/history'
     | '/api/public/field-reports/$id'
+    | '/api/public/hooks/phone-push'
     | '/api/public/invitations/$projectId'
     | '/api/public/invoices/$id'
     | '/api/public/order-drafts/$id'
@@ -2006,6 +2036,7 @@ export interface FileRouteTypes {
     | '/api/public/projects/$id'
     | '/api/public/proposals/$id'
     | '/api/public/purchase-orders/$id'
+    | '/api/public/push-devices/remove'
     | '/api/public/reports/finishing-costs'
     | '/api/public/returns/$id'
     | '/api/public/rfis/$id'
@@ -2159,6 +2190,7 @@ export interface FileRouteTypes {
     | '/api/public/partners'
     | '/api/public/project-create'
     | '/api/public/projects'
+    | '/api/public/push-devices'
     | '/api/public/reminders'
     | '/api/public/reports'
     | '/api/public/today'
@@ -2196,6 +2228,7 @@ export interface FileRouteTypes {
     | '/api/public/field-report-requests/$id'
     | '/api/public/field-report-requests/history'
     | '/api/public/field-reports/$id'
+    | '/api/public/hooks/phone-push'
     | '/api/public/invitations/$projectId'
     | '/api/public/invoices/$id'
     | '/api/public/order-drafts/$id'
@@ -2207,6 +2240,7 @@ export interface FileRouteTypes {
     | '/api/public/projects/$id'
     | '/api/public/proposals/$id'
     | '/api/public/purchase-orders/$id'
+    | '/api/public/push-devices/remove'
     | '/api/public/reports/finishing-costs'
     | '/api/public/returns/$id'
     | '/api/public/rfis/$id'
@@ -2360,6 +2394,7 @@ export interface FileRouteTypes {
     | '/api/public/partners'
     | '/api/public/project-create'
     | '/api/public/projects'
+    | '/api/public/push-devices'
     | '/api/public/reminders'
     | '/api/public/reports'
     | '/api/public/today'
@@ -2397,6 +2432,7 @@ export interface FileRouteTypes {
     | '/api/public/field-report-requests/$id'
     | '/api/public/field-report-requests/history'
     | '/api/public/field-reports/$id'
+    | '/api/public/hooks/phone-push'
     | '/api/public/invitations/$projectId'
     | '/api/public/invoices/$id'
     | '/api/public/order-drafts/$id'
@@ -2408,6 +2444,7 @@ export interface FileRouteTypes {
     | '/api/public/projects/$id'
     | '/api/public/proposals/$id'
     | '/api/public/purchase-orders/$id'
+    | '/api/public/push-devices/remove'
     | '/api/public/reports/finishing-costs'
     | '/api/public/returns/$id'
     | '/api/public/rfis/$id'
@@ -2562,6 +2599,7 @@ export interface RootRouteChildren {
   ApiPublicPartnersRoute: typeof ApiPublicPartnersRoute
   ApiPublicProjectCreateRoute: typeof ApiPublicProjectCreateRouteWithChildren
   ApiPublicProjectsRoute: typeof ApiPublicProjectsRouteWithChildren
+  ApiPublicPushDevicesRoute: typeof ApiPublicPushDevicesRouteWithChildren
   ApiPublicRemindersRoute: typeof ApiPublicRemindersRouteWithChildren
   ApiPublicReportsRoute: typeof ApiPublicReportsRouteWithChildren
   ApiPublicTodayRoute: typeof ApiPublicTodayRoute
@@ -2590,6 +2628,7 @@ export interface RootRouteChildren {
   ApiPublicFieldReportItemsIdRoute: typeof ApiPublicFieldReportItemsIdRouteWithChildren
   ApiPublicFieldReportPhotosIdRoute: typeof ApiPublicFieldReportPhotosIdRoute
   ApiPublicFieldReportsIdRoute: typeof ApiPublicFieldReportsIdRouteWithChildren
+  ApiPublicHooksPhonePushRoute: typeof ApiPublicHooksPhonePushRoute
   ApiPublicInvitationsProjectIdRoute: typeof ApiPublicInvitationsProjectIdRouteWithChildren
   ApiPublicOrderDraftsIdRoute: typeof ApiPublicOrderDraftsIdRouteWithChildren
   ApiPublicOrdersIdRoute: typeof ApiPublicOrdersIdRouteWithChildren
@@ -2966,6 +3005,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/push-devices': {
+      id: '/api/public/push-devices'
+      path: '/api/public/push-devices'
+      fullPath: '/api/public/push-devices'
+      preLoaderRoute: typeof ApiPublicPushDevicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/reminders': {
       id: '/api/public/reminders'
       path: '/api/public/reminders'
@@ -3225,6 +3271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFieldReportsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/phone-push': {
+      id: '/api/public/hooks/phone-push'
+      path: '/api/public/hooks/phone-push'
+      fullPath: '/api/public/hooks/phone-push'
+      preLoaderRoute: typeof ApiPublicHooksPhonePushRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/invitations/$projectId': {
       id: '/api/public/invitations/$projectId'
       path: '/api/public/invitations/$projectId'
@@ -3301,6 +3354,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/purchase-orders/$id'
       preLoaderRoute: typeof ApiPublicPurchaseOrdersIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/push-devices/remove': {
+      id: '/api/public/push-devices/remove'
+      path: '/remove'
+      fullPath: '/api/public/push-devices/remove'
+      preLoaderRoute: typeof ApiPublicPushDevicesRemoveRouteImport
+      parentRoute: typeof ApiPublicPushDevicesRoute
     }
     '/api/public/reports/finishing-costs': {
       id: '/api/public/reports/finishing-costs'
@@ -4264,6 +4324,17 @@ const ApiPublicProjectsRouteChildren: ApiPublicProjectsRouteChildren = {
 const ApiPublicProjectsRouteWithChildren =
   ApiPublicProjectsRoute._addFileChildren(ApiPublicProjectsRouteChildren)
 
+interface ApiPublicPushDevicesRouteChildren {
+  ApiPublicPushDevicesRemoveRoute: typeof ApiPublicPushDevicesRemoveRoute
+}
+
+const ApiPublicPushDevicesRouteChildren: ApiPublicPushDevicesRouteChildren = {
+  ApiPublicPushDevicesRemoveRoute: ApiPublicPushDevicesRemoveRoute,
+}
+
+const ApiPublicPushDevicesRouteWithChildren =
+  ApiPublicPushDevicesRoute._addFileChildren(ApiPublicPushDevicesRouteChildren)
+
 interface ApiPublicRemindersRouteChildren {
   ApiPublicRemindersIdCompletedRoute: typeof ApiPublicRemindersIdCompletedRoute
 }
@@ -4563,6 +4634,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPartnersRoute: ApiPublicPartnersRoute,
   ApiPublicProjectCreateRoute: ApiPublicProjectCreateRouteWithChildren,
   ApiPublicProjectsRoute: ApiPublicProjectsRouteWithChildren,
+  ApiPublicPushDevicesRoute: ApiPublicPushDevicesRouteWithChildren,
   ApiPublicRemindersRoute: ApiPublicRemindersRouteWithChildren,
   ApiPublicReportsRoute: ApiPublicReportsRouteWithChildren,
   ApiPublicTodayRoute: ApiPublicTodayRoute,
@@ -4592,6 +4664,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicFieldReportItemsIdRouteWithChildren,
   ApiPublicFieldReportPhotosIdRoute: ApiPublicFieldReportPhotosIdRoute,
   ApiPublicFieldReportsIdRoute: ApiPublicFieldReportsIdRouteWithChildren,
+  ApiPublicHooksPhonePushRoute: ApiPublicHooksPhonePushRoute,
   ApiPublicInvitationsProjectIdRoute:
     ApiPublicInvitationsProjectIdRouteWithChildren,
   ApiPublicOrderDraftsIdRoute: ApiPublicOrderDraftsIdRouteWithChildren,

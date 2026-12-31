@@ -10,7 +10,7 @@ export const CONTACT_METHODS = [
 ];
 
 export type NotificationKey =
-  | "notify_email" | "notify_sms" | "notify_wo_submitted" | "notify_wo_input_requested" | "notify_wo_assigned" | "notify_wo_approved" | "notify_wo_rejected"
+  | "notify_email" | "notify_sms" | "notify_push" | "notify_wo_submitted" | "notify_wo_input_requested" | "notify_wo_assigned" | "notify_wo_approved" | "notify_wo_rejected"
   | "notify_inv_submitted" | "notify_inv_approved" | "notify_inv_rejected" | "notify_inv_paid" | "notify_po" | "notify_field_report_reminder" | "notify_estimate"
   | "notify_project_invite" | "notify_join_request";
 
@@ -47,7 +47,7 @@ export const NOTIFICATION_GROUPS: { title: string; items: { key: NotificationKey
   },
 ];
 
-export const NOTIFICATION_KEYS: NotificationKey[] = ["notify_email", "notify_sms", ...NOTIFICATION_GROUPS.flatMap((group) => group.items.map((item) => item.key))];
+export const NOTIFICATION_KEYS: NotificationKey[] = ["notify_email", "notify_sms", "notify_push", ...NOTIFICATION_GROUPS.flatMap((group) => group.items.map((item) => item.key))];
 
 /** What deleting an account removes, as the confirmation lists it. */
 export const DELETE_ACCOUNT_REMOVED = [

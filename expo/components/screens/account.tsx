@@ -6,6 +6,7 @@ import { ListRow, LoadFailed, RowSeparator, ScreenTitle, SectionTitle } from "@/
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { supabase } from "@/integrations/supabase/client";
+import { forgetThisPhone } from "@/lib/alerts-push";
 import { getMe } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { useTabScreenPadding } from "@/lib/tab-screen";
@@ -23,6 +24,7 @@ export function AccountScreen() {
   const leave = async () => {
     setLeaving(true);
     // This phone only: the default would also sign the person out of the website and their other devices.
+    await forgetThisPhone();
     await supabase.auth.signOut({ scope: "local" });
   };
 

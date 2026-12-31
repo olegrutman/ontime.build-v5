@@ -1275,6 +1275,13 @@
       "when": 1798599844127,
       "tag": "0181_invoice_reminder_payer_30_days",
       "breakpoints": true
+    },
+    {
+      "idx": 182,
+      "version": "7",
+      "when": 1798695452191,
+      "tag": "0182_phone_push_devices",
+      "breakpoints": true
     }
   ]
 }

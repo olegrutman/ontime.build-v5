@@ -47,7 +47,8 @@
           "enableBackgroundPlayback": false
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "expo-notifications"
     ],
     "android": {
       "package": "app.ontimebuildv5.t78wkt"

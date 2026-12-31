@@ -1,5 +1,5 @@
 import { SymbolView } from "expo-symbols";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { FlatList, Pressable, RefreshControl, ScrollView, View } from "react-native";
@@ -9,6 +9,7 @@ import { Pill } from "@/components/pill";
 import { ListSkeleton, LoadFailed } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { markPrimerMoment } from "@/lib/alerts-push";
 import { getHome, getMe, getToday, listProjects, type GetHomeOutput } from "@/lib/api.gen";
 import { localDay } from "@/lib/invoice-review";
 import { readable } from "@/lib/layout";
@@ -320,6 +321,11 @@ export function HomeScreen() {
     return { name: me?.fullName ?? null, projects: list?.projects ?? [] };
   }, []);
   const side = useLoad(fetchSide, "");
+  const todayReady = today.load.state === "ready";
+  useEffect(() => {
+    // Once what is waiting has shown, offering lock-screen alerts explains itself.
+    if (todayReady) markPrimerMoment();
+  }, [todayReady]);
   const data = home.load.state === "ready" ? home.load.data : null;
   const extra = side.load.state === "ready" ? side.load.data : null;
   const running = (extra?.projects ?? []).filter((project) => project.status === "active");

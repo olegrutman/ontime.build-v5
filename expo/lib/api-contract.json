@@ -40739,6 +40739,53 @@
       }
     },
     {
+      "name": "registerPushDevice",
+      "method": "POST",
+      "path": "/api/public/push-devices",
+      "file": "src/routes/api/public/push-devices.ts",
+      "summary": "Registers the phone in the caller's hand for push alerts; a phone that changed hands moves to the caller.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ios",
+              "android"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 4096
+          },
+          "appVersion": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "platform",
+          "token"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "registered": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "registered"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "rejectInvoice",
       "method": "POST",
       "path": "/api/public/invoices/$id/reject",
@@ -68526,6 +68573,41 @@
       }
     },
     {
+      "name": "unregisterPushDevice",
+      "method": "POST",
+      "path": "/api/public/push-devices/remove",
+      "file": "src/routes/api/public/push-devices.remove.ts",
+      "summary": "Stops push alerts to one of the caller's own phones, as on sign-out.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "removed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "updateCompanyMember",
       "method": "POST",
       "path": "/api/public/company-team/members/$id",
@@ -79303,9 +79385,10 @@
     "src/data/catalogBatch7Images.json": "sha256:a3fd8291228997b8098111fd335b18ad3271038421e9b012175320cfba247372",
     "src/data/catalogHardwareExact.json": "sha256:f19cae12e6eb985209a8d107eb4eb5ad244c5d3983c4e36c2ad47e51d84ed8cf",
     "src/hooks/coAggregation.ts": "sha256:fac52ee921c1463c9783589fc58c578dd392bfb011cf2199da85a63b9e8d5d3b",
+    "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/integrations/supabase/client.ts": "sha256:c1a7ebcf29c80b16d0cf29acd06793cbce839496596593ae2c1e7134bac574fe",
     "src/integrations/supabase/previewAuthStorage.ts": "sha256:0855688980acece5ecb074d6a9eb3d22f6b0ce0789ee403089569a6cfdd8f564",
-    "src/lib/accountView.ts": "sha256:cb6408272d44e5375956debb33af7695743f78aa56bcf1e433306a5933a1e884",
+    "src/lib/accountView.ts": "sha256:1fae88e04f7538dd79d3b6d632bbd3393c1c23226dc23480583c24819783a9de",
     "src/lib/agreementStatus.ts": "sha256:090416ae6b879a47174252d2cf7ec05349fb0789a0469bc86c5a23f5a6f83dde",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
@@ -79421,7 +79504,7 @@
     "src/lib/ownerContract.ts": "sha256:e50ae4060638eed1a9db8feb27124678d73849bf955f88cfaff3a480520b5902",
     "src/lib/ownerPriceData.ts": "sha256:981157a1b2ffe095859cfaf561c5208b65975facb4343c8dded8a25eb2341f46",
     "src/lib/partnerDirectoryData.ts": "sha256:19f6b73c46209341883656b71288beb19b5b8d556800e1c0e52618704f7e4be7",
-    "src/lib/phone-account.server.ts": "sha256:52769dfdffd3e6c1422ea13398feac7600e37cbd211ec443457ff72b4befc0a9",
+    "src/lib/phone-account.server.ts": "sha256:5b1b677bd8454460c6cceb2510f6ae0f498829a74f2a64448ab3e24e3f9cbdec",
     "src/lib/phone-company.server.ts": "sha256:60869e179934a371183c3af35c5342cc764bad7a03526f70c378043393dee1c7",
     "src/lib/phone-field-report-requests.server.ts": "sha256:c88ba5f37c529d52af00e8eed0442ce1e19189797406574bf2620195adddb361",
     "src/lib/phone-field-reports.server.ts": "sha256:dd16c14b7921827da58497e2926057248cd335571021b7ee71aecab87b18e259",
@@ -79448,6 +79531,8 @@
     "src/lib/phone-returns.server.ts": "sha256:f146f9ef6ce0023df4259e6025e75251e7e62bc08bc66406769844ca5c138d92",
     "src/lib/phone-rfis.server.ts": "sha256:141a34d9ada3cae51ea91cc53bdd0767d02994d6b150540d63edb87d85d4abc6",
     "src/lib/phone-sov.server.ts": "sha256:cf77b98291c10c1d1aea9bf7071d764ee9238f09d1bcf39edc9ea5b4e9bf1a2d",
+    "src/lib/phonePush.server.ts": "sha256:462b510224cd1df8d473d2268ec383933a3ad954b7371b488a4cfaeb08dcf7b5",
+    "src/lib/phonePushRules.ts": "sha256:3609f94296d5370de4d0da36a30b37ef334c8b26a62eda1d122ac7a5a3b9a308",
     "src/lib/poInvoiceBuild.ts": "sha256:4af34f1a79bc6e00f4f4ec1b7f459b0684a98df23e62b1c8ff2582fce59d0b7e",
     "src/lib/poQuantity.ts": "sha256:4b4121b8c41494ee522a4904ab9bbb7dc6d271bf39767a117b02a62328b3bd52",
     "src/lib/poView.ts": "sha256:bb0995585e43a313889140b0797151d6754c20d6eca8e23face3730683070b16",
@@ -79523,6 +79608,7 @@
     "src/routes/api/public/field-reports.$id.ts": "sha256:51730f52c55ee496e8b4d6380f1ccf753d9474e70b13386a79be3df0be991cc2",
     "src/routes/api/public/field-reports.$id.voice-note.ts": "sha256:a1ecf42f94c8a68fc1a72053c2b7b73596508e594c5eeab9fa7532e001ae5dd1",
     "src/routes/api/public/home.ts": "sha256:3a74f010dcbd6cd259375e1e7bdfc5116cb05ebda69c2b0fc90ecc5cd986a031",
+    "src/routes/api/public/hooks.phone-push.ts": "sha256:e7d1f1acf31c239585f9413b488de5ec58d1cd5467dc36076dad994b0b636d27",
     "src/routes/api/public/invitations.$projectId.accept.ts": "sha256:10aec08f6d6d15565f86b9fae254f9dd73de45c8a6f2724403dd0ff5652a2996",
     "src/routes/api/public/invitations.$projectId.decline.ts": "sha256:94b38ead26ce0a16d4482cfdbab3d4b9ac9fad8195cc89722b4a8bcec2dafd92",
     "src/routes/api/public/invitations.$projectId.ts": "sha256:f22305e9fc03b05d5b827b764dd8362e914672365de096307127223e44deba92",
@@ -79599,6 +79685,8 @@
     "src/routes/api/public/purchase-orders.$id.pdf.ts": "sha256:447a8a3f4cf0f97e391e59f38173b10a2911a5c49edae7421cf45a5befe5075b",
     "src/routes/api/public/purchase-orders.$id.pricing.ts": "sha256:00a40daf61ab24b111461fef60a7cff152db8befbf5ae6b239ea5be4926f928a",
     "src/routes/api/public/purchase-orders.$id.ts": "sha256:a7ab7fcec03a0cd1009b980177d5974af08c397341e63e0b7f23574229f74373",
+    "src/routes/api/public/push-devices.remove.ts": "sha256:a92ff7606546d7ddb3e961e2a5df10f2c6956ce4bab9dce4225dc8ae8585994e",
+    "src/routes/api/public/push-devices.ts": "sha256:1f806addb952ffdc4d6fd85a20ffcfa385a970c7db8b4bb4d0cf5bc60922ba7e",
     "src/routes/api/public/reminders.$id.completed.ts": "sha256:7439a1129f70fdeb9499bce186e015137ad929ab8b57d31c49f229f7069dbf9d",
     "src/routes/api/public/reminders.ts": "sha256:f9e82e4cd19e87f018f55673b9932c90165c434f899f236be7de22f852c1bd3f",
     "src/routes/api/public/reports.finishing-costs.ts": "sha256:94cf4a42ee03c8b11b6ded56242783758f82fb6faa862de83303f784e8882fd6",

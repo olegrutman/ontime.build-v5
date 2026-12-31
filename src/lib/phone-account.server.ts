@@ -97,6 +97,7 @@ export async function loadAccount(db: Db, userId: string, site: string): Promise
           value: on("notify_sms"),
           locked: !phone,
         },
+        { key: "notify_push", label: "Push notifications", detail: "Alerts on the lock screen of every phone where you turned them on", value: on("notify_push"), locked: false },
       ],
       groups: NOTIFICATION_GROUPS.map((group) => ({ title: group.title, items: group.items.map((item) => ({ key: item.key, label: item.label, detail: item.detail ?? null, value: on(item.key), locked: false })) })),
     },
