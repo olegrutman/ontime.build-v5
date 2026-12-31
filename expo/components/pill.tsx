@@ -25,10 +25,12 @@ export const BAR: Record<Tone, string> = {
 };
 
 /** A small uppercase status mark, as on the website's cards. */
-export function Pill({ children, tone = "neutral", className }: { children: string; tone?: Tone; className?: string }) {
+export function Pill({ children, tone = "neutral", className, oneLine = false }: { children: string; tone?: Tone; className?: string; oneLine?: boolean }) {
   return (
     <View className={cn("rounded-full px-2 py-[3px]", GROUND[tone], className)}>
-      <Text className={cn("font-body-semibold text-[11px] uppercase leading-[14px] tracking-wide", INK[tone])}>{children}</Text>
+      <Text {...(oneLine ? { numberOfLines: 1 } : {})} className={cn("font-body-semibold text-[11px] uppercase leading-[14px] tracking-wide", INK[tone])}>
+        {children}
+      </Text>
     </View>
   );
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 
 import { Choice } from "@/components/choice";
-import { RowSeparator, SectionTitle } from "@/components/screen-parts";
+import { Panel } from "@/components/order-cards";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -69,9 +69,8 @@ export function CrewHoursReview({
   };
 
   return (
-    <View>
-      <SectionTitle>Crew hours to review</SectionTitle>
-      <View className="px-margin">
+    <Panel title="Crew hours to review" mark="Your turn" tone="amber" yours>
+      <View className="mt-stack">
         <Text className="font-body-semibold">{review.crewName}</Text>
         <Text variant="caption" className="mt-inline">
           {review.versionLabel} · {review.entries.length === 1 ? "1 entry" : `${review.entries.length} entries`} · {formatMoney(review.total)}
@@ -80,13 +79,12 @@ export function CrewHoursReview({
           Nothing is saved until you confirm your decisions.
         </Text>
       </View>
-      {review.entries.map((entry, index) => {
+      {review.entries.map((entry) => {
         const choice = choices[entry.id];
         const date = workDate(entry.date);
         return (
-          <View key={entry.id}>
-            {index > 0 ? <RowSeparator /> : null}
-            <View className="gap-stack px-margin py-item">
+          <View key={entry.id} className="mt-item border-t-hairline border-border">
+            <View className="gap-stack py-item">
               <View className="flex-row items-start gap-item">
                 <View className="flex-1">
                   <Text className="font-body-semibold">{entry.itemName}</Text>
@@ -121,7 +119,7 @@ export function CrewHoursReview({
           </View>
         );
       })}
-      <View className="gap-stack px-margin pt-item">
+      <View className="gap-stack border-t-hairline border-border pt-item">
         {problem ? (
           <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-destructive">
             {problem}
@@ -135,7 +133,7 @@ export function CrewHoursReview({
           <View className="gap-stack">
             {decided < ids.length && ids.length > 1 ? (
               <Button
-                variant="tinted"
+                variant="outline"
                 onPress={() => {
                   setProblem(null);
                   setChoices((previous) => Object.fromEntries(ids.map((id) => [id, previous[id] ?? { accept: true, reason: "" }])));
@@ -150,6 +148,6 @@ export function CrewHoursReview({
           </View>
         )}
       </View>
-    </View>
+    </Panel>
   );
 }

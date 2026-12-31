@@ -16,7 +16,7 @@ import { formatMoney } from "@/lib/order-review";
 import { filterOrders, type OrderRow } from "@/lib/orders-view";
 import { orderStages, startingStage } from "@/lib/pipeline";
 import { symbolProps } from "@/lib/symbols";
-import { priceMarks, workBars, workStep, workText } from "@/lib/two-tracks";
+import { priceMarks, shortPricing, workBars, workStep, workText } from "@/lib/two-tracks";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 import { cn } from "@/lib/utils";
@@ -84,7 +84,7 @@ function OrderCard({ order, onPress }: { order: OrderRow; onPress: () => void })
       <View className="flex-row items-start justify-between gap-item">
         <View className="flex-1">
           <Text className="font-mono text-[11.5px] uppercase leading-[16px] text-muted-foreground" style={mono} numberOfLines={1}>
-            {[order.number ?? "No number", order.pricing].filter(Boolean).join(" · ")}
+            {[order.number ?? "No number", shortPricing(order.pricing)].filter(Boolean).join(" · ")}
           </Text>
           <Text className="mt-[1px] font-body-semibold text-[16px] leading-[21px]" numberOfLines={2} style={order.closed ? { textDecorationLine: "line-through" } : undefined}>
             {order.title}
@@ -96,7 +96,7 @@ function OrderCard({ order, onPress }: { order: OrderRow; onPress: () => void })
       </View>
       {work ? <TrackRow name="Work" marks={workBars(work)} text={workText(work)} tone={workStep(work) === 2 ? "settled" : "plain"} /> : null}
       <TrackRow name="Price" marks={priceMarks(order.trail, yours)} text={priceText} tone={yours ? "yours" : order.trail.tone === "approved" && !order.closed ? "settled" : "plain"} />
-      {order.age && !order.closed && order.trail.tone !== "approved" ? (
+      {order.age && order.age !== "Closed" && !order.closed && order.trail.tone !== "approved" ? (
         <Text className={cn("mt-[8px] text-[12px] leading-[16px]", order.stale ? "text-amber-800 dark:text-amber-300" : "text-muted-foreground")} numberOfLines={1}>
           {order.age}
         </Text>
@@ -114,6 +114,8 @@ export function ProjectOrdersScreen({ projectId }: { projectId: string }) {
   const { load, refreshing, refresh } = useLoad(fetcher, "Couldn't load the orders. Check your connection.", "This project isn't available to your account.");
   const data = load.state === "ready" ? load.data : null;
   const [query, setQuery] = useState("");
+  // The search field stays folded behind its button until it is asked for, as drawn.
+  const [searching, setSearching] = useState(false);
   const [chosen, setChosen] = useState<string | null>(null);
   const orders = data?.orders ?? [];
   const plural = (data?.title ?? "Orders").toLowerCase();
@@ -147,9 +149,25 @@ export function ProjectOrdersScreen({ projectId }: { projectId: string }) {
                   {data?.project.name ?? "Back"}
                 </Text>
               </Pressable>
-              <Text accessibilityRole="header" className="mt-inline font-heading text-[32px] uppercase leading-[34px]">
-                {data?.title ?? "Orders"}
-              </Text>
+              <View className="mt-inline flex-row items-center gap-item">
+                <Text accessibilityRole="header" className="flex-1 font-heading text-[32px] uppercase leading-[34px]">
+                  {data?.title ?? "Orders"}
+                </Text>
+                {data && orders.length > 0 ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={searching ? "Close the search" : `Search ${plural}`}
+                    accessibilityState={{ expanded: searching }}
+                    onPress={() => {
+                      if (searching) setQuery("");
+                      setSearching(!searching);
+                    }}
+                    className={cn("h-[44px] w-[44px] items-center justify-center rounded-[14px] border active:bg-secondary", searching ? "border-brand bg-secondary dark:border-foreground" : "border-border bg-card")}
+                  >
+                    <SymbolView {...symbolProps(searching ? "xmark" : "magnifyingglass")} size={19} tintColor={colors.foreground} style={{ width: 19, height: 19 }} />
+                  </Pressable>
+                ) : null}
+              </View>
               {load.state === "loading" ? <ListSkeleton label="Loading the orders" /> : null}
               {load.state === "failed" ? <LoadFailed message={load.message} onRetry={load.canRetry ? () => void refresh("first") : undefined} /> : null}
               {data && orders.length === 0 ? (
@@ -165,7 +183,7 @@ export function ProjectOrdersScreen({ projectId }: { projectId: string }) {
                 </View>
               ) : null}
             </View>
-            {data && orders.length > 0 ? (
+            {data && orders.length > 0 && searching ? (
               <View className="mx-margin mt-item min-h-[46px] flex-row items-center gap-stack rounded-[14px] bg-secondary px-[14px]">
                 <SymbolView {...symbolProps("magnifyingglass")} size={19} tintColor={colors.mutedForeground} style={{ width: 19, height: 19 }} />
                 <TextInput
@@ -178,6 +196,7 @@ export function ProjectOrdersScreen({ projectId }: { projectId: string }) {
                   autoCapitalize="none"
                   returnKeyType="search"
                   clearButtonMode="while-editing"
+                  autoFocus
                   className="min-h-[44px] flex-1 font-body text-[15.5px] text-foreground"
                 />
               </View>

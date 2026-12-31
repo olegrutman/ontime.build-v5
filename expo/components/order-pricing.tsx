@@ -4,7 +4,6 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, type TextInputProps, View } from "react-native";
 
 import { Choice } from "@/components/choice";
-import { RowSeparator } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -19,6 +18,8 @@ import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
+// The dock's main button, as drawn: taller, with rounder corners.
+const big = "min-h-[54px] rounded-[14px]";
 const DAY_PROBLEM = "Enter the date as month/day/year, such as 6/18/2026. It can't be after today.";
 
 /** A labelled field: the label sits on the field it names. */
@@ -207,7 +208,7 @@ export function ItemPricing({
       {priced.note ? <Text variant="caption">{priced.note}</Text> : null}
       {priced.completeNote && !priced.canAdd ? <Text variant="caption">{priced.completeNote}</Text> : null}
       {confirming ? (
-        <View className="gap-item rounded-card bg-card p-inset">
+        <View className="gap-item rounded-[12px] border border-border bg-card p-inset">
           <Text className="font-body-semibold">When was this item completed?</Text>
           <Text variant="caption">Only this item is marked. The price, approval, invoices and the rest of the order stay as they are.</Text>
           <DayChoice
@@ -246,7 +247,7 @@ export function ItemPricing({
           <View className="gap-stack">
             {priced.canAdd ? (
               <Button
-                variant="tinted"
+                variant="outline"
                 accessibilityLabel={`${priced.addLabel} for ${itemName}`}
                 onPress={() => router.push({ pathname: "/order-labor/[id]", params: { id: order.id, item: itemId } })}
               >
@@ -255,7 +256,7 @@ export function ItemPricing({
             ) : null}
             {priced.canComplete ? (
               <Button
-                variant="tinted"
+                variant="outline"
                 accessibilityLabel={`Mark ${itemName} completed`}
                 onPress={() => {
                   setProblem(null);
@@ -284,8 +285,14 @@ export function ItemPricing({
   );
 }
 
-/** The whole order's work status: start it, complete it with every unfinished item, or set it back. */
-export function WorkActions({ order, work, onSaved }: { order: Order; work: PriceEntry["work"]; onSaved: (order: Order) => void }) {
+/** True when the whole order's work has a button to offer, not only a note. */
+export const workHasButtons = (work: PriceEntry["work"]) => work.canStart || work.canComplete || work.canReopen;
+
+/**
+ * The whole order's work status: start it, complete it with every unfinished item, or set it back.
+ * Docked, it is the screen's main action at the bottom in navy; otherwise it sits inside The work card as outlined buttons.
+ */
+export function WorkActions({ order, work, onSaved, docked = false }: { order: Order; work: PriceEntry["work"]; onSaved: (order: Order) => void; docked?: boolean }) {
   const toast = useToast();
   const colors = useThemeColors();
   const [confirming, setConfirming] = useState(false);
@@ -321,9 +328,9 @@ export function WorkActions({ order, work, onSaved }: { order: Order; work: Pric
   };
 
   return (
-    <View className="gap-stack px-margin pt-item">
+    <View className={cn("gap-stack", docked ? "" : "border-t-hairline border-border pt-item")}>
       {confirming ? (
-        <View className="gap-item rounded-card bg-card p-inset">
+        <View className="gap-item">
           <Text className="font-body-semibold">{work.confirm}</Text>
           {work.asksDate ? (
             <DayChoice
@@ -361,13 +368,14 @@ export function WorkActions({ order, work, onSaved }: { order: Order; work: Pric
       ) : (
         <View className="gap-stack">
           {work.canStart ? (
-            <Button variant="tinted" disabled={saving} onPress={() => void save("in_progress")}>
+            <Button variant={docked && !work.canComplete ? "default" : "outline"} className={docked ? big : undefined} disabled={saving} onPress={() => void save("in_progress")}>
               Mark order in progress
             </Button>
           ) : null}
           {work.canComplete ? (
             <Button
-              variant="tinted"
+              variant={docked ? "default" : "outline"}
+              className={docked ? big : undefined}
               disabled={saving}
               onPress={() => {
                 setProblem(null);
@@ -395,7 +403,7 @@ export function WorkActions({ order, work, onSaved }: { order: Order; work: Pric
   );
 }
 
-/** Materials or equipment on the order: what is needed, this company's own prices, and the button that adds one. */
+/** Materials or equipment on the order, inside its card: what is needed, this company's own prices, and the row that adds one. */
 export function ProcurementList({
   rows,
   empty,
@@ -413,49 +421,48 @@ export function ProcurementList({
 }) {
   const colors = useThemeColors();
   return (
-    <View>
-      {rows.length === 0 ? <Text className="px-margin text-muted-foreground">{empty}</Text> : null}
-      {rows.map((row, index) => {
+    <View className="mt-stack">
+      {rows.length === 0 ? <Text className="text-[14.5px] leading-[20px] text-muted-foreground">{[empty, note].filter(Boolean).join(" ")}</Text> : null}
+      {rows.map((row) => {
         const body = (
           <>
             <View className="flex-1">
-              <Text>{row.title}</Text>
-              {row.detail ? <Text variant="caption">{row.detail}</Text> : null}
+              <Text className="text-[14.5px] leading-[20px]">{row.title}</Text>
+              {row.detail ? <Text className="text-[12.5px] leading-[17px] text-muted-foreground">{row.detail}</Text> : null}
             </View>
             {row.amount != null ? <Money amount={row.amount} /> : null}
           </>
         );
-        return (
-          <View key={row.id}>
-            {index > 0 ? <RowSeparator /> : null}
-            {row.canEdit ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Edit ${row.title}${row.detail ? `, ${row.detail}` : ""}`}
-                onPress={() => onEdit(row.id)}
-                className="min-h-[52px] flex-row items-center gap-item px-margin py-item active:bg-secondary"
-              >
-                {body}
-                <SymbolView {...symbolProps("chevron.right")} size={14} tintColor={colors.mutedForeground} style={{ width: 14, height: 14 }} />
-              </Pressable>
-            ) : (
-              <View className="min-h-[52px] flex-row items-center gap-item px-margin py-item">{body}</View>
-            )}
+        return row.canEdit ? (
+          <Pressable
+            key={row.id}
+            accessibilityRole="button"
+            accessibilityLabel={`Edit ${row.title}${row.detail ? `, ${row.detail}` : ""}`}
+            onPress={() => onEdit(row.id)}
+            className="-mx-2 min-h-[48px] flex-row items-center gap-item rounded-control border-t-hairline border-border px-2 py-[9px] active:bg-secondary"
+          >
+            {body}
+            <SymbolView {...symbolProps("chevron.right")} size={13} tintColor={colors.mutedForeground} style={{ width: 13, height: 13 }} />
+          </Pressable>
+        ) : (
+          <View key={row.id} className="min-h-[48px] flex-row items-center gap-item border-t-hairline border-border py-[9px]">
+            {body}
           </View>
         );
       })}
-      {note ? (
-        <Text variant="caption" className="px-margin pt-stack">
-          {note}
-        </Text>
-      ) : null}
-      {addLabel ? (
-        <View className="px-margin pt-item">
-          <Button variant="tinted" onPress={onAdd}>
-            {addLabel}
-          </Button>
-        </View>
-      ) : null}
+      {note && rows.length > 0 ? <Text className="pt-stack text-[12.5px] leading-[17px] text-muted-foreground">{note}</Text> : null}
+      {addLabel ? <AddRow label={addLabel} onPress={onAdd} /> : null}
     </View>
+  );
+}
+
+/** The quiet "+ Add …" row that closes a card. */
+export function AddRow({ label, onPress }: { label: string; onPress: () => void }) {
+  const colors = useThemeColors();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} className="mt-stack min-h-[44px] flex-row items-center gap-stack border-t-hairline border-border pt-stack active:opacity-60">
+      <SymbolView {...symbolProps("plus")} size={15} tintColor={colors.foreground} style={{ width: 15, height: 15 }} />
+      <Text className="flex-1 font-body-semibold text-[14.5px] leading-[20px]">{label.replace(/^\+\s*/, "")}</Text>
+    </Pressable>
   );
 }

@@ -41,3 +41,39 @@ export function priceMarks(trail: { reached: number; pending: boolean; closed: b
   const approved = trail.tone === "approved" && !trail.closed;
   return trailSteps(trail).map((step) => (step === "idle" ? "idle" : approved ? "settled" : step === "waiting" ? (yours ? "yours" : "current") : "done"));
 }
+
+const SHORT_PRICING: Record<string, string> = { "time & materials": "T&M", "fixed price": "Fixed", "not to exceed": "NTE" };
+
+/** The pricing type in the few letters a list card has room for: "T&M", "Fixed", "NTE"; anything else as written. */
+export function shortPricing(pricing: string | null | undefined): string | null {
+  const text = (pricing ?? "").trim();
+  if (!text) return null;
+  return SHORT_PRICING[text.toLowerCase()] ?? text;
+}
+
+/** The billing words as a labelled figure: "Invoiced · $1,200.00" reads Invoiced over $1,200.00; words without a figure sit under "Billing". */
+export function billingCell(billing: string | null | undefined): { label: string; value: string } | null {
+  const text = (billing ?? "").trim();
+  if (!text) return null;
+  const at = text.indexOf(" · ");
+  if (at < 0) return { label: "Billing", value: text };
+  return { label: text.slice(0, at).trim(), value: text.slice(at + 3).trim() };
+}
+
+/** "Outside approval: waiting" as the short mark on its card: "Waiting". */
+export function summaryMark(summary: string): string {
+  const at = summary.indexOf(":");
+  const text = (at < 0 ? summary : summary.slice(at + 1)).trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : summary;
+}
+
+/** A history line about something agreed or finished gets the green dot; everything else the plain one. */
+export function historyTone(text: string): "settled" | "plain" {
+  return /\b(approved|accepted|completed|paid|closed out)\b/i.test(text) && !/\b(rejected|sent back|reopened)\b/i.test(text) ? "settled" : "plain";
+}
+
+/** The history as shown: the first few lines until the person asks for all of them. */
+export function shownHistory<T>(history: T[], all: boolean, few = 3): { rows: T[]; hidden: number } {
+  if (all || history.length <= few) return { rows: history, hidden: 0 };
+  return { rows: history.slice(0, few), hidden: history.length - few };
+}

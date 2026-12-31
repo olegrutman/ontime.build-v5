@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { priceMarks, workBars, workMarks, workStep, workText } from "./two-tracks";
+import { billingCell, historyTone, priceMarks, shortPricing, shownHistory, summaryMark, workBars, workMarks, workStep, workText } from "./two-tracks";
 
 describe("the work track", () => {
   test("marks the step it stands on and turns green only when completed", () => {
@@ -33,5 +33,39 @@ describe("the price track", () => {
   });
   test("a rejected or withdrawn order lights nothing", () => {
     expect(priceMarks({ reached: -1, pending: false, closed: true, tone: "rejected" }, false)).toEqual(["idle", "idle", "idle", "idle"]);
+  });
+});
+
+describe("the drawn order screen's words", () => {
+  test("shortens the pricing type for a list card and leaves unknown ones alone", () => {
+    expect(shortPricing("Time & materials")).toBe("T&M");
+    expect(shortPricing("Fixed price")).toBe("Fixed");
+    expect(shortPricing("Not to exceed")).toBe("NTE");
+    expect(shortPricing("Unit price")).toBe("Unit price");
+    expect(shortPricing(null)).toBeNull();
+  });
+
+  test("splits the billing words into a label and a figure", () => {
+    expect(billingCell("Invoiced · $1,200.00")).toEqual({ label: "Invoiced", value: "$1,200.00" });
+    expect(billingCell("Paid")).toEqual({ label: "Billing", value: "Paid" });
+    expect(billingCell(null)).toBeNull();
+  });
+
+  test("reads the outside approval mark from its summary", () => {
+    expect(summaryMark("Outside approval: waiting")).toBe("Waiting");
+    expect(summaryMark("Not sent")).toBe("Not sent");
+  });
+
+  test("gives the green dot only to lines about something agreed or finished", () => {
+    expect(historyTone("approved the price")).toBe("settled");
+    expect(historyTone("marked an item completed")).toBe("settled");
+    expect(historyTone("sent up for approval")).toBe("plain");
+    expect(historyTone("rejected the approved price")).toBe("plain");
+  });
+
+  test("shows three history lines until all are asked for", () => {
+    expect(shownHistory([1, 2, 3, 4, 5], false)).toEqual({ rows: [1, 2, 3], hidden: 2 });
+    expect(shownHistory([1, 2, 3, 4, 5], true)).toEqual({ rows: [1, 2, 3, 4, 5], hidden: 0 });
+    expect(shownHistory([1, 2], false)).toEqual({ rows: [1, 2], hidden: 0 });
   });
 });
