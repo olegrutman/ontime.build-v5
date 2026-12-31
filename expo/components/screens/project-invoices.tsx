@@ -14,7 +14,7 @@ import { invoicesVersion } from "@/lib/invoice-create";
 import { dayLabel } from "@/lib/invoice-review";
 import { readable } from "@/lib/layout";
 import { formatMoney } from "@/lib/order-review";
-import { invoiceMark, invoiceStages, startingStage } from "@/lib/pipeline";
+import { invoiceMark, invoiceSides, invoiceStages, onInvoiceSide, startingStage, type InvoiceSide } from "@/lib/pipeline";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
@@ -25,10 +25,11 @@ type Entry = { kind: "invoice"; invoice: InvoiceRow } | { kind: "title" };
 const mono = { fontVariant: ["tabular-nums" as const] };
 
 /** One invoice as a slip of paper: a small sheet with its status dot, number, the other company, then the amount over its status mark. */
-function InvoiceSlip({ invoice, onPress }: { invoice: InvoiceRow; onPress: () => void }) {
+function InvoiceSlip({ invoice, showWay, onPress }: { invoice: InvoiceRow; showWay: boolean; onPress: () => void }) {
   const amount = formatMoney(invoice.total);
   const mark = invoiceMark(invoice);
   const company = invoice.otherCompany ?? (invoice.sentByMe ? "Sent by your company" : "Received");
+  const way = invoice.sentByMe ? "Sent" : "Received";
   const day = dayLabel(invoice.since);
   return (
     <Pressable
@@ -41,7 +42,7 @@ function InvoiceSlip({ invoice, onPress }: { invoice: InvoiceRow; onPress: () =>
       <MiniSheet tone={mark.tone} symbol={invoice.status === "PAID" ? "checkmark" : invoice.status === "APPROVED" && invoice.paymentSent ? "arrow.right" : undefined} />
       <View className="flex-1">
         <Text className="font-mono text-[12px] leading-[16px] text-muted-foreground" style={mono}>
-          {invoice.number}
+          {showWay ? `${invoice.number} · ${way}` : invoice.number}
         </Text>
         <Text className="font-body-semibold text-[16px] leading-[21px]">{company}</Text>
         {invoice.todo ? (
@@ -57,6 +58,32 @@ function InvoiceSlip({ invoice, onPress }: { invoice: InvoiceRow; onPress: () =>
         <Pill tone={mark.tone}>{mark.label}</Pill>
       </View>
     </Pressable>
+  );
+}
+
+/** Sent or received: one full-width switch above the stages, each side with its count. */
+function SideSwitch({ sides, chosen, onChoose }: { sides: { key: InvoiceSide; label: string; count: number }[]; chosen: InvoiceSide; onChoose: (key: InvoiceSide) => void }) {
+  return (
+    <View accessibilityRole="tablist" accessibilityLabel="Sent or received" className="mx-margin mt-item flex-row rounded-card border border-border bg-secondary p-[3px]">
+      {sides.map((side) => {
+        const selected = side.key === chosen;
+        return (
+          <Pressable
+            key={side.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            accessibilityLabel={`${side.label}, ${side.count} ${side.count === 1 ? "invoice" : "invoices"}`}
+            onPress={() => onChoose(side.key)}
+            className={cn("min-h-[44px] flex-1 flex-row items-center justify-center gap-[6px] rounded-[10px] px-inline", selected ? "bg-card" : "active:opacity-60")}
+          >
+            <Text className={cn("font-body-semibold text-[14px] leading-[19px]", selected ? "text-foreground" : "text-muted-foreground")}>{side.label}</Text>
+            <Text className="font-mono text-[13px] leading-[19px] text-muted-foreground" style={mono}>
+              {side.count}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -101,7 +128,11 @@ export function ProjectInvoicesScreen({ projectId }: { projectId: string }) {
     "Couldn't load the invoices. Check your connection.",
     "This project isn't available to your account.",
   );
-  const invoices = load.state === "ready" ? load.data.invoices : [];
+  const everyInvoice = load.state === "ready" ? load.data.invoices : [];
+  const sides = invoiceSides(everyInvoice);
+  const [pickedSide, setPickedSide] = useState<InvoiceSide>("all");
+  const side: InvoiceSide = sides.length > 0 ? pickedSide : "all";
+  const invoices = onInvoiceSide(everyInvoice, side);
   const stages = invoiceStages(invoices);
   const [chosen, setChosen] = useState<string | null>(null);
   const stageKey = stages.some((stage) => stage.key === chosen) ? (chosen as string) : startingStage(stages);
@@ -153,22 +184,23 @@ export function ProjectInvoicesScreen({ projectId }: { projectId: string }) {
               </Text>
               {load.state === "loading" ? <ListSkeleton label="Loading the invoices" /> : null}
               {load.state === "failed" ? <LoadFailed message={load.message} onRetry={load.canRetry ? () => void refresh("first") : undefined} /> : null}
-              {load.state === "ready" && invoices.length === 0 ? (
+              {load.state === "ready" && everyInvoice.length === 0 ? (
                 <Text className="mt-group text-muted-foreground">
                   Invoices your company sends or receives on this project will show here.{canStart ? " Start one with the amber + button below." : ""}
                 </Text>
               ) : null}
             </View>
+            {sides.length > 0 ? <SideSwitch sides={sides} chosen={side} onChoose={setPickedSide} /> : null}
             {invoices.length > 0 ? <StageChips stages={stages} chosen={stageKey} onChoose={setChosen} /> : null}
             {invoices.length > 0 && shown.length === 0 ? <Text className="px-margin pt-margin text-muted-foreground">Nothing in this stage right now.</Text> : null}
           </View>
         }
         renderItem={({ item }) =>
           item.kind === "invoice" ? (
-            <InvoiceSlip invoice={item.invoice} onPress={() => router.push({ pathname: "/invoice/[id]", params: { id: item.invoice.id } })} />
+            <InvoiceSlip invoice={item.invoice} showWay={sides.length > 0 && side === "all"} onPress={() => router.push({ pathname: "/invoice/[id]", params: { id: item.invoice.id } })} />
           ) : (
             <Text accessibilityRole="header" className="px-margin pb-inline pt-group font-body-semibold text-[11px] uppercase leading-[14px] tracking-wider text-muted-foreground">
-              Also on this project
+              {side === "sent" ? "Also sent" : side === "received" ? "Also received" : "Also on this project"}
             </Text>
           )
         }

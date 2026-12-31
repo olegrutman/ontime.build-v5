@@ -50,6 +50,25 @@ export function invoiceStages<T extends InvoiceLike>(invoices: T[]): Stage<T>[] 
   ];
 }
 
+export type InvoiceSide = "all" | "sent" | "received";
+
+/** The Sent / Received choice above an invoice list, with a count each; empty when the company's invoices all go one way, since there is nothing to separate. */
+export function invoiceSides(invoices: { sentByMe: boolean }[]): { key: InvoiceSide; label: string; count: number }[] {
+  const sent = invoices.filter((invoice) => invoice.sentByMe).length;
+  const received = invoices.length - sent;
+  if (sent === 0 || received === 0) return [];
+  return [
+    { key: "all", label: "All", count: invoices.length },
+    { key: "sent", label: "Sent", count: sent },
+    { key: "received", label: "Received", count: received },
+  ];
+}
+
+/** The invoices on one side: those the company sent, those it received, or all of them. */
+export function onInvoiceSide<T extends { sentByMe: boolean }>(invoices: T[], side: InvoiceSide): T[] {
+  return side === "all" ? invoices : invoices.filter((invoice) => invoice.sentByMe === (side === "sent"));
+}
+
 /** The stage a list opens on: the first holding something that waits on the company, else the first holding anything, else the first. */
 export function startingStage(stages: { key: string; yours: boolean; data: unknown[] }[]): string {
   return (stages.find((item) => item.yours) ?? stages.find((item) => item.data.length > 0) ?? stages[0])?.key ?? "";

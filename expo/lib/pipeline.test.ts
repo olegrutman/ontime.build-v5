@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { invoiceMark, invoiceStages, invoiceStamp, invoiceSteps, invoiceTimeline, orderStages, startingStage, unpaidAge } from "./pipeline";
+import { invoiceMark, invoiceSides, invoiceStages, invoiceStamp, invoiceSteps, invoiceTimeline, onInvoiceSide, orderStages, startingStage, unpaidAge } from "./pipeline";
 
 const order = (amount: number, yourMove: boolean, tone: string, closed = false) => ({ amount, yourMove, closed, trail: { tone } });
 const invoice = (status: string, total: number, paymentSent = false, todo: string | null = null) => ({ status, total, paymentSent, todo });
@@ -70,5 +70,19 @@ describe("paper invoice stamp and list mark", () => {
     expect(invoiceStamp({ ...base, status: "APPROVED", paymentSent: sent }, false, now)).toEqual({ title: "Payment sent", detail: "Dec 20, 2026 · Check · Ref 4471", tone: "neutral" });
     expect(invoiceMark({ status: "APPROVED", paymentSent: true, approvedAt: "2026-11-21T12:00:00Z" }, now).label).toBe("Payment sent");
     expect(invoiceStamp({ ...base, status: "PAID", paymentSent: sent, paymentReceived: { date: "2026-12-22", method: null, reference: null } }, false, now)).toEqual({ title: "Paid", detail: "Dec 22, 2026", tone: "green" });
+  });
+});
+
+describe("invoices sent and received", () => {
+  const rows = [{ id: "a", sentByMe: true }, { id: "b", sentByMe: false }, { id: "c", sentByMe: false }];
+  test("counts each side and keeps only that side's invoices", () => {
+    expect(invoiceSides(rows).map((side) => [side.key, side.count])).toEqual([["all", 3], ["sent", 1], ["received", 2]]);
+    expect(onInvoiceSide(rows, "sent").map((row) => row.id)).toEqual(["a"]);
+    expect(onInvoiceSide(rows, "received").map((row) => row.id)).toEqual(["b", "c"]);
+    expect(onInvoiceSide(rows, "all")).toHaveLength(3);
+  });
+  test("offers no choice when every invoice goes the same way", () => {
+    expect(invoiceSides([{ sentByMe: true }, { sentByMe: true }])).toEqual([]);
+    expect(invoiceSides([])).toEqual([]);
   });
 });
