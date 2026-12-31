@@ -2149,6 +2149,67 @@ export function browsePurchaseOrderCatalog(input: BrowsePurchaseOrderCatalogInpu
   return api.get<BrowsePurchaseOrderCatalogOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/purchase-order-catalog` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface CancelCompanyInviteInput {
+  id: string;
+}
+export interface CancelCompanyInviteOutput {
+  company: {
+    id: string;
+    name: string;
+  } | null;
+  canManage: boolean;
+  isAdmin: boolean;
+  allowJoinRequests: boolean;
+  joinRequests: {
+    id: string;
+    name: string;
+    detail: string;
+  }[];
+  members: {
+    id: string;
+    userId: string;
+    name: string;
+    email: string;
+    jobTitle: string | null;
+    role: string;
+    roleLabel: string;
+    mark: string | null;
+    isSelf: boolean;
+    seesEverything: boolean;
+    scope: "org" | "assigned" | "__unknown__";
+    projectsLine: string | null;
+    assignedProjectIds: string[];
+    permissions: {
+      key: string;
+      label: string;
+      description: string;
+      value: boolean;
+    }[];
+    canEdit: boolean;
+    canChangeRole: boolean;
+  }[];
+  invites: {
+    id: string;
+    email: string;
+    detail: string;
+  }[];
+  roles: {
+    value: string;
+    label: string;
+  }[];
+  jobTitles: string[];
+  projects: {
+    id: string;
+    name: string;
+    people: number;
+  }[];
+}
+/** Cancels a pending invitation to the caller's company. */
+export function cancelCompanyInvite(input: CancelCompanyInviteInput): Promise<CancelCompanyInviteOutput> {
+  const { id, ...rest } = input;
+  return api.delete<CancelCompanyInviteOutput>(`/api/public/company-team/invites/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"scope":{"enum":["org","assigned"]}}}}}}) as CancelCompanyInviteOutput);
+}
+
 export interface CloseRfiInput {
   id: string;
 }
@@ -3050,6 +3111,68 @@ export function decideFieldReportItem(input: DecideFieldReportItemInput): Promis
   return api.post<DecideFieldReportItemOutput>(`/api/public/field-report-items/${encodeURIComponent(String(id))}`, rest);
 }
 
+export interface DecideJoinRequestInput {
+  id: string;
+  approve: boolean;
+}
+export interface DecideJoinRequestOutput {
+  company: {
+    id: string;
+    name: string;
+  } | null;
+  canManage: boolean;
+  isAdmin: boolean;
+  allowJoinRequests: boolean;
+  joinRequests: {
+    id: string;
+    name: string;
+    detail: string;
+  }[];
+  members: {
+    id: string;
+    userId: string;
+    name: string;
+    email: string;
+    jobTitle: string | null;
+    role: string;
+    roleLabel: string;
+    mark: string | null;
+    isSelf: boolean;
+    seesEverything: boolean;
+    scope: "org" | "assigned" | "__unknown__";
+    projectsLine: string | null;
+    assignedProjectIds: string[];
+    permissions: {
+      key: string;
+      label: string;
+      description: string;
+      value: boolean;
+    }[];
+    canEdit: boolean;
+    canChangeRole: boolean;
+  }[];
+  invites: {
+    id: string;
+    email: string;
+    detail: string;
+  }[];
+  roles: {
+    value: string;
+    label: string;
+  }[];
+  jobTitles: string[];
+  projects: {
+    id: string;
+    name: string;
+    people: number;
+  }[];
+}
+/** Approves or declines a person's request to join the caller's company. */
+export function decideJoinRequest(input: DecideJoinRequestInput): Promise<DecideJoinRequestOutput> {
+  const { id, ...rest } = input;
+  return api.post<DecideJoinRequestOutput>(`/api/public/company-team/join-requests/${encodeURIComponent(String(id))}`, rest).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"scope":{"enum":["org","assigned"]}}}}}}) as DecideJoinRequestOutput);
+}
+
 export interface DeclineInvitationInput {
   projectId: string;
 }
@@ -3459,6 +3582,63 @@ export interface ForwardOrderOutput {
 export function forwardOrder(input: ForwardOrderInput): Promise<ForwardOrderOutput> {
   const { id, ...rest } = input;
   return api.post<ForwardOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/forward`, rest);
+}
+
+export interface GetCompanyTeamOutput {
+  company: {
+    id: string;
+    name: string;
+  } | null;
+  canManage: boolean;
+  isAdmin: boolean;
+  allowJoinRequests: boolean;
+  joinRequests: {
+    id: string;
+    name: string;
+    detail: string;
+  }[];
+  members: {
+    id: string;
+    userId: string;
+    name: string;
+    email: string;
+    jobTitle: string | null;
+    role: string;
+    roleLabel: string;
+    mark: string | null;
+    isSelf: boolean;
+    seesEverything: boolean;
+    scope: "org" | "assigned" | "__unknown__";
+    projectsLine: string | null;
+    assignedProjectIds: string[];
+    permissions: {
+      key: string;
+      label: string;
+      description: string;
+      value: boolean;
+    }[];
+    canEdit: boolean;
+    canChangeRole: boolean;
+  }[];
+  invites: {
+    id: string;
+    email: string;
+    detail: string;
+  }[];
+  roles: {
+    value: string;
+    label: string;
+  }[];
+  jobTitles: string[];
+  projects: {
+    id: string;
+    name: string;
+    people: number;
+  }[];
+}
+/** The caller's company: members, what each may do, invitations and join requests. */
+export function getCompanyTeam(): Promise<GetCompanyTeamOutput> {
+  return api.get<GetCompanyTeamOutput>(`/api/public/company-team`).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"scope":{"enum":["org","assigned"]}}}}}}) as GetCompanyTeamOutput);
 }
 
 export interface GetEquipmentCostDocumentInput {
@@ -4340,6 +4520,37 @@ export interface GetOrderDraftOutput {
 export function getOrderDraft(input: GetOrderDraftInput): Promise<GetOrderDraftOutput> {
   const { id, ...rest } = input;
   return api.get<GetOrderDraftOutput>(`/api/public/order-drafts/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetPartnersOutput {
+  companies: {
+    label: string;
+    rows: {
+      key: string;
+      name: string;
+      tag: string | null;
+      detail: string | null;
+      last: string | null;
+      projects: string;
+      search: string;
+    }[];
+  }[];
+  people: {
+    label: string;
+    rows: {
+      key: string;
+      name: string;
+      tag: string | null;
+      detail: string | null;
+      last: string | null;
+      projects: string;
+      search: string;
+    }[];
+  }[];
+}
+/** Companies and people the caller's company has worked with on projects. */
+export function getPartners(): Promise<GetPartnersOutput> {
+  return api.get<GetPartnersOutput>(`/api/public/partners`);
 }
 
 export interface GetProjectInput {
@@ -5770,6 +5981,67 @@ export function getToday(): Promise<GetTodayOutput> {
   return api.get<GetTodayOutput>(`/api/public/today`).then((data) => _knownEnums(data, {"props":{"items":{"items":{"props":{"kind":{"enum":["invoice","order","field_report","invite"]}}}}}}) as GetTodayOutput);
 }
 
+export interface InviteCompanyMemberInput {
+  email: string;
+  role?: string;
+}
+export interface InviteCompanyMemberOutput {
+  company: {
+    id: string;
+    name: string;
+  } | null;
+  canManage: boolean;
+  isAdmin: boolean;
+  allowJoinRequests: boolean;
+  joinRequests: {
+    id: string;
+    name: string;
+    detail: string;
+  }[];
+  members: {
+    id: string;
+    userId: string;
+    name: string;
+    email: string;
+    jobTitle: string | null;
+    role: string;
+    roleLabel: string;
+    mark: string | null;
+    isSelf: boolean;
+    seesEverything: boolean;
+    scope: "org" | "assigned" | "__unknown__";
+    projectsLine: string | null;
+    assignedProjectIds: string[];
+    permissions: {
+      key: string;
+      label: string;
+      description: string;
+      value: boolean;
+    }[];
+    canEdit: boolean;
+    canChangeRole: boolean;
+  }[];
+  invites: {
+    id: string;
+    email: string;
+    detail: string;
+  }[];
+  roles: {
+    value: string;
+    label: string;
+  }[];
+  jobTitles: string[];
+  projects: {
+    id: string;
+    name: string;
+    people: number;
+  }[];
+}
+/** Invites a person to the caller's company by email, as the website's My Team page does. */
+export function inviteCompanyMember(input: InviteCompanyMemberInput): Promise<InviteCompanyMemberOutput> {
+  return api.post<InviteCompanyMemberOutput>(`/api/public/company-team/invites`, input).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"scope":{"enum":["org","assigned"]}}}}}}) as InviteCompanyMemberOutput);
+}
+
 export interface ListAlertsOutput {
   alerts: {
     id: string;
@@ -6758,6 +7030,67 @@ export interface RejectInvoiceOutput {
 export function rejectInvoice(input: RejectInvoiceInput): Promise<RejectInvoiceOutput> {
   const { id, ...rest } = input;
   return api.post<RejectInvoiceOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/reject`, rest);
+}
+
+export interface RemoveCompanyMemberInput {
+  id: string;
+}
+export interface RemoveCompanyMemberOutput {
+  company: {
+    id: string;
+    name: string;
+  } | null;
+  canManage: boolean;
+  isAdmin: boolean;
+  allowJoinRequests: boolean;
+  joinRequests: {
+    id: string;
+    name: string;
+    detail: string;
+  }[];
+  members: {
+    id: string;
+    userId: string;
+    name: string;
+    email: string;
+    jobTitle: string | null;
+    role: string;
+    roleLabel: string;
+    mark: string | null;
+    isSelf: boolean;
+    seesEverything: boolean;
+    scope: "org" | "assigned" | "__unknown__";
+    projectsLine: string | null;
+    assignedProjectIds: string[];
+    permissions: {
+      key: string;
+      label: string;
+      description: string;
+      value: boolean;
+    }[];
+    canEdit: boolean;
+    canChangeRole: boolean;
+  }[];
+  invites: {
+    id: string;
+    email: string;
+    detail: string;
+  }[];
+  roles: {
+    value: string;
+    label: string;
+  }[];
+  jobTitles: string[];
+  projects: {
+    id: string;
+    name: string;
+    people: number;
+  }[];
+}
+/** Removes a person from the caller's company. */
+export function removeCompanyMember(input: RemoveCompanyMemberInput): Promise<RemoveCompanyMemberOutput> {
+  const { id, ...rest } = input;
+  return api.delete<RemoveCompanyMemberOutput>(`/api/public/company-team/members/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"scope":{"enum":["org","assigned"]}}}}}}) as RemoveCompanyMemberOutput);
 }
 
 export interface RemoveEquipmentCostInput {
@@ -9898,6 +10231,129 @@ export function setFieldReportRequestEnabled(input: SetFieldReportRequestEnabled
   return api.post<SetFieldReportRequestEnabledOutput>(`/api/public/field-report-requests/${encodeURIComponent(String(id))}/enabled`, rest).then((data) => _knownEnums(data, {"props":{"sent":{"items":{"props":{"direction":{"enum":["sent","received"]},"status":{"props":{"tone":{"enum":["green","amber","neutral"]}}}}}},"received":{"items":{"props":{"direction":{"enum":["sent","received"]},"status":{"props":{"tone":{"enum":["green","amber","neutral"]}}}}}}}}) as SetFieldReportRequestEnabledOutput);
 }
 
+export interface SetJoinRequestsAllowedInput {
+  allow: boolean;
+}
+export interface SetJoinRequestsAllowedOutput {
+  company: {
+    id: string;
+    name: string;
+  } | null;
+  canManage: boolean;
+  isAdmin: boolean;
+  allowJoinRequests: boolean;
+  joinRequests: {
+    id: string;
+    name: string;
+    detail: string;
+  }[];
+  members: {
+    id: string;
+    userId: string;
+    name: string;
+    email: string;
+    jobTitle: string | null;
+    role: string;
+    roleLabel: string;
+    mark: string | null;
+    isSelf: boolean;
+    seesEverything: boolean;
+    scope: "org" | "assigned" | "__unknown__";
+    projectsLine: string | null;
+    assignedProjectIds: string[];
+    permissions: {
+      key: string;
+      label: string;
+      description: string;
+      value: boolean;
+    }[];
+    canEdit: boolean;
+    canChangeRole: boolean;
+  }[];
+  invites: {
+    id: string;
+    email: string;
+    detail: string;
+  }[];
+  roles: {
+    value: string;
+    label: string;
+  }[];
+  jobTitles: string[];
+  projects: {
+    id: string;
+    name: string;
+    people: number;
+  }[];
+}
+/** Lets people find the company and ask to join it, or stops that. */
+export function setJoinRequestsAllowed(input: SetJoinRequestsAllowedInput): Promise<SetJoinRequestsAllowedOutput> {
+  return api.post<SetJoinRequestsAllowedOutput>(`/api/public/company-team/settings`, input).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"scope":{"enum":["org","assigned"]}}}}}}) as SetJoinRequestsAllowedOutput);
+}
+
+export interface SetMemberProjectAccessInput {
+  id: string;
+  projectId: string;
+  active: boolean;
+}
+export interface SetMemberProjectAccessOutput {
+  company: {
+    id: string;
+    name: string;
+  } | null;
+  canManage: boolean;
+  isAdmin: boolean;
+  allowJoinRequests: boolean;
+  joinRequests: {
+    id: string;
+    name: string;
+    detail: string;
+  }[];
+  members: {
+    id: string;
+    userId: string;
+    name: string;
+    email: string;
+    jobTitle: string | null;
+    role: string;
+    roleLabel: string;
+    mark: string | null;
+    isSelf: boolean;
+    seesEverything: boolean;
+    scope: "org" | "assigned" | "__unknown__";
+    projectsLine: string | null;
+    assignedProjectIds: string[];
+    permissions: {
+      key: string;
+      label: string;
+      description: string;
+      value: boolean;
+    }[];
+    canEdit: boolean;
+    canChangeRole: boolean;
+  }[];
+  invites: {
+    id: string;
+    email: string;
+    detail: string;
+  }[];
+  roles: {
+    value: string;
+    label: string;
+  }[];
+  jobTitles: string[];
+  projects: {
+    id: string;
+    name: string;
+    people: number;
+  }[];
+}
+/** Puts a team member on a project or takes them off it. */
+export function setMemberProjectAccess(input: SetMemberProjectAccessInput): Promise<SetMemberProjectAccessOutput> {
+  const { id, ...rest } = input;
+  return api.post<SetMemberProjectAccessOutput>(`/api/public/company-team/members/${encodeURIComponent(String(id))}/projects`, rest).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"scope":{"enum":["org","assigned"]}}}}}}) as SetMemberProjectAccessOutput);
+}
+
 export interface SetOrderItemCompletionInput {
   id: string;
   itemId: string;
@@ -10811,6 +11267,134 @@ export interface SubmitInvoiceOutput {
 export function submitInvoice(input: SubmitInvoiceInput): Promise<SubmitInvoiceOutput> {
   const { id, ...rest } = input;
   return api.post<SubmitInvoiceOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}/submit`, rest);
+}
+
+export interface TransferCompanyAdminInput {
+  id: string;
+}
+export interface TransferCompanyAdminOutput {
+  company: {
+    id: string;
+    name: string;
+  } | null;
+  canManage: boolean;
+  isAdmin: boolean;
+  allowJoinRequests: boolean;
+  joinRequests: {
+    id: string;
+    name: string;
+    detail: string;
+  }[];
+  members: {
+    id: string;
+    userId: string;
+    name: string;
+    email: string;
+    jobTitle: string | null;
+    role: string;
+    roleLabel: string;
+    mark: string | null;
+    isSelf: boolean;
+    seesEverything: boolean;
+    scope: "org" | "assigned" | "__unknown__";
+    projectsLine: string | null;
+    assignedProjectIds: string[];
+    permissions: {
+      key: string;
+      label: string;
+      description: string;
+      value: boolean;
+    }[];
+    canEdit: boolean;
+    canChangeRole: boolean;
+  }[];
+  invites: {
+    id: string;
+    email: string;
+    detail: string;
+  }[];
+  roles: {
+    value: string;
+    label: string;
+  }[];
+  jobTitles: string[];
+  projects: {
+    id: string;
+    name: string;
+    people: number;
+  }[];
+}
+/** Makes another team member the company admin; the caller stops being one. */
+export function transferCompanyAdmin(input: TransferCompanyAdminInput): Promise<TransferCompanyAdminOutput> {
+  const { id, ...rest } = input;
+  return api.post<TransferCompanyAdminOutput>(`/api/public/company-team/members/${encodeURIComponent(String(id))}/admin`, rest).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"scope":{"enum":["org","assigned"]}}}}}}) as TransferCompanyAdminOutput);
+}
+
+export interface UpdateCompanyMemberInput {
+  id: string;
+  role?: string;
+  jobTitle?: string;
+  scope?: "org" | "assigned";
+  permissions?: {
+    [k: string]: boolean | undefined;
+  };
+}
+export interface UpdateCompanyMemberOutput {
+  company: {
+    id: string;
+    name: string;
+  } | null;
+  canManage: boolean;
+  isAdmin: boolean;
+  allowJoinRequests: boolean;
+  joinRequests: {
+    id: string;
+    name: string;
+    detail: string;
+  }[];
+  members: {
+    id: string;
+    userId: string;
+    name: string;
+    email: string;
+    jobTitle: string | null;
+    role: string;
+    roleLabel: string;
+    mark: string | null;
+    isSelf: boolean;
+    seesEverything: boolean;
+    scope: "org" | "assigned" | "__unknown__";
+    projectsLine: string | null;
+    assignedProjectIds: string[];
+    permissions: {
+      key: string;
+      label: string;
+      description: string;
+      value: boolean;
+    }[];
+    canEdit: boolean;
+    canChangeRole: boolean;
+  }[];
+  invites: {
+    id: string;
+    email: string;
+    detail: string;
+  }[];
+  roles: {
+    value: string;
+    label: string;
+  }[];
+  jobTitles: string[];
+  projects: {
+    id: string;
+    name: string;
+    people: number;
+  }[];
+}
+/** Changes one team member's role, job title, project access or permissions; only the fields sent change. */
+export function updateCompanyMember(input: UpdateCompanyMemberInput): Promise<UpdateCompanyMemberOutput> {
+  const { id, ...rest } = input;
+  return api.post<UpdateCompanyMemberOutput>(`/api/public/company-team/members/${encodeURIComponent(String(id))}`, rest).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"scope":{"enum":["org","assigned"]}}}}}}) as UpdateCompanyMemberOutput);
 }
 
 export interface UpdateFieldReportMaterialInput {

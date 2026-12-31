@@ -30,7 +30,8 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Shield, ArrowRightLeft, Loader2, UserMinus, Briefcase, FolderKanban, ChevronLeft } from 'lucide-react';
-import { ROLE_LABELS, ROLE_PERMISSIONS, PERMISSION_TO_DB_COLUMN, getJobTitlesForOrgType } from '@/types/organization';
+import { ROLE_LABELS, getJobTitlesForOrgType } from '@/types/organization';
+import { PERMISSION_LABELS, getDefaultDbPerms } from '@/lib/orgTeamView';
 import { useAuth } from '@/hooks/useAuth';
 import type { OrgMember } from '@/hooks/useOrgTeam';
 
@@ -48,29 +49,6 @@ interface MemberDetailDialogProps {
   onAfterTransfer?: (() => void) | undefined;
   isCurrentUserAdmin: boolean;
   isSelf: boolean;
-}
-
-const PERMISSION_LABELS: Record<string, { label: string; description: string }> = {
-  can_approve_invoices: { label: 'Approve Invoices', description: 'Can approve or reject submitted invoices' },
-  can_create_work_orders: { label: 'Create Change Orders', description: 'Can create and manage change orders' },
-  can_create_pos: { label: 'Create Purchase Orders', description: 'Can create and send purchase orders' },
-  can_manage_team: { label: 'Manage Team', description: 'Can invite members and manage join requests' },
-  can_view_financials: { label: 'View Financials', description: 'Can see financial summaries and reports' },
-  can_submit_time: { label: 'Submit Time', description: 'Can log hours and submit time entries' },
-};
-
-/** Build default DB-level permission values from role defaults */
-function getDefaultDbPerms(role: string): Record<string, boolean> {
-  const roleDefaults = ROLE_PERMISSIONS[role as keyof typeof ROLE_PERMISSIONS];
-  if (!roleDefaults) {
-    return Object.fromEntries(Object.keys(PERMISSION_LABELS).map(k => [k, false]));
-  }
-  const result: Record<string, boolean> = {};
-  for (const dbCol of Object.keys(PERMISSION_LABELS)) {
-    const entry = Object.entries(PERMISSION_TO_DB_COLUMN).find(([, col]) => col === dbCol);
-    result[dbCol] = entry ? (roleDefaults as any)[entry[0]] ?? false : false;
-  }
-  return result;
 }
 
 export function MemberDetailDialog({

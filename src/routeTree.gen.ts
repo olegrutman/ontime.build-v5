@@ -50,10 +50,12 @@ import { Route as ProjectsArchiveRouteImport } from './routes/projects/archive'
 import { Route as SupplierEstimatesRouteImport } from './routes/supplier/estimates'
 import { Route as SupplierInventoryRouteImport } from './routes/supplier/inventory'
 import { Route as ApiPublicAlertsRouteImport } from './routes/api/public/alerts'
+import { Route as ApiPublicCompanyTeamRouteImport } from './routes/api/public/company-team'
 import { Route as ApiPublicFieldReportRequestsRouteImport } from './routes/api/public/field-report-requests'
 import { Route as ApiPublicHomeRouteImport } from './routes/api/public/home'
 import { Route as ApiPublicInvoicesRouteImport } from './routes/api/public/invoices'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicPartnersRouteImport } from './routes/api/public/partners'
 import { Route as ApiPublicProjectsRouteImport } from './routes/api/public/projects'
 import { Route as ApiPublicReportsRouteImport } from './routes/api/public/reports'
 import { Route as ApiPublicTodayRouteImport } from './routes/api/public/today'
@@ -78,6 +80,8 @@ import { Route as ProjectIdScopeWizardRouteImport } from './routes/project/$id/s
 import { Route as ProjectIdSettingsRouteImport } from './routes/project/$id/settings'
 import { Route as ProjectIdSetupRouteImport } from './routes/project/$id/setup'
 import { Route as ProjectsIdScopeRouteImport } from './routes/projects/$id/scope'
+import { Route as ApiPublicCompanyTeamInvitesRouteImport } from './routes/api/public/company-team.invites'
+import { Route as ApiPublicCompanyTeamSettingsRouteImport } from './routes/api/public/company-team.settings'
 import { Route as ApiPublicEquipmentCostsIdRouteImport } from './routes/api/public/equipment-costs.$id'
 import { Route as ApiPublicFieldReportItemsIdRouteImport } from './routes/api/public/field-report-items.$id'
 import { Route as ApiPublicFieldReportPhotosIdRouteImport } from './routes/api/public/field-report-photos.$id'
@@ -104,6 +108,9 @@ import { Route as ProjectIdProposalsNewRouteImport } from './routes/project/$id/
 import { Route as ProjectIdRfisRfiIdRouteImport } from './routes/project/$id/rfis/$rfiId'
 import { Route as ProjectIdRfisNewRouteImport } from './routes/project/$id/rfis/new'
 import { Route as ApiPublicAlertsIdReadRouteImport } from './routes/api/public/alerts.$id.read'
+import { Route as ApiPublicCompanyTeamInvitesIdRouteImport } from './routes/api/public/company-team.invites.$id'
+import { Route as ApiPublicCompanyTeamJoinRequestsIdRouteImport } from './routes/api/public/company-team.join-requests.$id'
+import { Route as ApiPublicCompanyTeamMembersIdRouteImport } from './routes/api/public/company-team.members.$id'
 import { Route as ApiPublicFieldReportItemsIdConvertRouteImport } from './routes/api/public/field-report-items.$id.convert'
 import { Route as ApiPublicFieldReportItemsIdReceiptRouteImport } from './routes/api/public/field-report-items.$id.receipt'
 import { Route as ApiPublicFieldReportRequestsIdAskRouteImport } from './routes/api/public/field-report-requests.$id.ask'
@@ -184,6 +191,8 @@ import { Route as ProjectIdChangeOrdersNewIndexRouteImport } from './routes/proj
 import { Route as ProjectIdChangeOrdersNewManualRouteImport } from './routes/project/$id/change-orders/new/manual'
 import { Route as ProjectIdContractContractIdScopeRouteImport } from './routes/project/$id/contract/$contractId/scope'
 import { Route as ProjectIdProposalsProposalIdEditRouteImport } from './routes/project/$id/proposals/$proposalId/edit'
+import { Route as ApiPublicCompanyTeamMembersIdAdminRouteImport } from './routes/api/public/company-team.members.$id.admin'
+import { Route as ApiPublicCompanyTeamMembersIdProjectsRouteImport } from './routes/api/public/company-team.members.$id.projects'
 import { Route as ApiPublicOrdersIdEquipmentRowIdRouteImport } from './routes/api/public/orders.$id.equipment.$rowId'
 import { Route as ApiPublicOrdersIdLaborEntryIdRouteImport } from './routes/api/public/orders.$id.labor.$entryId'
 import { Route as ApiPublicOrdersIdMaterialsRowIdRouteImport } from './routes/api/public/orders.$id.materials.$rowId'
@@ -393,6 +402,11 @@ const ApiPublicAlertsRoute = ApiPublicAlertsRouteImport.update({
   path: '/api/public/alerts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCompanyTeamRoute = ApiPublicCompanyTeamRouteImport.update({
+  id: '/api/public/company-team',
+  path: '/api/public/company-team',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFieldReportRequestsRoute =
   ApiPublicFieldReportRequestsRouteImport.update({
     id: '/api/public/field-report-requests',
@@ -412,6 +426,11 @@ const ApiPublicInvoicesRoute = ApiPublicInvoicesRouteImport.update({
 const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   id: '/api/public/me',
   path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPartnersRoute = ApiPublicPartnersRouteImport.update({
+  id: '/api/public/partners',
+  path: '/api/public/partners',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicProjectsRoute = ApiPublicProjectsRouteImport.update({
@@ -535,6 +554,18 @@ const ProjectsIdScopeRoute = ProjectsIdScopeRouteImport.update({
   path: '/projects/$id/scope',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCompanyTeamInvitesRoute =
+  ApiPublicCompanyTeamInvitesRouteImport.update({
+    id: '/invites',
+    path: '/invites',
+    getParentRoute: () => ApiPublicCompanyTeamRoute,
+  } as any)
+const ApiPublicCompanyTeamSettingsRoute =
+  ApiPublicCompanyTeamSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => ApiPublicCompanyTeamRoute,
+  } as any)
 const ApiPublicEquipmentCostsIdRoute =
   ApiPublicEquipmentCostsIdRouteImport.update({
     id: '/api/public/equipment-costs/$id',
@@ -679,6 +710,24 @@ const ApiPublicAlertsIdReadRoute = ApiPublicAlertsIdReadRouteImport.update({
   path: '/$id/read',
   getParentRoute: () => ApiPublicAlertsRoute,
 } as any)
+const ApiPublicCompanyTeamInvitesIdRoute =
+  ApiPublicCompanyTeamInvitesIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => ApiPublicCompanyTeamInvitesRoute,
+  } as any)
+const ApiPublicCompanyTeamJoinRequestsIdRoute =
+  ApiPublicCompanyTeamJoinRequestsIdRouteImport.update({
+    id: '/join-requests/$id',
+    path: '/join-requests/$id',
+    getParentRoute: () => ApiPublicCompanyTeamRoute,
+  } as any)
+const ApiPublicCompanyTeamMembersIdRoute =
+  ApiPublicCompanyTeamMembersIdRouteImport.update({
+    id: '/members/$id',
+    path: '/members/$id',
+    getParentRoute: () => ApiPublicCompanyTeamRoute,
+  } as any)
 const ApiPublicFieldReportItemsIdConvertRoute =
   ApiPublicFieldReportItemsIdConvertRouteImport.update({
     id: '/convert',
@@ -1144,6 +1193,18 @@ const ProjectIdProposalsProposalIdEditRoute =
     path: '/project/$id/proposals/$proposalId/edit',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCompanyTeamMembersIdAdminRoute =
+  ApiPublicCompanyTeamMembersIdAdminRouteImport.update({
+    id: '/admin',
+    path: '/admin',
+    getParentRoute: () => ApiPublicCompanyTeamMembersIdRoute,
+  } as any)
+const ApiPublicCompanyTeamMembersIdProjectsRoute =
+  ApiPublicCompanyTeamMembersIdProjectsRouteImport.update({
+    id: '/projects',
+    path: '/projects',
+    getParentRoute: () => ApiPublicCompanyTeamMembersIdRoute,
+  } as any)
 const ApiPublicOrdersIdEquipmentRowIdRoute =
   ApiPublicOrdersIdEquipmentRowIdRouteImport.update({
     id: '/$rowId',
@@ -1205,10 +1266,12 @@ export interface FileRoutesByFullPath {
   '/auth/': typeof AuthIndexRoute
   '/platform/': typeof PlatformIndexRoute
   '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
+  '/api/public/company-team': typeof ApiPublicCompanyTeamRouteWithChildren
   '/api/public/field-report-requests': typeof ApiPublicFieldReportRequestsRouteWithChildren
   '/api/public/home': typeof ApiPublicHomeRoute
   '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/partners': typeof ApiPublicPartnersRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
@@ -1233,6 +1296,8 @@ export interface FileRoutesByFullPath {
   '/platform/projects/': typeof PlatformProjectsIndexRoute
   '/platform/users/': typeof PlatformUsersIndexRoute
   '/project/$id/': typeof ProjectIdIndexRoute
+  '/api/public/company-team/invites': typeof ApiPublicCompanyTeamInvitesRouteWithChildren
+  '/api/public/company-team/settings': typeof ApiPublicCompanyTeamSettingsRoute
   '/api/public/equipment-costs/$id': typeof ApiPublicEquipmentCostsIdRoute
   '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRouteWithChildren
   '/api/public/field-report-photos/$id': typeof ApiPublicFieldReportPhotosIdRoute
@@ -1259,6 +1324,9 @@ export interface FileRoutesByFullPath {
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
+  '/api/public/company-team/invites/$id': typeof ApiPublicCompanyTeamInvitesIdRoute
+  '/api/public/company-team/join-requests/$id': typeof ApiPublicCompanyTeamJoinRequestsIdRoute
+  '/api/public/company-team/members/$id': typeof ApiPublicCompanyTeamMembersIdRouteWithChildren
   '/api/public/field-report-items/$id/convert': typeof ApiPublicFieldReportItemsIdConvertRoute
   '/api/public/field-report-items/$id/receipt': typeof ApiPublicFieldReportItemsIdReceiptRoute
   '/api/public/field-report-requests/$id/ask': typeof ApiPublicFieldReportRequestsIdAskRoute
@@ -1339,6 +1407,8 @@ export interface FileRoutesByFullPath {
   '/project/$id/proposals/$proposalId/edit': typeof ProjectIdProposalsProposalIdEditRoute
   '/project/$id/change-orders/$coId/': typeof ProjectIdChangeOrdersCoIdIndexRoute
   '/project/$id/change-orders/new/': typeof ProjectIdChangeOrdersNewIndexRoute
+  '/api/public/company-team/members/$id/admin': typeof ApiPublicCompanyTeamMembersIdAdminRoute
+  '/api/public/company-team/members/$id/projects': typeof ApiPublicCompanyTeamMembersIdProjectsRoute
   '/api/public/orders/$id/equipment/$rowId': typeof ApiPublicOrdersIdEquipmentRowIdRoute
   '/api/public/orders/$id/labor/$entryId': typeof ApiPublicOrdersIdLaborEntryIdRoute
   '/api/public/orders/$id/materials/$rowId': typeof ApiPublicOrdersIdMaterialsRowIdRoute
@@ -1385,10 +1455,12 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthIndexRoute
   '/platform': typeof PlatformIndexRoute
   '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
+  '/api/public/company-team': typeof ApiPublicCompanyTeamRouteWithChildren
   '/api/public/field-report-requests': typeof ApiPublicFieldReportRequestsRouteWithChildren
   '/api/public/home': typeof ApiPublicHomeRoute
   '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/partners': typeof ApiPublicPartnersRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
@@ -1413,6 +1485,8 @@ export interface FileRoutesByTo {
   '/platform/projects': typeof PlatformProjectsIndexRoute
   '/platform/users': typeof PlatformUsersIndexRoute
   '/project/$id': typeof ProjectIdIndexRoute
+  '/api/public/company-team/invites': typeof ApiPublicCompanyTeamInvitesRouteWithChildren
+  '/api/public/company-team/settings': typeof ApiPublicCompanyTeamSettingsRoute
   '/api/public/equipment-costs/$id': typeof ApiPublicEquipmentCostsIdRoute
   '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRouteWithChildren
   '/api/public/field-report-photos/$id': typeof ApiPublicFieldReportPhotosIdRoute
@@ -1439,6 +1513,9 @@ export interface FileRoutesByTo {
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
+  '/api/public/company-team/invites/$id': typeof ApiPublicCompanyTeamInvitesIdRoute
+  '/api/public/company-team/join-requests/$id': typeof ApiPublicCompanyTeamJoinRequestsIdRoute
+  '/api/public/company-team/members/$id': typeof ApiPublicCompanyTeamMembersIdRouteWithChildren
   '/api/public/field-report-items/$id/convert': typeof ApiPublicFieldReportItemsIdConvertRoute
   '/api/public/field-report-items/$id/receipt': typeof ApiPublicFieldReportItemsIdReceiptRoute
   '/api/public/field-report-requests/$id/ask': typeof ApiPublicFieldReportRequestsIdAskRoute
@@ -1519,6 +1596,8 @@ export interface FileRoutesByTo {
   '/project/$id/proposals/$proposalId/edit': typeof ProjectIdProposalsProposalIdEditRoute
   '/project/$id/change-orders/$coId': typeof ProjectIdChangeOrdersCoIdIndexRoute
   '/project/$id/change-orders/new': typeof ProjectIdChangeOrdersNewIndexRoute
+  '/api/public/company-team/members/$id/admin': typeof ApiPublicCompanyTeamMembersIdAdminRoute
+  '/api/public/company-team/members/$id/projects': typeof ApiPublicCompanyTeamMembersIdProjectsRoute
   '/api/public/orders/$id/equipment/$rowId': typeof ApiPublicOrdersIdEquipmentRowIdRoute
   '/api/public/orders/$id/labor/$entryId': typeof ApiPublicOrdersIdLaborEntryIdRoute
   '/api/public/orders/$id/materials/$rowId': typeof ApiPublicOrdersIdMaterialsRowIdRoute
@@ -1566,10 +1645,12 @@ export interface FileRoutesById {
   '/auth/': typeof AuthIndexRoute
   '/platform/': typeof PlatformIndexRoute
   '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
+  '/api/public/company-team': typeof ApiPublicCompanyTeamRouteWithChildren
   '/api/public/field-report-requests': typeof ApiPublicFieldReportRequestsRouteWithChildren
   '/api/public/home': typeof ApiPublicHomeRoute
   '/api/public/invoices': typeof ApiPublicInvoicesRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/partners': typeof ApiPublicPartnersRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
@@ -1594,6 +1675,8 @@ export interface FileRoutesById {
   '/platform/projects/': typeof PlatformProjectsIndexRoute
   '/platform/users/': typeof PlatformUsersIndexRoute
   '/project/$id/': typeof ProjectIdIndexRoute
+  '/api/public/company-team/invites': typeof ApiPublicCompanyTeamInvitesRouteWithChildren
+  '/api/public/company-team/settings': typeof ApiPublicCompanyTeamSettingsRoute
   '/api/public/equipment-costs/$id': typeof ApiPublicEquipmentCostsIdRoute
   '/api/public/field-report-items/$id': typeof ApiPublicFieldReportItemsIdRouteWithChildren
   '/api/public/field-report-photos/$id': typeof ApiPublicFieldReportPhotosIdRoute
@@ -1620,6 +1703,9 @@ export interface FileRoutesById {
   '/project/$id/rfis/$rfiId': typeof ProjectIdRfisRfiIdRoute
   '/project/$id/rfis/new': typeof ProjectIdRfisNewRoute
   '/api/public/alerts/$id/read': typeof ApiPublicAlertsIdReadRoute
+  '/api/public/company-team/invites/$id': typeof ApiPublicCompanyTeamInvitesIdRoute
+  '/api/public/company-team/join-requests/$id': typeof ApiPublicCompanyTeamJoinRequestsIdRoute
+  '/api/public/company-team/members/$id': typeof ApiPublicCompanyTeamMembersIdRouteWithChildren
   '/api/public/field-report-items/$id/convert': typeof ApiPublicFieldReportItemsIdConvertRoute
   '/api/public/field-report-items/$id/receipt': typeof ApiPublicFieldReportItemsIdReceiptRoute
   '/api/public/field-report-requests/$id/ask': typeof ApiPublicFieldReportRequestsIdAskRoute
@@ -1700,6 +1786,8 @@ export interface FileRoutesById {
   '/project/$id/proposals/$proposalId/edit': typeof ProjectIdProposalsProposalIdEditRoute
   '/project/$id/change-orders/$coId/': typeof ProjectIdChangeOrdersCoIdIndexRoute
   '/project/$id/change-orders/new/': typeof ProjectIdChangeOrdersNewIndexRoute
+  '/api/public/company-team/members/$id/admin': typeof ApiPublicCompanyTeamMembersIdAdminRoute
+  '/api/public/company-team/members/$id/projects': typeof ApiPublicCompanyTeamMembersIdProjectsRoute
   '/api/public/orders/$id/equipment/$rowId': typeof ApiPublicOrdersIdEquipmentRowIdRoute
   '/api/public/orders/$id/labor/$entryId': typeof ApiPublicOrdersIdLaborEntryIdRoute
   '/api/public/orders/$id/materials/$rowId': typeof ApiPublicOrdersIdMaterialsRowIdRoute
@@ -1748,10 +1836,12 @@ export interface FileRouteTypes {
     | '/auth/'
     | '/platform/'
     | '/api/public/alerts'
+    | '/api/public/company-team'
     | '/api/public/field-report-requests'
     | '/api/public/home'
     | '/api/public/invoices'
     | '/api/public/me'
+    | '/api/public/partners'
     | '/api/public/projects'
     | '/api/public/reports'
     | '/api/public/today'
@@ -1776,6 +1866,8 @@ export interface FileRouteTypes {
     | '/platform/projects/'
     | '/platform/users/'
     | '/project/$id/'
+    | '/api/public/company-team/invites'
+    | '/api/public/company-team/settings'
     | '/api/public/equipment-costs/$id'
     | '/api/public/field-report-items/$id'
     | '/api/public/field-report-photos/$id'
@@ -1802,6 +1894,9 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
+    | '/api/public/company-team/invites/$id'
+    | '/api/public/company-team/join-requests/$id'
+    | '/api/public/company-team/members/$id'
     | '/api/public/field-report-items/$id/convert'
     | '/api/public/field-report-items/$id/receipt'
     | '/api/public/field-report-requests/$id/ask'
@@ -1882,6 +1977,8 @@ export interface FileRouteTypes {
     | '/project/$id/proposals/$proposalId/edit'
     | '/project/$id/change-orders/$coId/'
     | '/project/$id/change-orders/new/'
+    | '/api/public/company-team/members/$id/admin'
+    | '/api/public/company-team/members/$id/projects'
     | '/api/public/orders/$id/equipment/$rowId'
     | '/api/public/orders/$id/labor/$entryId'
     | '/api/public/orders/$id/materials/$rowId'
@@ -1928,10 +2025,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/platform'
     | '/api/public/alerts'
+    | '/api/public/company-team'
     | '/api/public/field-report-requests'
     | '/api/public/home'
     | '/api/public/invoices'
     | '/api/public/me'
+    | '/api/public/partners'
     | '/api/public/projects'
     | '/api/public/reports'
     | '/api/public/today'
@@ -1956,6 +2055,8 @@ export interface FileRouteTypes {
     | '/platform/projects'
     | '/platform/users'
     | '/project/$id'
+    | '/api/public/company-team/invites'
+    | '/api/public/company-team/settings'
     | '/api/public/equipment-costs/$id'
     | '/api/public/field-report-items/$id'
     | '/api/public/field-report-photos/$id'
@@ -1982,6 +2083,9 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
+    | '/api/public/company-team/invites/$id'
+    | '/api/public/company-team/join-requests/$id'
+    | '/api/public/company-team/members/$id'
     | '/api/public/field-report-items/$id/convert'
     | '/api/public/field-report-items/$id/receipt'
     | '/api/public/field-report-requests/$id/ask'
@@ -2062,6 +2166,8 @@ export interface FileRouteTypes {
     | '/project/$id/proposals/$proposalId/edit'
     | '/project/$id/change-orders/$coId'
     | '/project/$id/change-orders/new'
+    | '/api/public/company-team/members/$id/admin'
+    | '/api/public/company-team/members/$id/projects'
     | '/api/public/orders/$id/equipment/$rowId'
     | '/api/public/orders/$id/labor/$entryId'
     | '/api/public/orders/$id/materials/$rowId'
@@ -2108,10 +2214,12 @@ export interface FileRouteTypes {
     | '/auth/'
     | '/platform/'
     | '/api/public/alerts'
+    | '/api/public/company-team'
     | '/api/public/field-report-requests'
     | '/api/public/home'
     | '/api/public/invoices'
     | '/api/public/me'
+    | '/api/public/partners'
     | '/api/public/projects'
     | '/api/public/reports'
     | '/api/public/today'
@@ -2136,6 +2244,8 @@ export interface FileRouteTypes {
     | '/platform/projects/'
     | '/platform/users/'
     | '/project/$id/'
+    | '/api/public/company-team/invites'
+    | '/api/public/company-team/settings'
     | '/api/public/equipment-costs/$id'
     | '/api/public/field-report-items/$id'
     | '/api/public/field-report-photos/$id'
@@ -2162,6 +2272,9 @@ export interface FileRouteTypes {
     | '/project/$id/rfis/$rfiId'
     | '/project/$id/rfis/new'
     | '/api/public/alerts/$id/read'
+    | '/api/public/company-team/invites/$id'
+    | '/api/public/company-team/join-requests/$id'
+    | '/api/public/company-team/members/$id'
     | '/api/public/field-report-items/$id/convert'
     | '/api/public/field-report-items/$id/receipt'
     | '/api/public/field-report-requests/$id/ask'
@@ -2242,6 +2355,8 @@ export interface FileRouteTypes {
     | '/project/$id/proposals/$proposalId/edit'
     | '/project/$id/change-orders/$coId/'
     | '/project/$id/change-orders/new/'
+    | '/api/public/company-team/members/$id/admin'
+    | '/api/public/company-team/members/$id/projects'
     | '/api/public/orders/$id/equipment/$rowId'
     | '/api/public/orders/$id/labor/$entryId'
     | '/api/public/orders/$id/materials/$rowId'
@@ -2289,10 +2404,12 @@ export interface RootRouteChildren {
   AuthIndexRoute: typeof AuthIndexRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
   ApiPublicAlertsRoute: typeof ApiPublicAlertsRouteWithChildren
+  ApiPublicCompanyTeamRoute: typeof ApiPublicCompanyTeamRouteWithChildren
   ApiPublicFieldReportRequestsRoute: typeof ApiPublicFieldReportRequestsRouteWithChildren
   ApiPublicHomeRoute: typeof ApiPublicHomeRoute
   ApiPublicInvoicesRoute: typeof ApiPublicInvoicesRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicPartnersRoute: typeof ApiPublicPartnersRoute
   ApiPublicProjectsRoute: typeof ApiPublicProjectsRouteWithChildren
   ApiPublicReportsRoute: typeof ApiPublicReportsRouteWithChildren
   ApiPublicTodayRoute: typeof ApiPublicTodayRoute
@@ -2634,6 +2751,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAlertsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/company-team': {
+      id: '/api/public/company-team'
+      path: '/api/public/company-team'
+      fullPath: '/api/public/company-team'
+      preLoaderRoute: typeof ApiPublicCompanyTeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/field-report-requests': {
       id: '/api/public/field-report-requests'
       path: '/api/public/field-report-requests'
@@ -2660,6 +2784,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/me'
       fullPath: '/api/public/me'
       preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/partners': {
+      id: '/api/public/partners'
+      path: '/api/public/partners'
+      fullPath: '/api/public/partners'
+      preLoaderRoute: typeof ApiPublicPartnersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/projects': {
@@ -2829,6 +2960,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/projects/$id/scope'
       preLoaderRoute: typeof ProjectsIdScopeRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/company-team/invites': {
+      id: '/api/public/company-team/invites'
+      path: '/invites'
+      fullPath: '/api/public/company-team/invites'
+      preLoaderRoute: typeof ApiPublicCompanyTeamInvitesRouteImport
+      parentRoute: typeof ApiPublicCompanyTeamRoute
+    }
+    '/api/public/company-team/settings': {
+      id: '/api/public/company-team/settings'
+      path: '/settings'
+      fullPath: '/api/public/company-team/settings'
+      preLoaderRoute: typeof ApiPublicCompanyTeamSettingsRouteImport
+      parentRoute: typeof ApiPublicCompanyTeamRoute
     }
     '/api/public/equipment-costs/$id': {
       id: '/api/public/equipment-costs/$id'
@@ -3011,6 +3156,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/alerts/$id/read'
       preLoaderRoute: typeof ApiPublicAlertsIdReadRouteImport
       parentRoute: typeof ApiPublicAlertsRoute
+    }
+    '/api/public/company-team/invites/$id': {
+      id: '/api/public/company-team/invites/$id'
+      path: '/$id'
+      fullPath: '/api/public/company-team/invites/$id'
+      preLoaderRoute: typeof ApiPublicCompanyTeamInvitesIdRouteImport
+      parentRoute: typeof ApiPublicCompanyTeamInvitesRoute
+    }
+    '/api/public/company-team/join-requests/$id': {
+      id: '/api/public/company-team/join-requests/$id'
+      path: '/join-requests/$id'
+      fullPath: '/api/public/company-team/join-requests/$id'
+      preLoaderRoute: typeof ApiPublicCompanyTeamJoinRequestsIdRouteImport
+      parentRoute: typeof ApiPublicCompanyTeamRoute
+    }
+    '/api/public/company-team/members/$id': {
+      id: '/api/public/company-team/members/$id'
+      path: '/members/$id'
+      fullPath: '/api/public/company-team/members/$id'
+      preLoaderRoute: typeof ApiPublicCompanyTeamMembersIdRouteImport
+      parentRoute: typeof ApiPublicCompanyTeamRoute
     }
     '/api/public/field-report-items/$id/convert': {
       id: '/api/public/field-report-items/$id/convert'
@@ -3572,6 +3738,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectIdProposalsProposalIdEditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/company-team/members/$id/admin': {
+      id: '/api/public/company-team/members/$id/admin'
+      path: '/admin'
+      fullPath: '/api/public/company-team/members/$id/admin'
+      preLoaderRoute: typeof ApiPublicCompanyTeamMembersIdAdminRouteImport
+      parentRoute: typeof ApiPublicCompanyTeamMembersIdRoute
+    }
+    '/api/public/company-team/members/$id/projects': {
+      id: '/api/public/company-team/members/$id/projects'
+      path: '/projects'
+      fullPath: '/api/public/company-team/members/$id/projects'
+      preLoaderRoute: typeof ApiPublicCompanyTeamMembersIdProjectsRouteImport
+      parentRoute: typeof ApiPublicCompanyTeamMembersIdRoute
+    }
     '/api/public/orders/$id/equipment/$rowId': {
       id: '/api/public/orders/$id/equipment/$rowId'
       path: '/$rowId'
@@ -3607,6 +3787,58 @@ const ApiPublicAlertsRouteChildren: ApiPublicAlertsRouteChildren = {
 const ApiPublicAlertsRouteWithChildren = ApiPublicAlertsRoute._addFileChildren(
   ApiPublicAlertsRouteChildren,
 )
+
+interface ApiPublicCompanyTeamInvitesRouteChildren {
+  ApiPublicCompanyTeamInvitesIdRoute: typeof ApiPublicCompanyTeamInvitesIdRoute
+}
+
+const ApiPublicCompanyTeamInvitesRouteChildren: ApiPublicCompanyTeamInvitesRouteChildren =
+  {
+    ApiPublicCompanyTeamInvitesIdRoute: ApiPublicCompanyTeamInvitesIdRoute,
+  }
+
+const ApiPublicCompanyTeamInvitesRouteWithChildren =
+  ApiPublicCompanyTeamInvitesRoute._addFileChildren(
+    ApiPublicCompanyTeamInvitesRouteChildren,
+  )
+
+interface ApiPublicCompanyTeamMembersIdRouteChildren {
+  ApiPublicCompanyTeamMembersIdAdminRoute: typeof ApiPublicCompanyTeamMembersIdAdminRoute
+  ApiPublicCompanyTeamMembersIdProjectsRoute: typeof ApiPublicCompanyTeamMembersIdProjectsRoute
+}
+
+const ApiPublicCompanyTeamMembersIdRouteChildren: ApiPublicCompanyTeamMembersIdRouteChildren =
+  {
+    ApiPublicCompanyTeamMembersIdAdminRoute:
+      ApiPublicCompanyTeamMembersIdAdminRoute,
+    ApiPublicCompanyTeamMembersIdProjectsRoute:
+      ApiPublicCompanyTeamMembersIdProjectsRoute,
+  }
+
+const ApiPublicCompanyTeamMembersIdRouteWithChildren =
+  ApiPublicCompanyTeamMembersIdRoute._addFileChildren(
+    ApiPublicCompanyTeamMembersIdRouteChildren,
+  )
+
+interface ApiPublicCompanyTeamRouteChildren {
+  ApiPublicCompanyTeamInvitesRoute: typeof ApiPublicCompanyTeamInvitesRouteWithChildren
+  ApiPublicCompanyTeamSettingsRoute: typeof ApiPublicCompanyTeamSettingsRoute
+  ApiPublicCompanyTeamJoinRequestsIdRoute: typeof ApiPublicCompanyTeamJoinRequestsIdRoute
+  ApiPublicCompanyTeamMembersIdRoute: typeof ApiPublicCompanyTeamMembersIdRouteWithChildren
+}
+
+const ApiPublicCompanyTeamRouteChildren: ApiPublicCompanyTeamRouteChildren = {
+  ApiPublicCompanyTeamInvitesRoute:
+    ApiPublicCompanyTeamInvitesRouteWithChildren,
+  ApiPublicCompanyTeamSettingsRoute: ApiPublicCompanyTeamSettingsRoute,
+  ApiPublicCompanyTeamJoinRequestsIdRoute:
+    ApiPublicCompanyTeamJoinRequestsIdRoute,
+  ApiPublicCompanyTeamMembersIdRoute:
+    ApiPublicCompanyTeamMembersIdRouteWithChildren,
+}
+
+const ApiPublicCompanyTeamRouteWithChildren =
+  ApiPublicCompanyTeamRoute._addFileChildren(ApiPublicCompanyTeamRouteChildren)
 
 interface ApiPublicFieldReportRequestsIdRouteChildren {
   ApiPublicFieldReportRequestsIdAskRoute: typeof ApiPublicFieldReportRequestsIdAskRoute
@@ -4036,11 +4268,13 @@ const rootRouteChildren: RootRouteChildren = {
   AuthIndexRoute: AuthIndexRoute,
   PlatformIndexRoute: PlatformIndexRoute,
   ApiPublicAlertsRoute: ApiPublicAlertsRouteWithChildren,
+  ApiPublicCompanyTeamRoute: ApiPublicCompanyTeamRouteWithChildren,
   ApiPublicFieldReportRequestsRoute:
     ApiPublicFieldReportRequestsRouteWithChildren,
   ApiPublicHomeRoute: ApiPublicHomeRoute,
   ApiPublicInvoicesRoute: ApiPublicInvoicesRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicPartnersRoute: ApiPublicPartnersRoute,
   ApiPublicProjectsRoute: ApiPublicProjectsRouteWithChildren,
   ApiPublicReportsRoute: ApiPublicReportsRouteWithChildren,
   ApiPublicTodayRoute: ApiPublicTodayRoute,

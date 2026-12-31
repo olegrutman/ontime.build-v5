@@ -45,9 +45,19 @@ export function MoreScreen() {
               <ListRow
                 title={page.title}
                 detail={page.detail}
-                opens={page.key === "reports" || page.key === "requests" ? "screen" : "website"}
+                opens={page.key === "reminders" ? "website" : "screen"}
                 label={page.title}
-                onPress={() => (page.key === "reports" ? router.push("/reports") : page.key === "requests" ? router.push("/field-report-requests") : void WebBrowser.openBrowserAsync(links[page.key]))}
+                onPress={() =>
+                  page.key === "reports"
+                    ? router.push("/reports")
+                    : page.key === "requests"
+                      ? router.push("/field-report-requests")
+                      : page.key === "team"
+                        ? router.push("/company-team")
+                        : page.key === "partners"
+                          ? router.push("/partners")
+                          : void WebBrowser.openBrowserAsync(links[page.key])
+                }
               />
             </View>
           ))
