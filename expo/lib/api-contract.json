@@ -12073,6 +12073,45 @@
       }
     },
     {
+      "name": "askFieldReportNow",
+      "method": "POST",
+      "path": "/api/public/field-report-requests/$id/ask",
+      "file": "src/routes/api/public/field-report-requests.$id.ask.ts",
+      "summary": "Asks for today's Field Report now, for a request the caller's company set up.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "sent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "message",
+          "sent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "browseFieldReportCatalog",
       "method": "GET",
       "path": "/api/public/field-reports/$id/catalog",
@@ -18132,6 +18171,552 @@
       }
     },
     {
+      "name": "deleteFieldReportRequest",
+      "method": "DELETE",
+      "path": "/api/public/field-report-requests/$id",
+      "file": "src/routes/api/public/field-report-requests.$id.ts",
+      "summary": "Removes a request the caller's company set up.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "sent",
+                    "received"
+                  ]
+                },
+                "company": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "targetCompanyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "kindLabel": {
+                  "type": "string"
+                },
+                "when": {
+                  "type": "string"
+                },
+                "channels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "textsNotSetUp": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "tone": {
+                      "type": "string",
+                      "enum": [
+                        "green",
+                        "amber",
+                        "neutral"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "tone"
+                  ],
+                  "additionalProperties": false
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "recipientUserId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "days": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "sendTime": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$"
+                },
+                "viaText": {
+                  "type": "boolean"
+                },
+                "viaEmail": {
+                  "type": "boolean"
+                },
+                "skipIfSubmitted": {
+                  "type": "boolean"
+                },
+                "followupTime": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{2}:\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "direction",
+                "company",
+                "detail",
+                "projectId",
+                "project",
+                "targetCompanyId",
+                "kind",
+                "kindLabel",
+                "when",
+                "channels",
+                "textsNotSetUp",
+                "status",
+                "enabled",
+                "recipientUserId",
+                "days",
+                "sendTime",
+                "viaText",
+                "viaEmail",
+                "skipIfSubmitted",
+                "followupTime"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "received": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "sent",
+                    "received"
+                  ]
+                },
+                "company": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "targetCompanyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "kindLabel": {
+                  "type": "string"
+                },
+                "when": {
+                  "type": "string"
+                },
+                "channels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "textsNotSetUp": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "tone": {
+                      "type": "string",
+                      "enum": [
+                        "green",
+                        "amber",
+                        "neutral"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "tone"
+                  ],
+                  "additionalProperties": false
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "recipientUserId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "days": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "sendTime": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$"
+                },
+                "viaText": {
+                  "type": "boolean"
+                },
+                "viaEmail": {
+                  "type": "boolean"
+                },
+                "skipIfSubmitted": {
+                  "type": "boolean"
+                },
+                "followupTime": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{2}:\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "direction",
+                "company",
+                "detail",
+                "projectId",
+                "project",
+                "targetCompanyId",
+                "kind",
+                "kindLabel",
+                "when",
+                "channels",
+                "textsNotSetUp",
+                "status",
+                "enabled",
+                "recipientUserId",
+                "days",
+                "sendTime",
+                "viaText",
+                "viaEmail",
+                "skipIfSubmitted",
+                "followupTime"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "companyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "company": {
+                  "type": "string"
+                },
+                "leadName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "people": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "userId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "userId",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "projectId",
+                "project",
+                "companyId",
+                "company",
+                "leadName",
+                "people"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "uncovered": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "companyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "company": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "projectId",
+                "project",
+                "companyId",
+                "company"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "short": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "short",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "defaults": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "sendTime": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$"
+              },
+              "viaText": {
+                "type": "boolean"
+              },
+              "viaEmail": {
+                "type": "boolean"
+              },
+              "skipIfSubmitted": {
+                "type": "boolean"
+              },
+              "followupTime": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "days",
+              "sendTime",
+              "viaText",
+              "viaEmail",
+              "skipIfSubmitted",
+              "followupTime"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "sent",
+          "received",
+          "targets",
+          "uncovered",
+          "kinds",
+          "days",
+          "hours",
+          "defaults"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "deleteInvoice",
       "method": "DELETE",
       "path": "/api/public/invoices/$id",
@@ -20663,6 +21248,539 @@
           "photos",
           "summary",
           "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getFieldReportRequests",
+      "method": "GET",
+      "path": "/api/public/field-report-requests",
+      "file": "src/routes/api/public/field-report-requests.ts",
+      "summary": "A company's Field Report request setup: what it asks the companies it hired and what is asked of it.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "sent",
+                    "received"
+                  ]
+                },
+                "company": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "targetCompanyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "kindLabel": {
+                  "type": "string"
+                },
+                "when": {
+                  "type": "string"
+                },
+                "channels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "textsNotSetUp": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "tone": {
+                      "type": "string",
+                      "enum": [
+                        "green",
+                        "amber",
+                        "neutral"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "tone"
+                  ],
+                  "additionalProperties": false
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "recipientUserId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "days": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "sendTime": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$"
+                },
+                "viaText": {
+                  "type": "boolean"
+                },
+                "viaEmail": {
+                  "type": "boolean"
+                },
+                "skipIfSubmitted": {
+                  "type": "boolean"
+                },
+                "followupTime": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{2}:\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "direction",
+                "company",
+                "detail",
+                "projectId",
+                "project",
+                "targetCompanyId",
+                "kind",
+                "kindLabel",
+                "when",
+                "channels",
+                "textsNotSetUp",
+                "status",
+                "enabled",
+                "recipientUserId",
+                "days",
+                "sendTime",
+                "viaText",
+                "viaEmail",
+                "skipIfSubmitted",
+                "followupTime"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "received": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "sent",
+                    "received"
+                  ]
+                },
+                "company": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "targetCompanyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "kindLabel": {
+                  "type": "string"
+                },
+                "when": {
+                  "type": "string"
+                },
+                "channels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "textsNotSetUp": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "tone": {
+                      "type": "string",
+                      "enum": [
+                        "green",
+                        "amber",
+                        "neutral"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "tone"
+                  ],
+                  "additionalProperties": false
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "recipientUserId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "days": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "sendTime": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$"
+                },
+                "viaText": {
+                  "type": "boolean"
+                },
+                "viaEmail": {
+                  "type": "boolean"
+                },
+                "skipIfSubmitted": {
+                  "type": "boolean"
+                },
+                "followupTime": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{2}:\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "direction",
+                "company",
+                "detail",
+                "projectId",
+                "project",
+                "targetCompanyId",
+                "kind",
+                "kindLabel",
+                "when",
+                "channels",
+                "textsNotSetUp",
+                "status",
+                "enabled",
+                "recipientUserId",
+                "days",
+                "sendTime",
+                "viaText",
+                "viaEmail",
+                "skipIfSubmitted",
+                "followupTime"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "companyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "company": {
+                  "type": "string"
+                },
+                "leadName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "people": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "userId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "userId",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "projectId",
+                "project",
+                "companyId",
+                "company",
+                "leadName",
+                "people"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "uncovered": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "companyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "company": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "projectId",
+                "project",
+                "companyId",
+                "company"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "short": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "short",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "defaults": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "sendTime": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$"
+              },
+              "viaText": {
+                "type": "boolean"
+              },
+              "viaEmail": {
+                "type": "boolean"
+              },
+              "skipIfSubmitted": {
+                "type": "boolean"
+              },
+              "followupTime": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "days",
+              "sendTime",
+              "viaText",
+              "viaEmail",
+              "skipIfSubmitted",
+              "followupTime"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "sent",
+          "received",
+          "targets",
+          "uncovered",
+          "kinds",
+          "days",
+          "hours",
+          "defaults"
         ],
         "additionalProperties": false
       }
@@ -31972,6 +33090,58 @@
         },
         "required": [
           "alerts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listFieldReportRequestHistory",
+      "method": "GET",
+      "path": "/api/public/field-report-requests/history",
+      "file": "src/routes/api/public/field-report-requests.history.ts",
+      "summary": "Field Report requests the caller's company sent or received.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "company": {
+                  "type": "string"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "sentAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                }
+              },
+              "required": [
+                "id",
+                "company",
+                "project",
+                "text",
+                "sentAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "rows"
         ],
         "additionalProperties": false
       }
@@ -49820,6 +50990,637 @@
       }
     },
     {
+      "name": "saveFieldReportRequest",
+      "method": "POST",
+      "path": "/api/public/field-report-requests",
+      "file": "src/routes/api/public/field-report-requests.ts",
+      "summary": "Creates or changes one request to a company the caller's company hired.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "targetCompanyId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "recipientUserId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "daily_report",
+              "progress_photos",
+              "material_needs"
+            ]
+          },
+          "days": {
+            "minItems": 1,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "sendTime": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$"
+          },
+          "viaText": {
+            "type": "boolean"
+          },
+          "viaEmail": {
+            "type": "boolean"
+          },
+          "skipIfSubmitted": {
+            "type": "boolean"
+          },
+          "followupTime": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "targetCompanyId",
+          "recipientUserId",
+          "kind",
+          "days",
+          "sendTime",
+          "viaText",
+          "viaEmail",
+          "skipIfSubmitted",
+          "followupTime",
+          "enabled"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "sent",
+                    "received"
+                  ]
+                },
+                "company": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "targetCompanyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "kindLabel": {
+                  "type": "string"
+                },
+                "when": {
+                  "type": "string"
+                },
+                "channels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "textsNotSetUp": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "tone": {
+                      "type": "string",
+                      "enum": [
+                        "green",
+                        "amber",
+                        "neutral"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "tone"
+                  ],
+                  "additionalProperties": false
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "recipientUserId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "days": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "sendTime": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$"
+                },
+                "viaText": {
+                  "type": "boolean"
+                },
+                "viaEmail": {
+                  "type": "boolean"
+                },
+                "skipIfSubmitted": {
+                  "type": "boolean"
+                },
+                "followupTime": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{2}:\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "direction",
+                "company",
+                "detail",
+                "projectId",
+                "project",
+                "targetCompanyId",
+                "kind",
+                "kindLabel",
+                "when",
+                "channels",
+                "textsNotSetUp",
+                "status",
+                "enabled",
+                "recipientUserId",
+                "days",
+                "sendTime",
+                "viaText",
+                "viaEmail",
+                "skipIfSubmitted",
+                "followupTime"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "received": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "sent",
+                    "received"
+                  ]
+                },
+                "company": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "targetCompanyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "kindLabel": {
+                  "type": "string"
+                },
+                "when": {
+                  "type": "string"
+                },
+                "channels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "textsNotSetUp": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "tone": {
+                      "type": "string",
+                      "enum": [
+                        "green",
+                        "amber",
+                        "neutral"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "tone"
+                  ],
+                  "additionalProperties": false
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "recipientUserId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "days": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "sendTime": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$"
+                },
+                "viaText": {
+                  "type": "boolean"
+                },
+                "viaEmail": {
+                  "type": "boolean"
+                },
+                "skipIfSubmitted": {
+                  "type": "boolean"
+                },
+                "followupTime": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{2}:\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "direction",
+                "company",
+                "detail",
+                "projectId",
+                "project",
+                "targetCompanyId",
+                "kind",
+                "kindLabel",
+                "when",
+                "channels",
+                "textsNotSetUp",
+                "status",
+                "enabled",
+                "recipientUserId",
+                "days",
+                "sendTime",
+                "viaText",
+                "viaEmail",
+                "skipIfSubmitted",
+                "followupTime"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "companyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "company": {
+                  "type": "string"
+                },
+                "leadName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "people": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "userId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "userId",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "projectId",
+                "project",
+                "companyId",
+                "company",
+                "leadName",
+                "people"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "uncovered": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "companyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "company": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "projectId",
+                "project",
+                "companyId",
+                "company"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "short": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "short",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "defaults": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "sendTime": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$"
+              },
+              "viaText": {
+                "type": "boolean"
+              },
+              "viaEmail": {
+                "type": "boolean"
+              },
+              "skipIfSubmitted": {
+                "type": "boolean"
+              },
+              "followupTime": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "days",
+              "sendTime",
+              "viaText",
+              "viaEmail",
+              "skipIfSubmitted",
+              "followupTime"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "sent",
+          "received",
+          "targets",
+          "uncovered",
+          "kinds",
+          "days",
+          "hours",
+          "defaults"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "saveFieldReportText",
       "method": "PUT",
       "path": "/api/public/field-reports/$id",
@@ -55427,6 +57228,556 @@
           "items",
           "review",
           "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "setFieldReportRequestEnabled",
+      "method": "POST",
+      "path": "/api/public/field-report-requests/$id/enabled",
+      "file": "src/routes/api/public/field-report-requests.$id.enabled.ts",
+      "summary": "Turns a request on or pauses it.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "enabled"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "sent",
+                    "received"
+                  ]
+                },
+                "company": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "targetCompanyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "kindLabel": {
+                  "type": "string"
+                },
+                "when": {
+                  "type": "string"
+                },
+                "channels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "textsNotSetUp": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "tone": {
+                      "type": "string",
+                      "enum": [
+                        "green",
+                        "amber",
+                        "neutral"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "tone"
+                  ],
+                  "additionalProperties": false
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "recipientUserId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "days": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "sendTime": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$"
+                },
+                "viaText": {
+                  "type": "boolean"
+                },
+                "viaEmail": {
+                  "type": "boolean"
+                },
+                "skipIfSubmitted": {
+                  "type": "boolean"
+                },
+                "followupTime": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{2}:\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "direction",
+                "company",
+                "detail",
+                "projectId",
+                "project",
+                "targetCompanyId",
+                "kind",
+                "kindLabel",
+                "when",
+                "channels",
+                "textsNotSetUp",
+                "status",
+                "enabled",
+                "recipientUserId",
+                "days",
+                "sendTime",
+                "viaText",
+                "viaEmail",
+                "skipIfSubmitted",
+                "followupTime"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "received": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "sent",
+                    "received"
+                  ]
+                },
+                "company": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "targetCompanyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "kindLabel": {
+                  "type": "string"
+                },
+                "when": {
+                  "type": "string"
+                },
+                "channels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "textsNotSetUp": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "tone": {
+                      "type": "string",
+                      "enum": [
+                        "green",
+                        "amber",
+                        "neutral"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "tone"
+                  ],
+                  "additionalProperties": false
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "recipientUserId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "days": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "sendTime": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$"
+                },
+                "viaText": {
+                  "type": "boolean"
+                },
+                "viaEmail": {
+                  "type": "boolean"
+                },
+                "skipIfSubmitted": {
+                  "type": "boolean"
+                },
+                "followupTime": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{2}:\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "direction",
+                "company",
+                "detail",
+                "projectId",
+                "project",
+                "targetCompanyId",
+                "kind",
+                "kindLabel",
+                "when",
+                "channels",
+                "textsNotSetUp",
+                "status",
+                "enabled",
+                "recipientUserId",
+                "days",
+                "sendTime",
+                "viaText",
+                "viaEmail",
+                "skipIfSubmitted",
+                "followupTime"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "companyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "company": {
+                  "type": "string"
+                },
+                "leadName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "people": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "userId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "userId",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "projectId",
+                "project",
+                "companyId",
+                "company",
+                "leadName",
+                "people"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "uncovered": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "companyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "company": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "projectId",
+                "project",
+                "companyId",
+                "company"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "short": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "short",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "defaults": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "sendTime": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$"
+              },
+              "viaText": {
+                "type": "boolean"
+              },
+              "viaEmail": {
+                "type": "boolean"
+              },
+              "skipIfSubmitted": {
+                "type": "boolean"
+              },
+              "followupTime": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "days",
+              "sendTime",
+              "viaText",
+              "viaEmail",
+              "skipIfSubmitted",
+              "followupTime"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "sent",
+          "received",
+          "targets",
+          "uncovered",
+          "kinds",
+          "days",
+          "hours",
+          "defaults"
         ],
         "additionalProperties": false
       }
@@ -68394,6 +70745,7 @@
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/alerts.ts": "sha256:2a1d819e3ee80970faa92579062b13f5974766c5c48d3ddf58cad685080cf179",
+    "src/lib/api-schemas/field-report-requests.ts": "sha256:b5e4f22de8e86fef1b85f64de16275cad5e01d3a78a2f879e84d5a2e2df4d07f",
     "src/lib/api-schemas/field-reports.ts": "sha256:6e8dab162a4df112fb3386519872a18617b34fa5d42b5cf1fbba7bc345c19ad6",
     "src/lib/api-schemas/home.ts": "sha256:0258f79b0e8d02c6a23bef540b709bae8b3c6d742aac250f9ffe6a43814fd2e6",
     "src/lib/api-schemas/invitations.ts": "sha256:b87705042c27e7eec6843185450806b4a261e31bed3f5780f5d2aa6e2d35afb5",
@@ -68472,6 +70824,7 @@
     "src/lib/fieldOperations.ts": "sha256:6b7db430cb46c6adc99e4151b3b673cdfb3dbb9449ea3b89ca5058a68f7a0b6e",
     "src/lib/fieldReportDelete.server.ts": "sha256:ad92bdb9d5e2481238d8ef5d173fd5d053da1aebc8cd584f8d98e482065e979c",
     "src/lib/fieldReportPhotos.ts": "sha256:031d8e0500df80755f00f9752024f569bd0f8f8782ef671cba73d31b3cdae0d2",
+    "src/lib/fieldReportRequests.ts": "sha256:0a6c31f8cbcae734a8bdef19d4ccfc4c50e4c48aa1b718dcdde5905bf1ec82ae",
     "src/lib/fieldReportView.ts": "sha256:40903d6404e5444c574c93212953dcce5c055d01e028e8fba7103142cd6eeac3",
     "src/lib/fieldReportsData.ts": "sha256:c68867267a83e56fbe0365e9d09db10c444d59aae4537e86fa38e6c506542de8",
     "src/lib/fixedWork.ts": "sha256:99c0515f86fdf9e39fffa742e84d5c40d24ed2caff329c27d148decda2724b1f",
@@ -68494,6 +70847,7 @@
     "src/lib/ownerBillings.ts": "sha256:e1ee5ee1654fa92598500d8054d018571cfe3dd5ce86269f3040840c1c001096",
     "src/lib/ownerContract.ts": "sha256:e50ae4060638eed1a9db8feb27124678d73849bf955f88cfaff3a480520b5902",
     "src/lib/ownerPriceData.ts": "sha256:981157a1b2ffe095859cfaf561c5208b65975facb4343c8dded8a25eb2341f46",
+    "src/lib/phone-field-report-requests.server.ts": "sha256:c88ba5f37c529d52af00e8eed0442ce1e19189797406574bf2620195adddb361",
     "src/lib/phone-field-reports.server.ts": "sha256:dd16c14b7921827da58497e2926057248cd335571021b7ee71aecab87b18e259",
     "src/lib/phone-home.server.ts": "sha256:563ddf78152f5f7c94380457e1866758fde46ed29e2b1ba811ac105a2ac78418",
     "src/lib/phone-invitations.server.ts": "sha256:a7e3f1c0298861c78b3c0a88855935f74d6659643c7c26b6fb13bad3a8a8162f",
@@ -68559,6 +70913,11 @@
     "src/routes/api/public/field-report-items.$id.receipt.ts": "sha256:5c6a5af5da27312fbd28557b697882ec3929ba82c911aa1beee67f3a9152aef6",
     "src/routes/api/public/field-report-items.$id.ts": "sha256:2bba923ffb193cf8b74f912018ddc3d83d4a9b5dcc1f07504539205c5852b616",
     "src/routes/api/public/field-report-photos.$id.ts": "sha256:80cc78ba4273af8966791df00e6d655b83852325c0cfe68654fcca9ab1c32ef9",
+    "src/routes/api/public/field-report-requests.$id.ask.ts": "sha256:c200068429ba58f3dfd1e62878b060aa33f8e4793a09f2ab9f8c5e0e577ac7e9",
+    "src/routes/api/public/field-report-requests.$id.enabled.ts": "sha256:d6e43f4e9fae1ec1f64e6c4be91c89eff214ffd595946d207228659f0c50cbef",
+    "src/routes/api/public/field-report-requests.$id.ts": "sha256:a228dc0a8363d6828bdcce7168d1231e68696497009db70ad9a110b1b2761492",
+    "src/routes/api/public/field-report-requests.history.ts": "sha256:01eb98e05735c99a9798e3a8fc64ba1389821e4c16029c49078e2a3c7667c82e",
+    "src/routes/api/public/field-report-requests.ts": "sha256:c1b4ec90925bdd49242a5d36fc23b788af71a76fa8835a81ca834c2c1f17b6ff",
     "src/routes/api/public/field-reports.$id.catalog.ts": "sha256:96098e1a0d9ed7bca10a8e9a4708d96cbc321d067140137131d803e3461f0d6a",
     "src/routes/api/public/field-reports.$id.items.ts": "sha256:bfb6f001a189c50d6f34458be93a4ebb33052dac7ae88bff92d179524c864f3b",
     "src/routes/api/public/field-reports.$id.materials.ts": "sha256:74f59f1cd1419ae311acf34b97ff5bd17696f1646a4f02b0ca542bbe45550d85",

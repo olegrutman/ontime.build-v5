@@ -1966,6 +1966,19 @@ export function approveOrder(input: ApproveOrderInput): Promise<ApproveOrderOutp
   return api.post<ApproveOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/approve`, rest);
 }
 
+export interface AskFieldReportNowInput {
+  id: string;
+}
+export interface AskFieldReportNowOutput {
+  message: string;
+  sent: boolean;
+}
+/** Asks for today's Field Report now, for a request the caller's company set up. */
+export function askFieldReportNow(input: AskFieldReportNowInput): Promise<AskFieldReportNowOutput> {
+  const { id, ...rest } = input;
+  return api.post<AskFieldReportNowOutput>(`/api/public/field-report-requests/${encodeURIComponent(String(id))}/ask`, rest);
+}
+
 export interface BrowseFieldReportCatalogInput {
   id: string;
   supplierId: string;
@@ -3070,6 +3083,108 @@ export function deleteFieldReportDraft(input: DeleteFieldReportDraftInput): Prom
   return api.delete<DeleteFieldReportDraftOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface DeleteFieldReportRequestInput {
+  id: string;
+}
+export interface DeleteFieldReportRequestOutput {
+  sent: {
+    id: string;
+    direction: "sent" | "received" | "__unknown__";
+    company: string;
+    detail: string;
+    projectId: string;
+    project: string;
+    targetCompanyId: string;
+    kind: string;
+    kindLabel: string;
+    when: string;
+    channels: string[];
+    textsNotSetUp: boolean;
+    status: {
+      label: string;
+      tone: "green" | "amber" | "neutral" | "__unknown__";
+    };
+    enabled: boolean;
+    recipientUserId: string | null;
+    days: number[];
+    sendTime: string;
+    viaText: boolean;
+    viaEmail: boolean;
+    skipIfSubmitted: boolean;
+    followupTime: string | null;
+  }[];
+  received: {
+    id: string;
+    direction: "sent" | "received" | "__unknown__";
+    company: string;
+    detail: string;
+    projectId: string;
+    project: string;
+    targetCompanyId: string;
+    kind: string;
+    kindLabel: string;
+    when: string;
+    channels: string[];
+    textsNotSetUp: boolean;
+    status: {
+      label: string;
+      tone: "green" | "amber" | "neutral" | "__unknown__";
+    };
+    enabled: boolean;
+    recipientUserId: string | null;
+    days: number[];
+    sendTime: string;
+    viaText: boolean;
+    viaEmail: boolean;
+    skipIfSubmitted: boolean;
+    followupTime: string | null;
+  }[];
+  targets: {
+    projectId: string;
+    project: string;
+    companyId: string;
+    company: string;
+    leadName: string | null;
+    people: {
+      userId: string;
+      name: string;
+    }[];
+  }[];
+  uncovered: {
+    projectId: string;
+    project: string;
+    companyId: string;
+    company: string;
+  }[];
+  kinds: {
+    value: string;
+    label: string;
+  }[];
+  days: {
+    value: number;
+    short: string;
+    label: string;
+  }[];
+  hours: {
+    value: string;
+    label: string;
+  }[];
+  defaults: {
+    kind: string;
+    days: number[];
+    sendTime: string;
+    viaText: boolean;
+    viaEmail: boolean;
+    skipIfSubmitted: boolean;
+    followupTime: string | null;
+  };
+}
+/** Removes a request the caller's company set up. */
+export function deleteFieldReportRequest(input: DeleteFieldReportRequestInput): Promise<DeleteFieldReportRequestOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteFieldReportRequestOutput>(`/api/public/field-report-requests/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"sent":{"items":{"props":{"direction":{"enum":["sent","received"]},"status":{"props":{"tone":{"enum":["green","amber","neutral"]}}}}}},"received":{"items":{"props":{"direction":{"enum":["sent","received"]},"status":{"props":{"tone":{"enum":["green","amber","neutral"]}}}}}}}}) as DeleteFieldReportRequestOutput);
+}
+
 export interface DeleteInvoiceInput {
   id: string;
 }
@@ -3500,6 +3615,104 @@ export interface GetFieldReportOutput {
 export function getFieldReport(input: GetFieldReportInput): Promise<GetFieldReportOutput> {
   const { id, ...rest } = input;
   return api.get<GetFieldReportOutput>(`/api/public/field-reports/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetFieldReportRequestsOutput {
+  sent: {
+    id: string;
+    direction: "sent" | "received" | "__unknown__";
+    company: string;
+    detail: string;
+    projectId: string;
+    project: string;
+    targetCompanyId: string;
+    kind: string;
+    kindLabel: string;
+    when: string;
+    channels: string[];
+    textsNotSetUp: boolean;
+    status: {
+      label: string;
+      tone: "green" | "amber" | "neutral" | "__unknown__";
+    };
+    enabled: boolean;
+    recipientUserId: string | null;
+    days: number[];
+    sendTime: string;
+    viaText: boolean;
+    viaEmail: boolean;
+    skipIfSubmitted: boolean;
+    followupTime: string | null;
+  }[];
+  received: {
+    id: string;
+    direction: "sent" | "received" | "__unknown__";
+    company: string;
+    detail: string;
+    projectId: string;
+    project: string;
+    targetCompanyId: string;
+    kind: string;
+    kindLabel: string;
+    when: string;
+    channels: string[];
+    textsNotSetUp: boolean;
+    status: {
+      label: string;
+      tone: "green" | "amber" | "neutral" | "__unknown__";
+    };
+    enabled: boolean;
+    recipientUserId: string | null;
+    days: number[];
+    sendTime: string;
+    viaText: boolean;
+    viaEmail: boolean;
+    skipIfSubmitted: boolean;
+    followupTime: string | null;
+  }[];
+  targets: {
+    projectId: string;
+    project: string;
+    companyId: string;
+    company: string;
+    leadName: string | null;
+    people: {
+      userId: string;
+      name: string;
+    }[];
+  }[];
+  uncovered: {
+    projectId: string;
+    project: string;
+    companyId: string;
+    company: string;
+  }[];
+  kinds: {
+    value: string;
+    label: string;
+  }[];
+  days: {
+    value: number;
+    short: string;
+    label: string;
+  }[];
+  hours: {
+    value: string;
+    label: string;
+  }[];
+  defaults: {
+    kind: string;
+    days: number[];
+    sendTime: string;
+    viaText: boolean;
+    viaEmail: boolean;
+    skipIfSubmitted: boolean;
+    followupTime: string | null;
+  };
+}
+/** A company's Field Report request setup: what it asks the companies it hired and what is asked of it. */
+export function getFieldReportRequests(): Promise<GetFieldReportRequestsOutput> {
+  return api.get<GetFieldReportRequestsOutput>(`/api/public/field-report-requests`).then((data) => _knownEnums(data, {"props":{"sent":{"items":{"props":{"direction":{"enum":["sent","received"]},"status":{"props":{"tone":{"enum":["green","amber","neutral"]}}}}}},"received":{"items":{"props":{"direction":{"enum":["sent","received"]},"status":{"props":{"tone":{"enum":["green","amber","neutral"]}}}}}}}}) as GetFieldReportRequestsOutput);
 }
 
 export interface GetFieldReportVoiceNoteInput {
@@ -5569,6 +5782,20 @@ export interface ListAlertsOutput {
 /** The signed-in person's unread alerts, newest first (the website's bell). */
 export function listAlerts(): Promise<ListAlertsOutput> {
   return api.get<ListAlertsOutput>(`/api/public/alerts`);
+}
+
+export interface ListFieldReportRequestHistoryOutput {
+  rows: {
+    id: string;
+    company: string;
+    project: string;
+    text: string;
+    sentAt: string;
+  }[];
+}
+/** Field Report requests the caller's company sent or received. */
+export function listFieldReportRequestHistory(): Promise<ListFieldReportRequestHistoryOutput> {
+  return api.get<ListFieldReportRequestHistoryOutput>(`/api/public/field-report-requests/history`);
 }
 
 export interface ListInvoicesInput {
@@ -8529,6 +8756,122 @@ export function saveBulkOrderInvoices(input: SaveBulkOrderInvoicesInput): Promis
   return api.post<SaveBulkOrderInvoicesOutput>(`/api/public/projects/${encodeURIComponent(String(id))}/bulk-invoices`, rest);
 }
 
+export interface SaveFieldReportRequestInput {
+  id: string | null;
+  projectId: string;
+  targetCompanyId: string;
+  recipientUserId: string | null;
+  kind: "daily_report" | "progress_photos" | "material_needs";
+  /**
+   * @minItems 1
+   * @maxItems 7
+   */
+  days: number[];
+  sendTime: string;
+  viaText: boolean;
+  viaEmail: boolean;
+  skipIfSubmitted: boolean;
+  followupTime: string | null;
+  enabled: boolean;
+}
+export interface SaveFieldReportRequestOutput {
+  sent: {
+    id: string;
+    direction: "sent" | "received" | "__unknown__";
+    company: string;
+    detail: string;
+    projectId: string;
+    project: string;
+    targetCompanyId: string;
+    kind: string;
+    kindLabel: string;
+    when: string;
+    channels: string[];
+    textsNotSetUp: boolean;
+    status: {
+      label: string;
+      tone: "green" | "amber" | "neutral" | "__unknown__";
+    };
+    enabled: boolean;
+    recipientUserId: string | null;
+    days: number[];
+    sendTime: string;
+    viaText: boolean;
+    viaEmail: boolean;
+    skipIfSubmitted: boolean;
+    followupTime: string | null;
+  }[];
+  received: {
+    id: string;
+    direction: "sent" | "received" | "__unknown__";
+    company: string;
+    detail: string;
+    projectId: string;
+    project: string;
+    targetCompanyId: string;
+    kind: string;
+    kindLabel: string;
+    when: string;
+    channels: string[];
+    textsNotSetUp: boolean;
+    status: {
+      label: string;
+      tone: "green" | "amber" | "neutral" | "__unknown__";
+    };
+    enabled: boolean;
+    recipientUserId: string | null;
+    days: number[];
+    sendTime: string;
+    viaText: boolean;
+    viaEmail: boolean;
+    skipIfSubmitted: boolean;
+    followupTime: string | null;
+  }[];
+  targets: {
+    projectId: string;
+    project: string;
+    companyId: string;
+    company: string;
+    leadName: string | null;
+    people: {
+      userId: string;
+      name: string;
+    }[];
+  }[];
+  uncovered: {
+    projectId: string;
+    project: string;
+    companyId: string;
+    company: string;
+  }[];
+  kinds: {
+    value: string;
+    label: string;
+  }[];
+  days: {
+    value: number;
+    short: string;
+    label: string;
+  }[];
+  hours: {
+    value: string;
+    label: string;
+  }[];
+  defaults: {
+    kind: string;
+    days: number[];
+    sendTime: string;
+    viaText: boolean;
+    viaEmail: boolean;
+    skipIfSubmitted: boolean;
+    followupTime: string | null;
+  };
+}
+/** Creates or changes one request to a company the caller's company hired. */
+export function saveFieldReportRequest(input: SaveFieldReportRequestInput): Promise<SaveFieldReportRequestOutput> {
+  return api.post<SaveFieldReportRequestOutput>(`/api/public/field-report-requests`, input).then((data) => _knownEnums(data, {"props":{"sent":{"items":{"props":{"direction":{"enum":["sent","received"]},"status":{"props":{"tone":{"enum":["green","amber","neutral"]}}}}}},"received":{"items":{"props":{"direction":{"enum":["sent","received"]},"status":{"props":{"tone":{"enum":["green","amber","neutral"]}}}}}}}}) as SaveFieldReportRequestOutput);
+}
+
 export interface SaveFieldReportTextInput {
   id: string;
   text: string;
@@ -9450,6 +9793,109 @@ export interface SendOrderOutput {
 export function sendOrder(input: SendOrderInput): Promise<SendOrderOutput> {
   const { id, ...rest } = input;
   return api.post<SendOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/send`, rest);
+}
+
+export interface SetFieldReportRequestEnabledInput {
+  id: string;
+  enabled: boolean;
+}
+export interface SetFieldReportRequestEnabledOutput {
+  sent: {
+    id: string;
+    direction: "sent" | "received" | "__unknown__";
+    company: string;
+    detail: string;
+    projectId: string;
+    project: string;
+    targetCompanyId: string;
+    kind: string;
+    kindLabel: string;
+    when: string;
+    channels: string[];
+    textsNotSetUp: boolean;
+    status: {
+      label: string;
+      tone: "green" | "amber" | "neutral" | "__unknown__";
+    };
+    enabled: boolean;
+    recipientUserId: string | null;
+    days: number[];
+    sendTime: string;
+    viaText: boolean;
+    viaEmail: boolean;
+    skipIfSubmitted: boolean;
+    followupTime: string | null;
+  }[];
+  received: {
+    id: string;
+    direction: "sent" | "received" | "__unknown__";
+    company: string;
+    detail: string;
+    projectId: string;
+    project: string;
+    targetCompanyId: string;
+    kind: string;
+    kindLabel: string;
+    when: string;
+    channels: string[];
+    textsNotSetUp: boolean;
+    status: {
+      label: string;
+      tone: "green" | "amber" | "neutral" | "__unknown__";
+    };
+    enabled: boolean;
+    recipientUserId: string | null;
+    days: number[];
+    sendTime: string;
+    viaText: boolean;
+    viaEmail: boolean;
+    skipIfSubmitted: boolean;
+    followupTime: string | null;
+  }[];
+  targets: {
+    projectId: string;
+    project: string;
+    companyId: string;
+    company: string;
+    leadName: string | null;
+    people: {
+      userId: string;
+      name: string;
+    }[];
+  }[];
+  uncovered: {
+    projectId: string;
+    project: string;
+    companyId: string;
+    company: string;
+  }[];
+  kinds: {
+    value: string;
+    label: string;
+  }[];
+  days: {
+    value: number;
+    short: string;
+    label: string;
+  }[];
+  hours: {
+    value: string;
+    label: string;
+  }[];
+  defaults: {
+    kind: string;
+    days: number[];
+    sendTime: string;
+    viaText: boolean;
+    viaEmail: boolean;
+    skipIfSubmitted: boolean;
+    followupTime: string | null;
+  };
+}
+/** Turns a request on or pauses it. */
+export function setFieldReportRequestEnabled(input: SetFieldReportRequestEnabledInput): Promise<SetFieldReportRequestEnabledOutput> {
+  const { id, ...rest } = input;
+  return api.post<SetFieldReportRequestEnabledOutput>(`/api/public/field-report-requests/${encodeURIComponent(String(id))}/enabled`, rest).then((data) => _knownEnums(data, {"props":{"sent":{"items":{"props":{"direction":{"enum":["sent","received"]},"status":{"props":{"tone":{"enum":["green","amber","neutral"]}}}}}},"received":{"items":{"props":{"direction":{"enum":["sent","received"]},"status":{"props":{"tone":{"enum":["green","amber","neutral"]}}}}}}}}) as SetFieldReportRequestEnabledOutput);
 }
 
 export interface SetOrderItemCompletionInput {

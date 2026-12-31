@@ -12,6 +12,7 @@ import { useLoad } from "@/lib/use-load";
 
 const PAGES = [
   { key: "reports", title: "Reports", detail: "Yearly and project reports, billed or cash" },
+  { key: "requests", title: "Field Report requests", detail: "What you ask the companies you hired, and when" },
   { key: "reminders", title: "Reminders", detail: "Your own follow-ups and due dates" },
   { key: "team", title: "My Team", detail: "People in your company and what they can see" },
   { key: "partners", title: "Partners", detail: "Companies you work with" },
@@ -44,9 +45,9 @@ export function MoreScreen() {
               <ListRow
                 title={page.title}
                 detail={page.detail}
-                opens={page.key === "reports" ? "screen" : "website"}
+                opens={page.key === "reports" || page.key === "requests" ? "screen" : "website"}
                 label={page.title}
-                onPress={() => (page.key === "reports" ? router.push("/reports") : void WebBrowser.openBrowserAsync(links[page.key]))}
+                onPress={() => (page.key === "reports" ? router.push("/reports") : page.key === "requests" ? router.push("/field-report-requests") : void WebBrowser.openBrowserAsync(links[page.key]))}
               />
             </View>
           ))
