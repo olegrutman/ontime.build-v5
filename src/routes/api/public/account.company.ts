@@ -20,6 +20,7 @@ export const Route = createFileRoute("/api/public/account/company")({
         handler: async ({ input, supabase, userId, request }) => {
           const company = await myCompany(supabase, userId);
           if (!company) throw apiError(404, "You aren't part of a company yet.");
+          if (!company.canManage) throw apiError(403, "You do not have permission to update this company.");
           if (input.trade !== null && !TRADES.some((trade) => trade === input.trade)) throw apiError(409, "Choose a trade from the list.");
           const active = await supabase.rpc("user_has_active_projects", { _user_id: userId });
           if (active.error) throw active.error;

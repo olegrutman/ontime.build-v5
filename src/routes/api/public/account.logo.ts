@@ -18,6 +18,7 @@ export const Route = createFileRoute("/api/public/account/logo")({
         handler: async ({ input, supabase, userId, request }) => {
           const company = await myCompany(supabase, userId);
           if (!company) throw apiError(404, "You aren't part of a company yet.");
+          if (!company.canManage) throw apiError(403, "You do not have permission to change this company's logo.");
           const orgId = company.org.id;
           // One logo per company: whatever was there goes first, as on the website.
           const old = await supabase.storage.from("org-logos").list(orgId);

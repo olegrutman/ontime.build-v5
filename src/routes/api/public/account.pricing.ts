@@ -18,6 +18,7 @@ export const Route = createFileRoute("/api/public/account/pricing")({
         handler: async ({ input, supabase, userId, request }) => {
           const company = await myCompany(supabase, userId);
           if (!company) throw apiError(404, "You aren't part of a company yet.");
+          if (!company.canManage) throw apiError(403, "You do not have permission to change these defaults.");
           if (company.org.type === "GC") throw apiError(409, "A General Contractor has no pricing defaults.");
           const values = {
             default_hourly_rate: input.hourlyRate,
