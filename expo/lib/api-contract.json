@@ -16615,6 +16615,121 @@
       }
     },
     {
+      "name": "createReminder",
+      "method": "POST",
+      "path": "/api/public/reminders",
+      "file": "src/routes/api/public/reminders.ts",
+      "summary": "Adds a reminder for the caller, optionally tied to a project.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          },
+          "projectId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "dueAt",
+          "projectId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "reminders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "dueAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "project": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "dueAt",
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "canAdd": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reminders",
+          "projects",
+          "canAdd"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createReturn",
       "method": "POST",
       "path": "/api/public/projects/$id/returns",
@@ -36411,6 +36526,89 @@
         },
         "required": [
           "projects"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listReminders",
+      "method": "GET",
+      "path": "/api/public/reminders",
+      "file": "src/routes/api/public/reminders.ts",
+      "summary": "The caller's own open reminders.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "reminders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "dueAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "project": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "dueAt",
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "canAdd": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reminders",
+          "projects",
+          "canAdd"
         ],
         "additionalProperties": false
       }
@@ -63377,6 +63575,106 @@
       }
     },
     {
+      "name": "setReminderCompleted",
+      "method": "POST",
+      "path": "/api/public/reminders/$id/completed",
+      "file": "src/routes/api/public/reminders.$id.completed.ts",
+      "summary": "Ticks one of the caller's reminders off, or puts it back.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "completed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "completed"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "reminders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "dueAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "project": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "dueAt",
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "canAdd": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reminders",
+          "projects",
+          "canAdd"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "sortFieldReport",
       "method": "POST",
       "path": "/api/public/field-reports/$id/sort",
@@ -73751,6 +74049,7 @@
     "src/lib/api-schemas/purchase-order-create.ts": "sha256:30fb9c7514743fd2496132ed55cb312d01a1a0e7ddcc4199906443525d5dd50a",
     "src/lib/api-schemas/purchase-order-extras.ts": "sha256:7799f4d2379510c2d2e65788a54bd3b36ada3d372dad4b0242e1f642ac90db3e",
     "src/lib/api-schemas/purchase-orders.ts": "sha256:a20c26c4c8694c712a7f062fc13e7fffb5f3aeb3177dc50be1c9a03447215b78",
+    "src/lib/api-schemas/reminders.ts": "sha256:f745b3d64cd9cac98270f4fbf4a9e4d9c2eb475d409e6e22199cb170f0ac3fc4",
     "src/lib/api-schemas/reports.ts": "sha256:17dcbc8fdbca093dd79c02730d6d9e5af593f1043ab778eb56c3a2117680dfe5",
     "src/lib/api-schemas/returns.ts": "sha256:c4b546c583c064a31552a266b16a66c4090e7bd504a9047f797fecdab2c6c221",
     "src/lib/api-schemas/rfis.ts": "sha256:c545b00b1e8ddb1487f57ed82d118f33a209b768e417f7821f3b6731162de8d2",
@@ -73858,6 +74157,7 @@
     "src/lib/phone-project.server.ts": "sha256:1cd090eadbcef989081240ab5a8bec8138486a28dadbd809c8e9e7791ee81d45",
     "src/lib/phone-proposals.server.ts": "sha256:fb9af67a73a292aa759aa2f73b25e66703833743f04cf58ee9bad7c4b703d321",
     "src/lib/phone-purchase-orders.server.ts": "sha256:be78bfa6ce650ec6f183d33619d8cf51a1ef86d565d98073cc1d59b95420d840",
+    "src/lib/phone-reminders.server.ts": "sha256:b6623d666be3208d69e30f943c9fadd383b4dac425d9a51d8cf68154a3f501a4",
     "src/lib/phone-reports.server.ts": "sha256:d8521ce363b426fafc53cc14622687415e939cd8a2d6bc3c7fd60ba4a5e1eaa2",
     "src/lib/phone-returns.server.ts": "sha256:f146f9ef6ce0023df4259e6025e75251e7e62bc08bc66406769844ca5c138d92",
     "src/lib/phone-rfis.server.ts": "sha256:141a34d9ada3cae51ea91cc53bdd0767d02994d6b150540d63edb87d85d4abc6",
@@ -73999,6 +74299,8 @@
     "src/routes/api/public/purchase-orders.$id.pdf.ts": "sha256:447a8a3f4cf0f97e391e59f38173b10a2911a5c49edae7421cf45a5befe5075b",
     "src/routes/api/public/purchase-orders.$id.pricing.ts": "sha256:00a40daf61ab24b111461fef60a7cff152db8befbf5ae6b239ea5be4926f928a",
     "src/routes/api/public/purchase-orders.$id.ts": "sha256:a7ab7fcec03a0cd1009b980177d5974af08c397341e63e0b7f23574229f74373",
+    "src/routes/api/public/reminders.$id.completed.ts": "sha256:7439a1129f70fdeb9499bce186e015137ad929ab8b57d31c49f229f7069dbf9d",
+    "src/routes/api/public/reminders.ts": "sha256:f9e82e4cd19e87f018f55673b9932c90165c434f899f236be7de22f852c1bd3f",
     "src/routes/api/public/reports.finishing-costs.ts": "sha256:94cf4a42ee03c8b11b6ded56242783758f82fb6faa862de83303f784e8882fd6",
     "src/routes/api/public/reports.ts": "sha256:5dceac4dc748219bd141e0c5d3ab72c9195b84e33df864e2b3c6bc6f2a563eb0",
     "src/routes/api/public/returns.$id.action.ts": "sha256:a2c7f44aab7db38ccabe22e303d3eb85b09cc7c667db3c821c8549592deee183",

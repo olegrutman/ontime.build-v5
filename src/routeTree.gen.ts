@@ -57,6 +57,7 @@ import { Route as ApiPublicInvoicesRouteImport } from './routes/api/public/invoi
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicPartnersRouteImport } from './routes/api/public/partners'
 import { Route as ApiPublicProjectsRouteImport } from './routes/api/public/projects'
+import { Route as ApiPublicRemindersRouteImport } from './routes/api/public/reminders'
 import { Route as ApiPublicReportsRouteImport } from './routes/api/public/reports'
 import { Route as ApiPublicTodayRouteImport } from './routes/api/public/today'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
@@ -179,6 +180,7 @@ import { Route as ApiPublicPurchaseOrdersIdEmailRouteImport } from './routes/api
 import { Route as ApiPublicPurchaseOrdersIdInvoiceRouteImport } from './routes/api/public/purchase-orders.$id.invoice'
 import { Route as ApiPublicPurchaseOrdersIdPdfRouteImport } from './routes/api/public/purchase-orders.$id.pdf'
 import { Route as ApiPublicPurchaseOrdersIdPricingRouteImport } from './routes/api/public/purchase-orders.$id.pricing'
+import { Route as ApiPublicRemindersIdCompletedRouteImport } from './routes/api/public/reminders.$id.completed'
 import { Route as ApiPublicReturnsIdActionRouteImport } from './routes/api/public/returns.$id.action'
 import { Route as ApiPublicReturnsIdPriceRouteImport } from './routes/api/public/returns.$id.price'
 import { Route as ApiPublicReturnsIdReviewRouteImport } from './routes/api/public/returns.$id.review'
@@ -436,6 +438,11 @@ const ApiPublicPartnersRoute = ApiPublicPartnersRouteImport.update({
 const ApiPublicProjectsRoute = ApiPublicProjectsRouteImport.update({
   id: '/api/public/projects',
   path: '/api/public/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRemindersRoute = ApiPublicRemindersRouteImport.update({
+  id: '/api/public/reminders',
+  path: '/api/public/reminders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicReportsRoute = ApiPublicReportsRouteImport.update({
@@ -1125,6 +1132,12 @@ const ApiPublicPurchaseOrdersIdPricingRoute =
     path: '/pricing',
     getParentRoute: () => ApiPublicPurchaseOrdersIdRoute,
   } as any)
+const ApiPublicRemindersIdCompletedRoute =
+  ApiPublicRemindersIdCompletedRouteImport.update({
+    id: '/$id/completed',
+    path: '/$id/completed',
+    getParentRoute: () => ApiPublicRemindersRoute,
+  } as any)
 const ApiPublicReturnsIdActionRoute =
   ApiPublicReturnsIdActionRouteImport.update({
     id: '/action',
@@ -1273,6 +1286,7 @@ export interface FileRoutesByFullPath {
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/partners': typeof ApiPublicPartnersRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
+  '/api/public/reminders': typeof ApiPublicRemindersRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -1395,6 +1409,7 @@ export interface FileRoutesByFullPath {
   '/api/public/purchase-orders/$id/invoice': typeof ApiPublicPurchaseOrdersIdInvoiceRoute
   '/api/public/purchase-orders/$id/pdf': typeof ApiPublicPurchaseOrdersIdPdfRoute
   '/api/public/purchase-orders/$id/pricing': typeof ApiPublicPurchaseOrdersIdPricingRoute
+  '/api/public/reminders/$id/completed': typeof ApiPublicRemindersIdCompletedRoute
   '/api/public/returns/$id/action': typeof ApiPublicReturnsIdActionRoute
   '/api/public/returns/$id/price': typeof ApiPublicReturnsIdPriceRoute
   '/api/public/returns/$id/review': typeof ApiPublicReturnsIdReviewRoute
@@ -1462,6 +1477,7 @@ export interface FileRoutesByTo {
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/partners': typeof ApiPublicPartnersRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
+  '/api/public/reminders': typeof ApiPublicRemindersRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -1584,6 +1600,7 @@ export interface FileRoutesByTo {
   '/api/public/purchase-orders/$id/invoice': typeof ApiPublicPurchaseOrdersIdInvoiceRoute
   '/api/public/purchase-orders/$id/pdf': typeof ApiPublicPurchaseOrdersIdPdfRoute
   '/api/public/purchase-orders/$id/pricing': typeof ApiPublicPurchaseOrdersIdPricingRoute
+  '/api/public/reminders/$id/completed': typeof ApiPublicRemindersIdCompletedRoute
   '/api/public/returns/$id/action': typeof ApiPublicReturnsIdActionRoute
   '/api/public/returns/$id/price': typeof ApiPublicReturnsIdPriceRoute
   '/api/public/returns/$id/review': typeof ApiPublicReturnsIdReviewRoute
@@ -1652,6 +1669,7 @@ export interface FileRoutesById {
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/partners': typeof ApiPublicPartnersRoute
   '/api/public/projects': typeof ApiPublicProjectsRouteWithChildren
+  '/api/public/reminders': typeof ApiPublicRemindersRouteWithChildren
   '/api/public/reports': typeof ApiPublicReportsRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -1774,6 +1792,7 @@ export interface FileRoutesById {
   '/api/public/purchase-orders/$id/invoice': typeof ApiPublicPurchaseOrdersIdInvoiceRoute
   '/api/public/purchase-orders/$id/pdf': typeof ApiPublicPurchaseOrdersIdPdfRoute
   '/api/public/purchase-orders/$id/pricing': typeof ApiPublicPurchaseOrdersIdPricingRoute
+  '/api/public/reminders/$id/completed': typeof ApiPublicRemindersIdCompletedRoute
   '/api/public/returns/$id/action': typeof ApiPublicReturnsIdActionRoute
   '/api/public/returns/$id/price': typeof ApiPublicReturnsIdPriceRoute
   '/api/public/returns/$id/review': typeof ApiPublicReturnsIdReviewRoute
@@ -1843,6 +1862,7 @@ export interface FileRouteTypes {
     | '/api/public/me'
     | '/api/public/partners'
     | '/api/public/projects'
+    | '/api/public/reminders'
     | '/api/public/reports'
     | '/api/public/today'
     | '/api/public/version'
@@ -1965,6 +1985,7 @@ export interface FileRouteTypes {
     | '/api/public/purchase-orders/$id/invoice'
     | '/api/public/purchase-orders/$id/pdf'
     | '/api/public/purchase-orders/$id/pricing'
+    | '/api/public/reminders/$id/completed'
     | '/api/public/returns/$id/action'
     | '/api/public/returns/$id/price'
     | '/api/public/returns/$id/review'
@@ -2032,6 +2053,7 @@ export interface FileRouteTypes {
     | '/api/public/me'
     | '/api/public/partners'
     | '/api/public/projects'
+    | '/api/public/reminders'
     | '/api/public/reports'
     | '/api/public/today'
     | '/api/public/version'
@@ -2154,6 +2176,7 @@ export interface FileRouteTypes {
     | '/api/public/purchase-orders/$id/invoice'
     | '/api/public/purchase-orders/$id/pdf'
     | '/api/public/purchase-orders/$id/pricing'
+    | '/api/public/reminders/$id/completed'
     | '/api/public/returns/$id/action'
     | '/api/public/returns/$id/price'
     | '/api/public/returns/$id/review'
@@ -2221,6 +2244,7 @@ export interface FileRouteTypes {
     | '/api/public/me'
     | '/api/public/partners'
     | '/api/public/projects'
+    | '/api/public/reminders'
     | '/api/public/reports'
     | '/api/public/today'
     | '/api/public/version'
@@ -2343,6 +2367,7 @@ export interface FileRouteTypes {
     | '/api/public/purchase-orders/$id/invoice'
     | '/api/public/purchase-orders/$id/pdf'
     | '/api/public/purchase-orders/$id/pricing'
+    | '/api/public/reminders/$id/completed'
     | '/api/public/returns/$id/action'
     | '/api/public/returns/$id/price'
     | '/api/public/returns/$id/review'
@@ -2411,6 +2436,7 @@ export interface RootRouteChildren {
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicPartnersRoute: typeof ApiPublicPartnersRoute
   ApiPublicProjectsRoute: typeof ApiPublicProjectsRouteWithChildren
+  ApiPublicRemindersRoute: typeof ApiPublicRemindersRouteWithChildren
   ApiPublicReportsRoute: typeof ApiPublicReportsRouteWithChildren
   ApiPublicTodayRoute: typeof ApiPublicTodayRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -2798,6 +2824,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/projects'
       fullPath: '/api/public/projects'
       preLoaderRoute: typeof ApiPublicProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/reminders': {
+      id: '/api/public/reminders'
+      path: '/api/public/reminders'
+      fullPath: '/api/public/reminders'
+      preLoaderRoute: typeof ApiPublicRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/reports': {
@@ -3654,6 +3687,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPurchaseOrdersIdPricingRouteImport
       parentRoute: typeof ApiPublicPurchaseOrdersIdRoute
     }
+    '/api/public/reminders/$id/completed': {
+      id: '/api/public/reminders/$id/completed'
+      path: '/$id/completed'
+      fullPath: '/api/public/reminders/$id/completed'
+      preLoaderRoute: typeof ApiPublicRemindersIdCompletedRouteImport
+      parentRoute: typeof ApiPublicRemindersRoute
+    }
     '/api/public/returns/$id/action': {
       id: '/api/public/returns/$id/action'
       path: '/action'
@@ -3990,6 +4030,17 @@ const ApiPublicProjectsRouteChildren: ApiPublicProjectsRouteChildren = {
 const ApiPublicProjectsRouteWithChildren =
   ApiPublicProjectsRoute._addFileChildren(ApiPublicProjectsRouteChildren)
 
+interface ApiPublicRemindersRouteChildren {
+  ApiPublicRemindersIdCompletedRoute: typeof ApiPublicRemindersIdCompletedRoute
+}
+
+const ApiPublicRemindersRouteChildren: ApiPublicRemindersRouteChildren = {
+  ApiPublicRemindersIdCompletedRoute: ApiPublicRemindersIdCompletedRoute,
+}
+
+const ApiPublicRemindersRouteWithChildren =
+  ApiPublicRemindersRoute._addFileChildren(ApiPublicRemindersRouteChildren)
+
 interface ApiPublicReportsRouteChildren {
   ApiPublicReportsFinishingCostsRoute: typeof ApiPublicReportsFinishingCostsRoute
 }
@@ -4276,6 +4327,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicPartnersRoute: ApiPublicPartnersRoute,
   ApiPublicProjectsRoute: ApiPublicProjectsRouteWithChildren,
+  ApiPublicRemindersRoute: ApiPublicRemindersRouteWithChildren,
   ApiPublicReportsRoute: ApiPublicReportsRouteWithChildren,
   ApiPublicTodayRoute: ApiPublicTodayRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,

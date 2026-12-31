@@ -2814,6 +2814,29 @@ export function createPurchaseOrderInvoice(input: CreatePurchaseOrderInvoiceInpu
   return api.post<CreatePurchaseOrderInvoiceOutput>(`/api/public/purchase-orders/${encodeURIComponent(String(id))}/invoice`, rest);
 }
 
+export interface CreateReminderInput {
+  title: string;
+  dueAt: string;
+  projectId: string | null;
+}
+export interface CreateReminderOutput {
+  reminders: {
+    id: string;
+    title: string;
+    dueAt: string;
+    project: string | null;
+  }[];
+  projects: {
+    id: string;
+    name: string;
+  }[];
+  canAdd: boolean;
+}
+/** Adds a reminder for the caller, optionally tied to a project. */
+export function createReminder(input: CreateReminderInput): Promise<CreateReminderOutput> {
+  return api.post<CreateReminderOutput>(`/api/public/reminders`, input);
+}
+
 export interface CreateReturnInput {
   id: string;
   supplierId: string;
@@ -6425,6 +6448,24 @@ export interface ListProjectsOutput {
 /** The projects the signed-in person's companies own or have joined, running jobs first. */
 export function listProjects(): Promise<ListProjectsOutput> {
   return api.get<ListProjectsOutput>(`/api/public/projects`).then((data) => _knownEnums(data, {"props":{"projects":{"items":{"props":{"money":{"anyOf":{"object":{"props":{"health":{"enum":["green","amber","red","neutral"]}}}}},"nextAction":{"anyOf":{"object":{"props":{"tone":{"enum":["urgent","normal","neutral"]},"opens":{"enum":["order","invoice","project"]}}}}}}}}}}) as ListProjectsOutput);
+}
+
+export interface ListRemindersOutput {
+  reminders: {
+    id: string;
+    title: string;
+    dueAt: string;
+    project: string | null;
+  }[];
+  projects: {
+    id: string;
+    name: string;
+  }[];
+  canAdd: boolean;
+}
+/** The caller's own open reminders. */
+export function listReminders(): Promise<ListRemindersOutput> {
+  return api.get<ListRemindersOutput>(`/api/public/reminders`);
 }
 
 export interface MarkAlertReadInput {
@@ -10865,6 +10906,29 @@ export interface SetProposalStatusOutput {
 export function setProposalStatus(input: SetProposalStatusInput): Promise<SetProposalStatusOutput> {
   const { id, ...rest } = input;
   return api.post<SetProposalStatusOutput>(`/api/public/proposals/${encodeURIComponent(String(id))}/status`, rest);
+}
+
+export interface SetReminderCompletedInput {
+  id: string;
+  completed: boolean;
+}
+export interface SetReminderCompletedOutput {
+  reminders: {
+    id: string;
+    title: string;
+    dueAt: string;
+    project: string | null;
+  }[];
+  projects: {
+    id: string;
+    name: string;
+  }[];
+  canAdd: boolean;
+}
+/** Ticks one of the caller's reminders off, or puts it back. */
+export function setReminderCompleted(input: SetReminderCompletedInput): Promise<SetReminderCompletedOutput> {
+  const { id, ...rest } = input;
+  return api.post<SetReminderCompletedOutput>(`/api/public/reminders/${encodeURIComponent(String(id))}/completed`, rest);
 }
 
 export interface SortFieldReportInput {
