@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Choice } from "@/components/choice";
 import { Toggle } from "@/components/native";
-import { Pill } from "@/components/pill";
+import { InvoicePaper } from "@/components/invoice-paper";
 import { LoadFailed, RowSeparator, SectionTitle } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -29,8 +29,6 @@ import {
 import { success } from "@/lib/haptics";
 import { invoicesVersion, markInvoicesStale } from "@/lib/invoice-create";
 import {
-  dayLabel,
-  invoiceStatus,
   lineRejections,
   localDay,
   parsePaymentDate,
@@ -39,7 +37,6 @@ import {
   rejectedAmount,
 } from "@/lib/invoice-review";
 import { readable } from "@/lib/layout";
-import { invoiceTimeline, unpaidAge } from "@/lib/pipeline";
 import { decisionFailure } from "@/lib/order-failure";
 import { formatMoney } from "@/lib/order-review";
 import { space, useThemeColors } from "@/lib/theme";
@@ -217,7 +214,6 @@ export function InvoiceScreen({ id }: { id: string }) {
   };
 
   const actions = invoice?.actions;
-  const late = invoice ? unpaidAge(invoice) : null;
   const waitingOnMe = !!actions && (actions.canApprove || actions.canRecordSent || (actions.canConfirmReceived && invoice?.paymentSent != null));
   const revise = () => {
     if (!invoice || saving) return;
@@ -257,24 +253,6 @@ export function InvoiceScreen({ id }: { id: string }) {
     voiding: "Void invoice",
   };
 
-  const period = invoice ? [dayLabel(invoice.periodStart), dayLabel(invoice.periodEnd)].filter(Boolean).join(" to ") : "";
-  const facts = invoice
-    ? [
-        { label: "Status", value: invoiceStatus(invoice.status, invoice.paymentSent != null) },
-        ...(invoice.fromCompany ? [{ label: "From", value: invoice.fromCompany }] : []),
-        ...(invoice.toCompany ? [{ label: "To", value: invoice.toCompany }] : []),
-        ...(period ? [{ label: "Period", value: period }] : []),
-        ...(invoice.submittedAt ? [{ label: "Sent", value: dayLabel(invoice.submittedAt) ?? "" }] : []),
-      ]
-    : [];
-  const totals = invoice
-    ? [
-        ...(invoice.subtotal != null && invoice.subtotal !== invoice.total ? [{ label: "Subtotal", value: formatMoney(invoice.subtotal) }] : []),
-        ...(invoice.retainage ? [{ label: "Retainage held", value: formatMoney(invoice.retainage) }] : []),
-        { label: "Total", value: amount },
-      ]
-    : [];
-
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <Stack.Screen
@@ -288,7 +266,7 @@ export function InvoiceScreen({ id }: { id: string }) {
         }}
       />
       <ScrollView
-        className="flex-1 bg-background"
+        className={invoice && !paying && !choosingLines ? "flex-1 bg-secondary dark:bg-background" : "flex-1 bg-background"}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           paying || choosingLines ? undefined : (
@@ -443,40 +421,15 @@ export function InvoiceScreen({ id }: { id: string }) {
               {load.state === "failed" ? (
                 <LoadFailed message={load.message} onRetry={load.canRetry ? () => void refresh("first") : undefined} />
               ) : null}
-              {invoice ? (
-                <View>
-                  <View className="flex-row items-center justify-between gap-stack">
-                    <Text className="font-mono text-[14px] leading-[20px] text-muted-foreground" style={moneyStyle}>
-                      {invoice.number}
-                    </Text>
-                    <Pill tone={late ? (late.late ? "red" : "amber") : invoice.status === "PAID" ? "green" : waitingOnMe ? "amber" : "neutral"}>
-                      {late ? late.label : waitingOnMe ? "Waiting on you" : invoiceStatus(invoice.status, invoice.paymentSent != null)}
-                    </Pill>
-                  </View>
-                  <Text accessibilityRole="header" className="mt-stack font-heading-heavy text-[28px] uppercase leading-[32px]">
-                    {invoice.sentByMe ? (invoice.toCompany ?? "Invoice") : (invoice.fromCompany ?? "Invoice")}
-                  </Text>
-                  <Text className="mt-stack font-mono text-[38px] leading-[46px]" style={moneyStyle} numberOfLines={1} adjustsFontSizeToFit>
-                    {amount}
-                  </Text>
-                  <Text className="mt-inline text-[14px] leading-[19px] text-muted-foreground">
-                    {[invoice.periodStart && invoice.periodEnd ? `${dayLabel(invoice.periodStart)} – ${dayLabel(invoice.periodEnd)}` : null, invoice.projectName].filter(Boolean).join(" · ")}
-                  </Text>
-                  {invoice.status === "APPROVED" && invoice.paymentSent ? (
-                    <Text className="mt-inset">
-                      {payer} recorded a payment sent: {paymentLine(invoice.paymentSent)}.
-                      {invoice.paymentSent.note ? ` ${invoice.paymentSent.note}.` : ""} The invoice stays unpaid until {sender} confirms it was received.
-                    </Text>
-                  ) : null}
-                  {invoice.paymentReceived ? (
-                    <Text className="mt-inset">
-                      {sender} confirmed payment received: {paymentLine(invoice.paymentReceived)}.
-                    </Text>
-                  ) : null}
-                </View>
-              ) : null}
             </View>
 
+            {invoice ? <InvoicePaper invoice={invoice} waitingOnMe={waitingOnMe} /> : null}
+            {invoice && invoice.status === "APPROVED" && invoice.paymentSent ? (
+              <Text className="px-margin pt-inset">
+                {payer} recorded a payment sent: {paymentLine(invoice.paymentSent)}.
+                {invoice.paymentSent.note ? ` ${invoice.paymentSent.note}.` : ""} The invoice stays unpaid until {sender} confirms it was received.
+              </Text>
+            ) : null}
             {invoice?.rejectionReason ? (
               <View>
                 <SectionTitle>Why it was rejected</SectionTitle>
@@ -490,85 +443,6 @@ export function InvoiceScreen({ id }: { id: string }) {
               </View>
             ) : null}
 
-            {invoice ? (
-              <View>
-                <SectionTitle>Where it stands</SectionTitle>
-                <View className="px-margin">
-                  {invoiceTimeline(invoice).map((item, index, all) => (
-                    <View key={item.label} className="flex-row gap-item" accessible accessibilityLabel={[item.label, item.detail, item.state === "done" ? "done" : item.state === "waiting" ? "waiting" : "not yet"].filter(Boolean).join(", ")}>
-                      <View className="w-[14px] items-center">
-                        <View
-                          className={
-                            item.state === "done"
-                              ? "mt-[4px] h-[12px] w-[12px] rounded-full bg-brand dark:bg-foreground"
-                              : item.state === "waiting"
-                                ? "mt-[4px] h-[12px] w-[12px] rounded-full bg-accent"
-                                : "mt-[4px] h-[12px] w-[12px] rounded-full border-2 border-border bg-background"
-                          }
-                        />
-                        {index < all.length - 1 ? <View className="w-[2px] flex-1 bg-border" /> : null}
-                      </View>
-                      <View className="flex-1 pb-item">
-                        <Text className={item.state === "idle" ? "font-body-semibold text-muted-foreground" : "font-body-semibold"}>{item.label}</Text>
-                        {item.detail ? <Text variant="caption">{item.detail}</Text> : null}
-                      </View>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            ) : null}
-
-            {invoice ? (
-              <View>
-                <SectionTitle>About</SectionTitle>
-                {facts.map((fact, index) => (
-                  <View key={fact.label}>
-                    {index > 0 ? <RowSeparator /> : null}
-                    <View className="min-h-[44px] flex-row items-start gap-item px-margin py-item">
-                      <Text className="w-[88px] text-muted-foreground">{fact.label}</Text>
-                      <Text className="flex-1 text-right font-body-semibold">{fact.value}</Text>
-                    </View>
-                  </View>
-                ))}
-              </View>
-            ) : null}
-
-            {invoice && invoice.lines.length > 0 ? (
-              <View>
-                <SectionTitle>{invoice.lines.length === 1 ? "Billed on this invoice" : `Billed on this invoice (${invoice.lines.length} lines)`}</SectionTitle>
-                {invoice.lines.map((line, index) => (
-                  <View key={line.id}>
-                    {index > 0 ? <RowSeparator /> : null}
-                    <View className="flex-row items-start gap-item px-margin py-item">
-                      <View className="flex-1">
-                        <Text className="font-body-semibold">{line.description}</Text>
-                        {line.note && line.note !== line.description ? (
-                          <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">{line.note}</Text>
-                        ) : null}
-                        {line.rejectionReason ? (
-                          <Text variant="caption" className="mt-inline font-body-semibold text-foreground">
-                            Rejected: {line.rejectionReason}
-                          </Text>
-                        ) : null}
-                      </View>
-                      <Text className="font-mono text-[15px] leading-[22px]" style={moneyStyle}>
-                        {formatMoney(line.amount)}
-                      </Text>
-                    </View>
-                  </View>
-                ))}
-                <View className="mt-stack">
-                  {totals.map((row) => (
-                    <View key={row.label} className="min-h-[32px] flex-row items-center gap-item px-margin">
-                      <Text className={row.label === "Total" ? "flex-1 font-body-semibold" : "flex-1 text-muted-foreground"}>{row.label}</Text>
-                      <Text className="font-mono text-[15px] leading-[22px]" style={moneyStyle}>
-                        {row.value}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            ) : null}
 
             {invoice?.notes ? (
               <View>

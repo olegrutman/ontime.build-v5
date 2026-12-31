@@ -63,11 +63,11 @@ export function invoiceSteps(status: string, paymentSent: boolean): StepState[] 
 }
 
 /** "39d unpaid" for an approved invoice, counted from its approval as the website does; late after 30 days. Null when it isn't waiting or the date is unknown. */
-export function unpaidAge(invoice: { status: string; approvedAt?: string | null | undefined }, now: Date = new Date()): { label: string; late: boolean } | null {
+export function unpaidAge(invoice: { status: string; approvedAt?: string | null | undefined }, now: Date = new Date()): { label: string; late: boolean; days: number } | null {
   if (invoice.status !== "APPROVED" || !invoice.approvedAt) return null;
   const days = Math.floor((now.getTime() - new Date(invoice.approvedAt).getTime()) / 86_400_000);
   if (!Number.isFinite(days) || days < 0) return null;
-  return { label: days === 0 ? "Today" : `${days}d unpaid`, late: days > 30 };
+  return { label: days === 0 ? "Today" : `${days}d unpaid`, late: days > 30, days };
 }
 
 export interface TimelineStep {
@@ -111,4 +111,50 @@ export function invoiceTimeline(invoice: {
       state: paid ? "done" : paySent ? "waiting" : "idle",
     },
   ];
+}
+
+export type MarkTone = "green" | "amber" | "red" | "neutral";
+
+/** The small status mark on an invoice in the list: how long it has gone unpaid when approved, else where it stands in two words. */
+export function invoiceMark(invoice: { status: string; paymentSent: boolean; approvedAt?: string | null | undefined }, now: Date = new Date()): { label: string; tone: MarkTone } {
+  if (invoice.status === "APPROVED" && invoice.paymentSent) return { label: "Payment sent", tone: "neutral" };
+  const age = unpaidAge(invoice, now);
+  if (age) return { label: age.days === 0 ? "Approved today" : age.label, tone: age.late ? "red" : "amber" };
+  if (invoice.status === "APPROVED") return { label: "Unpaid", tone: "amber" };
+  if (invoice.status === "SUBMITTED") return { label: "To approve", tone: "amber" };
+  if (invoice.status === "PAID") return { label: "Paid", tone: "green" };
+  if (invoice.status === "REJECTED") return { label: "Rejected", tone: "red" };
+  return { label: invoice.status === "DRAFT" ? "Draft" : invoice.status === "VOIDED" ? "Voided" : "Other", tone: "neutral" };
+}
+
+/**
+ * The stamp on the paper invoice: where it stands in one or two words, and beneath it whose turn it is or what was recorded.
+ * `waitingOnMe` is whether the person's company has the next step.
+ */
+export function invoiceStamp(
+  invoice: { status: string; toCompany: string | null; approvedAt?: string | null | undefined; paymentSent: Payment; paymentReceived: Payment },
+  waitingOnMe: boolean,
+  now: Date = new Date(),
+): { title: string; detail: string | null; tone: MarkTone } {
+  const turn = waitingOnMe ? "Waiting on you" : null;
+  switch (invoice.status) {
+    case "DRAFT":
+      return { title: "Draft", detail: "Not sent yet", tone: "neutral" };
+    case "SUBMITTED":
+      return { title: "To approve", detail: turn ?? `Waiting on ${invoice.toCompany ?? "the paying company"}`, tone: "amber" };
+    case "APPROVED": {
+      if (invoice.paymentSent) return { title: "Payment sent", detail: turn ?? (paymentLine(invoice.paymentSent) || null), tone: waitingOnMe ? "amber" : "neutral" };
+      const age = unpaidAge(invoice, now);
+      const days = age ? (age.days === 0 ? "Approved today" : `${age.days} ${age.days === 1 ? "day" : "days"}`) : null;
+      return { title: "Unpaid", detail: [turn, days].filter(Boolean).join(" · ") || null, tone: age?.late ? "red" : "amber" };
+    }
+    case "PAID":
+      return { title: "Paid", detail: invoice.paymentReceived ? paymentLine(invoice.paymentReceived) || null : null, tone: "green" };
+    case "REJECTED":
+      return { title: "Rejected", detail: null, tone: "red" };
+    case "VOIDED":
+      return { title: "Voided", detail: null, tone: "neutral" };
+    default:
+      return { title: "Other", detail: null, tone: "neutral" };
+  }
 }
