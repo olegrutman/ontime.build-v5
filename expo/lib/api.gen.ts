@@ -3343,6 +3343,15 @@ export function deleteInvoice(input: DeleteInvoiceInput): Promise<DeleteInvoiceO
   return api.delete<DeleteInvoiceOutput>(`/api/public/invoices/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface DeleteMyAccountOutput {
+  deleted: boolean;
+  message: string | null;
+}
+/** Permanently deletes the caller's own account, exactly as the website's Settings page does. */
+export function deleteMyAccount(): Promise<DeleteMyAccountOutput> {
+  return api.delete<DeleteMyAccountOutput>(`/api/public/account`);
+}
+
 export interface DeleteProposalInput {
   id: string;
 }
@@ -3605,6 +3614,87 @@ export interface ForwardOrderOutput {
 export function forwardOrder(input: ForwardOrderInput): Promise<ForwardOrderOutput> {
   const { id, ...rest } = input;
   return api.post<ForwardOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/forward`, rest);
+}
+
+export interface GetAccountOutput {
+  profile: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    contact: string;
+    timezone: string;
+    jobTitle: string | null;
+    hourlyRate: number | null;
+    isAdmin: boolean;
+  };
+  choices: {
+    contactMethods: {
+      value: string;
+      label: string;
+    }[];
+    timezones: {
+      value: string;
+      label: string;
+    }[];
+    jobTitles: string[];
+    trades: string[];
+  };
+  company: {
+    id: string;
+    name: string;
+    nameLocked: boolean;
+    kind: string;
+    code: string;
+    street: string;
+    city: string;
+    state: string;
+    zip: string;
+    phone: string;
+    needsTrade: boolean;
+    trade: string | null;
+    tradeCustom: string;
+    licenseNumber: string;
+    insuranceExpires: string | null;
+    logoUrl: string | null;
+    canEdit: boolean;
+  } | null;
+  pricing: {
+    hourlyRate: number | null;
+    markupPercent: number | null;
+    minimumCharge: number | null;
+    crewSize: number | null;
+    workdayHours: number | null;
+    crewInputBase: boolean | null;
+  } | null;
+  notifications: {
+    channels: {
+      key: string;
+      label: string;
+      detail: string | null;
+      value: boolean;
+      locked: boolean;
+    }[];
+    groups: {
+      title: string;
+      items: {
+        key: string;
+        label: string;
+        detail: string | null;
+        value: boolean;
+        locked: boolean;
+      }[];
+    }[];
+  };
+  textSignUpUrl: string;
+  deletion: {
+    removed: string[];
+    kept: string;
+  };
+}
+/** The caller's profile, company details, pricing defaults and notification choices. */
+export function getAccount(): Promise<GetAccountOutput> {
+  return api.get<GetAccountOutput>(`/api/public/account`);
 }
 
 export interface GetCompanyTeamOutput {
@@ -10169,6 +10259,90 @@ export function sendOrder(input: SendOrderInput): Promise<SendOrderOutput> {
   return api.post<SendOrderOutput>(`/api/public/orders/${encodeURIComponent(String(id))}/send`, rest);
 }
 
+export interface SetCompanyLogoInput {
+  image: string | null;
+}
+export interface SetCompanyLogoOutput {
+  profile: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    contact: string;
+    timezone: string;
+    jobTitle: string | null;
+    hourlyRate: number | null;
+    isAdmin: boolean;
+  };
+  choices: {
+    contactMethods: {
+      value: string;
+      label: string;
+    }[];
+    timezones: {
+      value: string;
+      label: string;
+    }[];
+    jobTitles: string[];
+    trades: string[];
+  };
+  company: {
+    id: string;
+    name: string;
+    nameLocked: boolean;
+    kind: string;
+    code: string;
+    street: string;
+    city: string;
+    state: string;
+    zip: string;
+    phone: string;
+    needsTrade: boolean;
+    trade: string | null;
+    tradeCustom: string;
+    licenseNumber: string;
+    insuranceExpires: string | null;
+    logoUrl: string | null;
+    canEdit: boolean;
+  } | null;
+  pricing: {
+    hourlyRate: number | null;
+    markupPercent: number | null;
+    minimumCharge: number | null;
+    crewSize: number | null;
+    workdayHours: number | null;
+    crewInputBase: boolean | null;
+  } | null;
+  notifications: {
+    channels: {
+      key: string;
+      label: string;
+      detail: string | null;
+      value: boolean;
+      locked: boolean;
+    }[];
+    groups: {
+      title: string;
+      items: {
+        key: string;
+        label: string;
+        detail: string | null;
+        value: boolean;
+        locked: boolean;
+      }[];
+    }[];
+  };
+  textSignUpUrl: string;
+  deletion: {
+    removed: string[];
+    kept: string;
+  };
+}
+/** Replaces the company logo shown on invoices, purchase orders and other documents, or removes it. */
+export function setCompanyLogo(input: SetCompanyLogoInput): Promise<SetCompanyLogoOutput> {
+  return api.post<SetCompanyLogoOutput>(`/api/public/account/logo`, input);
+}
+
 export interface SetFieldReportRequestEnabledInput {
   id: string;
   enabled: boolean;
@@ -10393,6 +10567,91 @@ export interface SetMemberProjectAccessOutput {
 export function setMemberProjectAccess(input: SetMemberProjectAccessInput): Promise<SetMemberProjectAccessOutput> {
   const { id, ...rest } = input;
   return api.post<SetMemberProjectAccessOutput>(`/api/public/company-team/members/${encodeURIComponent(String(id))}/projects`, rest).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"scope":{"enum":["org","assigned"]}}}}}}) as SetMemberProjectAccessOutput);
+}
+
+export interface SetNotificationChoiceInput {
+  key: string;
+  value: boolean;
+}
+export interface SetNotificationChoiceOutput {
+  profile: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    contact: string;
+    timezone: string;
+    jobTitle: string | null;
+    hourlyRate: number | null;
+    isAdmin: boolean;
+  };
+  choices: {
+    contactMethods: {
+      value: string;
+      label: string;
+    }[];
+    timezones: {
+      value: string;
+      label: string;
+    }[];
+    jobTitles: string[];
+    trades: string[];
+  };
+  company: {
+    id: string;
+    name: string;
+    nameLocked: boolean;
+    kind: string;
+    code: string;
+    street: string;
+    city: string;
+    state: string;
+    zip: string;
+    phone: string;
+    needsTrade: boolean;
+    trade: string | null;
+    tradeCustom: string;
+    licenseNumber: string;
+    insuranceExpires: string | null;
+    logoUrl: string | null;
+    canEdit: boolean;
+  } | null;
+  pricing: {
+    hourlyRate: number | null;
+    markupPercent: number | null;
+    minimumCharge: number | null;
+    crewSize: number | null;
+    workdayHours: number | null;
+    crewInputBase: boolean | null;
+  } | null;
+  notifications: {
+    channels: {
+      key: string;
+      label: string;
+      detail: string | null;
+      value: boolean;
+      locked: boolean;
+    }[];
+    groups: {
+      title: string;
+      items: {
+        key: string;
+        label: string;
+        detail: string | null;
+        value: boolean;
+        locked: boolean;
+      }[];
+    }[];
+  };
+  textSignUpUrl: string;
+  deletion: {
+    removed: string[];
+    kept: string;
+  };
+}
+/** Turns one of the caller's own notification switches on or off. */
+export function setNotificationChoice(input: SetNotificationChoiceInput): Promise<SetNotificationChoiceOutput> {
+  return api.post<SetNotificationChoiceOutput>(`/api/public/account/notifications`, input);
 }
 
 export interface SetOrderItemCompletionInput {
@@ -11461,6 +11720,95 @@ export function updateCompanyMember(input: UpdateCompanyMemberInput): Promise<Up
   return api.post<UpdateCompanyMemberOutput>(`/api/public/company-team/members/${encodeURIComponent(String(id))}`, rest).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"scope":{"enum":["org","assigned"]}}}}}}) as UpdateCompanyMemberOutput);
 }
 
+export interface UpdateCompanyPricingInput {
+  hourlyRate: number | null;
+  markupPercent: number | null;
+  minimumCharge: number | null;
+  crewSize: number | null;
+  workdayHours: number | null;
+  crewInputBase?: boolean;
+}
+export interface UpdateCompanyPricingOutput {
+  profile: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    contact: string;
+    timezone: string;
+    jobTitle: string | null;
+    hourlyRate: number | null;
+    isAdmin: boolean;
+  };
+  choices: {
+    contactMethods: {
+      value: string;
+      label: string;
+    }[];
+    timezones: {
+      value: string;
+      label: string;
+    }[];
+    jobTitles: string[];
+    trades: string[];
+  };
+  company: {
+    id: string;
+    name: string;
+    nameLocked: boolean;
+    kind: string;
+    code: string;
+    street: string;
+    city: string;
+    state: string;
+    zip: string;
+    phone: string;
+    needsTrade: boolean;
+    trade: string | null;
+    tradeCustom: string;
+    licenseNumber: string;
+    insuranceExpires: string | null;
+    logoUrl: string | null;
+    canEdit: boolean;
+  } | null;
+  pricing: {
+    hourlyRate: number | null;
+    markupPercent: number | null;
+    minimumCharge: number | null;
+    crewSize: number | null;
+    workdayHours: number | null;
+    crewInputBase: boolean | null;
+  } | null;
+  notifications: {
+    channels: {
+      key: string;
+      label: string;
+      detail: string | null;
+      value: boolean;
+      locked: boolean;
+    }[];
+    groups: {
+      title: string;
+      items: {
+        key: string;
+        label: string;
+        detail: string | null;
+        value: boolean;
+        locked: boolean;
+      }[];
+    }[];
+  };
+  textSignUpUrl: string;
+  deletion: {
+    removed: string[];
+    kept: string;
+  };
+}
+/** Saves the company's pricing defaults that pre-fill change orders and estimates. */
+export function updateCompanyPricing(input: UpdateCompanyPricingInput): Promise<UpdateCompanyPricingOutput> {
+  return api.post<UpdateCompanyPricingOutput>(`/api/public/account/pricing`, input);
+}
+
 export interface UpdateFieldReportMaterialInput {
   id: string;
   count: number;
@@ -11607,6 +11955,189 @@ export interface UpdateFieldReportMaterialOutput {
 export function updateFieldReportMaterial(input: UpdateFieldReportMaterialInput): Promise<UpdateFieldReportMaterialOutput> {
   const { id, ...rest } = input;
   return api.patch<UpdateFieldReportMaterialOutput>(`/api/public/field-report-items/${encodeURIComponent(String(id))}`, rest);
+}
+
+export interface UpdateMyCompanyInput {
+  name: string;
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+  phone: string;
+  trade: string | null;
+  tradeCustom: string;
+  licenseNumber: string;
+  insuranceExpires: string | null;
+}
+export interface UpdateMyCompanyOutput {
+  profile: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    contact: string;
+    timezone: string;
+    jobTitle: string | null;
+    hourlyRate: number | null;
+    isAdmin: boolean;
+  };
+  choices: {
+    contactMethods: {
+      value: string;
+      label: string;
+    }[];
+    timezones: {
+      value: string;
+      label: string;
+    }[];
+    jobTitles: string[];
+    trades: string[];
+  };
+  company: {
+    id: string;
+    name: string;
+    nameLocked: boolean;
+    kind: string;
+    code: string;
+    street: string;
+    city: string;
+    state: string;
+    zip: string;
+    phone: string;
+    needsTrade: boolean;
+    trade: string | null;
+    tradeCustom: string;
+    licenseNumber: string;
+    insuranceExpires: string | null;
+    logoUrl: string | null;
+    canEdit: boolean;
+  } | null;
+  pricing: {
+    hourlyRate: number | null;
+    markupPercent: number | null;
+    minimumCharge: number | null;
+    crewSize: number | null;
+    workdayHours: number | null;
+    crewInputBase: boolean | null;
+  } | null;
+  notifications: {
+    channels: {
+      key: string;
+      label: string;
+      detail: string | null;
+      value: boolean;
+      locked: boolean;
+    }[];
+    groups: {
+      title: string;
+      items: {
+        key: string;
+        label: string;
+        detail: string | null;
+        value: boolean;
+        locked: boolean;
+      }[];
+    }[];
+  };
+  textSignUpUrl: string;
+  deletion: {
+    removed: string[];
+    kept: string;
+  };
+}
+/** Saves the caller's company details; the name stays as it is while the company is active on projects. */
+export function updateMyCompany(input: UpdateMyCompanyInput): Promise<UpdateMyCompanyOutput> {
+  return api.post<UpdateMyCompanyOutput>(`/api/public/account/company`, input);
+}
+
+export interface UpdateMyProfileInput {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  contact: string;
+  timezone: string;
+  jobTitle: string | null;
+  hourlyRate: number | null;
+}
+export interface UpdateMyProfileOutput {
+  profile: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    contact: string;
+    timezone: string;
+    jobTitle: string | null;
+    hourlyRate: number | null;
+    isAdmin: boolean;
+  };
+  choices: {
+    contactMethods: {
+      value: string;
+      label: string;
+    }[];
+    timezones: {
+      value: string;
+      label: string;
+    }[];
+    jobTitles: string[];
+    trades: string[];
+  };
+  company: {
+    id: string;
+    name: string;
+    nameLocked: boolean;
+    kind: string;
+    code: string;
+    street: string;
+    city: string;
+    state: string;
+    zip: string;
+    phone: string;
+    needsTrade: boolean;
+    trade: string | null;
+    tradeCustom: string;
+    licenseNumber: string;
+    insuranceExpires: string | null;
+    logoUrl: string | null;
+    canEdit: boolean;
+  } | null;
+  pricing: {
+    hourlyRate: number | null;
+    markupPercent: number | null;
+    minimumCharge: number | null;
+    crewSize: number | null;
+    workdayHours: number | null;
+    crewInputBase: boolean | null;
+  } | null;
+  notifications: {
+    channels: {
+      key: string;
+      label: string;
+      detail: string | null;
+      value: boolean;
+      locked: boolean;
+    }[];
+    groups: {
+      title: string;
+      items: {
+        key: string;
+        label: string;
+        detail: string | null;
+        value: boolean;
+        locked: boolean;
+      }[];
+    }[];
+  };
+  textSignUpUrl: string;
+  deletion: {
+    removed: string[];
+    kept: string;
+  };
+}
+/** Saves the caller's own name, phone, contact preference, time zone, job title and default hourly rate. */
+export function updateMyProfile(input: UpdateMyProfileInput): Promise<UpdateMyProfileOutput> {
+  return api.post<UpdateMyProfileOutput>(`/api/public/account/profile`, input);
 }
 
 export interface UpdateOrderEquipmentInput {

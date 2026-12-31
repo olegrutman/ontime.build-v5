@@ -19491,6 +19491,39 @@
       }
     },
     {
+      "name": "deleteMyAccount",
+      "method": "DELETE",
+      "path": "/api/public/account",
+      "file": "src/routes/api/public/account.ts",
+      "summary": "Permanently deletes the caller's own account, exactly as the website's Settings page does.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "deleted",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "deleteProposal",
       "method": "DELETE",
       "path": "/api/public/proposals/$id",
@@ -21084,6 +21117,464 @@
           "items",
           "review",
           "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getAccount",
+      "method": "GET",
+      "path": "/api/public/account",
+      "file": "src/routes/api/public/account.ts",
+      "summary": "The caller's profile, company details, pricing defaults and notification choices.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "contact": {
+                "type": "string"
+              },
+              "timezone": {
+                "type": "string"
+              },
+              "jobTitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "hourlyRate": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "isAdmin": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "firstName",
+              "lastName",
+              "email",
+              "phone",
+              "contact",
+              "timezone",
+              "jobTitle",
+              "hourlyRate",
+              "isAdmin"
+            ],
+            "additionalProperties": false
+          },
+          "choices": {
+            "type": "object",
+            "properties": {
+              "contactMethods": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "timezones": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "jobTitles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "trades": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "contactMethods",
+              "timezones",
+              "jobTitles",
+              "trades"
+            ],
+            "additionalProperties": false
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "nameLocked": {
+                    "type": "boolean"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "street": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "zip": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "needsTrade": {
+                    "type": "boolean"
+                  },
+                  "trade": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tradeCustom": {
+                    "type": "string"
+                  },
+                  "licenseNumber": {
+                    "type": "string"
+                  },
+                  "insuranceExpires": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "logoUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "canEdit": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "nameLocked",
+                  "kind",
+                  "code",
+                  "street",
+                  "city",
+                  "state",
+                  "zip",
+                  "phone",
+                  "needsTrade",
+                  "trade",
+                  "tradeCustom",
+                  "licenseNumber",
+                  "insuranceExpires",
+                  "logoUrl",
+                  "canEdit"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "hourlyRate": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "markupPercent": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "minimumCharge": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "crewSize": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "workdayHours": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "crewInputBase": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "hourlyRate",
+                  "markupPercent",
+                  "minimumCharge",
+                  "crewSize",
+                  "workdayHours",
+                  "crewInputBase"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notifications": {
+            "type": "object",
+            "properties": {
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "type": "boolean"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label",
+                    "detail",
+                    "value",
+                    "locked"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "detail": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "value": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "label",
+                          "detail",
+                          "value",
+                          "locked"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "channels",
+              "groups"
+            ],
+            "additionalProperties": false
+          },
+          "textSignUpUrl": {
+            "type": "string"
+          },
+          "deletion": {
+            "type": "object",
+            "properties": {
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "kept": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "removed",
+              "kept"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "profile",
+          "choices",
+          "company",
+          "pricing",
+          "notifications",
+          "textSignUpUrl",
+          "deletion"
         ],
         "additionalProperties": false
       }
@@ -59146,6 +59637,484 @@
       }
     },
     {
+      "name": "setCompanyLogo",
+      "method": "POST",
+      "path": "/api/public/account/logo",
+      "file": "src/routes/api/public/account.logo.ts",
+      "summary": "Replaces the company logo shown on invoices, purchase orders and other documents, or removes it.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "image": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 900000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "image"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "contact": {
+                "type": "string"
+              },
+              "timezone": {
+                "type": "string"
+              },
+              "jobTitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "hourlyRate": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "isAdmin": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "firstName",
+              "lastName",
+              "email",
+              "phone",
+              "contact",
+              "timezone",
+              "jobTitle",
+              "hourlyRate",
+              "isAdmin"
+            ],
+            "additionalProperties": false
+          },
+          "choices": {
+            "type": "object",
+            "properties": {
+              "contactMethods": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "timezones": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "jobTitles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "trades": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "contactMethods",
+              "timezones",
+              "jobTitles",
+              "trades"
+            ],
+            "additionalProperties": false
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "nameLocked": {
+                    "type": "boolean"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "street": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "zip": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "needsTrade": {
+                    "type": "boolean"
+                  },
+                  "trade": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tradeCustom": {
+                    "type": "string"
+                  },
+                  "licenseNumber": {
+                    "type": "string"
+                  },
+                  "insuranceExpires": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "logoUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "canEdit": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "nameLocked",
+                  "kind",
+                  "code",
+                  "street",
+                  "city",
+                  "state",
+                  "zip",
+                  "phone",
+                  "needsTrade",
+                  "trade",
+                  "tradeCustom",
+                  "licenseNumber",
+                  "insuranceExpires",
+                  "logoUrl",
+                  "canEdit"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "hourlyRate": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "markupPercent": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "minimumCharge": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "crewSize": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "workdayHours": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "crewInputBase": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "hourlyRate",
+                  "markupPercent",
+                  "minimumCharge",
+                  "crewSize",
+                  "workdayHours",
+                  "crewInputBase"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notifications": {
+            "type": "object",
+            "properties": {
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "type": "boolean"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label",
+                    "detail",
+                    "value",
+                    "locked"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "detail": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "value": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "label",
+                          "detail",
+                          "value",
+                          "locked"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "channels",
+              "groups"
+            ],
+            "additionalProperties": false
+          },
+          "textSignUpUrl": {
+            "type": "string"
+          },
+          "deletion": {
+            "type": "object",
+            "properties": {
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "kept": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "removed",
+              "kept"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "profile",
+          "choices",
+          "company",
+          "pricing",
+          "notifications",
+          "textSignUpUrl",
+          "deletion"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "setFieldReportRequestEnabled",
       "method": "POST",
       "path": "/api/public/field-report-requests/$id/enabled",
@@ -60319,6 +61288,480 @@
           "roles",
           "jobTitles",
           "projects"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "setNotificationChoice",
+      "method": "POST",
+      "path": "/api/public/account/notifications",
+      "file": "src/routes/api/public/account.notifications.ts",
+      "summary": "Turns one of the caller's own notification switches on or off.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "value": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "value"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "contact": {
+                "type": "string"
+              },
+              "timezone": {
+                "type": "string"
+              },
+              "jobTitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "hourlyRate": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "isAdmin": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "firstName",
+              "lastName",
+              "email",
+              "phone",
+              "contact",
+              "timezone",
+              "jobTitle",
+              "hourlyRate",
+              "isAdmin"
+            ],
+            "additionalProperties": false
+          },
+          "choices": {
+            "type": "object",
+            "properties": {
+              "contactMethods": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "timezones": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "jobTitles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "trades": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "contactMethods",
+              "timezones",
+              "jobTitles",
+              "trades"
+            ],
+            "additionalProperties": false
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "nameLocked": {
+                    "type": "boolean"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "street": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "zip": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "needsTrade": {
+                    "type": "boolean"
+                  },
+                  "trade": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tradeCustom": {
+                    "type": "string"
+                  },
+                  "licenseNumber": {
+                    "type": "string"
+                  },
+                  "insuranceExpires": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "logoUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "canEdit": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "nameLocked",
+                  "kind",
+                  "code",
+                  "street",
+                  "city",
+                  "state",
+                  "zip",
+                  "phone",
+                  "needsTrade",
+                  "trade",
+                  "tradeCustom",
+                  "licenseNumber",
+                  "insuranceExpires",
+                  "logoUrl",
+                  "canEdit"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "hourlyRate": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "markupPercent": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "minimumCharge": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "crewSize": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "workdayHours": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "crewInputBase": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "hourlyRate",
+                  "markupPercent",
+                  "minimumCharge",
+                  "crewSize",
+                  "workdayHours",
+                  "crewInputBase"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notifications": {
+            "type": "object",
+            "properties": {
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "type": "boolean"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label",
+                    "detail",
+                    "value",
+                    "locked"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "detail": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "value": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "label",
+                          "detail",
+                          "value",
+                          "locked"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "channels",
+              "groups"
+            ],
+            "additionalProperties": false
+          },
+          "textSignUpUrl": {
+            "type": "string"
+          },
+          "deletion": {
+            "type": "object",
+            "properties": {
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "kept": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "removed",
+              "kept"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "profile",
+          "choices",
+          "company",
+          "pricing",
+          "notifications",
+          "textSignUpUrl",
+          "deletion"
         ],
         "additionalProperties": false
       }
@@ -66712,6 +68155,539 @@
       }
     },
     {
+      "name": "updateCompanyPricing",
+      "method": "POST",
+      "path": "/api/public/account/pricing",
+      "file": "src/routes/api/public/account.pricing.ts",
+      "summary": "Saves the company's pricing defaults that pre-fill change orders and estimates.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "hourlyRate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "markupPercent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minimumCharge": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "crewSize": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workdayHours": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 24
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "crewInputBase": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hourlyRate",
+          "markupPercent",
+          "minimumCharge",
+          "crewSize",
+          "workdayHours"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "contact": {
+                "type": "string"
+              },
+              "timezone": {
+                "type": "string"
+              },
+              "jobTitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "hourlyRate": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "isAdmin": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "firstName",
+              "lastName",
+              "email",
+              "phone",
+              "contact",
+              "timezone",
+              "jobTitle",
+              "hourlyRate",
+              "isAdmin"
+            ],
+            "additionalProperties": false
+          },
+          "choices": {
+            "type": "object",
+            "properties": {
+              "contactMethods": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "timezones": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "jobTitles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "trades": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "contactMethods",
+              "timezones",
+              "jobTitles",
+              "trades"
+            ],
+            "additionalProperties": false
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "nameLocked": {
+                    "type": "boolean"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "street": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "zip": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "needsTrade": {
+                    "type": "boolean"
+                  },
+                  "trade": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tradeCustom": {
+                    "type": "string"
+                  },
+                  "licenseNumber": {
+                    "type": "string"
+                  },
+                  "insuranceExpires": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "logoUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "canEdit": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "nameLocked",
+                  "kind",
+                  "code",
+                  "street",
+                  "city",
+                  "state",
+                  "zip",
+                  "phone",
+                  "needsTrade",
+                  "trade",
+                  "tradeCustom",
+                  "licenseNumber",
+                  "insuranceExpires",
+                  "logoUrl",
+                  "canEdit"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "hourlyRate": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "markupPercent": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "minimumCharge": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "crewSize": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "workdayHours": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "crewInputBase": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "hourlyRate",
+                  "markupPercent",
+                  "minimumCharge",
+                  "crewSize",
+                  "workdayHours",
+                  "crewInputBase"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notifications": {
+            "type": "object",
+            "properties": {
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "type": "boolean"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label",
+                    "detail",
+                    "value",
+                    "locked"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "detail": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "value": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "label",
+                          "detail",
+                          "value",
+                          "locked"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "channels",
+              "groups"
+            ],
+            "additionalProperties": false
+          },
+          "textSignUpUrl": {
+            "type": "string"
+          },
+          "deletion": {
+            "type": "object",
+            "properties": {
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "kept": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "removed",
+              "kept"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "profile",
+          "choices",
+          "company",
+          "pricing",
+          "notifications",
+          "textSignUpUrl",
+          "deletion"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "updateFieldReportMaterial",
       "method": "PATCH",
       "path": "/api/public/field-report-items/$id",
@@ -67594,6 +69570,1052 @@
           "photos",
           "summary",
           "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateMyCompany",
+      "method": "POST",
+      "path": "/api/public/account/company",
+      "file": "src/routes/api/public/account.company.ts",
+      "summary": "Saves the caller's company details; the name stays as it is while the company is active on projects.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "street": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "zip": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "trade": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tradeCustom": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "licenseNumber": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "insuranceExpires": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "street",
+          "city",
+          "state",
+          "zip",
+          "phone",
+          "trade",
+          "tradeCustom",
+          "licenseNumber",
+          "insuranceExpires"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "contact": {
+                "type": "string"
+              },
+              "timezone": {
+                "type": "string"
+              },
+              "jobTitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "hourlyRate": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "isAdmin": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "firstName",
+              "lastName",
+              "email",
+              "phone",
+              "contact",
+              "timezone",
+              "jobTitle",
+              "hourlyRate",
+              "isAdmin"
+            ],
+            "additionalProperties": false
+          },
+          "choices": {
+            "type": "object",
+            "properties": {
+              "contactMethods": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "timezones": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "jobTitles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "trades": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "contactMethods",
+              "timezones",
+              "jobTitles",
+              "trades"
+            ],
+            "additionalProperties": false
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "nameLocked": {
+                    "type": "boolean"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "street": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "zip": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "needsTrade": {
+                    "type": "boolean"
+                  },
+                  "trade": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tradeCustom": {
+                    "type": "string"
+                  },
+                  "licenseNumber": {
+                    "type": "string"
+                  },
+                  "insuranceExpires": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "logoUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "canEdit": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "nameLocked",
+                  "kind",
+                  "code",
+                  "street",
+                  "city",
+                  "state",
+                  "zip",
+                  "phone",
+                  "needsTrade",
+                  "trade",
+                  "tradeCustom",
+                  "licenseNumber",
+                  "insuranceExpires",
+                  "logoUrl",
+                  "canEdit"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "hourlyRate": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "markupPercent": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "minimumCharge": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "crewSize": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "workdayHours": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "crewInputBase": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "hourlyRate",
+                  "markupPercent",
+                  "minimumCharge",
+                  "crewSize",
+                  "workdayHours",
+                  "crewInputBase"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notifications": {
+            "type": "object",
+            "properties": {
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "type": "boolean"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label",
+                    "detail",
+                    "value",
+                    "locked"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "detail": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "value": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "label",
+                          "detail",
+                          "value",
+                          "locked"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "channels",
+              "groups"
+            ],
+            "additionalProperties": false
+          },
+          "textSignUpUrl": {
+            "type": "string"
+          },
+          "deletion": {
+            "type": "object",
+            "properties": {
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "kept": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "removed",
+              "kept"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "profile",
+          "choices",
+          "company",
+          "pricing",
+          "notifications",
+          "textSignUpUrl",
+          "deletion"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateMyProfile",
+      "method": "POST",
+      "path": "/api/public/account/profile",
+      "file": "src/routes/api/public/account.profile.ts",
+      "summary": "Saves the caller's own name, phone, contact preference, time zone, job title and default hourly rate.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "lastName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "jobTitle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hourlyRate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName",
+          "phone",
+          "contact",
+          "timezone",
+          "jobTitle",
+          "hourlyRate"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "contact": {
+                "type": "string"
+              },
+              "timezone": {
+                "type": "string"
+              },
+              "jobTitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "hourlyRate": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "isAdmin": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "firstName",
+              "lastName",
+              "email",
+              "phone",
+              "contact",
+              "timezone",
+              "jobTitle",
+              "hourlyRate",
+              "isAdmin"
+            ],
+            "additionalProperties": false
+          },
+          "choices": {
+            "type": "object",
+            "properties": {
+              "contactMethods": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "timezones": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "jobTitles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "trades": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "contactMethods",
+              "timezones",
+              "jobTitles",
+              "trades"
+            ],
+            "additionalProperties": false
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "nameLocked": {
+                    "type": "boolean"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "street": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "zip": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "needsTrade": {
+                    "type": "boolean"
+                  },
+                  "trade": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tradeCustom": {
+                    "type": "string"
+                  },
+                  "licenseNumber": {
+                    "type": "string"
+                  },
+                  "insuranceExpires": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "logoUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "canEdit": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "nameLocked",
+                  "kind",
+                  "code",
+                  "street",
+                  "city",
+                  "state",
+                  "zip",
+                  "phone",
+                  "needsTrade",
+                  "trade",
+                  "tradeCustom",
+                  "licenseNumber",
+                  "insuranceExpires",
+                  "logoUrl",
+                  "canEdit"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "hourlyRate": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "markupPercent": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "minimumCharge": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "crewSize": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "workdayHours": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "crewInputBase": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "hourlyRate",
+                  "markupPercent",
+                  "minimumCharge",
+                  "crewSize",
+                  "workdayHours",
+                  "crewInputBase"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notifications": {
+            "type": "object",
+            "properties": {
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "type": "boolean"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label",
+                    "detail",
+                    "value",
+                    "locked"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "detail": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "value": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "label",
+                          "detail",
+                          "value",
+                          "locked"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "channels",
+              "groups"
+            ],
+            "additionalProperties": false
+          },
+          "textSignUpUrl": {
+            "type": "string"
+          },
+          "deletion": {
+            "type": "object",
+            "properties": {
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "kept": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "removed",
+              "kept"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "profile",
+          "choices",
+          "company",
+          "pricing",
+          "notifications",
+          "textSignUpUrl",
+          "deletion"
         ],
         "additionalProperties": false
       }
@@ -74027,9 +77049,11 @@
     "src/hooks/coAggregation.ts": "sha256:fac52ee921c1463c9783589fc58c578dd392bfb011cf2199da85a63b9e8d5d3b",
     "src/integrations/supabase/client.ts": "sha256:c1a7ebcf29c80b16d0cf29acd06793cbce839496596593ae2c1e7134bac574fe",
     "src/integrations/supabase/previewAuthStorage.ts": "sha256:0855688980acece5ecb074d6a9eb3d22f6b0ce0789ee403089569a6cfdd8f564",
+    "src/lib/accountView.ts": "sha256:cb6408272d44e5375956debb33af7695743f78aa56bcf1e433306a5933a1e884",
     "src/lib/agreementStatus.ts": "sha256:090416ae6b879a47174252d2cf7ec05349fb0789a0469bc86c5a23f5a6f83dde",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
+    "src/lib/api-schemas/account.ts": "sha256:3b6642a7a5f45d179a52624fb68f1262b08f5f02fccb99e04b72018079865e89",
     "src/lib/api-schemas/alerts.ts": "sha256:2a1d819e3ee80970faa92579062b13f5974766c5c48d3ddf58cad685080cf179",
     "src/lib/api-schemas/company.ts": "sha256:81671d15f5ee5306b8e8fc8980834429c94d444498eef397e182c523a113090f",
     "src/lib/api-schemas/field-report-requests.ts": "sha256:b5e4f22de8e86fef1b85f64de16275cad5e01d3a78a2f879e84d5a2e2df4d07f",
@@ -74102,6 +77126,7 @@
     "src/lib/crewWorkload.ts": "sha256:748ba133dcc471c52e9f6ed422ba5d9a44fc5f66ccc6edaba76d7a13afb04470",
     "src/lib/dashboardData.ts": "sha256:d349c966f98cf8c23f38021e29ce1dfa4611b814e5591cbdf75ee2d2c4bc16dd",
     "src/lib/dashboardPendingInvoices.ts": "sha256:685443b543189746e09dec7be00bbc9dcdd956dd2953db51bed9a4d44e16b335",
+    "src/lib/deleteAccount.server.ts": "sha256:03ac04fbab65c41aef23265cbc31e880fe4bab8e50870ab06423206e78317964",
     "src/lib/equipmentCost.ts": "sha256:f4e473c3d13dc71bbbd68fbe9b67728ec00699130d4ae139c2fd0ea8cbc10402",
     "src/lib/equipmentCostData.ts": "sha256:551902e17e3124975bb8300a09699f08b2113fbb0dcf06ce2ff4ffabdaeddb9f",
     "src/lib/equipmentSOV.ts": "sha256:b949c55fdb4bff405a37930e4c6f8c15819dd9058f6566e850784a5912dcd020",
@@ -74137,6 +77162,7 @@
     "src/lib/ownerContract.ts": "sha256:e50ae4060638eed1a9db8feb27124678d73849bf955f88cfaff3a480520b5902",
     "src/lib/ownerPriceData.ts": "sha256:981157a1b2ffe095859cfaf561c5208b65975facb4343c8dded8a25eb2341f46",
     "src/lib/partnerDirectoryData.ts": "sha256:19f6b73c46209341883656b71288beb19b5b8d556800e1c0e52618704f7e4be7",
+    "src/lib/phone-account.server.ts": "sha256:fbe50abb74838ba6dcaadac2c4e285cc6f6d80d684a105e913df79fd6f24c6e0",
     "src/lib/phone-company.server.ts": "sha256:60869e179934a371183c3af35c5342cc764bad7a03526f70c378043393dee1c7",
     "src/lib/phone-field-report-requests.server.ts": "sha256:c88ba5f37c529d52af00e8eed0442ce1e19189797406574bf2620195adddb361",
     "src/lib/phone-field-reports.server.ts": "sha256:dd16c14b7921827da58497e2926057248cd335571021b7ee71aecab87b18e259",
@@ -74198,6 +77224,12 @@
     "src/lib/yearlyReportView.ts": "sha256:690e225a02adb869f80712772889b21923e5c71fce8b532e048ba44acc01dedd",
     "src/lib/yearlyReporting.ts": "sha256:727ee24986e28bb8d5c3322d10a4c334cb3da888a987ea7c7482b132b97142d6",
     "src/router.tsx": "sha256:db483dc06829d291030bb68c53ab65a9d596e8161c2cc93b6898914a2265af8c",
+    "src/routes/api/public/account.company.ts": "sha256:e6831e92e1d168545ff013e4a5566f523a8ec312668ef729a61d961952805934",
+    "src/routes/api/public/account.logo.ts": "sha256:77388be89d1e63416bfb9a8c7a5f5b033c25b2c67b46a03c121e7de1faedce39",
+    "src/routes/api/public/account.notifications.ts": "sha256:61da7c4f7e2ab95059faab6017946068784fd1b520eb54618c916d3197b9c672",
+    "src/routes/api/public/account.pricing.ts": "sha256:a35f9e37073919116bc416eba70886aa654577b4b2c93b5bf0c8bbbfbcee50e1",
+    "src/routes/api/public/account.profile.ts": "sha256:f28b3fb2aa8f3721e0e24cef8d8d7251a1bba31e19286204088e0b19447d6f3e",
+    "src/routes/api/public/account.ts": "sha256:6aea8d68eaa740292dc5e118189ee3fd2d7d8113c151b7066927315d27802103",
     "src/routes/api/public/alerts.$id.read.ts": "sha256:a52d7f7a5e918162ca83efb1c1f7aacf3d1a158dca0d0de4e0620def39a86bde",
     "src/routes/api/public/alerts.ts": "sha256:531085d5b7da0ff9873aa18cb1273ebe16ec55b409a5d8d4f08217adc9af5ef9",
     "src/routes/api/public/company-team.invites.$id.ts": "sha256:f679b59fd1f56633d5f304096523234581ccf3001a85e9c9e2b7a27a4e1fb88b",
@@ -74317,6 +77349,7 @@
     "src/types/changeOrder.ts": "sha256:71062beddb9297f1427c7dabaa20e9d05a10eb103fcedac07f74d87dfbe73984",
     "src/types/organization.ts": "sha256:6f92c9dd72f629104192959cbeeb68cca57cb639348dd1ec856640e8921be249",
     "src/types/poWizardV2.ts": "sha256:5edd7cee95195d3d360fac5c4e9591047746a364c754dc0d25124f3fad1fd998",
+    "src/types/projectWizard.ts": "sha256:949d38a90513cd436d384b28b4c6bd94c75056846d40efb049c882dabfda2f34",
     "src/types/purchaseOrder.ts": "sha256:fe33cc9d6cc21f3aa9dce7e495d7176423e81bef7b6f3715719a5593af4ddf13",
     "src/types/return.ts": "sha256:885ba99d92f4a9fa09abf41a0db8f0d2c8ebd53824fd458e7d08483bfe19bcc3"
   }

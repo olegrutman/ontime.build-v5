@@ -14,6 +14,7 @@ const PAGES = [
   { key: "reminders", title: "Reminders", detail: "Your own follow-ups and due dates" },
   { key: "team", title: "My Team", detail: "People in your company and what they can see" },
   { key: "partners", title: "Partners", detail: "Companies you work with" },
+  { key: "account", title: "Profile and settings", detail: "Your details, company, notifications and password" },
 ] as const;
 
 /** The website's side menu beyond projects; every page opens in the app. */
@@ -53,7 +54,9 @@ export function MoreScreen() {
                         ? router.push("/company-team")
                         : page.key === "partners"
                           ? router.push("/partners")
-                          : router.push("/reminders")
+                          : page.key === "account"
+                            ? router.navigate("/account")
+                            : router.push("/reminders")
                 }
               />
             </View>

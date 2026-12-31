@@ -49,6 +49,7 @@ import { Route as PlatformSetupRouteImport } from './routes/platform/setup'
 import { Route as ProjectsArchiveRouteImport } from './routes/projects/archive'
 import { Route as SupplierEstimatesRouteImport } from './routes/supplier/estimates'
 import { Route as SupplierInventoryRouteImport } from './routes/supplier/inventory'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicAlertsRouteImport } from './routes/api/public/alerts'
 import { Route as ApiPublicCompanyTeamRouteImport } from './routes/api/public/company-team'
 import { Route as ApiPublicFieldReportRequestsRouteImport } from './routes/api/public/field-report-requests'
@@ -81,6 +82,11 @@ import { Route as ProjectIdScopeWizardRouteImport } from './routes/project/$id/s
 import { Route as ProjectIdSettingsRouteImport } from './routes/project/$id/settings'
 import { Route as ProjectIdSetupRouteImport } from './routes/project/$id/setup'
 import { Route as ProjectsIdScopeRouteImport } from './routes/projects/$id/scope'
+import { Route as ApiPublicAccountCompanyRouteImport } from './routes/api/public/account.company'
+import { Route as ApiPublicAccountLogoRouteImport } from './routes/api/public/account.logo'
+import { Route as ApiPublicAccountNotificationsRouteImport } from './routes/api/public/account.notifications'
+import { Route as ApiPublicAccountPricingRouteImport } from './routes/api/public/account.pricing'
+import { Route as ApiPublicAccountProfileRouteImport } from './routes/api/public/account.profile'
 import { Route as ApiPublicCompanyTeamInvitesRouteImport } from './routes/api/public/company-team.invites'
 import { Route as ApiPublicCompanyTeamSettingsRouteImport } from './routes/api/public/company-team.settings'
 import { Route as ApiPublicEquipmentCostsIdRouteImport } from './routes/api/public/equipment-costs.$id'
@@ -399,6 +405,11 @@ const SupplierInventoryRoute = SupplierInventoryRouteImport.update({
   path: '/supplier/inventory',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAlertsRoute = ApiPublicAlertsRouteImport.update({
   id: '/api/public/alerts',
   path: '/api/public/alerts',
@@ -560,6 +571,32 @@ const ProjectsIdScopeRoute = ProjectsIdScopeRouteImport.update({
   id: '/projects/$id/scope',
   path: '/projects/$id/scope',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAccountCompanyRoute = ApiPublicAccountCompanyRouteImport.update({
+  id: '/company',
+  path: '/company',
+  getParentRoute: () => ApiPublicAccountRoute,
+} as any)
+const ApiPublicAccountLogoRoute = ApiPublicAccountLogoRouteImport.update({
+  id: '/logo',
+  path: '/logo',
+  getParentRoute: () => ApiPublicAccountRoute,
+} as any)
+const ApiPublicAccountNotificationsRoute =
+  ApiPublicAccountNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => ApiPublicAccountRoute,
+  } as any)
+const ApiPublicAccountPricingRoute = ApiPublicAccountPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => ApiPublicAccountRoute,
+} as any)
+const ApiPublicAccountProfileRoute = ApiPublicAccountProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => ApiPublicAccountRoute,
 } as any)
 const ApiPublicCompanyTeamInvitesRoute =
   ApiPublicCompanyTeamInvitesRouteImport.update({
@@ -1278,6 +1315,7 @@ export interface FileRoutesByFullPath {
   '/supplier/inventory': typeof SupplierInventoryRoute
   '/auth/': typeof AuthIndexRoute
   '/platform/': typeof PlatformIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRouteWithChildren
   '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
   '/api/public/company-team': typeof ApiPublicCompanyTeamRouteWithChildren
   '/api/public/field-report-requests': typeof ApiPublicFieldReportRequestsRouteWithChildren
@@ -1310,6 +1348,11 @@ export interface FileRoutesByFullPath {
   '/platform/projects/': typeof PlatformProjectsIndexRoute
   '/platform/users/': typeof PlatformUsersIndexRoute
   '/project/$id/': typeof ProjectIdIndexRoute
+  '/api/public/account/company': typeof ApiPublicAccountCompanyRoute
+  '/api/public/account/logo': typeof ApiPublicAccountLogoRoute
+  '/api/public/account/notifications': typeof ApiPublicAccountNotificationsRoute
+  '/api/public/account/pricing': typeof ApiPublicAccountPricingRoute
+  '/api/public/account/profile': typeof ApiPublicAccountProfileRoute
   '/api/public/company-team/invites': typeof ApiPublicCompanyTeamInvitesRouteWithChildren
   '/api/public/company-team/settings': typeof ApiPublicCompanyTeamSettingsRoute
   '/api/public/equipment-costs/$id': typeof ApiPublicEquipmentCostsIdRoute
@@ -1469,6 +1512,7 @@ export interface FileRoutesByTo {
   '/supplier/inventory': typeof SupplierInventoryRoute
   '/auth': typeof AuthIndexRoute
   '/platform': typeof PlatformIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRouteWithChildren
   '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
   '/api/public/company-team': typeof ApiPublicCompanyTeamRouteWithChildren
   '/api/public/field-report-requests': typeof ApiPublicFieldReportRequestsRouteWithChildren
@@ -1501,6 +1545,11 @@ export interface FileRoutesByTo {
   '/platform/projects': typeof PlatformProjectsIndexRoute
   '/platform/users': typeof PlatformUsersIndexRoute
   '/project/$id': typeof ProjectIdIndexRoute
+  '/api/public/account/company': typeof ApiPublicAccountCompanyRoute
+  '/api/public/account/logo': typeof ApiPublicAccountLogoRoute
+  '/api/public/account/notifications': typeof ApiPublicAccountNotificationsRoute
+  '/api/public/account/pricing': typeof ApiPublicAccountPricingRoute
+  '/api/public/account/profile': typeof ApiPublicAccountProfileRoute
   '/api/public/company-team/invites': typeof ApiPublicCompanyTeamInvitesRouteWithChildren
   '/api/public/company-team/settings': typeof ApiPublicCompanyTeamSettingsRoute
   '/api/public/equipment-costs/$id': typeof ApiPublicEquipmentCostsIdRoute
@@ -1661,6 +1710,7 @@ export interface FileRoutesById {
   '/supplier/inventory': typeof SupplierInventoryRoute
   '/auth/': typeof AuthIndexRoute
   '/platform/': typeof PlatformIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRouteWithChildren
   '/api/public/alerts': typeof ApiPublicAlertsRouteWithChildren
   '/api/public/company-team': typeof ApiPublicCompanyTeamRouteWithChildren
   '/api/public/field-report-requests': typeof ApiPublicFieldReportRequestsRouteWithChildren
@@ -1693,6 +1743,11 @@ export interface FileRoutesById {
   '/platform/projects/': typeof PlatformProjectsIndexRoute
   '/platform/users/': typeof PlatformUsersIndexRoute
   '/project/$id/': typeof ProjectIdIndexRoute
+  '/api/public/account/company': typeof ApiPublicAccountCompanyRoute
+  '/api/public/account/logo': typeof ApiPublicAccountLogoRoute
+  '/api/public/account/notifications': typeof ApiPublicAccountNotificationsRoute
+  '/api/public/account/pricing': typeof ApiPublicAccountPricingRoute
+  '/api/public/account/profile': typeof ApiPublicAccountProfileRoute
   '/api/public/company-team/invites': typeof ApiPublicCompanyTeamInvitesRouteWithChildren
   '/api/public/company-team/settings': typeof ApiPublicCompanyTeamSettingsRoute
   '/api/public/equipment-costs/$id': typeof ApiPublicEquipmentCostsIdRoute
@@ -1854,6 +1909,7 @@ export interface FileRouteTypes {
     | '/supplier/inventory'
     | '/auth/'
     | '/platform/'
+    | '/api/public/account'
     | '/api/public/alerts'
     | '/api/public/company-team'
     | '/api/public/field-report-requests'
@@ -1886,6 +1942,11 @@ export interface FileRouteTypes {
     | '/platform/projects/'
     | '/platform/users/'
     | '/project/$id/'
+    | '/api/public/account/company'
+    | '/api/public/account/logo'
+    | '/api/public/account/notifications'
+    | '/api/public/account/pricing'
+    | '/api/public/account/profile'
     | '/api/public/company-team/invites'
     | '/api/public/company-team/settings'
     | '/api/public/equipment-costs/$id'
@@ -2045,6 +2106,7 @@ export interface FileRouteTypes {
     | '/supplier/inventory'
     | '/auth'
     | '/platform'
+    | '/api/public/account'
     | '/api/public/alerts'
     | '/api/public/company-team'
     | '/api/public/field-report-requests'
@@ -2077,6 +2139,11 @@ export interface FileRouteTypes {
     | '/platform/projects'
     | '/platform/users'
     | '/project/$id'
+    | '/api/public/account/company'
+    | '/api/public/account/logo'
+    | '/api/public/account/notifications'
+    | '/api/public/account/pricing'
+    | '/api/public/account/profile'
     | '/api/public/company-team/invites'
     | '/api/public/company-team/settings'
     | '/api/public/equipment-costs/$id'
@@ -2236,6 +2303,7 @@ export interface FileRouteTypes {
     | '/supplier/inventory'
     | '/auth/'
     | '/platform/'
+    | '/api/public/account'
     | '/api/public/alerts'
     | '/api/public/company-team'
     | '/api/public/field-report-requests'
@@ -2268,6 +2336,11 @@ export interface FileRouteTypes {
     | '/platform/projects/'
     | '/platform/users/'
     | '/project/$id/'
+    | '/api/public/account/company'
+    | '/api/public/account/logo'
+    | '/api/public/account/notifications'
+    | '/api/public/account/pricing'
+    | '/api/public/account/profile'
     | '/api/public/company-team/invites'
     | '/api/public/company-team/settings'
     | '/api/public/equipment-costs/$id'
@@ -2428,6 +2501,7 @@ export interface RootRouteChildren {
   SupplierInventoryRoute: typeof SupplierInventoryRoute
   AuthIndexRoute: typeof AuthIndexRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRouteWithChildren
   ApiPublicAlertsRoute: typeof ApiPublicAlertsRouteWithChildren
   ApiPublicCompanyTeamRoute: typeof ApiPublicCompanyTeamRouteWithChildren
   ApiPublicFieldReportRequestsRoute: typeof ApiPublicFieldReportRequestsRouteWithChildren
@@ -2770,6 +2844,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupplierInventoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/alerts': {
       id: '/api/public/alerts'
       path: '/api/public/alerts'
@@ -2993,6 +3074,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/projects/$id/scope'
       preLoaderRoute: typeof ProjectsIdScopeRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/account/company': {
+      id: '/api/public/account/company'
+      path: '/company'
+      fullPath: '/api/public/account/company'
+      preLoaderRoute: typeof ApiPublicAccountCompanyRouteImport
+      parentRoute: typeof ApiPublicAccountRoute
+    }
+    '/api/public/account/logo': {
+      id: '/api/public/account/logo'
+      path: '/logo'
+      fullPath: '/api/public/account/logo'
+      preLoaderRoute: typeof ApiPublicAccountLogoRouteImport
+      parentRoute: typeof ApiPublicAccountRoute
+    }
+    '/api/public/account/notifications': {
+      id: '/api/public/account/notifications'
+      path: '/notifications'
+      fullPath: '/api/public/account/notifications'
+      preLoaderRoute: typeof ApiPublicAccountNotificationsRouteImport
+      parentRoute: typeof ApiPublicAccountRoute
+    }
+    '/api/public/account/pricing': {
+      id: '/api/public/account/pricing'
+      path: '/pricing'
+      fullPath: '/api/public/account/pricing'
+      preLoaderRoute: typeof ApiPublicAccountPricingRouteImport
+      parentRoute: typeof ApiPublicAccountRoute
+    }
+    '/api/public/account/profile': {
+      id: '/api/public/account/profile'
+      path: '/profile'
+      fullPath: '/api/public/account/profile'
+      preLoaderRoute: typeof ApiPublicAccountProfileRouteImport
+      parentRoute: typeof ApiPublicAccountRoute
     }
     '/api/public/company-team/invites': {
       id: '/api/public/company-team/invites'
@@ -3816,6 +3932,25 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ApiPublicAccountRouteChildren {
+  ApiPublicAccountCompanyRoute: typeof ApiPublicAccountCompanyRoute
+  ApiPublicAccountLogoRoute: typeof ApiPublicAccountLogoRoute
+  ApiPublicAccountNotificationsRoute: typeof ApiPublicAccountNotificationsRoute
+  ApiPublicAccountPricingRoute: typeof ApiPublicAccountPricingRoute
+  ApiPublicAccountProfileRoute: typeof ApiPublicAccountProfileRoute
+}
+
+const ApiPublicAccountRouteChildren: ApiPublicAccountRouteChildren = {
+  ApiPublicAccountCompanyRoute: ApiPublicAccountCompanyRoute,
+  ApiPublicAccountLogoRoute: ApiPublicAccountLogoRoute,
+  ApiPublicAccountNotificationsRoute: ApiPublicAccountNotificationsRoute,
+  ApiPublicAccountPricingRoute: ApiPublicAccountPricingRoute,
+  ApiPublicAccountProfileRoute: ApiPublicAccountProfileRoute,
+}
+
+const ApiPublicAccountRouteWithChildren =
+  ApiPublicAccountRoute._addFileChildren(ApiPublicAccountRouteChildren)
+
 interface ApiPublicAlertsRouteChildren {
   ApiPublicAlertsIdReadRoute: typeof ApiPublicAlertsIdReadRoute
 }
@@ -4318,6 +4453,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupplierInventoryRoute: SupplierInventoryRoute,
   AuthIndexRoute: AuthIndexRoute,
   PlatformIndexRoute: PlatformIndexRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRouteWithChildren,
   ApiPublicAlertsRoute: ApiPublicAlertsRouteWithChildren,
   ApiPublicCompanyTeamRoute: ApiPublicCompanyTeamRouteWithChildren,
   ApiPublicFieldReportRequestsRoute:

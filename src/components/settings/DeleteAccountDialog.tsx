@@ -19,21 +19,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
 import { deleteAccount } from "@/lib/deleteAccount.functions";
+import { DELETE_ACCOUNT_ERRORS, DELETE_ACCOUNT_REMOVED } from "@/lib/accountView";
 
-const REMOVED = [
-  'Your sign-in and profile (name, email, phone)',
-  'Your settings, notification preferences and notification history',
-  'Your project and company memberships and permissions',
-  'Your field captures, photos and uploaded files',
-  'Reminders and invitations you sent or received',
-];
-
-const ERROR_COPY: Record<string, string> = {
-  sole_admin:
-    'You are the only admin of a company that still has other members or projects. Transfer admin ownership on the Team page first, then delete your account.',
-  platform_account: 'Internal platform accounts cannot be deleted from the app. Contact support@ontime.build.',
-  not_authenticated: 'Your session expired. Sign in again and retry.',
-};
+const REMOVED = DELETE_ACCOUNT_REMOVED;
+const ERROR_COPY = DELETE_ACCOUNT_ERRORS;
 
 export function DeleteAccountDialog() {
   const navigate = useNavigate();

@@ -28,23 +28,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { ORG_TYPE_LABELS, getJobTitlesForOrgType } from '@/types/organization';
 import { TRADES, Trade } from '@/types/projectWizard';
 import { toast } from 'sonner';
-
-const TIMEZONES = [
-  'America/New_York',
-  'America/Chicago',
-  'America/Denver',
-  'America/Phoenix',
-  'America/Los_Angeles',
-  'America/Anchorage',
-  'Pacific/Honolulu',
-];
-
-const CONTACT_METHODS = [
-  { value: 'email', label: 'Email' },
-  { value: 'phone', label: 'Phone' },
-  { value: 'text', label: 'Text Message' },
-];
-
+import { CONTACT_METHODS, TIMEZONES } from '@/lib/accountView';
 
 function CompanyLogoCard({ organizationId, logoUrl, onUpdated }: { organizationId?: string | undefined; logoUrl?: string | null | undefined; onUpdated: () => Promise<void> | void }) {
   const [uploading, setUploading] = useState(false);

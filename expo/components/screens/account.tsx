@@ -1,7 +1,8 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 
-import { LoadFailed, RowSeparator, ScreenTitle, SectionTitle } from "@/components/screen-parts";
+import { ListRow, LoadFailed, RowSeparator, ScreenTitle, SectionTitle } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +16,7 @@ import { useLoad } from "@/lib/use-load";
 export function AccountScreen() {
   const padding = useTabScreenPadding();
   const colors = useThemeColors();
+  const router = useRouter();
   const { load, refreshing, refresh } = useLoad(getMe, "Couldn't load your account. Check your connection.");
   const [leaving, setLeaving] = useState(false);
 
@@ -59,6 +61,22 @@ export function AccountScreen() {
           ))}
         </View>
       ) : null}
+      {me ? (
+        <View>
+          <SectionTitle>Settings</SectionTitle>
+          <ListRow title="Profile" detail="Name, phone, time zone, job title, hourly rate" opens="screen" label="Profile" onPress={() => router.push("/account-profile")} />
+          {me.companies.length > 0 ? (
+            <View>
+              <RowSeparator />
+              <ListRow title="Company" detail="Address, trade, logo and pricing defaults" opens="screen" label="Company" onPress={() => router.push("/account-company")} />
+            </View>
+          ) : null}
+          <RowSeparator />
+          <ListRow title="Notifications" detail="Which alerts reach you by email and text" opens="screen" label="Notifications" onPress={() => router.push("/account-notifications")} />
+          <RowSeparator />
+          <ListRow title="Password" detail="Change your password" opens="screen" label="Password" onPress={() => router.push("/account-password")} />
+        </View>
+      ) : null}
       {/* Sign-out stays reachable even when the account details could not load. */}
       <View className="px-margin pt-pause">
         <Button variant="tinted" onPress={leave} disabled={leaving}>
@@ -68,6 +86,16 @@ export function AccountScreen() {
           Signs you out on this phone only. You stay signed in on the website.
         </Text>
       </View>
+      {me ? (
+        <View className="px-margin pt-pause">
+          <Button variant="ghost" onPress={() => router.push("/account-delete")}>
+            Delete account
+          </Button>
+          <Text variant="caption" className="mt-stack">
+            Permanently deletes your account and personal data. You are asked to confirm first.
+          </Text>
+        </View>
+      ) : null}
     </ScrollView>
   );
 }
