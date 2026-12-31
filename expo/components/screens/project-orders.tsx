@@ -6,17 +6,17 @@ import { KeyboardAvoidingView, Platform, FlatList, Pressable, RefreshControl, Te
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppTabBar } from "@/components/app-tab-bar";
-import { Pill } from "@/components/pill";
-import { StageStrip, StepBars } from "@/components/stage-strip";
+import { StageChips, TrackRow } from "@/components/tracks";
 import { ListSkeleton, LoadFailed } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { listProjectOrders, type ListProjectOrdersOutput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { formatMoney } from "@/lib/order-review";
-import { filterOrders, type OrderRow, trailSteps } from "@/lib/orders-view";
+import { filterOrders, type OrderRow } from "@/lib/orders-view";
 import { orderStages, startingStage } from "@/lib/pipeline";
 import { symbolProps } from "@/lib/symbols";
+import { priceMarks, workBars, workStep, workText } from "@/lib/two-tracks";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 import { cn } from "@/lib/utils";
@@ -67,50 +67,45 @@ function MoneySummary({ data }: { data: ListProjectOrdersOutput }) {
   );
 }
 
-/** One order as a pipeline card: number and pricing, title, where it stands with its four bars, the amount and, when it waits on the company, the button. */
+/** One order as two tracks: number and pricing, title and amount, then where the work stands and where the price stands, each on its own line. */
 function OrderCard({ order, onPress }: { order: OrderRow; onPress: () => void }) {
   const amount = formatMoney(order.amount);
-  const standing = [order.correction ?? order.trail.label, order.age].filter(Boolean).join(" · ");
+  const yours = order.yourMove && !order.closed;
+  const priceText = order.correction ?? order.trail.label;
+  const work = order.work;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[order.title, order.number, standing, amount, order.yourMove ? "Waiting on you" : null].filter(Boolean).join(", ")}
+      accessibilityLabel={[order.title, order.number, amount, work ? `Work: ${workText(work)}` : null, `Price: ${priceText}`, yours ? "Waiting on you" : null].filter(Boolean).join(", ")}
       accessibilityHint="Opens the order"
       onPress={onPress}
-      className={cn("mx-margin mt-stack rounded-card border border-border bg-card p-inset active:bg-secondary", order.closed && "opacity-60")}
+      className={cn("mx-margin mt-stack rounded-card border bg-card p-inset active:bg-secondary", yours ? "border-accent" : "border-border", order.closed && "opacity-60")}
     >
-      <View className="flex-row items-center justify-between gap-stack">
-        <View className="rounded-[6px] bg-secondary px-[7px] py-[2px]">
-          <Text className="font-mono text-[12px] leading-[16px] text-muted-foreground" style={mono}>
-            {order.number ?? "No number"}
+      <View className="flex-row items-start justify-between gap-item">
+        <View className="flex-1">
+          <Text className="font-mono text-[11.5px] uppercase leading-[16px] text-muted-foreground" style={mono} numberOfLines={1}>
+            {[order.number ?? "No number", order.pricing].filter(Boolean).join(" · ")}
+          </Text>
+          <Text className="mt-[1px] font-body-semibold text-[16px] leading-[21px]" numberOfLines={2} style={order.closed ? { textDecorationLine: "line-through" } : undefined}>
+            {order.title}
           </Text>
         </View>
-        {order.pricing ? <Pill>{order.pricing}</Pill> : null}
-      </View>
-      <Text className="mt-stack font-body-semibold text-[16px] leading-[21px]" numberOfLines={2} style={order.closed ? { textDecorationLine: "line-through" } : undefined}>
-        {order.title}
-      </Text>
-      <Text className={cn("mt-[2px] text-[13px] leading-[18px]", order.stale ? "text-amber-800 dark:text-amber-300" : "text-muted-foreground")} numberOfLines={2}>
-        {standing}
-      </Text>
-      <View className="mt-item">
-        <StepBars steps={trailSteps(order.trail)} label={order.trail.label} />
-      </View>
-      <View className="mt-item min-h-[44px] flex-row items-center justify-between gap-item">
-        <Text className="flex-1 font-mono text-[18px] leading-[24px]" style={mono} numberOfLines={1} adjustsFontSizeToFit>
+        <Text className="font-mono text-[16.5px] leading-[22px]" style={mono}>
           {amount}
         </Text>
-        {order.yourMove && !order.closed ? (
-          <View className="min-h-[44px] min-w-[96px] items-center justify-center rounded-control bg-brand px-inset dark:bg-accent">
-            <Text className="font-body-semibold text-[15px] leading-[20px] text-brand-foreground dark:text-accent-foreground">Review</Text>
-          </View>
-        ) : null}
       </View>
+      {work ? <TrackRow name="Work" marks={workBars(work)} text={workText(work)} tone={workStep(work) === 2 ? "settled" : "plain"} /> : null}
+      <TrackRow name="Price" marks={priceMarks(order.trail, yours)} text={priceText} tone={yours ? "yours" : order.trail.tone === "approved" && !order.closed ? "settled" : "plain"} />
+      {order.age && !order.closed && order.trail.tone !== "approved" ? (
+        <Text className={cn("mt-[8px] text-[12px] leading-[16px]", order.stale ? "text-amber-800 dark:text-amber-300" : "text-muted-foreground")} numberOfLines={1}>
+          {order.age}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }
 
-/** A project's change orders or work orders as a pipeline: stages across the top with their totals, the chosen stage's cards below, the bottom bar beneath. */
+/** A project's change orders or work orders as two tracks: stages across the top as chips, the chosen stage's cards below with a Work line and a Price line each, the bottom bar beneath. */
 export function ProjectOrdersScreen({ projectId }: { projectId: string }) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
@@ -187,7 +182,7 @@ export function ProjectOrdersScreen({ projectId }: { projectId: string }) {
                 />
               </View>
             ) : null}
-            {data && orders.length > 0 ? <StageStrip stages={stages} chosen={stageKey} onChoose={setChosen} noun="order" /> : null}
+            {data && orders.length > 0 ? <StageChips stages={stages} chosen={stageKey} onChoose={setChosen} noun="order" /> : null}
             {orders.length > 0 && shown.length === 0 ? (
               <View className="gap-item px-margin pt-margin">
                 <Text className="text-muted-foreground">{query.trim() ? `Nothing in this stage matches "${query.trim()}".` : "Nothing in this stage right now."}</Text>

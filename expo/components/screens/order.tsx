@@ -8,8 +8,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Choice } from "@/components/choice";
 import { CrewHoursReview } from "@/components/crew-hours-review";
 import { ItemPricing, ProcurementList, WorkActions } from "@/components/order-pricing";
-import { OrderSteps } from "@/components/order-trail";
 import { Pill } from "@/components/pill";
+import { StepRail } from "@/components/tracks";
 import { LoadFailed, RowSeparator, SectionTitle } from "@/components/screen-parts";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -24,10 +24,11 @@ import { decisionFailure } from "@/lib/order-failure";
 import { rememberOrder, takeOrder } from "@/lib/order-pricing";
 import { formatMoney, parseMarkup, priceWithMarkup } from "@/lib/order-review";
 import { historyWhen, hoursLabel } from "@/lib/orders-view";
-import { sectionIcon } from "@/lib/project-sections";
 import { symbolProps } from "@/lib/symbols";
+import { PRICE_STEPS, priceMarks, WORK_STEPS, workMarks, workStep } from "@/lib/two-tracks";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
+import { cn } from "@/lib/utils";
 
 type Order = GetOrderOutput;
 
@@ -65,37 +66,101 @@ function Facts({ rows }: { rows: { label: string; value: string }[] }) {
   );
 }
 
-/** The drawn cost card: Labor, Materials and Equipment, one total each, from the figures this company already sees below. */
-function CostCard({ order }: { order: Order }) {
-  const colors = useThemeColors();
+const panelTitle = "font-heading text-[18px] uppercase leading-[22px] tracking-wide";
+
+/** The price track: where the price stands over Drafted, Submitted, Priced, Approved, the figure itself, and Labor, Materials and Equipment with one total each. Amber only when it waits on this company. */
+function PricePanel({ order, price, yours }: { order: Order; price: { label: string; amount: number } | null; yours: boolean }) {
+  const sheet = order.sheet ?? null;
   const lines = orderCostLines(order);
-  if (lines.length === 0) return null;
-  const icons = {
-    labor: symbolProps("person.2", { android: "group" }),
-    materials: symbolProps(sectionIcon("purchase-orders").sf, { android: sectionIcon("purchase-orders").android }),
-    equipment: symbolProps("wrench", { android: "build" }),
-  };
+  const trail = order.trail ?? null;
+  const approved = !!trail && trail.tone === "approved" && !trail.closed;
+  if (!price && !trail && lines.length === 0) return null;
   return (
-    <View className="mx-margin mt-margin rounded-card bg-card">
-      {lines.map((line, index) => (
-        <View key={line.key} accessible accessibilityLabel={[line.title, line.detail, line.amount == null ? "no figure" : formatMoney(line.amount)].join(", ")}>
-          {index > 0 ? <View className="ml-[68px] h-hairline bg-border" /> : null}
-          <View className="min-h-[64px] flex-row items-center gap-item px-inset py-[13px]">
-            <View className="h-[40px] w-[40px] items-center justify-center rounded-[13px] bg-secondary">
-              <SymbolView {...icons[line.key]} size={19} tintColor={colors.foreground} style={{ width: 19, height: 19 }} />
-            </View>
-            <View className="flex-1">
-              <Text className="font-body-semibold text-[15.5px] leading-[20px]">{line.title}</Text>
-              <Text className="mt-[1px] text-[13px] leading-[18px] text-muted-foreground" numberOfLines={2}>
-                {line.detail}
+    <View className={cn("mx-margin mt-margin rounded-card bg-card p-inset", yours ? "border-2 border-accent" : "border border-border")}>
+      <View className="flex-row items-center justify-between gap-item">
+        <Text accessibilityRole="header" className={panelTitle}>
+          The price
+        </Text>
+        {trail ? <Pill tone={yours ? "amber" : approved ? "green" : trail.tone === "rejected" ? "red" : "neutral"}>{yours ? "Your turn" : trail.label}</Pill> : null}
+      </View>
+      {trail ? <StepRail names={PRICE_STEPS} marks={priceMarks(trail, yours)} label={`Price: ${trail.label}`} /> : null}
+      {price ? (
+        <View className="mt-[14px]">
+          <Text className="font-mono text-[34px] leading-[42px]" style={{ fontVariant: ["tabular-nums"] }} numberOfLines={1} adjustsFontSizeToFit>
+            {wholeMoney(price.amount)}
+          </Text>
+          <Text className="text-[13px] leading-[18px] text-muted-foreground">
+            {[yours && order.review.canApprove ? "Price to approve" : price.label, order.pricing, sheet?.maximum != null ? `maximum ${formatMoney(sheet.maximum)}` : null].filter(Boolean).join(" · ")}
+          </Text>
+          {sheet?.cost != null ? (
+            <Text className="mt-[2px] font-mono text-[13px] leading-[18px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+              Your cost {formatMoney(sheet.cost)}
+            </Text>
+          ) : null}
+          {sheet?.billing ? <Text className="mt-[2px] text-[13px] leading-[18px] text-muted-foreground">{sheet.billing}</Text> : null}
+        </View>
+      ) : null}
+      {lines.length > 0 ? (
+        <View className="mt-item flex-row gap-item border-t-hairline border-border pt-[10px]">
+          {lines.map((line) => (
+            <View key={line.key} className="flex-1" accessible accessibilityLabel={[line.title, line.amount == null ? "no figure" : formatMoney(line.amount)].join(", ")}>
+              <Text className="font-body-semibold text-[10px] uppercase leading-[14px] tracking-wider text-muted-foreground" numberOfLines={1}>
+                {line.title}
+              </Text>
+              <Text className="font-mono text-[13.5px] leading-[19px]" style={{ fontVariant: ["tabular-nums"] }} numberOfLines={1} adjustsFontSizeToFit>
+                {line.amount == null ? "—" : wholeMoney(line.amount)}
               </Text>
             </View>
-            <Text className="font-mono text-[15px] leading-[20px]" style={{ fontVariant: ["tabular-nums"] }}>
-              {line.amount == null ? "—" : wholeMoney(line.amount)}
-            </Text>
-          </View>
+          ))}
         </View>
-      ))}
+      ) : null}
+    </View>
+  );
+}
+
+/** The work track: Not started, In progress, Completed, with each item ticked as it is finished. Kept apart from the price so an approved price is never read as finished work. */
+function WorkPanel({ order }: { order: Order }) {
+  const colors = useThemeColors();
+  const sheet = order.sheet ?? null;
+  if (!sheet) return null;
+  const items = order.items.filter((item) => item.decision !== "Rejected");
+  const step = workStep(sheet.work);
+  const dates = [
+    sheet.work.startedOn ? `Started ${dayLabel(sheet.work.startedOn)}` : null,
+    sheet.work.completedOn ? `Completed ${dayLabel(sheet.work.completedOn)}` : sheet.work.finishBy ? `Expected finish ${dayLabel(sheet.work.finishBy)}` : null,
+  ].filter(Boolean);
+  return (
+    <View className="mx-margin mt-item rounded-card border border-border bg-card p-inset">
+      <View className="flex-row items-center justify-between gap-item">
+        <Text accessibilityRole="header" className={panelTitle}>
+          The work
+        </Text>
+        <Pill tone={step === 2 ? "green" : "neutral"}>{step !== 2 && items.length > 1 ? `${sheet.itemsCompleted} of ${items.length} done` : sheet.work.label}</Pill>
+      </View>
+      <StepRail names={WORK_STEPS} marks={workMarks(sheet.work)} label={`Work: ${sheet.work.label}`} />
+      {items.length > 0 ? (
+        <View className="mt-item">
+          {items.map((item) => (
+            <View
+              key={item.id}
+              accessible
+              accessibilityLabel={`${item.name}, ${item.completedOn ? `completed ${dayLabel(item.completedOn)}` : "not completed"}`}
+              className="min-h-[40px] flex-row items-center gap-item border-t-hairline border-border py-[9px]"
+            >
+              <View className={cn("h-[20px] w-[20px] items-center justify-center rounded-[6px] border-2", item.completedOn ? "border-emerald-600 bg-emerald-600 dark:border-emerald-400 dark:bg-emerald-400" : "border-border")}>
+                {item.completedOn ? <SymbolView {...symbolProps("checkmark")} size={11} tintColor={colors.background} style={{ width: 11, height: 11 }} /> : null}
+              </View>
+              <Text className="flex-1 text-[14.5px] leading-[20px]" numberOfLines={2}>
+                {item.name}
+              </Text>
+              <Text className="text-[12.5px] leading-[17px] text-muted-foreground">
+                {item.completedOn ? (dayLabel(item.completedOn) ?? "") : item.hours != null && item.hours > 0 ? hoursLabel(item.hours) : ""}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {dates.length > 0 ? <Text className="mt-stack text-[13px] leading-[18px] text-muted-foreground">{dates.join(" · ")}</Text> : null}
     </View>
   );
 }
@@ -252,18 +317,6 @@ export function OrderScreen({ id, act }: { id: string; act?: string | undefined 
       ]
     : [];
   const sheet = order?.sheet ?? null;
-  const work = sheet
-    ? [
-        { label: "Work", value: sheet.work.label },
-        ...(order && order.items.length > 1 ? [{ label: "Items completed", value: `${sheet.itemsCompleted} of ${order.items.length}` }] : []),
-        ...(sheet.work.startedOn ? [{ label: "Started", value: dayLabel(sheet.work.startedOn) ?? "" }] : []),
-        ...(sheet.work.completedOn
-          ? [{ label: "Completed", value: dayLabel(sheet.work.completedOn) ?? "" }]
-          : sheet.work.finishBy
-            ? [{ label: "Expected finish", value: dayLabel(sheet.work.finishBy) ?? "" }]
-            : []),
-      ]
-    : [];
   // The price shown at the top: the one in front of a reviewer, otherwise this company's own figure for the order.
   const price =
     order?.amount != null && order.amountLabel
@@ -325,7 +378,7 @@ export function OrderScreen({ id, act }: { id: string; act?: string | undefined 
           ) : null}
           {order ? (
             <View>
-              <Text className="font-mono text-[13px] leading-[18px] text-muted-foreground">{order.number ?? order.kind}</Text>
+              <Text className="font-mono text-[13px] uppercase leading-[18px] text-muted-foreground">{[order.number ?? order.kind, order.pricing].filter(Boolean).join(" · ")}</Text>
               <Text accessibilityRole="header" className="mt-inline font-heading text-[30px] uppercase leading-[32px]">
                 {order.title}
               </Text>
@@ -335,26 +388,6 @@ export function OrderScreen({ id, act }: { id: string; act?: string | undefined 
                   {[order.location ?? order.projectName, order.fromCompany ? `from ${order.fromCompany}` : null].filter(Boolean).join(" · ")}
                 </Text>
               </View>
-              {price ? (
-                <View className="mt-[22px]">
-                  <Text className="font-body-semibold text-[12px] uppercase leading-[16px] tracking-wider text-muted-foreground">
-                    {waitingOnYou && order.review.canApprove ? "Price to approve" : price.label}
-                  </Text>
-                  <View className="flex-row flex-wrap items-baseline gap-x-[10px]">
-                    <Text className="font-mono text-[44px] leading-[52px]" style={{ fontVariant: ["tabular-nums"] }} numberOfLines={1} adjustsFontSizeToFit>
-                      {wholeMoney(price.amount)}
-                    </Text>
-                    {order.pricing ? <Text className="font-body-semibold text-[14px] leading-[19px] text-muted-foreground">{order.pricing}</Text> : null}
-                  </View>
-                  {sheet?.cost != null ? (
-                    <Text className="font-mono text-[15px] leading-[20px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-                      Your cost {formatMoney(sheet.cost)}
-                    </Text>
-                  ) : null}
-                  {sheet?.billing ? <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">{sheet.billing}</Text> : null}
-                </View>
-              ) : null}
-              {order.trail ? <OrderSteps trail={order.trail} className="mt-[14px]" /> : null}
               {order.review.note ? <Text className="mt-inset">{order.review.note}</Text> : null}
               {order.forward?.note ? <Text className="mt-inset">{order.forward.note}</Text> : null}
               {order.send?.note ? <Text className="mt-inset">{order.send.note}</Text> : null}
@@ -362,7 +395,9 @@ export function OrderScreen({ id, act }: { id: string; act?: string | undefined 
           ) : null}
         </View>
 
-        {order ? <CostCard order={order} /> : null}
+        {order ? <PricePanel order={order} price={price} yours={waitingOnYou} /> : null}
+        {order ? <WorkPanel order={order} /> : null}
+        {order?.priceEntry && order.sheet ? <WorkActions order={order} work={order.priceEntry.work} onSaved={(saved) => setData(() => saved)} /> : null}
 
         {order?.crewReview ? (
           <CrewHoursReview key={order.crewReview.submissionId} orderId={order.id} review={order.crewReview} onSaved={(saved) => setData(() => saved)} />
@@ -386,14 +421,6 @@ export function OrderScreen({ id, act }: { id: string; act?: string | undefined 
           <View>
             <SectionTitle>Clarifications</SectionTitle>
             <Text className="px-margin">{order.reasonNote}</Text>
-          </View>
-        ) : null}
-
-        {work.length > 0 ? (
-          <View>
-            <SectionTitle>Work progress</SectionTitle>
-            <Facts rows={work} />
-            {order?.priceEntry ? <WorkActions order={order} work={order.priceEntry.work} onSaved={(saved) => setData(() => saved)} /> : null}
           </View>
         ) : null}
 

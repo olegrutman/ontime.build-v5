@@ -44,7 +44,8 @@ export const OrderSheet = z.object({
   billing: z.string().nullable(),
   // The approved not-to-exceed maximum; null for other pricing, or a company that is not shown it.
   maximum: z.number().nullable(),
-  work: z.object({ label: z.string(), startedOn: z.string().nullable(), finishBy: z.string().nullable(), completedOn: z.string().nullable() }),
+  // step: 0 not started, 1 in progress, 2 completed.
+  work: z.object({ label: z.string(), startedOn: z.string().nullable(), finishBy: z.string().nullable(), completedOn: z.string().nullable(), step: z.number().optional() }),
   itemsCompleted: z.number(),
   materialsBy: z.string(),
   materials: z.array(z.object({ id: z.uuid(), description: z.string(), quantity: z.string() })),
@@ -208,6 +209,8 @@ export const OrderRow = z.object({
   correction: z.string().nullable(),
   // The filter keys this order falls under.
   filters: z.array(z.string()),
+  // How far the work has come, apart from the price: its words, step (0 not started, 1 in progress, 2 completed) and items completed.
+  work: z.object({ label: z.string(), step: z.number(), done: z.number(), total: z.number() }).optional(),
 });
 
 export const ProjectOrders = z.object({

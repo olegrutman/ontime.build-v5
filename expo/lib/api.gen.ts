@@ -748,6 +748,7 @@ export interface AddOrderEquipmentOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -995,6 +996,7 @@ export interface AddOrderItemsOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -1231,6 +1233,7 @@ export interface AddOrderLaborOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -1462,6 +1465,7 @@ export interface AddOrderMaterialOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -1848,6 +1852,7 @@ export interface ApproveOrderOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -3597,6 +3602,7 @@ export interface ForwardOrderOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -4491,6 +4497,7 @@ export interface GetOrderOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -6407,6 +6414,12 @@ export interface ListProjectOrdersOutput {
     closed: boolean;
     correction: string | null;
     filters: string[];
+    work?: {
+      label: string;
+      step: number;
+      done: number;
+      total: number;
+    };
   }[];
   url: string;
   create?: string;
@@ -6979,6 +6992,7 @@ export interface RecallOrderOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -7844,6 +7858,7 @@ export interface RemoveOrderEquipmentOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -8071,6 +8086,7 @@ export interface RemoveOrderLaborOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -8298,6 +8314,7 @@ export interface RemoveOrderMaterialOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -8557,6 +8574,7 @@ export interface RequestOrderOutsideApprovalOutput {
         startedOn: string | null;
         finishBy: string | null;
         completedOn: string | null;
+        step?: number;
       };
       itemsCompleted: number;
       materialsBy: string;
@@ -8911,6 +8929,7 @@ export interface ReviewCrewHoursOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -10034,6 +10053,7 @@ export interface SendBackOrderOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -10260,6 +10280,7 @@ export interface SendOrderOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -10884,6 +10905,7 @@ export interface SetOrderItemCompletionOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -11112,6 +11134,7 @@ export interface SetOrderWorkOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -12372,6 +12395,7 @@ export interface UpdateOrderEquipmentOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -12608,6 +12632,7 @@ export interface UpdateOrderLaborOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;
@@ -12839,6 +12864,7 @@ export interface UpdateOrderMaterialOutput {
       startedOn: string | null;
       finishBy: string | null;
       completedOn: string | null;
+      step?: number;
     };
     itemsCompleted: number;
     materialsBy: string;

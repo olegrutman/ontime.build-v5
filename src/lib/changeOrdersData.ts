@@ -18,6 +18,9 @@ export interface ChangeOrderWithMembers extends ChangeOrder {
   my_cost?: number | undefined;
   billing_state?: 'not_billed' | 'draft' | 'invoiced' | 'partly_paid' | 'paid' | undefined;
   billed_amount?: number | undefined;
+  /** Scope items with what work progress needs, and whether anything is logged on the order. */
+  work_items?: { approval_status: string | null; completed_at: string | null }[] | undefined;
+  has_logged_work?: boolean | undefined;
 }
 
 /**
@@ -108,7 +111,7 @@ export async function loadChangeOrderList(
         .select('id, status, subtotal, total_amount, co_ids, contract_id')
         .eq('project_id', projectId) as any,
       coIds.length
-        ? supabase.from('co_line_items').select('id, co_id, item_name, sort_order, labor_pricing_method').in('co_id', coIds)
+        ? supabase.from('co_line_items').select('id, co_id, item_name, sort_order, labor_pricing_method, approval_status, completed_at').in('co_id', coIds)
         : Promise.resolve({ data: [], error: null }),
     ]);
     if (scopeResult.error) throw scopeResult.error;
@@ -251,6 +254,10 @@ export async function loadChangeOrderList(
         billing_state: billingFor(c).state,
         billed_amount: billingFor(c).billed,
         fc_cost_total: fcLaborByCo.get(c.id) ?? 0,
+        work_items: ((scopeResult.data ?? []) as any[])
+          .filter(item => item.co_id === c.id)
+          .map(item => ({ approval_status: item.approval_status ?? null, completed_at: item.completed_at ?? null })),
+        has_logged_work: [...(laborRows ?? []), ...(matRows ?? []), ...(eqRows ?? [])].some((row: any) => row.co_id === c.id),
         scope_item_names: ((scopeResult.data ?? []) as any[])
           .filter(item => item.co_id === c.id)
           .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))

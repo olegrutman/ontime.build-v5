@@ -4301,6 +4301,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -5855,6 +5858,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -7392,6 +7398,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -8903,6 +8912,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -11330,6 +11342,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -20907,6 +20922,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -26108,6 +26126,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -36302,6 +36323,30 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "work": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "step": {
+                      "type": "number"
+                    },
+                    "done": {
+                      "type": "number"
+                    },
+                    "total": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "step",
+                    "done",
+                    "total"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -39390,6 +39435,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -44737,6 +44785,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -46226,6 +46277,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -47715,6 +47769,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -49360,6 +49417,9 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "step": {
+                            "type": "number"
                           }
                         },
                         "required": [
@@ -51487,6 +51547,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -58042,6 +58105,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -59525,6 +59591,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -63152,6 +63221,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -64647,6 +64719,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -72019,6 +72094,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -73556,6 +73634,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -75067,6 +75148,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "step": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -79236,7 +79320,7 @@
     "src/lib/api-schemas/invoices.ts": "sha256:d8e9f6b7ace60ff9d8c97a274b67df074cdabcd731548b129ab36f212edc4229",
     "src/lib/api-schemas/order-create.ts": "sha256:d71ba83b1385a5240eea5b59dff1b607403a13de3235c52b52c9b8d15b187ef2",
     "src/lib/api-schemas/order-pricing.ts": "sha256:f5476341af95257ef44f1fb2ad7265eef983d9445158b746e1953092a2dbfe32",
-    "src/lib/api-schemas/orders.ts": "sha256:e66a4f78e4d8d9f6340b20fb8e12447391079703415e73f8274e092f7bab673e",
+    "src/lib/api-schemas/orders.ts": "sha256:6b86e7e61c48c4441889e0ce4c26fa3ac79742989772399cf88e757f1587b747",
     "src/lib/api-schemas/project-create.ts": "sha256:0c680fc0b49fcd22105e1efe4b5780c7033b2dc71321daa18fb3b76dcd3c6a1c",
     "src/lib/api-schemas/project-info.ts": "sha256:2ddd2f7441670cddc70b33c8bb8d276738284f1f0027c532cf67b10ee5ea869e",
     "src/lib/api-schemas/project-money.ts": "sha256:be8cf6d5a507b6ce0fe44442e1da79420c3458309bccbe6e65f39988592f2034",
@@ -79261,7 +79345,7 @@
     "src/lib/catalogProductImage.ts": "sha256:626db53bb591896c242e5df5e2e334f385647e7e7e20a32dc5383b33477223b4",
     "src/lib/catalogProductPicture.ts": "sha256:5137427024ea9e3f5a847d4fecdd53e49e2045257b86c3623335b769fd63d952",
     "src/lib/categoryFunnels.ts": "sha256:b307ecbb4b31f32410a7a7a3d8c510f03c22fe41f6bc55fbb99ceaac471110e1",
-    "src/lib/changeOrdersData.ts": "sha256:9cca6978f3592e0cab975d802e49e7e7d533794bbe053134db6108c5bf428af7",
+    "src/lib/changeOrdersData.ts": "sha256:8a3a53f36fc5bb81c688b0169d7ab9ad021182b565660641e83fda20ade455a6",
     "src/lib/coActivity.ts": "sha256:12c0f5cb4ee5dca6c8a24710c73633a5d37f30a0d6791e86b491a200f256c019",
     "src/lib/coApprovalDisplay.ts": "sha256:c49d558655456e8dc0d411dc2af688be051eb3a9d33b20bfe0565fab6e825342",
     "src/lib/coBuilderCatalog.ts": "sha256:0a0943dd6b2282da03db9762c39a7cf72373aba5907eebaff9814c329e2114ae",
@@ -79329,6 +79413,7 @@
     "src/lib/money.ts": "sha256:4464b8cc804103696a744fe9f1d29d40eb499d879e69ca2667418d385ae194f4",
     "src/lib/moneyShort.ts": "sha256:447d3a4b1c265dde599046241e98f205445d9c4a9d9cd6499e3ae03cc0ee75f4",
     "src/lib/omitUndefined.ts": "sha256:2c9122adfbdb1678ac9430e55340cec5539fafad5cf321cab3498dc8e6ef1358",
+    "src/lib/orderWorkProgress.ts": "sha256:a180dc3e04b63e7baf94c814596e07ff430c6d3975b1a49898d63c15e9f0715a",
     "src/lib/orgTeamView.ts": "sha256:d685d9642f65bea07443f2275d2b0ec35346ef378f69dc1198ae280cdb68fae1",
     "src/lib/otherProjectTypes.ts": "sha256:7f3d2b06d2e6b1712b353b4e76de8268964c38f0045172d96b36f867414b80b2",
     "src/lib/overviewWarnings.ts": "sha256:abc7ca820b375e3c221f09c1dd0422794a3b96d856346b99fddc6d13fa2ab582",
@@ -79345,7 +79430,7 @@
     "src/lib/phone-invoice-create.server.ts": "sha256:b54576103a8de640f4737b62d31c2c4d4d444271b40a135e4f96e0e0216c07aa",
     "src/lib/phone-invoices.server.ts": "sha256:9bf36a2603484fd99ba0d1613c1009ea193c22509468111fa95bc049bd282c7d",
     "src/lib/phone-order-create.server.ts": "sha256:2c8f5b7910ac1d59f3738b9b08b839316b80b5ef9627a76a23c5dd97db8b86aa",
-    "src/lib/phone-order-list.server.ts": "sha256:2f92ee0db0fe8f36183a4a8e947873843f890d437d579ccb2a604435a21b0695",
+    "src/lib/phone-order-list.server.ts": "sha256:f5dec9ed1eb446003111c3929ce4ac848e4f612bdda6311ac0b28202c79c8e46",
     "src/lib/phone-order-pricing-save.server.ts": "sha256:770287e9aa25c86048b63b88622c7c99815ed39e47c1b16730b6baa6e97aa7b0",
     "src/lib/phone-order-pricing.server.ts": "sha256:d3d06a9a7c36ba9a5809f2e57efa86f82f7059b146ad361a91fc2d9d5faa710f",
     "src/lib/phone-order-send.server.ts": "sha256:aa76220e7ac189e99b352c7da51377d961685cb01dc6581deb1fe8e0713c03b3",

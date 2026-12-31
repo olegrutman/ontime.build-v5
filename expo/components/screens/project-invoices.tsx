@@ -1,12 +1,13 @@
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { SymbolView } from "expo-symbols";
-import { FlatList, Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppTabBar } from "@/components/app-tab-bar";
 import { MiniSheet } from "@/components/invoice-paper";
 import { Pill } from "@/components/pill";
+import { StageChips } from "@/components/tracks";
 import { ListSkeleton, LoadFailed } from "@/components/screen-parts";
 import { Text } from "@/components/ui/Text";
 import { listInvoices, type ListInvoicesOutput } from "@/lib/api.gen";
@@ -87,36 +88,6 @@ function SideSwitch({ sides, chosen, onChoose }: { sides: { key: InvoiceSide; la
   );
 }
 
-/** The stages as a row of chips: each with its count, the chosen one filled, a dot where something waits on the company. */
-function StageChips({ stages, chosen, onChoose }: { stages: { key: string; title: string; yours: boolean; data: unknown[] }[]; chosen: string; onChoose: (key: string) => void }) {
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" accessibilityRole="tablist" contentContainerClassName="gap-stack px-margin pb-inline pt-item">
-      {stages.map((stage) => {
-        const selected = stage.key === chosen;
-        return (
-          <Pressable
-            key={stage.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            accessibilityLabel={`${stage.title}, ${stage.data.length} ${stage.data.length === 1 ? "invoice" : "invoices"}${stage.yours ? ", waiting on you" : ""}`}
-            onPress={() => onChoose(stage.key)}
-            className={cn(
-              "min-h-[44px] flex-row items-center gap-[6px] rounded-full border px-inset",
-              selected ? "border-brand bg-brand active:opacity-90 dark:border-accent dark:bg-accent" : "border-border bg-card active:bg-secondary",
-            )}
-          >
-            {stage.yours && !selected ? <View className="h-[7px] w-[7px] rounded-full bg-accent" /> : null}
-            <Text className={cn("font-body-semibold text-[14px] leading-[19px]", selected ? "text-brand-foreground dark:text-accent-foreground" : "text-muted-foreground")}>{stage.title}</Text>
-            <Text className={cn("font-mono text-[14px] leading-[19px]", selected ? "text-accent dark:text-accent-foreground" : "text-muted-foreground")} style={mono}>
-              {stage.data.length}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
-  );
-}
-
 /** A project's invoices as paper slips: the stages from To approve to Paid as chips, the chosen stage's slips first, the rest under "Also on this project". */
 export function ProjectInvoicesScreen({ projectId }: { projectId: string }) {
   const insets = useSafeAreaInsets();
@@ -191,7 +162,7 @@ export function ProjectInvoicesScreen({ projectId }: { projectId: string }) {
               ) : null}
             </View>
             {sides.length > 0 ? <SideSwitch sides={sides} chosen={side} onChoose={setPickedSide} /> : null}
-            {invoices.length > 0 ? <StageChips stages={stages} chosen={stageKey} onChoose={setChosen} /> : null}
+            {invoices.length > 0 ? <StageChips stages={stages} chosen={stageKey} onChoose={setChosen} noun="invoice" /> : null}
             {invoices.length > 0 && shown.length === 0 ? <Text className="px-margin pt-margin text-muted-foreground">Nothing in this stage right now.</Text> : null}
           </View>
         }

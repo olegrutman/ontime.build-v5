@@ -11,6 +11,7 @@ import { correctionLabel, primaryCorrection, type OrderCorrection } from "@/lib/
 import { coAbbrev, coLabel } from "@/lib/coLabel";
 import { CO_BILL_LABEL, coAmountOf, coListFilters, coListRules, coMoney, coMoneyTiles, coRowAge, coRowText, coSortForViewer } from "@/lib/coListView";
 import { fixedWorkCompletedOn, fixedWorkStatus } from "@/lib/fixedWork";
+import { orderWorkProgress } from "@/lib/orderWorkProgress";
 import { myCompanies } from "@/lib/phone-project.server";
 import { TM_WORK_STATUS_LABEL, tmWorkStatus } from "@/lib/tmWorkspace";
 import { typedOrderScope, typedOrderTotal } from "@/lib/typedOrderScope";
@@ -126,6 +127,13 @@ export async function loadProjectOrders(db: Db, userId: string, projectId: strin
       closed,
       correction: correctionLabel(co.correction),
       filters: filters.filter((filter) => filter.key !== "all" && rules.matches(co, filter.key)).map((filter) => filter.key),
+      work: orderWorkProgress({
+        pricingType: co.pricing_type,
+        completedAt: co.completed_at,
+        workStartedAt: co.work_started_at,
+        hasLoggedWork: co.has_logged_work === true,
+        items: co.work_items ?? [],
+      }),
     };
   });
 
@@ -237,6 +245,7 @@ export async function orderSheet(input: SheetInput) {
     maximum: header.pricing_type === "nte" && !isFC && header.nte_cap != null && Number(header.nte_cap) > 0 ? Number(header.nte_cap) : null,
     work: {
       label: TM_WORK_STATUS_LABEL[work],
+      step: work === "completed" ? 2 : work === "in_progress" ? 1 : 0,
       startedOn: workDay(header.work_started_at),
       finishBy: workDay(header.estimated_finish_date),
       completedOn: header.pricing_type === "fixed" ? fixedWorkCompletedOn(header) : workDay(header.completed_at),
