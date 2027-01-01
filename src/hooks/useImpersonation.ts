@@ -12,12 +12,21 @@ const STORAGE_KEYS = {
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
 
 export function useImpersonation() {
-  const [isImpersonating, setIsImpersonating] = useState(
-    () => !!sessionStorage.getItem(STORAGE_KEYS.originalSession)
-  );
-  const [targetEmail, setTargetEmail] = useState(
-    () => sessionStorage.getItem(STORAGE_KEYS.targetEmail) || ''
-  );
+  // Session storage exists only in the browser, so the first (server) render
+  // starts with no support session and the real state is read after mount.
+  const [isImpersonating, setIsImpersonating] = useState(false);
+  const [targetEmail, setTargetEmail] = useState('');
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(STORAGE_KEYS.originalSession)) {
+        setTargetEmail(sessionStorage.getItem(STORAGE_KEYS.targetEmail) || '');
+        setIsImpersonating(true);
+      }
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
   const [remainingMs, setRemainingMs] = useState(0);
   const endImpersonationRef = useRef<(() => Promise<void>) | undefined>(undefined);
 
